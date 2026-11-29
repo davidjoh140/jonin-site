@@ -7,7 +7,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 import { json, stripe, verifySignature } from "../_shared/stripe.ts";
 
 type Sub = {
-  id: string; customer: string; status: string; cancel_at_period_end: boolean; trial_end: number | null;
+  id: string; customer: string; status: string; cancel_at_period_end: boolean; cancel_at?: number | null; trial_end: number | null;
   current_period_end?: number; metadata?: Record<string, string>;
   items?: { data: { price: { id: string; recurring?: { interval: string } }; current_period_end?: number }[] };
 };
@@ -49,7 +49,9 @@ Deno.serve(async (req) => {
     const { data: result, error } = await db.rpc("stripe_apply_subscription", {
       p_user: user, p_customer: sub.customer, p_subscription: sub.id, p_status: sub.status,
       p_plan: item?.price?.recurring?.interval ?? null, p_price: item?.price?.id ?? null,
-      p_period_end: iso(periodEnd), p_trial_end: iso(sub.trial_end), p_cancel_at_period_end: sub.cancel_at_period_end,
+      p_period_end: iso(periodEnd), p_trial_end: iso(sub.trial_end),
+      // the portal's "cancel at period end" now sets cancel_at (a date) instead of cancel_at_period_end
+      p_cancel_at_period_end: sub.cancel_at_period_end || !!sub.cancel_at,
     });
     if (error) throw error;
     // nudge the Discord role sync right away instead of waiting for its next run
