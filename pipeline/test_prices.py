@@ -64,10 +64,7 @@ def test_settle_auction_without_ebay_record(monkeypatch):
     monkeypatch.setattr(prices.cfg, "SALES_AUTO_APPROVE_CONFIDENCE", 0.85)
     state, sale = prices.settle(L(), None, T)
     assert state == "sold" and sale["price"] == 42.0 and sale["price_basis"] == "last_seen_bid"
-    assert sale["status"] == "approved"
-    # last bid seen too long before the end -> review
-    _, sale = prices.settle(L(seen_at=(T - timedelta(hours=3)).isoformat()), None, T)
-    assert sale["status"] == "pending"
+    assert sale["status"] == "pending"   # a last seen bid always waits for David, even with auto-approve on
     assert prices.settle(L(bids=0), None, T) == ("unsold", None)
 
 

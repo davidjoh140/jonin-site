@@ -3290,10 +3290,10 @@
      "BGS",
      "9.5"
     ],
-    "printing": "Normal",
+    "printing": "Flat foil",
     "edition": ""
    },
-   "open_question": "printing: parser says 'Flat foil', David approved 'Normal'"
+   "note": "printing: TP3 cards come in Normal or Flat foil, so 'FOIL' in the title = Flat foil (David, 2026-11-29; approval corrected from Normal)"
   },
   {
    "sale_id": 192,
@@ -4965,10 +4965,10 @@
      "PSA",
      "8"
     ],
-    "printing": "Normal",
+    "printing": "Flat foil",
     "edition": ""
    },
-   "open_question": "printing: parser says 'Flat foil', David approved 'Normal'"
+   "note": "printing: TP3 cards come in Normal or Flat foil, so 'FOIL' in the title = Flat foil (David, 2026-11-29; approval corrected from Normal)"
   },
   {
    "sale_id": 298,
@@ -4993,10 +4993,10 @@
      "PSA",
      "8"
     ],
-    "printing": "Normal",
+    "printing": "Flat foil",
     "edition": ""
    },
-   "open_question": "printing: parser says 'Flat foil', David approved 'Normal'"
+   "note": "printing: TP3 cards come in Normal or Flat foil, so 'FOIL' in the title = Flat foil (David, 2026-11-29; approval corrected from Normal)"
   },
   {
    "sale_id": 299,
@@ -5021,11 +5021,11 @@
      "Raw",
      ""
     ],
-    "printing": "Normal",
+    "printing": "Flat foil",
     "edition": "",
     "condition": "LP"
    },
-   "open_question": "printing: parser says 'Flat foil', David approved 'Normal'"
+   "note": "printing: TP3 cards come in Normal or Flat foil, so 'FOIL' in the title = Flat foil (David, 2026-11-29; approval corrected from Normal)"
   },
   {
    "sale_id": 300,
@@ -6047,11 +6047,11 @@
      "Raw",
      ""
     ],
-    "printing": "Normal",
+    "printing": "Flat foil",
     "edition": "",
     "condition": "LP"
    },
-   "open_question": "printing: parser says 'Flat foil', David approved 'Normal'"
+   "note": "printing: TP3 cards come in Normal or Flat foil, so 'FOIL' in the title = Flat foil (David, 2026-11-29; approval corrected from Normal)"
   },
   {
    "sale_id": 408,

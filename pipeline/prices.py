@@ -96,7 +96,7 @@ def parse_edition(title, card):
 
 def counts_as_sale_price(sale):
     """A02: does this sale's price go into estimates, ranges and price lists? Only the price bases in
-    settings.SALE_PRICE_BASES count (PLACEHOLDER: final sales, accepted offers with a known amount, and sales
+    settings.SALE_PRICE_BASES count (David, 2026-11-29: final sales, accepted offers with a known amount, and sales
     David entered by hand). Asking prices ("listed") and anything unconfirmed stay out. The SQL twin is
     public.sale_price_counts() in db/049_trust_prices.sql; keep the two lists the same."""
     return (sale.get("price_basis") or "") in cfg.SALE_PRICE_BASES and (sale.get("price") or 0) > 0
@@ -191,10 +191,7 @@ def settle(listing, ebay=None, now=None):
     ok = cfg.SALES_AUTO_APPROVE_CONFIDENCE is not None \
         and (listing.get("confidence") or 0) >= cfg.SALES_AUTO_APPROVE_CONFIDENCE \
         and UNKNOWN not in (listing.get("printing"), listing.get("edition")) \
-        and sale["price_basis"] not in ("listed", "unconfirmed")
-    if ok and sale["price_basis"] == "last_seen_bid":
-        seen = _dt(listing["seen_at"]) if listing.get("seen_at") else None
-        ok = bool(ends and seen and ends - seen <= timedelta(minutes=cfg.LAST_SEEN_MAX_MINUTES_BEFORE_END))
+        and sale["price_basis"] not in ("listed", "unconfirmed", "last_seen_bid")   # last seen bid: David reviews every one
     sale["status"] = "approved" if ok else "pending"
     return "sold", sale
 

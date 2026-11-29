@@ -62,5 +62,5 @@ def test_parser_is_the_shared_copy():
     assert digest == PARSER_SHA, f"parser changed ({digest}); copy prices.py + match.py to the other repo and update PARSER_SHA"
 
 
-CASES_SHA = "fdb1a14ef6dfe090"
-PARSER_SHA = "ea5b7af0ddc2263f"
+CASES_SHA = "2c5c3a86c230577b"
+PARSER_SHA = "58d80bc44309260d"

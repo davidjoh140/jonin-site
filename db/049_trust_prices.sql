@@ -4,7 +4,7 @@
 -- Changes no sale row: nothing is deleted, reclassified or re-statused. It only changes which approved sales
 -- the price functions read, then rebuilds the derived tables (price_ranges, price_estimates, price_estimates_cond).
 --
--- A02 (PLACEHOLDER, plan v2 decision 4): a sale price counts when it is a final sale, an accepted offer with a
+-- A02 (decided by David 2026-11-29): a sale price counts when it is a final sale, an accepted offer with a
 --   known amount, or a sale David entered by hand. Asking prices ('listed': Best Offer sales whose accepted
 --   amount we don't know), 'unconfirmed' and 'last_seen_bid' stay out. Same list as settings.SALE_PRICE_BASES.
 -- A04: one eBay item counts once in the price math, even if two paths recorded it (oldest row wins).
