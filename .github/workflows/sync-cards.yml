@@ -68,6 +68,11 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: cd pipeline && python load_card_attrs.py
+      - name: Write price stories from approved sales (template sentences, no AI)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: cd pipeline && python price_stories.py || echo "price stories skipped"
       - name: Export from Supabase
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
