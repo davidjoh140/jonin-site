@@ -1,0 +1,51 @@
+"""seo_check.py must pass the real site and catch each kind of problem on a small broken one."""
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+CHECK = str(HERE / 'seo_check.py')
+
+
+def run(root=None):
+    env = dict(os.environ)
+    if root:
+        env['SEO_ROOT'] = str(root)
+    r = subprocess.run([sys.executable, CHECK], capture_output=True, text=True, env=env)
+    return r.returncode, r.stdout
+
+
+def page(title, canon, extra=''):
+    c = f'<link rel="canonical" href="{canon}">' if canon else ''
+    return (f'<!DOCTYPE html><html><head><title>{title}</title><meta name="description" content="d {title}">{c}{extra}</head>'
+            f'<body><main>x</main></body></html>')
+
+
+def test_real_site_passes():
+    code, out = run()
+    assert code == 0, out
+
+
+def test_broken_site_is_caught(tmp_path):
+    p = tmp_path
+    (p / 'cards.json').write_text(json.dumps({'sets': [{'id': '1'}], 'cards': [{'s': '1', 'n': 'N-1'}, {'s': '1', 'n': 'n-1'}]}))
+    (p / 'index.html').write_text(page('Home', 'https://jonin.cards/'))
+    (p / 'a').mkdir()
+    (p / 'a' / 'index.html').write_text(page('Same', 'https://jonin.cards/'))                      # wrong canonical
+    (p / 'b').mkdir()
+    (p / 'b' / 'index.html').write_text(page('Same', 'https://jonin.cards/b/',                     # duplicate title
+                                             '<script type="application/ld+json">{"@type":"Product","offers":{"@type":"Offer","price":5}}</script>')
+                                        .replace('<main>x', '<main><img src="https://img.jonin.cards/site/x.webp" alt=""><a href="/nope/">x</a>'))
+    (p / 'c').mkdir()
+    (p / 'c' / 'index.html').write_text(page('C', 'https://jonin.cards/c/', '<meta name="robots" content="noindex">'))
+    (p / '_redirects').write_text('/x /y 301\n/y /c/ 301\n')
+    (p / 'sitemap.xml').write_text('<urlset><url><loc>https://jonin.cards/</loc></url><url><loc>https://jonin.cards/c/</loc></url>'
+                                   '<url><loc>https://jonin.cards/gone/</loc></url></urlset>')
+    code, out = run(p)
+    assert code == 1
+    for want in ('used by two cards', 'canonical points to', 'duplicate title', 'offer or price', 'empty or number-only alt',
+                 'link to missing page /nope/', 'noindex page has a canonical', 'is a chain', 'sitemap: https://jonin.cards/c/ is noindex',
+                 'gone/ has no page'):
+        assert want in out, (want, out)

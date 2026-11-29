@@ -228,6 +228,7 @@ def article_page(a, arts, cards_by_key, sets_by_id):
     page = page.replace('<meta property="og:type" content="website">', '<meta property="og:type" content="article">', 1)
     if a['draft']:
         page = page.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex">', 1)
+        page = B.drop_canonical(page)   # F05: noindex and a canonical send Google two signals; drafts get noindex only
     return page
 
 
@@ -239,7 +240,7 @@ def articles_index(arts, cards_by_key):
 
     def row(a):
         cover = cover_of(a, cards_by_key)
-        img = (f'<img loading="lazy" src="{e(cover["img"])}" alt="" width="750" height="1050">'
+        img = (f'<img loading="lazy" src="{e(cover["img"])}" alt="{e(B.card_alt(cover, B.SETS_BY_ID[cover["s"]]))}" width="750" height="1050">'
                if cover and re.match(r'^https://', cover.get('img') or '') else '')
         return (f'<li><a href="/articles/{a["slug"]}/">{img}<div><b>{e(a["title"])}</b>'
                 f'<span>{e(nice_date(a.get("date", "")))}</span><p>{e(a.get("description", ""))}</p></div></a></li>')

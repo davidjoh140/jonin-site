@@ -9,3 +9,6 @@
 # Hebi Sasuke promo was filed as PR067; it's really PR068 (shared with Killer Bee), now PR068B (2026-11-27).
 /card/p-pr067/ /card/p-pr068b/ 301
 /card/p-pr067 /card/p-pr068b/ 301
+# Sets directory (plan v2 F02, 2026-11-29): /set/ had no page; the list of every set lives at /sets/.
+/set /sets/ 301
+/set/ /sets/ 301
