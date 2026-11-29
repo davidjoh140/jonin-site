@@ -86,19 +86,26 @@ jobs:
           set -uo pipefail
           B=/usr/lib/postgresql/17/bin
           D="$RUNNER_TEMP/b.dump"
-          # Start clean, so the job can be re-run: drop what a previous run restored.
-          $B/psql "$T" -q -v ON_ERROR_STOP=1 -c "drop schema if exists public cascade; create schema public; grant usage on schema public to anon, authenticated, service_role; drop schema if exists harness cascade; truncate auth.users cascade;" > /dev/null 2>&1 \
-            || { echo "Could not reset jonin-test"; exit 1; }
-          # Accounts first (data only), so the public tables' links to auth.users hold.
-          $B/pg_restore --no-owner --no-privileges --data-only -n auth -t users -t identities -d "$T" "$D" 2> "$RUNNER_TEMP/auth.err"
-          echo "Accounts restore: $(grep -c 'ERROR' "$RUNNER_TEMP/auth.err" || true) errors"
-          # Keep privileges here so the anon/authenticated grants the site relies on come back.
-          $B/pg_restore --no-owner -n public -n harness -d "$T" "$D" 2> "$RUNNER_TEMP/pub.err"
-          n=$(grep -c 'ERROR' "$RUNNER_TEMP/pub.err" || true)
-          echo "Tables restore: $n errors"
-          # Print only the kind of each error (no data): the first line of each, cut at the first quote.
-          grep 'ERROR' "$RUNNER_TEMP/pub.err" "$RUNNER_TEMP/auth.err" | sed -E 's/^[^:]*:pg_restore: error: //; s/".*//; s/'"'"'.*//' | sort | uniq -c | sort -rn | head -20 || true
-          rm -f "$RUNNER_TEMP"/*.err
+          # Diagnostics go into jonin-test (ops.restore_log), never into the public Action log.
+          $B/psql "$T" -q -c "create schema if not exists ops; create table if not exists ops.restore_log (at timestamptz default now(), step text, rc int, msg text);" \
+            || { echo "Could not connect to jonin-test"; exit 1; }
+          log() { printf "insert into ops.restore_log(step, rc, msg) values (:'s', :'r', :'m');\n" | $B/psql "$T" -q -v s="$1" -v r="$2" -v m="$3" > /dev/null || true; }
+          # Start clean, so the job can be re-run.
+          $B/psql "$T" -q -v ON_ERROR_STOP=1 -c "drop schema if exists public cascade; create schema public; grant usage on schema public to anon, authenticated, service_role; drop schema if exists harness cascade; truncate auth.users cascade;" 2> "$RUNNER_TEMP/reset.err"
+          rc=$?; log reset $rc "$(head -c 4000 "$RUNNER_TEMP/reset.err")"
+          [ $rc -eq 0 ] || { echo "Could not reset jonin-test"; exit 1; }
+          # Accounts first (data only), users before identities so the identities link holds.
+          $B/pg_restore --no-owner --no-privileges --data-only -n auth -t users -d "$T" "$D" 2> "$RUNNER_TEMP/u.err"
+          rc=$?; log auth_users $rc "$(head -c 4000 "$RUNNER_TEMP/u.err")"
+          $B/pg_restore --no-owner --no-privileges --data-only -n auth -t identities -d "$T" "$D" 2> "$RUNNER_TEMP/i.err"
+          rc=$?; log auth_identities $rc "$(head -c 4000 "$RUNNER_TEMP/i.err")"
+          # What the backup holds for public/harness (names only), to catch an empty selection.
+          $B/pg_restore --list -n public -n harness "$D" > "$RUNNER_TEMP/toc.txt" 2> "$RUNNER_TEMP/toc.err"
+          rc=$?; log toc $rc "entries=$(grep -vc '^;' "$RUNNER_TEMP/toc.txt") tables=$(grep -c ' TABLE ' "$RUNNER_TEMP/toc.txt") data=$(grep -c 'TABLE DATA' "$RUNNER_TEMP/toc.txt") $(head -c 1000 "$RUNNER_TEMP/toc.err")"
+          $B/pg_restore --no-owner --no-privileges -n public -n harness -d "$T" "$D" 2> "$RUNNER_TEMP/pub.err"
+          rc=$?; log tables $rc "errors=$(grep -c 'error:' "$RUNNER_TEMP/pub.err") $(grep 'error:' "$RUNNER_TEMP/pub.err" | head -40 | cut -c1-300)"
+          echo "Restore finished (details in jonin-test ops.restore_log)."
+          rm -f "$RUNNER_TEMP"/*.err "$RUNNER_TEMP/toc.txt"
 
       - name: Compare row counts with the backup file
         env:
@@ -128,7 +135,12 @@ jobs:
         env:
           T: ${{ secrets.TEST_DB_URL }}
         run: |
-          set -euo pipefail
-          /usr/lib/postgresql/17/bin/psql "$T" -q -v ON_ERROR_STOP=1 -f .github/scripts/scrub_test_copy.sql > /dev/null
+          set -uo pipefail
+          B=/usr/lib/postgresql/17/bin
+          $B/psql "$T" -q -v ON_ERROR_STOP=1 -f .github/scripts/scrub_test_copy.sql > /dev/null 2> "$RUNNER_TEMP/scrub.err"
+          rc=$?
+          printf "insert into ops.restore_log(step, rc, msg) values ('scrub', :'r', :'m');\n" | $B/psql "$T" -q -v r="$rc" -v m="$(head -c 4000 "$RUNNER_TEMP/scrub.err")" > /dev/null || true
+          rm -f "$RUNNER_TEMP/scrub.err"
+          [ $rc -eq 0 ] || { echo "Scrub failed (details in jonin-test ops.restore_log)"; exit 1; }
           echo "Scrubbed."
           rm -f "$RUNNER_TEMP/b.dump"
