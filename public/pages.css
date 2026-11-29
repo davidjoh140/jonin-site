@@ -214,6 +214,7 @@ a.ghostbtn{display:inline-flex;align-items:center;padding:9px 14px;border:1px so
 .fsm{display:grid;gap:4px;min-width:0}.fst{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fsm small,.pvn{font-size:12px;color:var(--mute)}.fsm em,.pvn em{font-style:normal;font-weight:600;color:var(--ink)}.fsm em.slab,.pvn em.slab{color:var(--acc)}.fsk{margin-left:10px;padding-left:10px;border-left:1px solid var(--line)}
 .fsr b{font:700 20px "Baloo 2",sans-serif;text-align:right;font-variant-numeric:tabular-nums}
+.fsr b .fsav{display:block;font:600 11px Inter,sans-serif;color:var(--acc);white-space:nowrap}
 .pxreal{gap:0}.pvhd,.pvrow summary{display:grid;grid-template-columns:minmax(0,1fr) 64px 84px 14px;gap:10px;align-items:center}
 .pvhd{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);padding:0 0 6px;border-bottom:1px solid var(--line)}.pvhd span:nth-child(2){text-align:center}.pvhd span:nth-child(3){text-align:right}.pvhd::after{content:""}
 .pvrow{border-bottom:1px solid var(--line)}.pvrow summary{list-style:none;cursor:pointer;padding:12px 0}.pvrow summary::-webkit-details-marker{display:none}
