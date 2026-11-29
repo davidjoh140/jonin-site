@@ -1041,7 +1041,7 @@ def card_text(c):
 
 
 def price_story(c):
-    """2-3 plain sentences about how this card has sold, written by a scheduled Claude task from approved sales (wording rules are placeholders)."""
+    """2-3 plain sentences about how this card has sold, from pipeline/price_stories.py (template sentences, placeholder thresholds)."""
     t = (c.get('ps') or '').strip()
     return f'<section class="pstory"><h3>Price story</h3><p>{e(t)}</p></section>\n' if t else ''
 
