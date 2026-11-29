@@ -216,7 +216,7 @@ def price_block(p):
         recent += (f'<{tag}><span>{e(B.sale_date(d))}</span><span class="pvty">{e(ed_word(ed))}</span><b>{B.money(price)}</b>'
                    f'<span class="pvl">{"eBay ↗" if eb else ""}</span></{tag.split()[0]}>')
     recent = f'<div class="pxfree"><h4 class="pxfh">Recent sales</h4><div class="pvsl">{recent}</div></div>' if recent else ''
-    return (f'<section class="px" id="prices"><h3>Market price<span>sealed, by edition</span></h3>{top}{recent}'
+    return (f'<section class="px" id="prices"><h3>Price range<span>sealed, by edition</span></h3>{top}{recent}'
             '<p class="mt pgl">Each range comes from sold listings in the last 6 months (or the 3 newest if there are none), checked by hand. Opened, resealed and multi-item lots are left out.</p>'
             '<p class="mt pgl sellnote"><a href="/sell/" data-jt="sell-click" data-jt-from="sealed-page">Have this sealed? Sell to Jonin or a trusted buyer →</a></p></section>')
 
@@ -237,7 +237,7 @@ def stats_block(p):
     s = p.get('stats')
     if not s:
         return ''
-    cells = [('Sales recorded', str(s['n'])), ('Average', B.money(s['avg'])),
+    cells = [('Sales recorded', str(s['n'])), ('Average sold', B.money(s['avg'])),
              ('Last sold', B.money(s['last'][0]) + (f'<small>{e(B.sale_date(s["last"][1]))}</small>' if s['last'][1] else '')),
              ('Highest', B.money(s['high'])), ('Lowest', B.money(s['low']))]
     return ('<section class="sstats" aria-label="Sale numbers">'

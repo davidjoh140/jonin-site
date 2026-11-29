@@ -82,7 +82,21 @@ def ver_words(c):
     if len(pv) != 2:
         return ''
     pr, ed = pv
-    return f"{ed} {'non-foil' if pr == 'Normal' else pr.lower()}"
+    return " ".join(w for w in (ed, 'non-foil' if pr == 'Normal' else pr.lower()) if w)   # one-edition cards: no edition word
+
+
+def basis_text(c):
+    """Plan v2 A08: what the free range is built on, e.g. 'from 5 sales, latest Nov 14'."""
+    n, d = c.get('prn') or 0, c.get('prd') or ''
+    if not n:
+        return ''
+    when = ''
+    if d:
+        try:
+            when = ', latest ' + datetime.datetime.strptime(d, '%Y-%m-%d').strftime('%b %-d')
+        except ValueError:
+            pass
+    return f"from {n} sale{'s' if n != 1 else ''}{when}"
 
 
 def range_text(c):
@@ -133,7 +147,7 @@ HEAD = '''<!DOCTYPE html>
 </head>
 <body>
 <header><div class="hw"><a class="logo" href="/" aria-label="Jonin home"><span class="jc" aria-hidden="true"><i></i><i><b>J</b></i></span><span aria-hidden="true">ONIN</span></a>
-<nav><a href="/">Cards</a><a href="/sets/">Sets</a><a href="/characters/">Characters</a><a href="/lists/">Lists</a><a href="/sealed/">Sealed</a><a href="/news/">News</a><a href="/articles/">Articles</a><div class="pn"><a class="pnb" href="/club/"><svg class="lk" viewBox="0 0 14 17" aria-hidden="true"><defs><linearGradient id="lkn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE99A"/><stop offset=".45" stop-color="#F2C14E"/><stop offset="1" stop-color="#B07A1C"/></linearGradient></defs><g class="lift"><path class="sh" d="M4 8.5V5.5a3 3 0 0 1 6 0v3" fill="none" stroke="#E0B045" stroke-width="2.1" stroke-linecap="round"/></g><g class="bd"><rect x="1" y="8" width="12" height="9" rx="2.2" fill="url(#lkn)" stroke="#8C5F14" stroke-width=".6"/><circle cx="7" cy="11.7" r="1.35" fill="#5C3D0A"/><rect x="6.4" y="12" width="1.2" height="2.6" rx=".55" fill="#5C3D0A"/></g></svg>Jonin Club</a><div class="pdd"><div class="scr"><i class="rod"></i><div class="paper"><div class="in"><div class="pad"><h4>What Jonin Club unlocks</h4><ul><li>Alerts for the cards you&#39;re hunting, by Discord DM or email</li><li>Alt Art /20 sniper: a ping the moment a limited alt art is listed</li><li>Buy and sell posts from the Naruto CCG marketplaces</li><li>Average sale price and a live estimate for every version</li><li>Every sale, by edition, foil and grade</li><li>Collection spreadsheet export and a Jonin Club badge</li></ul><a class="go" href="/club/">See Jonin Club →</a></div></div></div><i class="rod"></i></div></div></div></nav>{igh}</div></header>
+<nav><a href="/">Cards</a><a href="/sets/">Sets</a><a href="/characters/">Characters</a><a href="/lists/">Lists</a><a href="/sealed/">Sealed</a><a href="/news/">News</a><a href="/articles/">Articles</a><div class="pn"><a class="pnb" href="/club/"><svg class="lk" viewBox="0 0 14 17" aria-hidden="true"><defs><linearGradient id="lkn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE99A"/><stop offset=".45" stop-color="#F2C14E"/><stop offset="1" stop-color="#B07A1C"/></linearGradient></defs><g class="lift"><path class="sh" d="M4 8.5V5.5a3 3 0 0 1 6 0v3" fill="none" stroke="#E0B045" stroke-width="2.1" stroke-linecap="round"/></g><g class="bd"><rect x="1" y="8" width="12" height="9" rx="2.2" fill="url(#lkn)" stroke="#8C5F14" stroke-width=".6"/><circle cx="7" cy="11.7" r="1.35" fill="#5C3D0A"/><rect x="6.4" y="12" width="1.2" height="2.6" rx=".55" fill="#5C3D0A"/></g></svg>Jonin Club</a><div class="pdd"><div class="scr"><i class="rod"></i><div class="paper"><div class="in"><div class="pad"><h4>What Jonin Club unlocks</h4><ul><li>Alerts for the cards you&#39;re hunting, by Discord DM or email</li><li>Alt Art /20 sniper: a ping the moment a limited alt art is listed</li><li>Buy and sell posts from the Naruto CCG marketplaces</li><li>Average sold price and an estimate for every version</li><li>Every sale, by edition, foil and grade</li><li>Collection spreadsheet export and a Jonin Club badge</li></ul><a class="go" href="/club/">See Jonin Club →</a></div></div></div><i class="rod"></i></div></div></div></nav>{igh}</div></header>
 <main>
 '''
 FOOT = '''</main>
@@ -294,32 +308,51 @@ def value_line(c):
     rt = range_text(c)
     if rt:
         what = f'{"graded" if c.get("prk") == "g" else "raw"} {ver_words(c) or "copy"}'
-        return f'<a class="valline" href="#prices" data-jt="value-line"><span>Typical value</span><b>{e(rt)}</b><small>{e(what)} · sales ↓</small></a>\n'
+        bt = basis_text(c)
+        return f'<a class="valline" href="#prices" data-jt="value-line"><span>Price range</span><b>{e(rt)}</b><small>{e(what)}{" · " + e(bt) if bt else ""} · sales ↓</small></a>\n'
     pb = c.get('pb')
     if pb is not None and 0 <= pb < len(BANDS):
-        return f'<a class="valline" href="#prices" data-jt="value-line"><span>Market price</span><b>{e(BANDS[pb])}</b><small>all versions · sales ↓</small></a>\n'
+        return f'<a class="valline" href="#prices" data-jt="value-line"><span>Price range</span><b>{e(BANDS[pb])}</b><small>all versions · sales ↓</small></a>\n'
     return ''
 
 
+def teaser_rows(c):
+    """Locked Club preview rows built from versions this card really has (fix 2026-11-29: it used to show
+    '1st Edition · Foil · PSA 9' on every card, even promos with one version)."""
+    eds = [x for x in (c.get('ed') or []) if x] or ['']
+    prs = c.get('v') or ['Normal']
+    def lab(ed, pr, cond):
+        return ' · '.join(w for w in (ed, pr, cond) if w)
+    want = [(eds[0], prs[-1], 'PSA 10'), (eds[-1], prs[0], 'Raw · NM'), (eds[0], prs[0], 'Raw · LP')]
+    seen, rows = set(), []
+    for ed, pr, cond in want:
+        t = lab(ed, pr, cond)
+        if t not in seen:
+            seen.add(t)
+            rows.append(f'<div><span>{e(t)}</span><b class="ph{" w3" if not rows else ""}"></b></div>')
+    return '<div class="rows" aria-hidden="true" data-nosnippet>' + ''.join(rows) + '</div>'
+
+
 def price_block(c):
-    """Free "Market price": one price band for the whole card. Exact prices by edition, foil and grade,
+    """Free "Price range": one price band for the whole card. Exact prices by edition, foil and grade,
     and every sold listing, are Jonin Club only."""
     pb = c.get('pb')
     lock = (f'<a class="pxt" href="/club/?card={quote(c["s"] + ":" + c["n"])}&amp;name={quote(c["name"])}" '
-            'aria-label="Alerts, live estimates and every sale with Jonin Club">'
-            '<div class="rows" aria-hidden="true" data-nosnippet><div><span>1st Edition · Foil · PSA 9</span><b class="ph w3"></b></div><div><span>Unlimited · Raw · NM</span><b class="ph"></b></div><div><span>1st Edition · Raw · LP</span><b class="ph"></b></div></div><span class="cta"><span><svg class="lk" viewBox="0 0 14 17" aria-hidden="true"><defs><linearGradient id="lkt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE99A"/><stop offset=".45" stop-color="#F2C14E"/><stop offset="1" stop-color="#B07A1C"/></linearGradient></defs><g class="lift"><path class="sh" d="M4 8.5V5.5a3 3 0 0 1 6 0v3" fill="none" stroke="#E0B045" stroke-width="2.1" stroke-linecap="round"/></g><g class="bd"><rect x="1" y="8" width="12" height="9" rx="2.2" fill="url(#lkt)" stroke="#8C5F14" stroke-width=".6"/><circle cx="7" cy="11.7" r="1.35" fill="#5C3D0A"/><rect x="6.4" y="12" width="1.2" height="2.6" rx=".55" fill="#5C3D0A"/></g></svg>Alerts, live estimates &amp; every sale</span><small>Get pinged when the card you want is listed</small></span>' '</a>')
+            'aria-label="Alerts, estimates and every sale with Jonin Club">'
+            '' + teaser_rows(c) + '<span class="cta"><span><svg class="lk" viewBox="0 0 14 17" aria-hidden="true"><defs><linearGradient id="lkt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE99A"/><stop offset=".45" stop-color="#F2C14E"/><stop offset="1" stop-color="#B07A1C"/></linearGradient></defs><g class="lift"><path class="sh" d="M4 8.5V5.5a3 3 0 0 1 6 0v3" fill="none" stroke="#E0B045" stroke-width="2.1" stroke-linecap="round"/></g><g class="bd"><rect x="1" y="8" width="12" height="9" rx="2.2" fill="url(#lkt)" stroke="#8C5F14" stroke-width=".6"/><circle cx="7" cy="11.7" r="1.35" fill="#5C3D0A"/><rect x="6.4" y="12" width="1.2" height="2.6" rx=".55" fill="#5C3D0A"/></g></svg>Alerts, estimates &amp; every sale</span><small>Get pinged when the card you want is listed</small></span>' '</a>')
     guide = '<p class="mt pgl"><a href="/price-guide/">Naruto CCG price guide →</a></p>'
     # Seller note (David, 2026-11-27): one line under the price box, same promise as sell.jonin.cards. PLACEHOLDER wording.
     guide += '<p class="mt pgl sellnote"><a href="/sell/" data-jt="sell-click" data-jt-from="card-page">Have this card? Sell to Jonin or a trusted buyer →</a></p>'
     rt = range_text(c)
     if rt:
-        return (f'<section class="px"><h3>Market price<span> typical copy</span></h3>'
-                f'<p class="band">{e(rt)}</p><p class="mt">Typical price for a {"graded" if c.get("prk") == "g" else "raw"} {e(ver_words(c)) or "copy"}{" copy" if ver_words(c) else ""}, from real sales. '
+        bt = basis_text(c)
+        return (f'<section class="px"><h3>Price range<span> typical copy</span></h3>'
+                f'<p class="band">{e(rt)}</p><p class="mt">Sold price range for a {"graded" if c.get("prk") == "g" else "raw"} {e(ver_words(c)) or "copy"}{" copy" if ver_words(c) else ""}, {e(bt) if bt else "from real sales"}. '
                 f'{"Other versions" if c.get("prk") == "g" else "Foils, 1st Editions and graded copies"} can sell for more.</p>'
                 f'{recent_block(c)}{lock}{guide}</section>')
     if pb is None or not 0 <= pb < len(BANDS):
-        return f'<section class="px"><h3>Market price</h3>{recent_block(c)}{lock}{guide}</section>'
-    return (f'<section class="px"><h3>Market price<span>across all versions</span></h3>'
+        return f'<section class="px"><h3>Price range</h3><p class="mt">Not enough sales yet.</p>{recent_block(c)}{lock}{guide}</section>'
+    return (f'<section class="px"><h3>Price range<span>across all versions</span></h3>'
             f'<p class="band">{e(BANDS[pb])}</p>{recent_block(c)}{lock}{guide}</section>')
 
 
@@ -545,7 +578,7 @@ def sold_slab(c):
     if not (ph and len(t) > 4 and t[4]):
         return ''
     return (f'<figure class="soldslab"><img loading="lazy" src="{e(ph)}" alt="{e(c["name"])} {e(c["n"])} {e(t[2])} Naruto card that sold for {money(t[4])}" width="600" height="1000">'
-            f'<figcaption>Its record sale: <b>{money(t[4])}</b> · {e(t[2])}{" · " + e(t[3]) if t[3] else ""}</figcaption></figure>')
+            f'<figcaption>Record: <b>{money(t[4])}</b> sold · {e(t[2])}{" · " + e(t[3]) if t[3] else ""}</figcaption></figure>')
 
 
 def mv_page(ch, ranked, sets_by_id, mv_chars):
@@ -1142,7 +1175,7 @@ def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None
     band = BANDS[c['pb']] if c.get('pb') is not None and 0 <= c['pb'] < len(BANDS) else ''
     desc = (f"What is the {y + ' ' if y else ''}{c['name']} {slab_num(c)} from {s['name']} worth? "
             + (f"A typical {'graded' if c.get('prk') == 'g' else 'raw'} {ver_words(c) + ' ' if ver_words(c) else ''}copy sells for {rt}. " if rt else
-               f"Market price: {band}. " if band else '')
+               f"Price range: {band}. " if band else '')
             + f"{rar_word(c)}{(c['el'] + ' ') if c.get('el') else ''}{c['t']} card, {slab_set(s).split(':')[0]} of the Bandai Naruto CCG. "
             f"Printings: {', '.join(c.get('v') or [])}{'; ' + ' and '.join(eds) if eds else ''}. "
             "eBay sold prices for raw and PSA graded copies.")

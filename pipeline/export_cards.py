@@ -90,11 +90,12 @@ def price_range(sales):
     kind, pool = ("raw", raw) if raw else ("graded", ok)
     if not pool:
         return None
-    ver = lambda x: ((x.get("printing") or "Normal"), (x.get("edition") or "Unlimited"))
+    # Edition kept as stored: "" means the card has only one edition (promos, tins), not "Unlimited" (fix 2026-11-29).
+    ver = lambda x: ((x.get("printing") or "Normal"), (x.get("edition") or ""))
     counts = {}
     for x in pool:
         counts[ver(x)] = counts.get(ver(x), 0) + 1
-    pick = ("Normal", "Unlimited") if ("Normal", "Unlimited") in counts else max(counts, key=lambda v: (counts[v], v == ("Normal", "1st Edition")))
+    pick = next((v for v in (("Normal", "Unlimited"), ("Normal", "")) if v in counts), None) or max(counts, key=lambda v: (counts[v], v == ("Normal", "1st Edition")))
     ps = sorted(float(x["price"]) for x in pool if ver(x) == pick)
     if len(ps) >= 4:
         lo, hi = ps[(len(ps) - 1) // 4], ps[-1 - (len(ps) - 1) // 4]
@@ -105,6 +106,16 @@ def price_range(sales):
         return [v, v], kind, pick
     a, b = _round_sig(lo, False), _round_sig(hi, True)
     return [a, max(a, b)], kind, pick
+
+
+def range_basis(sales, kind, pick):
+    """Basis behind the free price range (plan v2 A08): (number of sales, newest sale date 'YYYY-MM-DD')."""
+    ok = [x for x in sales if x.get("status") == "approved" and float(x.get("price") or 0) > 0
+          and (x.get("printing") or "") != "?" and (x.get("edition") or "") != "?"
+          and (((x.get("grader") or "Raw") == "Raw") == (kind == "raw") or kind == "graded")
+          and ((x.get("printing") or "Normal"), (x.get("edition") or "")) == tuple(pick)]
+    dates = sorted(str(x.get("sold_at") or "")[:10] for x in ok if x.get("sold_at"))
+    return len(ok), (dates[-1] if dates else "")
 
 
 def version_label(sale):
@@ -405,7 +416,8 @@ def build(sets, cards, scans=(), url_for=lambda p: p, products=(), version=None,
                 o["pr"] = pr[0]                 # free rounded range of a typical copy (card pages, Google)
                 if pr[1] == "graded":
                     o["prk"] = "g"              # no raw sales: the range describes graded copies
-                o["prv"] = " · ".join(pr[2])    # version it describes, e.g. "Normal · Unlimited"
+                o["prv"] = " · ".join(pr[2])    # version it describes, e.g. "Normal · Unlimited" ("Normal · " = one edition)
+                o["prn"], o["prd"] = range_basis(sales_by.get(c["id"], ()), pr[1], pr[2])   # basis: sales count, newest date
         if c["id"] in tops:
             o["top"] = tops[c["id"]]
         if c["id"] in am:
