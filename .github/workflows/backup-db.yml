@@ -102,6 +102,28 @@ jobs:
           aws s3 cp "$out.gpg" "s3://$R2_BUCKET/db/jonin-$day.dump.gpg" --endpoint-url "$R2_ENDPOINT" --only-show-errors
           echo "Uploaded db/jonin-$day.dump.gpg"
 
+      - name: Save the database layout (no data)
+        # Plan v2, B06: the official copy of how the live database is built (tables, functions,
+        # rules, scheduled jobs), since the repo's db/ files no longer match it. No member data.
+        env:
+          DB: ${{ secrets.SUPABASE_DB_URL }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_BACKUP_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_BACKUP_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+        run: |
+          set -euo pipefail
+          umask 077
+          day=$(date -u +%F)
+          out="$RUNNER_TEMP/jonin-schema-$day.sql"
+          /usr/lib/postgresql/17/bin/pg_dump --schema-only --no-owner --no-privileges \
+            --schema=public --dbname="$DB" --file="$out" 2> /dev/null || { echo "Layout dump failed"; exit 1; }
+          echo "Layout size: $(( $(stat -c %s "$out") / 1024 )) KB"
+          grep -q "CREATE TABLE public.cards" "$out" || { echo "Layout looks incomplete"; exit 1; }
+          aws s3 cp "$out" "s3://$R2_BUCKET/schema/jonin-schema-$day.sql" --endpoint-url "$R2_ENDPOINT" --only-show-errors
+          aws s3 cp "$out" "s3://$R2_BUCKET/schema/jonin-schema-latest.sql" --endpoint-url "$R2_ENDPOINT" --only-show-errors
+          rm -f "$out"
+          echo "Uploaded schema/jonin-schema-$day.sql"
+
       - name: Remove old backups
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_BACKUP_ACCESS_KEY_ID }}

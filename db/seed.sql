@@ -1,5 +1,12 @@
 -- WARNING: this wipes sets, cards AND scans. Only for a brand-new database. Never re-run once scans exist.
 begin;
+-- Guard (plan v2, B07): refuse to run on any database that already has cards or scans.
+-- The error aborts this transaction, so none of the deletes below can run.
+do $$ begin
+  if exists (select 1 from cards) or exists (select 1 from scans) then
+    raise exception 'seed.sql refused: this database already has cards or scans. It is only for a brand-new, empty database.';
+  end if;
+end $$;
 delete from scans; delete from cards; delete from sets;
 insert into sets(id,name,code,kind,released,foils,first_edition,unlimited,card_count,rarity_counts,notes,symbol_url,sort) values('1','The Path to Hokage','PTH','Main','Apr 28, 2006',array['Diamond','Wavy']::text[],'Yes','Yes',122,'{"Common": 70, "Uncommon": 25, "Rare": 13, "Starter": 12, "Super Rare": 2}'::jsonb,'Unlimited reprint shipped Sept 2006 after 1st Edition sold out (ICv2).',null,0);
 insert into sets(id,name,code,kind,released,foils,first_edition,unlimited,card_count,rarity_counts,notes,symbol_url,sort) values('2','Coils of the Snake','COS','Main','Jul 28, 2006',array['Diamond','Wavy']::text[],'Yes','Unknown',131,'{"Common": 60, "Uncommon": 35, "Rare": 26, "Super Rare": 10}'::jsonb,null,null,1);
