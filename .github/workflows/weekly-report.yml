@@ -1,0 +1,32 @@
+# Monday search and sign-up report, emailed to david@jonin.cards (plan v2, Phase 1A item 3).
+# Read only. Replaces the Claude scheduled task "Jonin weekly search & sign-up check".
+#
+# Secrets (Settings -> Secrets and variables -> Actions):
+#   SUPABASE_URL, SUPABASE_SERVICE_KEY   already set
+#   GSC_SERVICE_ACCOUNT_JSON             Google Cloud service account key (JSON), added as a user
+#                                        (Restricted is enough) on the jonin.cards Search Console property
+#   UMAMI_API_KEY                        Umami Cloud > Settings > API keys
+# Without the last two the report still sends, with members and waitlist only, and says what's missing.
+name: Weekly report
+on:
+  schedule: [{ cron: "17 18 * * 1" }]   # PLACEHOLDER: Mondays 1:17pm New York (standard time), same as the old task
+  workflow_dispatch:
+concurrency: { group: weekly-report, cancel-in-progress: false }
+permissions:
+  contents: read
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q requests google-auth
+      - name: Build and send the report
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+          UMAMI_API_KEY: ${{ secrets.UMAMI_API_KEY }}
+        run: cd pipeline && python weekly_report.py
