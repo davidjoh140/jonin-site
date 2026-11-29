@@ -79,7 +79,14 @@ jobs:
           out="$RUNNER_TEMP/jonin-$day.dump"
           /usr/lib/postgresql/17/bin/pg_dump --format=custom --compress=9 --no-owner --no-privileges \
             --dbname="$DB" --file="$out" 2> "$RUNNER_TEMP/dump.err" || {
-              echo "pg_dump failed (details withheld from public log; check the connection string and password)"; exit 1; }
+              e="$RUNNER_TEMP/dump.err"
+              if grep -qi "password authentication failed" "$e"; then why="wrong password"
+              elif grep -qi "tenant or user not found" "$e"; then why="wrong username or project in the string"
+              elif grep -qi "could not translate host name" "$e"; then why="can't find the server (address is wrong)"
+              elif grep -qi "network is unreachable\|connection refused\|timeout" "$e"; then why="can't connect (wrong port or connection type)"
+              elif grep -qi "invalid URI\|invalid connection option" "$e"; then why="the string isn't a valid connection string"
+              else why="other"; fi
+              echo "pg_dump failed: $why"; exit 1; }
           size=$(stat -c %s "$out")
           echo "Dump size: $((size / 1024 / 1024)) MB"
           if [ "$size" -lt 1000000 ]; then echo "Dump is under 1 MB, something is wrong"; exit 1; fi
