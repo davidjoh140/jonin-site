@@ -1,0 +1,134 @@
+# Restore test + test copy of the database (plan v2, tasks B08 restore test and B09 test copy).
+#
+# Run by hand: Actions -> Restore test (into jonin-test) -> Run workflow.
+#
+# What it does:
+#   1. Refuses to run unless the target is the jonin-test project (never the live "jonin" project).
+#   2. Downloads the newest nightly backup from private R2 and decrypts it.
+#   3. Restores accounts (auth users) and the public + harness schemas into jonin-test.
+#   4. Compares row counts table by table against what the backup file says it holds.
+#   5. Scrubs personal data in jonin-test (emails, phone numbers, sell leads, feedback, Stripe ids,
+#      Discord ids, secrets), so the test copy holds no real customer data (plan v2 working rules).
+#
+# The live database is only read from in this job: it is never written to.
+# Logs are public, so the job prints table names and pass/fail, never data.
+# pg_cron and pg_net are deliberately NOT enabled on jonin-test, so the copy cannot run
+# scheduled jobs, send email or call the live site.
+#
+# Secrets (Settings -> Secrets and variables -> Actions):
+#   TEST_DB_URL   jonin-test "Session pooler" connection string, with its DB password   (NEW)
+#   BACKUP_PASSPHRASE, R2_BACKUP_ACCESS_KEY_ID, R2_BACKUP_SECRET_ACCESS_KEY   (already set)
+
+name: Restore test (into jonin-test)
+
+on:
+  workflow_dispatch: {}
+
+concurrency:
+  group: restore-test
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      R2_ENDPOINT: https://f6d20bce1fc2f76725b857ef0fed6d10.r2.cloudflarestorage.com
+      R2_BUCKET: jonin-backups
+      LIVE_REF: cfzpayanhvvqtkuqfgof
+      TEST_REF: mwuyncxzalztovvuybjv
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check target is jonin-test, never live
+        env:
+          T: ${{ secrets.TEST_DB_URL }}
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          [ -n "$T" ] || { echo "Missing secret TEST_DB_URL"; exit 1; }
+          [ -n "$PASS" ] || { echo "Missing secret BACKUP_PASSPHRASE"; exit 1; }
+          case "$T" in *"$LIVE_REF"*) echo "TEST_DB_URL points at the LIVE project. Stopping."; exit 1;; esac
+          case "$T" in *"$TEST_REF"*) echo "Target is jonin-test.";; *) echo "TEST_DB_URL is not jonin-test. Stopping."; exit 1;; esac
+
+      - name: Install Postgres 17 client
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-common > /dev/null
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y > /dev/null
+          sudo apt-get install -y -qq postgresql-client-17 > /dev/null
+
+      - name: Download and decrypt newest backup
+        env:
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_BACKUP_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_BACKUP_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+        run: |
+          set -euo pipefail
+          umask 077
+          f=$(aws s3 ls "s3://$R2_BUCKET/db/" --endpoint-url "$R2_ENDPOINT" | awk '{print $4}' | grep '\.dump\.gpg$' | sort | tail -1)
+          [ -n "$f" ] || { echo "No backups found"; exit 1; }
+          echo "Newest backup: $f"
+          aws s3 cp "s3://$R2_BUCKET/db/$f" "$RUNNER_TEMP/b.gpg" --endpoint-url "$R2_ENDPOINT" --only-show-errors
+          printf '%s' "$PASS" > "$RUNNER_TEMP/pass"
+          gpg --batch --yes --quiet --pinentry-mode loopback --passphrase-file "$RUNNER_TEMP/pass" \
+            --output "$RUNNER_TEMP/b.dump" --decrypt "$RUNNER_TEMP/b.gpg"
+          rm -f "$RUNNER_TEMP/pass" "$RUNNER_TEMP/b.gpg"
+          echo "Decrypted: $(( $(stat -c %s "$RUNNER_TEMP/b.dump") / 1024 / 1024 )) MB"
+
+      - name: Restore into jonin-test
+        env:
+          T: ${{ secrets.TEST_DB_URL }}
+        run: |
+          set -uo pipefail
+          B=/usr/lib/postgresql/17/bin
+          D="$RUNNER_TEMP/b.dump"
+          # Start clean, so the job can be re-run: drop what a previous run restored.
+          $B/psql "$T" -q -v ON_ERROR_STOP=1 -c "drop schema if exists public cascade; create schema public; grant usage on schema public to anon, authenticated, service_role; drop schema if exists harness cascade; truncate auth.users cascade;" > /dev/null 2>&1 \
+            || { echo "Could not reset jonin-test"; exit 1; }
+          # Accounts first (data only), so the public tables' links to auth.users hold.
+          $B/pg_restore --no-owner --no-privileges --data-only -n auth -t users -t identities -d "$T" "$D" 2> "$RUNNER_TEMP/auth.err"
+          echo "Accounts restore: $(grep -c 'ERROR' "$RUNNER_TEMP/auth.err" || true) errors"
+          # Keep privileges here so the anon/authenticated grants the site relies on come back.
+          $B/pg_restore --no-owner -n public -n harness -d "$T" "$D" 2> "$RUNNER_TEMP/pub.err"
+          n=$(grep -c 'ERROR' "$RUNNER_TEMP/pub.err" || true)
+          echo "Tables restore: $n errors"
+          # Print only the kind of each error (no data): the first line of each, cut at the first quote.
+          grep 'ERROR' "$RUNNER_TEMP/pub.err" "$RUNNER_TEMP/auth.err" | sed -E 's/^[^:]*:pg_restore: error: //; s/".*//; s/'"'"'.*//' | sort | uniq -c | sort -rn | head -20 || true
+          rm -f "$RUNNER_TEMP"/*.err
+
+      - name: Compare row counts with the backup file
+        env:
+          T: ${{ secrets.TEST_DB_URL }}
+        run: |
+          set -euo pipefail
+          B=/usr/lib/postgresql/17/bin
+          D="$RUNNER_TEMP/b.dump"
+          # Expected counts = lines of data in each table's section of the backup.
+          $B/pg_restore --data-only -n public -n harness -f "$RUNNER_TEMP/data.sql" "$D"
+          python3 .github/scripts/count_copy_rows.py "$RUNNER_TEMP/data.sql" > "$RUNNER_TEMP/expected.tsv"
+          rm -f "$RUNNER_TEMP/data.sql"
+          ok=0; bad=0; badlist=""
+          while IFS=$'\t' read -r tbl want; do
+            got=$($B/psql "$T" -tAq -c "select count(*) from $tbl" 2>/dev/null || echo missing)
+            if [ "$got" = "$want" ]; then ok=$((ok+1)); else bad=$((bad+1)); badlist="$badlist $tbl"; fi
+          done < "$RUNNER_TEMP/expected.tsv"
+          a_want=$($B/pg_restore --data-only -n auth -t users -f - "$D" | python3 .github/scripts/count_copy_rows.py - | awk -F'\t' '{print $2}')
+          a_got=$($B/psql "$T" -tAq -c "select count(*) from auth.users")
+          [ "$a_want" = "$a_got" ] && { ok=$((ok+1)); echo "auth.users: match"; } || { bad=$((bad+1)); badlist="$badlist auth.users"; }
+          echo "Tables matching the backup: $ok. Not matching: $bad."
+          [ "$bad" -eq 0 ] || { echo "Mismatched:$badlist"; echo "RESTORE TEST FAILED"; exit 1; }
+          echo "RESTORE TEST PASSED"
+
+      - name: Scrub personal data (test copy holds no real customer data)
+        if: always()
+        env:
+          T: ${{ secrets.TEST_DB_URL }}
+        run: |
+          set -euo pipefail
+          /usr/lib/postgresql/17/bin/psql "$T" -q -v ON_ERROR_STOP=1 -f .github/scripts/scrub_test_copy.sql > /dev/null
+          echo "Scrubbed."
+          rm -f "$RUNNER_TEMP/b.dump"
