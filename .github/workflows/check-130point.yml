@@ -2,8 +2,9 @@
 # Free: a headless browser on GitHub. If 130point blocks it, the run stops and those sales stay out of prices.
 # Logs only sale ids and results (no prices, no titles), because this repo's Action logs are public.
 name: 130point check
+# 2026-11-29: 130point blocks GitHub's browser (Cloudflare bot check), so the daily run is off (David).
+# Kept for a manual run in case that changes.
 on:
-  schedule: [{ cron: "41 9 * * *" }]   # PLACEHOLDER: once a day, 4:41am New York
   workflow_dispatch: {}
 concurrency: { group: check-130point, cancel-in-progress: false }
 permissions: { contents: read }
