@@ -25,7 +25,7 @@ so their first charge waits until the free time is over.
    `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_MONTH`, `STRIPE_PRICE_YEAR`.
 
 ## Claude's steps once those exist
-- Apply `db/050_stripe_club.sql`; deploy `club-checkout`, `club-portal`, and `stripe-webhook` (JWT verification **off** for the webhook only).
+- Done 2026-11-29: 050 applied, functions deployed. Sandbox product prod_VifR8kgremAQgP, prices price_1UhE6m… (month) and price_1UhE6t… (year), portal bpc_1UhE74…, webhook we_1UhE7A….
 - Test with card 4242 4242 4242 4242 on jonin.cards/club/?checkout=test: join monthly, join yearly, cancel, failed card
   (4000 0000 0000 0341), a member with a free month, a founder. Check the Discord role each time.
 

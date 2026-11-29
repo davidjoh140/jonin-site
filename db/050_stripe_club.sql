@@ -1,5 +1,5 @@
 -- 050_stripe_club.sql — plan v2 Phase 4 "Get paid" (G01, G02, G03, G06), written 2026-11-29.
--- NOT APPLIED. David chose Stripe directly (2026-11-29). Apply after the PR is approved.
+-- Applied 2026-11-29 with David's OK (Stripe chosen 2026-11-29).
 --
 -- How it fits: the Discord role sync (discord_role_plan) and every Club check already read
 -- public.memberships (active, until). Stripe only keeps that one row per member up to date:

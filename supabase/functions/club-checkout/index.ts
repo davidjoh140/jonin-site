@@ -43,7 +43,8 @@ Deno.serve(async (req) => {
       customer,
       client_reference_id: user.id,
       line_items: [{ price, quantity: 1 }],
-      subscription_data: { metadata: { user_id: user.id, plan }, trial_end: trialEnd },
+      // flexible billing mode: Stripe's recommended default for new subscriptions (planner review, 2026-11-29)
+      subscription_data: { metadata: { user_id: user.id, plan }, trial_end: trialEnd, billing_mode: { type: "flexible" } },
       allow_promotion_codes: true,
       success_url: `${SITE}/club/?joined=1`,
       cancel_url: `${SITE}/club/`,
