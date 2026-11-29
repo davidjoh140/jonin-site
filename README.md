@@ -5,7 +5,8 @@ Public card database for the original Bandai Naruto CCG (2006–2013).
 - `public/` — the static site served at jonin.cards (Cloudflare Pages, build output directory `public`, no build command).
 - `public/cards.json` — card data the site reads (sets, cards, printings). Exported from the Supabase back end.
 - `db/schema.sql` — Supabase tables (sets, cards, scans, sales, listings) with public read access only for sets, cards and approved scans.
-- `db/seed.sql` — initial import of all sets and cards.
+- `db/seed.sql` — initial import of all sets and cards. Refuses to run on a database that already has data.
+- **Source of truth for the database layout:** the live Supabase project. Many changes were applied there directly, so the `db/*.sql` files are history and don't fully match it. The nightly backup (`.github/workflows/backup-db.yml`) saves the current layout, with no member data, to the private R2 bucket `jonin-backups` at `schema/jonin-schema-latest.sql`.
 
 ## Homepage code
 
@@ -29,7 +30,7 @@ Supabase is the only master card list. Nothing else is edited by hand.
 - `pipeline/find_scans.py` (**Find card scans** workflow, daily + on demand): searches eBay, pulls PSA slab images for graded listings with a cert number, matches each to a card, stores the image in Supabase Storage and queues it in `scan_candidates` as `pending`.
 - Approving a candidate (`status = 'approved'`) creates the public scan automatically; un-approving removes it.
 - Settings marked PLACEHOLDER in `pipeline/settings.py` are starting guesses to revisit.
-- Don't re-run `db/seed.sql` once scans exist: it deletes every scan.
+- Don't re-run `db/seed.sql` once scans exist: it deletes every scan. It now refuses to run on any database that already has cards or scans.
 
 Repo secrets: `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `EBAY_CLIENT_ID`, `EBAY_CLIENT_SECRET`, `PSA_TOKEN`.
 
