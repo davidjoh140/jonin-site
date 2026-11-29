@@ -3428,13 +3428,14 @@
    },
    "expect": {
     "grade": [
-     "PSA",
-     "10"
+     "Raw",
+     ""
     ],
     "printing": "?",
-    "edition": ""
+    "edition": "",
+    "condition": "NM"
    },
-   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); David 2026-11-29: 'PSA 10 contender' means raw, count as NM (approved as PSA 10 before this rule)"
   },
   {
    "sale_id": 206,

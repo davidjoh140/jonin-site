@@ -17,7 +17,10 @@ GRADE_RE = re.compile(r"\b(PSA|BGS|BECKETT|CGC|SGC|TAG|ACE)\s*(?:GRADED\s*)?(?:"
 GRADE_FIRST_RE = re.compile(r"\b(?:GEM\s*MINT|GEM\s*MT|PRISTINE|MINT)\s*(10|[1-9](?:\.5)?)\s*"
                             r"(PSA|BGS|BECKETT|CGC|SGC)(?=[\s\d#]|$)")
 NOT_GRADED = re.compile(r"\b(PSA|BGS|CGC|SGC|TAG)\s*(READY|CANDIDATE|WORTHY|\?)|\bNOT\s+GRADED\b|\bUNGRADED\b|"
-                        r"\b(PSA|BGS|CGC)\s*10\s*(READY|CANDIDATE|WORTHY)")
+                        r"\b(PSA|BGS|CGC|SGC|TAG)\s*10\s*(READY|CANDIDATE|WORTHY|CONTENDER)")
+# "PSA 10 contender" is a raw card the seller thinks could grade 10: David, 2026-11-29: count it as NM
+# unless the title names another condition.
+CONTENDER = re.compile(r"\b(PSA|BGS|CGC|SGC|TAG)\s*10\s*CONTENDER\b")
 # Specific foil words first; "foil" alone only counts when the card has one foil kind.
 FOIL_WORDS = [(r"DIAMOND[\s-]*SPIRAL|\bSPIRAL\b", "Spiral foil"),
               (r"CHECKER|\bPRISM", "Prism foil"),
@@ -224,6 +227,8 @@ def parse_condition(title, ebay_value_id=None, description=""):
     found = conditions_in(re.sub(r"\b(PSA|BGS|CGC|SGC|TAG)\s*(GEM\s*)?MINT\b", " ", title.upper()))
     if found:
         return found[0] if len(found) == 1 else max(found, key=CONDITIONS.index), "title"
+    if CONTENDER.search(title.upper()):
+        return "NM", "title"
     if ebay_value_id in EBAY_COND:
         return EBAY_COND[ebay_value_id], "ebay"
     found = conditions_in(description)

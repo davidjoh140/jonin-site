@@ -99,6 +99,10 @@ def test_grades_found_in_real_titles():
     assert prices.parse_grade("Sasori (Childhood) - N-664 LP - 1st Edition FORETOLD PROPHECY Naruto SGC GM 10") == ("SGC", "10")
     assert prices.parse_grade("2012 Naruto CCG S26 N1512 SUPER RARE FOIL Madara Uchiha GEM MT 10 PSA91664224") == ("PSA", "10")
     assert prices.parse_grade("Naruto CCG N-001 Mint 9 condition, not graded") == ("Raw", "")
+    # David, 2026-11-29: "PSA 10 contender" is raw, counted as NM unless the title says another condition
+    t = "Naruto CCG Foil Kakashi Hatake Chibi Card PR-071 PSA 10 CONTENDER"
+    assert prices.parse_grade(t) == ("Raw", "") and prices.parse_condition(t) == ("NM", "title")
+    assert prices.parse_condition("Kakashi PR-071 LP PSA 10 contender") == ("LP", "title")
 
 
 def test_what_counts_as_a_sale_price():
