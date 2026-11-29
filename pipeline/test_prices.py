@@ -23,7 +23,12 @@ def test_grades():
 def test_printing():
     assert prices.parse_printing("Naruto N-001 non-foil", TWO) == ("Normal", False)
     assert prices.parse_printing("Naruto N-001 holo foil", TWO) == ("Flat foil", False)
-    assert prices.parse_printing("Naruto N-001", TWO) == ("Normal", True)            # placeholder assumption
+    assert prices.parse_printing("Naruto N-001", TWO) == (prices.UNKNOWN, False)     # A05: no guessing
+    prices.cfg.ASSUME_NORMAL_IF_NO_FOIL = True                                         # the old placeholder still works
+    try:
+        assert prices.parse_printing("Naruto N-001", TWO) == ("Normal", True)
+    finally:
+        prices.cfg.ASSUME_NORMAL_IF_NO_FOIL = False
     assert prices.parse_printing("Naruto N-001 wavy foil", MANY) == ("Wavy foil", False)
     assert prices.parse_printing("Naruto N-001 flat foil", MANY) == ("Flat foil", False)
     SET9 = {"printings": ["Normal", "Prism foil", "Spiral foil"], "editions": ["1st Edition", "Unlimited"]}
@@ -39,7 +44,7 @@ def test_edition():
     assert prices.parse_edition("N-001 1st Edition", TWO) == ("1st Edition", False)
     assert prices.parse_edition("N-001 1st ed", TWO) == ("1st Edition", False)
     assert prices.parse_edition("N-001 unlimited", TWO) == ("Unlimited", False)
-    assert prices.parse_edition("N-001", TWO) == ("Unlimited", True)
+    assert prices.parse_edition("N-001", TWO) == (prices.UNKNOWN, False)             # A05: no guessing
     assert prices.parse_edition("N-001", {"editions": []}) == ("", False)
 
 
@@ -82,9 +87,67 @@ def test_settle_unknown_version_waits(monkeypatch):
     assert sale["status"] == "pending"
 
 
-def test_buy_it_now_vanished_goes_to_review():
-    state, sale = prices.settle(L(kind="FIXED_PRICE"), None, T)
-    assert state == "gone" and sale["price_basis"] == "unconfirmed" and sale["status"] == "pending"
+def test_ended_is_not_sold():
+    """C04: a Buy It Now that ends or vanishes without eBay saying it sold is not a sale."""
+    assert prices.settle(L(kind="FIXED_PRICE"), None, T) == ("gone", None)
+    assert prices.settle(L(kind="FIXED_PRICE", best_offer=True), None, T) == ("gone", None)
+    assert prices.settle(L(kind="FIXED_PRICE"), {"sold": False, "price": 30.0, "qty_sold": 0}, T) == ("unsold", None)
+    assert prices.settle(L(bids=0), None, T) == ("unsold", None)       # auction ended with no bids
+
+
+def test_grades_found_in_real_titles():
+    assert prices.parse_grade("Sasori (Childhood) - N-664 LP - 1st Edition FORETOLD PROPHECY Naruto SGC GM 10") == ("SGC", "10")
+    assert prices.parse_grade("2012 Naruto CCG S26 N1512 SUPER RARE FOIL Madara Uchiha GEM MT 10 PSA91664224") == ("PSA", "10")
+    assert prices.parse_grade("Naruto CCG N-001 Mint 9 condition, not graded") == ("Raw", "")
+
+
+def test_what_counts_as_a_sale_price():
+    """A02 placeholder: final sales, accepted offers with a known amount and hand entries count."""
+    c = prices.counts_as_sale_price
+    assert c({"price_basis": "final", "price": 10}) and c({"price_basis": "offer_accepted", "price": 10})
+    assert c({"price_basis": "sold", "price": 10})
+    for basis in ("listed", "unconfirmed", "last_seen_bid", "", None):
+        assert not c({"price_basis": basis, "price": 10})
+    assert not c({"price_basis": "final", "price": 0})
+
+
+def test_sale_key_counts_each_ebay_item_once():
+    k = prices.sale_key
+    assert k("ebay:v1|267847241022|0") == k("ebay:267847241022") == k("ebay:v1|267847241022") == "ebay:267847241022"
+    assert k("ebay:v1|123|456") == "ebay:123|456" != k("ebay:v1|123|0")    # variations are separate sales
+    assert k(None) is None and k("") is None
+
+
+def test_sweep_skips_a_sale_already_recorded(monkeypatch):
+    """A04: the price sweep doesn't add a second row for an eBay item already in sales under another id form."""
+    ended = dict(L(kind="AUCTION"), external_id="ebay:v1|999|0", card_id="1:N-001", title="t", state="active",
+                 currency="USD", grader="Raw", grade="", url="u1", image_url=None, match_reason="", condition="NM",
+                 condition_source="title")
+    inserted, updated = [], []
+
+    class R:
+        stats = None
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+    tables = {"sales": [{"external_id": "ebay:999"}], "listings": [ended]}
+    monkeypatch.setattr(cs.supa, "Run", lambda name: R())
+    monkeypatch.setattr(cs.supa, "select", lambda t, q=None: [] if t in ("cards", "sets", "products") else
+                        list(tables.get(t, [])))
+    monkeypatch.setattr(cs.supa, "insert", lambda t, rows, **k: inserted.append((t, rows)))
+    monkeypatch.setattr(cs.supa, "update", lambda t, m, v: updated.append((t, m, v)))
+    monkeypatch.setattr(cs.supa, "upsert", lambda *a, **k: None)
+    monkeypatch.setattr(cs.supa, "upsert_skipping_conflicts", lambda *a, **k: 0)
+    monkeypatch.setattr(cs.supa, "rpc", lambda *a, **k: 0)
+    monkeypatch.setattr(cs, "ebay_token", lambda: "tok")
+    monkeypatch.setattr(cs, "search", lambda *a, **k: iter(()))
+    monkeypatch.setattr(cs, "last_full_sweep", lambda: T)
+    monkeypatch.setattr(cs, "user_token", lambda: None)
+    monkeypatch.setattr(cs, "settle_sealed", lambda *a, **k: None)
+    monkeypatch.setattr(cs, "fill_thumbs", lambda *a, **k: 0)
+    monkeypatch.setattr(cs, "now", lambda: T)
+    cs.main()
+    assert not [r for t, r in inserted if t == "sales"]
+    assert ("listings", {"external_id": "ebay:v1|999|0"}, {"state": "sold"}) in updated
 
 
 def item(title, **k):

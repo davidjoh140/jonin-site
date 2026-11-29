@@ -1,13 +1,21 @@
 """Pure helpers for sold prices: read grade / printing / edition from a listing title, and decide
-what a finished listing counts as. No network here, so it is all unit-tested."""
+what a finished listing counts as. No network here, so it is all unit-tested.
+
+ONE COPY: this file is the price parser for both jonin-site (pipeline/prices.py) and the Sleepers
+scanner (jonin/prices.py). Edit it in jonin-site, then copy it to the scanner unchanged. Both repos
+run the same real cases in price_cases.json (test_price_cases.py), so a copy that drifts fails its tests."""
 import re
 from datetime import datetime, timedelta, timezone
 
 import settings as cfg
 
 GRADERS = {"PSA": "PSA", "BGS": "BGS", "BECKETT": "BGS", "CGC": "CGC", "SGC": "SGC", "TAG": "TAG", "ACE": "ACE"}
-GRADE_RE = re.compile(r"\b(PSA|BGS|BECKETT|CGC|SGC|TAG|ACE)\s*(?:GRADED\s*)?(?:GEM\s*MINT|GEM\s*MT|PRISTINE|"
-                      r"MINT|NM-?MT|NM|BLACK\s*LABEL)?\s*(10|[1-9](?:\.5)?)(?![0-9.])")
+GRADE_WORDS = r"GEM\s*MINT|GEM\s*MT|\bGM\b|PRISTINE|MINT|NM-?MT|NM|BLACK\s*LABEL"
+GRADE_RE = re.compile(r"\b(PSA|BGS|BECKETT|CGC|SGC|TAG|ACE)\s*(?:GRADED\s*)?(?:" + GRADE_WORDS + r")?\s*"
+                      r"(10|[1-9](?:\.5)?)(?![0-9.])")
+# "GEM MT 10 PSA91664352": the grade written before the grader (often glued to the cert number)
+GRADE_FIRST_RE = re.compile(r"\b(?:GEM\s*MINT|GEM\s*MT|PRISTINE|MINT)\s*(10|[1-9](?:\.5)?)\s*"
+                            r"(PSA|BGS|BECKETT|CGC|SGC)(?=[\s\d#]|$)")
 NOT_GRADED = re.compile(r"\b(PSA|BGS|CGC|SGC|TAG)\s*(READY|CANDIDATE|WORTHY|\?)|\bNOT\s+GRADED\b|\bUNGRADED\b|"
                         r"\b(PSA|BGS|CGC)\s*10\s*(READY|CANDIDATE|WORTHY)")
 # Specific foil words first; "foil" alone only counts when the card has one foil kind.
@@ -28,12 +36,16 @@ def parse_grade(title):
     if NOT_GRADED.search(t):
         return "Raw", ""
     m = GRADE_RE.search(t)
-    if not m:
-        return "Raw", ""
-    grader = GRADERS[m.group(1)]
-    if grader == "BGS" and re.search(r"BLACK\s*LABEL", t) and m.group(2) == "10":
+    if m:
+        grader, grade = GRADERS[m.group(1)], m.group(2)
+    else:
+        m = GRADE_FIRST_RE.search(t)
+        if not m:
+            return "Raw", ""
+        grader, grade = GRADERS[m.group(2)], m.group(1)
+    if grader == "BGS" and re.search(r"BLACK\s*LABEL", t) and grade == "10":
         return "BGS", "10 Black Label"
-    return grader, m.group(2)
+    return grader, grade
 
 
 def parse_printing(title, card, printing_from_matcher=""):
@@ -79,6 +91,61 @@ def parse_edition(title, card):
     return UNKNOWN, False
 
 
+def counts_as_sale_price(sale):
+    """A02: does this sale's price go into estimates, ranges and price lists? Only the price bases in
+    settings.SALE_PRICE_BASES count (PLACEHOLDER: final sales, accepted offers with a known amount, and sales
+    David entered by hand). Asking prices ("listed") and anything unconfirmed stay out. The SQL twin is
+    public.sale_price_counts() in db/049_trust_prices.sql; keep the two lists the same."""
+    return (sale.get("price_basis") or "") in cfg.SALE_PRICE_BASES and (sale.get("price") or 0) > 0
+
+
+def sale_key(external_id):
+    """A04: one key per real eBay sale, whatever path recorded it. 'ebay:v1|123|0', 'ebay:123' and
+    'ebay:v1|123' are the same listing; a multi-variation listing keeps its variation id
+    ('ebay:v1|123|456'), since each variation is its own sale. None for sales with no eBay id."""
+    if not external_id:
+        return None
+    if not external_id.startswith("ebay:"):
+        return external_id
+    parts = external_id[5:].split("|")
+    if parts[0] == "v1":
+        parts = parts[1:]
+    item = parts[0] if parts else ""
+    var = parts[1] if len(parts) > 1 and parts[1] not in ("", "0") else ""
+    return f"ebay:{item}" + (f"|{var}" if var else "")
+
+
+def to_listing(it, matcher, seen_iso, big=lambda u: u):
+    """A03: an eBay Browse item summary -> a `listings` row, or None if it isn't one clear single card.
+    The site's price sweep and the scanner's 1-minute feed both build rows here, so a listing saved by
+    either one has the same card, version, grade and condition."""
+    title = it.get("title", "")
+    if skip_title(title):
+        return None
+    hit = matcher.match(title, cfg.LOT_WORDS, allow_bare=True)
+    if not hit or hit[1] < cfg.MIN_CONFIDENCE:
+        return None
+    card, conf, reason, printing_m, _ = hit
+    printing, ap = parse_printing(title, card, printing_m)
+    edition, ae = parse_edition(title, card)
+    grader, grade = parse_grade(title)
+    opts = it.get("buyingOptions") or []
+    auction = "AUCTION" in opts
+    price = (it.get("currentBidPrice") if auction else it.get("price")) or it.get("price") or {}
+    if price.get("currency", "USD") != "USD":
+        return None
+    cond, csrc = it.get("_condition") or parse_condition(title)
+    notes = [reason] + (["assumed Normal"] if ap else []) + (["assumed Unlimited"] if ae else [])
+    return {"external_id": f"ebay:{it['itemId']}", "card_id": card["id"], "title": title,
+            "price": float(price.get("value") or 0), "currency": "USD", "grader": grader, "grade": grade,
+            "printing": printing, "edition": edition, "kind": "AUCTION" if auction else "FIXED_PRICE",
+            "bids": it.get("bidCount") or 0, "best_offer": "BEST_OFFER" in opts,
+            "ends_at": it.get("itemEndDate"), "source": "eBay", "url": it.get("itemWebUrl"),
+            "image_url": big((it.get("image") or {}).get("imageUrl")) or None,
+            "confidence": conf, "match_reason": ", ".join(notes), "seen_at": seen_iso, "state": "active",
+            "condition": cond, "condition_source": csrc}
+
+
 def skip_title(title):
     t = " " + title.lower() + " "
     return any(w in t for w in cfg.SALES_SKIP_WORDS)
@@ -115,10 +182,9 @@ def settle(listing, ebay=None, now=None):
         sale = {"price": listing["price"], "sale_type": "auction", "price_basis": "last_seen_bid",
                 "sold_at": (ends or now).isoformat()}
     else:
-        # A Buy It Now that disappeared: sold or pulled, we can't tell from search alone.
-        # It goes to David's review at its listed price; he checks the listing and OKs or vetoes it.
-        return "gone", {"price": listing["price"], "sale_type": "buy_it_now", "price_basis": "unconfirmed",
-                        "sold_at": now.isoformat(), "status": "pending"}
+        # C04 (2026-11-29): a Buy It Now that ended or disappeared without eBay saying it sold may have been
+        # pulled, relisted or ended unsold. Ended is not sold: no sale row, the listing is just marked "gone".
+        return "gone", None
     ok = cfg.SALES_AUTO_APPROVE_CONFIDENCE is not None \
         and (listing.get("confidence") or 0) >= cfg.SALES_AUTO_APPROVE_CONFIDENCE \
         and UNKNOWN not in (listing.get("printing"), listing.get("edition")) \

@@ -126,8 +126,10 @@ def sales_hash(sales):
 def main():
     import supa
     with supa.Run("price_stories") as run:
-        rows = supa.select("sales", {"select": "id,card_id,price,sold_at,grader,grade,printing,edition,sale_type",
-                                     "status": "eq.approved", "card_id": "not.is.null"})
+        import prices                          # A02: only sale prices that count (asking prices stay out)
+        rows = [s for s in supa.select("sales", {"select": "id,card_id,price,sold_at,grader,grade,printing,edition,sale_type,price_basis",
+                                                 "status": "eq.approved", "card_id": "not.is.null"})
+                if prices.counts_as_sale_price(s)]
         by_card = defaultdict(list)
         for s in rows:
             by_card[s["card_id"]].append(s)

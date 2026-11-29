@@ -7,7 +7,7 @@ How it works (runs every 15 minutes from GitHub Actions):
   4. When a listing ends it is "settled":
        - with EBAY_REFRESH_TOKEN set, eBay's own record says whether it sold and for how much;
        - without it, an auction with bids counts at the last bid we saw, and a Buy It Now that
-         vanished is queued at its listed price as "unconfirmed" (it may have been pulled, not sold).
+         vanished is marked "gone" and recorded as no sale (C04: ended is not sold).
   5. Every sale waits in `sales` as pending until David OKs or vetoes it in the Buying Desk
      (settings.SALES_AUTO_APPROVE_CONFIDENCE = None). Only OK'd sales reach the public range.
 
@@ -62,32 +62,9 @@ def search(tok, q, budget, pages, flt=None):
 
 
 def to_listing(it, matcher, t):
-    """A Browse item summary -> a listings row, or None if it isn't one clear single card."""
-    title = it.get("title", "")
-    if prices.skip_title(title):
-        return None
-    hit = matcher.match(title, cfg.LOT_WORDS, allow_bare=True)
-    if not hit or hit[1] < cfg.MIN_CONFIDENCE:
-        return None
-    card, conf, reason, printing_m, _ = hit
-    printing, ap = prices.parse_printing(title, card, printing_m)
-    edition, ae = prices.parse_edition(title, card)
-    grader, grade = prices.parse_grade(title)
-    opts = it.get("buyingOptions") or []
-    auction = "AUCTION" in opts
-    price = (it.get("currentBidPrice") if auction else it.get("price")) or it.get("price") or {}
-    if price.get("currency", "USD") != "USD":
-        return None
-    cond, csrc = it.get("_condition") or prices.parse_condition(title)
-    notes = [reason] + (["assumed Normal"] if ap else []) + (["assumed Unlimited"] if ae else [])
-    return {"external_id": f"ebay:{it['itemId']}", "card_id": card["id"], "title": title,
-            "price": float(price.get("value") or 0), "currency": "USD", "grader": grader, "grade": grade,
-            "printing": printing, "edition": edition, "kind": "AUCTION" if auction else "FIXED_PRICE",
-            "bids": it.get("bidCount") or 0, "best_offer": "BEST_OFFER" in opts,
-            "ends_at": it.get("itemEndDate"), "source": "eBay", "url": it.get("itemWebUrl"),
-            "image_url": big((it.get("image") or {}).get("imageUrl")) or None,
-            "confidence": conf, "match_reason": ", ".join(notes), "seen_at": iso(t), "state": "active",
-            "condition": cond, "condition_source": csrc}
+    """A Browse item summary -> a listings row, or None if it isn't one clear single card.
+    The rules live in prices.to_listing, shared with the Sleepers scanner (A03)."""
+    return prices.to_listing(it, matcher, iso(t), big)
 
 
 def user_token():
@@ -339,6 +316,10 @@ def main():
                 stats["ebay_token"] = f"check failed: {e}"[:200]
         else:
             stats["ebay_token"] = "none"
+        # A04: each eBay sale counts once, whichever path (this sweep, backfill, a hand entry) recorded it first
+        known = {prices.sale_key(r.get("external_id")) for r in supa.select("sales", {"select": "external_id"})}
+        known.discard(None)
+        stats["duplicate_skipped"] = 0
         for li in ended[:cfg.SALES_MAX_SETTLE_PER_RUN]:
             stats["ended"] += 1
             rec = None
@@ -363,7 +344,11 @@ def main():
             if rec is not None:
                 stats["confirmed_by_ebay"] += 1
             stats[state] += 1
+            if sale and prices.sale_key(li["external_id"]) in known:
+                stats["duplicate_skipped"] += 1
+                sale = None
             if sale:
+                known.add(prices.sale_key(li["external_id"]))
                 row = {k: li.get(k) for k in ("card_id", "title", "currency", "grader", "grade", "printing",
                                                "edition", "bids", "url", "image_url", "confidence",
                                                "match_reason", "external_id", "condition", "condition_source")}
