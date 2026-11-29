@@ -187,7 +187,8 @@ def live_block(p):
     rows = ''
     for x in ll:
         small = re.sub(r's-l\d+\.', 's-l225.', x.get('img') or '')
-        img = f'<img src="{e(small)}" alt="" loading="lazy" width="56" height="56">' if small else '<i></i>'
+        img = (f'<img src="{e(small)}" alt="{e(p["name"])} sealed, {e(ed_word(x.get("ed")) or "listed")} on eBay" loading="lazy" width="56" height="56">'
+               if small else '<i></i>')
         kind = 'Auction' + (f' · {x["b"]} bid{"s" if x["b"] != 1 else ""}' if x.get('b') is not None else '') if x.get('k') == 'AUCTION' else 'Buy It Now' + (' · Offers OK' if x.get('bo') else '')
         rows += (f'<a class="fsr" href="{e(ebay(x["u"]))}" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="sealed-for-sale">{img}'
                  f'<span class="fsm"><span class="fst">{e(x["t"])}</span><small>{e(ed_word(x.get("ed")))}<span class="fsk">{e(kind)}</span></small></span>'
@@ -323,15 +324,14 @@ def product_page(p, ps, sets_by_id):
 <section class="others"><h2>All sealed</h2><p class="mt"><a href="/sealed/">Every Naruto CCG sealed product and its price →</a></p></section>
 '''
     graph = [B.crumbs(('Naruto CCG cards', B.SITE + '/'), ('Sealed', B.SITE + '/sealed/'), (p['name'], url))]
-    prod = {'@type': 'Product', 'name': f'{p["name"]} (sealed)', 'brand': {'@type': 'Brand', 'name': 'Bandai'},
-            'category': 'Collectible card game sealed product', 'url': url}
+    # F07 (plan v2): no offers or prices in search markup. The old Product + AggregateOffer was built from other people's
+    # eBay listings, which Google reads as Jonin selling the item. Describe the item itself instead, on every page.
+    item = {'@type': 'Thing', 'name': f'{p["name"]} (sealed)', 'description': desc, 'url': url}
+    if s:
+        item['isPartOf'] = {'@type': 'CreativeWork', 'name': f"Naruto CCG · {s['name']}", 'url': f'{B.SITE}/set/{B.set_slug(s)}/'}
     if p.get('img'):
-        prod['image'] = p['img']
-    ll = p.get('live') or []
-    if ll:
-        prod['offers'] = {'@type': 'AggregateOffer', 'priceCurrency': 'USD', 'lowPrice': ll[0]['p'],
-                          'highPrice': max(x['p'] for x in ll), 'offerCount': p.get('live_n') or len(ll)}
-        graph.append(prod)
+        item['image'] = p['img']
+    graph.append({'@type': 'WebPage', '@id': url, 'url': url, 'name': title, 'about': item})
     ld = B.ld_json({'@context': 'https://schema.org', '@graph': graph})
     body += f'<script src="/sealed-coll.js?v={B.file_version("sealed-coll.js")}" defer></script>\n'
     return B.HEAD.format(title=e(title), desc=e(desc), url=url, img=e(p.get('img') or B.SITE + '/og.png'),

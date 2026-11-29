@@ -1,0 +1,26 @@
+# Plan v2 F01: every pull request rebuilds the pages from the committed card list and runs the SEO checks,
+# so a change that breaks URLs, canonicals, titles, sitemaps, links or search markup shows up before it is merged.
+# No secrets needed: it only reads files in the repo.
+name: SEO check
+on:
+  pull_request:
+    paths: ["pipeline/**", "public/**", ".github/workflows/seo-check.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q pytest
+      - name: Rebuild pages
+        run: python pipeline/build_pages.py
+      - name: Pages match what's committed (run build_pages.py and commit if this fails)
+        run: git diff --stat --exit-code -- public pipeline/lastmod.json
+      - name: SEO checks
+        run: python pipeline/seo_check.py
+      - name: Checker tests
+        run: cd pipeline && python -m pytest -q test_seo_check.py
