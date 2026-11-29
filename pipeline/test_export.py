@@ -52,3 +52,13 @@ def test_price_range_typical_copy_of_most_common_version():
     assert price_range([s(13.5, ed="1st Edition"), s(22, ed="1st Edition"), s(80, pr="Wavy foil")]) == ([13, 22], "raw", ("Normal", "1st Edition"))
     assert price_range([s(1247, "PSA")]) == ([1200, 1200], "graded", ("Normal", "Unlimited"))
     assert price_range([s(50, st="pending")]) is None
+    # one-edition cards (promos, tins): edition "" stays "", never "Unlimited"
+    assert price_range([s(1900, "PSA", ed=""), s(2800, "PSA", ed="")]) == ([1900, 2800], "graded", ("Normal", ""))
+
+
+def test_range_basis_counts_the_sales_behind_the_range():
+    from export_cards import range_basis
+    s = lambda p, d, g="Raw", ed="": {"price": p, "grader": g, "status": "approved", "printing": "Normal", "edition": ed, "sold_at": d}
+    sales = [s(10, "2026-11-01T00:00:00"), s(12, "2026-11-14T00:00:00"), s(500, "2026-11-20", "PSA"), s(9, "2026-10-01", ed="1st Edition")]
+    assert range_basis(sales, "raw", ("Normal", "")) == (2, "2026-11-14")
+    assert range_basis(sales, "graded", ("Normal", "")) == (3, "2026-11-20")

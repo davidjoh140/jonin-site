@@ -53,7 +53,7 @@
         return '<a class="fsr'+(i>=SHOW?' fsx" hidden':'"')+' href="https://www.ebay.com/itm/'+x.item_id+'?'+EPN+'" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="for-sale">'+
           img+'<span class="fsm"><span class="fst">'+esc(x.title)+'</span><small>'+ver.replace(/^ · /,'')+'<span class="fsk">'+esc(type(x))+'</span></small></span>'+
           '<b>'+money(x.price)+(x.n>1?'<span class="fsav">'+x.n+' available</span>':'')+'</b></a>'}).join('');
-      sec.innerHTML='<h3>For sale now <span class="fsn">'+copies+' on eBay · from <b>'+money(rows[0].price)+'</b></span></h3><div class="fsl0">'+list+'</div>'+
+      sec.innerHTML='<h3>For sale now <span class="fsn">'+copies+' for sale · asking from <b>'+money(rows[0].price)+'</b></span></h3><div class="fsl0">'+list+'</div>'+
         (rows.length>SHOW?'<button class="pvmore" type="button">Show all '+rows.length+' listings</button>':'')+
         '<p class="none">Cheapest first · updates every ~15 min · Jonin may earn a commission.</p>';
       var b=sec.querySelector('.pvmore');if(b)b.onclick=function(){[].forEach.call(sec.querySelectorAll('.fsx'),function(a){a.hidden=false});b.remove()};
