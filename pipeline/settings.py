@@ -39,14 +39,22 @@ SALES_SKIP_WORDS = ["kayou", "mythos", " 2x ", " 3x ", " 4x ", "proxy", "custom"
                     "sleeve", "playmat", "binder", "empty", "psa ready"]  # PLACEHOLDER
 
 # What a title that doesn't say counts as.
-ASSUME_NORMAL_IF_NO_FOIL = True    # PLACEHOLDER: no foil word in the title -> Normal printing
-ASSUME_UNLIMITED_IF_NO_1ST = True  # PLACEHOLDER: no "1st Edition" in the title -> Unlimited
+# A05 (2026-11-29): a title that doesn't say stays unknown ("?") and waits for David's review, instead of
+# being guessed. Of 513 approved sales, "assumed Normal" was right 72 of 122 times and "assumed Unlimited"
+# 152 of 156 times. PLACEHOLDER: David may turn either back on.
+ASSUME_NORMAL_IF_NO_FOIL = False   # PLACEHOLDER (was True): no foil word in the title -> Normal printing
+ASSUME_UNLIMITED_IF_NO_1ST = False # PLACEHOLDER (was True): no "1st Edition" in the title -> Unlimited
+
+# A02 (decided by David 2026-11-29): which sale prices count in estimates, ranges and every price list: final sales and accepted offers with a known amount count; asking prices
+# ("listed", a Best Offer sale whose accepted amount we don't know) and unconfirmed prices don't.
+# "sold" is a sale David entered by hand. "last_seen_bid" (an auction's last bid we saw, when eBay couldn't
+# confirm the final price) never counts on its own. Same list as SQL public.sale_price_counts().
+SALE_PRICE_BASES = ("final", "offer_accepted", "sold")
 
 # Which recorded sales go straight into the public range; the rest wait for David's yes / no.
 SALES_AUTO_APPROVE_CONFIDENCE = None   # David OKs every sale himself (None = nothing auto-approved)
-# Without eBay's confirmed final price, an auction counts at its last bid we saw,
-# but only if we saw it this close to the end (otherwise it waits for review).
-LAST_SEEN_MAX_MINUTES_BEFORE_END = 20  # PLACEHOLDER
+# Without eBay's confirmed final price, an auction is saved at its last bid we saw ("last_seen_bid") and always
+# waits for David's review; it is never auto-approved (David, 2026-11-29).
 
 # Free price bands shown on jonin.cards. Exact prices by edition, foil and grade are Jonin Club only.
 # A card's band comes from its highest recorded sale across every version and grade.

@@ -32,12 +32,12 @@ def main():
         if not utok:
             raise SystemExit("no eBay token")
         matcher = Matcher(supa.select("cards"), supa.select("sets"))
-        known = {r["external_id"] for r in supa.select("sales", {"select": "external_id"}) if r.get("external_id")}
+        known = {prices.sale_key(r.get("external_id")) for r in supa.select("sales", {"select": "external_id"})}  # A04
         todo = ids()
         stats["ids"] = len(todo)
         for legacy in todo:
             ext = f"ebay:v1|{legacy}|0"
-            if ext in known:
+            if prices.sale_key(ext) in known:
                 stats["skipped_known"] += 1
                 continue
             try:

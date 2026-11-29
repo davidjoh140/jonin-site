@@ -1,0 +1,8526 @@
+{
+ "about": "Real price cases from sales David reviewed and approved in the Buying Desk (built 2026-11-29, plan v2 A06). Both jonin-site (pipeline/test_price_cases.py) and the Sleepers scanner (jonin/test_price_cases.py) must pass them. 'expect' is what the parser must return: David's approved value, or '?' where the title doesn't say and the sale should wait for review. A case with 'open_question' is a known miss waiting for David's call; it is reported, not failed. A null expectation is not checked.",
+ "cases": [
+  {
+   "sale_id": 13,
+   "title": "Bandai Naruto CCG Susano'o (Sasuke) Full Art Super Rare N-1537 English 2007",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 15,
+   "title": "Naruto Ccg The Third Hokage N-013 Lp Diamond Foil Path To Hokage",
+   "card": {
+    "printings": [
+     "Normal",
+     "Diamond foil",
+     "Wavy foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Diamond foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Diamond foil",
+    "edition": "?",
+    "condition": "LP"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 16,
+   "title": "Naruto Ccg Kakashi Hatake N-011 Mp Diamond Foil Path To Hokage",
+   "card": {
+    "printings": [
+     "Normal",
+     "Diamond foil",
+     "Wavy foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Diamond foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Diamond foil",
+    "edition": "?",
+    "condition": "MP"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 23,
+   "title": "Naruto Uzumaki PR 072 Ultimate Battle Tins Chibi Foil Promo Naruto CCG",
+   "card": {
+    "printings": [
+     "Normal"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": ""
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 24,
+   "title": "2013 Bandai Naruto CCG Naruto Uzumaki Goku Outfit Gi Storm 3 Promo PR-095 LP",
+   "card": {
+    "printings": [
+     "Promo"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Promo",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Promo",
+    "edition": "",
+    "condition": "LP"
+   }
+  },
+  {
+   "sale_id": 25,
+   "title": "Naruto CCG Itachi Uchiha PR-073 Chibi Promo Foil Full Art Bandai",
+   "card": {
+    "printings": [
+     "Normal"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": ""
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 26,
+   "title": "Naruto CCG Itachi Uchiha PR-073 Chibi Promo Foil Full Art Bandai",
+   "card": {
+    "printings": [
+     "Normal"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": ""
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 27,
+   "title": "Naruto CCG Itachi Uchiha PR-073 Chibi Promo Foil Full Art Bandai",
+   "card": {
+    "printings": [
+     "Normal"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": ""
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 28,
+   "title": "2009 NARUTO CCG S12: A NEW CHRONICLE SASUKE UCHIHA 1ST EDITION-FOIL #N496 PSA 10",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Flat foil",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Flat foil",
+    "edition": "1st Edition"
+   }
+  },
+  {
+   "sale_id": 29,
+   "title": "2009 NARUTO FATEFUL REUNION 1ST EDITION #N527 KAKASHI HATAKE R BGS 10",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "BGS",
+     "10"
+    ],
+    "printing": "Normal",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "BGS",
+     "10"
+    ],
+    "printing": "?",
+    "edition": "1st Edition"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 33,
+   "title": "Itachi Uchiha - N-1228 - Uncommon - 1st Edition Weapons of War NM/LP - Naruto",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "1st Edition",
+    "condition": "LP"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 34,
+   "title": "Neji Hyuga - N-513 - Common - 1st Edition - Foil A New Chronicle Played - Naruto",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "1st Edition"
+   }
+  },
+  {
+   "sale_id": 39,
+   "title": "Naruto CCG Sakura Haruno #PR007R LP ",
+   "card": {
+    "printings": [
+     "Promo",
+     "PR007R version"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Promo",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "",
+    "condition": "LP"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Promo')"
+  },
+  {
+   "sale_id": 40,
+   "title": "Naruto Ccg Kakashi Hatake PR052 Hp Dmg Bandai Vintage",
+   "card": {
+    "printings": [
+     "Promo"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Promo",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Promo",
+    "edition": "",
+    "condition": "DMG"
+   }
+  },
+  {
+   "sale_id": 42,
+   "title": "Bandai Naruto CCG Itachi Uchiha PR-073 Promo Foil Ninja Card English 2007",
+   "card": {
+    "printings": [
+     "Normal"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": ""
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 48,
+   "title": "Naruto Ccg Itachi Uchiha N-1113 Lp 1st Edition Rainbow Text Non Foil Bandai...",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "1st Edition",
+    "condition": "LP"
+   }
+  },
+  {
+   "sale_id": 50,
+   "title": "Bandai Naruto CCG Kakashi Hatake & Itachi Uchiha PR 063 Foil LP ",
+   "card": {
+    "printings": [
+     "Normal"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "",
+    "condition": "LP"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 52,
+   "title": "Naruto CCG: Series 7 Quest for Power {{ Kakashi Hatake }} N 229~Rare~1st Ed~L@@K",
+   "card": {
+    "printings": [
+     "Normal",
+     "Diamond foil",
+     "Wavy foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "1st Edition"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 53,
+   "title": "2008 Bandai Naruto CCG Approaching Wind 1st Edition Naruto Uzumaki N418 - BGS 9",
+   "card": {
+    "printings": [
+     "Super Rare foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "BGS",
+     "9"
+    ],
+    "printing": "Super Rare foil",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "BGS",
+     "9"
+    ],
+    "printing": "Super Rare foil",
+    "edition": "1st Edition"
+   }
+  },
+  {
+   "sale_id": 54,
+   "title": "🔥Naruto CCG-Fire Style: Fire Ball Jutsu-J-010-Unlimited-Path-Common",
+   "card": {
+    "printings": [
+     "Normal",
+     "Diamond foil",
+     "Wavy foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "Unlimited"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 56,
+   "title": "Naruto CCG Naruto Uzumaki N-001 The Path to Hokage Common Bandai",
+   "card": {
+    "printings": [
+     "Normal",
+     "Diamond foil",
+     "Wavy foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "?"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 57,
+   "title": "Naruto Ccg The First Hokage N-612 Lp Bandai Vintage",
+   "card": {
+    "printings": [
+     "Super Rare foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Super Rare foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Super Rare foil",
+    "edition": "?",
+    "condition": "LP"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 59,
+   "title": "Hidden Lotus - J-US005 - Rare - Unlimited Edition - Diamond Foil - LP/MP Pics",
+   "card": {
+    "printings": [
+     "Normal",
+     "Diamond foil",
+     "Wavy foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Diamond foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Diamond foil",
+    "edition": "Unlimited",
+    "condition": "MP"
+   }
+  },
+  {
+   "sale_id": 60,
+   "title": "Naruto CCG Pain Deva Path N-1422 Sage's Legacy Super Rare Foil Akatsuki Bandai",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 64,
+   "title": "Naruto CCG Kakashi Hatake N-333 Promo Platinum Foil Unlimited LP",
+   "card": {
+    "printings": [
+     "Normal",
+     "Prism foil",
+     "Spiral foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "Unlimited",
+    "condition": "LP"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 66,
+   "title": "The Time of Pain - M-721 - Rare - 1st Edition Path of Pain NM/LP - Naruto",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "1st Edition",
+    "condition": "LP"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 68,
+   "title": "Naruto CCG Nagato (Childhood) 1098 Non-Foil 1st Edition (LP)",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "1st Edition",
+    "condition": "LP"
+   }
+  },
+  {
+   "sale_id": 69,
+   "title": "Naruto CCG Kakashi Hatake 064 Early Settlement Super Rare Near Mint PACK FRESH",
+   "card": {
+    "printings": [
+     "Super Rare foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Super Rare foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Super Rare foil",
+    "edition": "?",
+    "condition": "NM"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 71,
+   "title": "Naruto CCG Kakashi Hatake Ultimate Ninja Heroes 3 Card 333 English 2002",
+   "card": {
+    "printings": [
+     "Normal",
+     "Prism foil",
+     "Spiral foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "?"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 72,
+   "title": "Sasuke Uchiha 426 Rare Naruto CCG Light Play",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "?",
+    "condition": "LP"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 73,
+   "title": "Measuring The Limits 143 Wavy Foil Naruto CCG Light Play",
+   "card": {
+    "printings": [
+     "Normal",
+     "Diamond foil",
+     "Wavy foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Wavy foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Wavy foil",
+    "edition": "?",
+    "condition": "LP"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 74,
+   "title": "Collapse Of The Hidden Leaf Village 160 Diamond Foil Naruto CCG Light Play",
+   "card": {
+    "printings": [
+     "Normal",
+     "Diamond foil",
+     "Wavy foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Diamond foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Diamond foil",
+    "edition": "?",
+    "condition": "LP"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 75,
+   "title": "Hallucination By Genjutsu 479 Rare Naruto CCG Light Play",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "?",
+    "condition": "LP"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 76,
+   "title": "Hologram 825 Naruto CCG Light Play",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "?",
+    "condition": "LP"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 77,
+   "title": "Falcon Drop 280 Rare Naruto CCG Light Play",
+   "card": {
+    "printings": [
+     "Normal",
+     "Prism foil",
+     "Spiral foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "?",
+    "condition": "LP"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 78,
+   "title": "Last Words 758 Naruto CCG Light Play",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "?",
+    "condition": "LP"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 79,
+   "title": "Naruto Uzumaki - 284 - Rare - 1st Edition - Quest for Power NM/LP Gold Text ",
+   "card": {
+    "printings": [
+     "Normal",
+     "Diamond foil",
+     "Wavy foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "1st Edition",
+    "condition": "LP"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 80,
+   "title": "Naruto CCG Naruto Uzumaki 425 Gold Text 1st Edition Trading Card",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "1st Edition"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 82,
+   "title": "Naruto CCG, Sakura Haruno, 672, 1st Edition, NM Shonen Jump ''",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "1st Edition",
+    "condition": "NM"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 83,
+   "title": "A Gift Of Pain 747 Naruto CCG Light Play",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "?",
+    "condition": "LP"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 84,
+   "title": "Shadow Clone Jutsu 436 Rare Naruto CCG Light Play",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "?",
+    "condition": "LP"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 85,
+   "title": "Naruto Bandai CCG Water Prison Jutsu 409 First Edition Near Mint",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "1st Edition",
+    "condition": "NM"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 86,
+   "title": "Naruto Bandai CCG Naruto Uzumaki 497 First Edition Near Mint",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "1st Edition",
+    "condition": "NM"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 87,
+   "title": "Naruto Bandai CCG Tsunade-Infuriation 614 First Edition Near Mint",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "1st Edition",
+    "condition": "NM"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 88,
+   "title": "Naruto Bandai CCG Kisame Hoshigaki 479 First Edition Near Mint",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "1st Edition",
+    "condition": "NM"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 89,
+   "title": "Naruto Bandai CCG Sakura Haruno 449 First Edition Near Mint",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "1st Edition",
+    "condition": "NM"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 90,
+   "title": "Naruto Bandai CCG Tyrannical Storm 378 First Edition Near Mint",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "1st Edition",
+    "condition": "NM"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 91,
+   "title": "Naruto Bandai CCG Power of the Cursed Mark 379 First Edition Near Mint",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "1st Edition",
+    "condition": "NM"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 92,
+   "title": "Naruto Bandai CCG Tsunade 321 First Edition Near Mint",
+   "card": {
+    "printings": [
+     "Normal",
+     "Prism foil",
+     "Spiral foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "1st Edition",
+    "condition": "NM"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 93,
+   "title": "Naruto Bandai CCG Kakashi Hatake 396 First Edition Near Mint",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "1st Edition",
+    "condition": "NM"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 94,
+   "title": "Naruto Bandai CCG Reaper Death Seal 435 First Edition Near Mint",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "1st Edition",
+    "condition": "NM"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 95,
+   "title": "Bandai Naruto CCG Naruto Uzumaki 815 Sjp 1st Ed",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "1st Edition"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 97,
+   "title": "Bandai Sasori 1547 Naruto CCG Ninja Card LP Unlimited",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "Unlimited",
+    "condition": "LP"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 98,
+   "title": "Naruto ccg Water Prison Jutsu 032 (Zabuza) Diamond Foil Lp",
+   "card": {
+    "printings": [
+     "Normal",
+     "Diamond foil",
+     "Wavy foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Diamond foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Diamond foil",
+    "edition": "?",
+    "condition": "LP"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 99,
+   "title": "Naruto 1st Edition Collectible Card # 1039: Ino Yamanaka",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "1st Edition"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 100,
+   "title": "Kisame Hoshigaki Naruto CCG 366 Rare 1st Edition Ninja -Foil Text - LP",
+   "card": {
+    "printings": [
+     "Normal",
+     "Diamond foil",
+     "Wavy foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "1st Edition",
+    "condition": "LP"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 101,
+   "title": "Naruto CCG Haku S24 1403 Foil Card MP",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "?",
+    "condition": "MP"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 102,
+   "title": "Bandai Naruto CCG Sasuke Uchiha 829 Rare Foil Unlimited EN 2002",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "Unlimited"
+   }
+  },
+  {
+   "sale_id": 104,
+   "title": "Bandai Naruto CCG Killer Bee Version 2 Reinforcement Foil Card 1589 S27 EN",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 105,
+   "title": "Naruto Uzumaki Tailed Beast Form 1061 Rare Naruto CCG Light Play",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "?",
+    "condition": "LP"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 106,
+   "title": "Naruto CCG Naruto Uzumaki 1298 S23 Leaf Ninja Card Standard English 2007 3/0",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "?"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 108,
+   "title": "Sexy Jutsu 110 Rare Naruto CCG Light Play",
+   "card": {
+    "printings": [
+     "Normal",
+     "Diamond foil",
+     "Wavy foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "?",
+    "condition": "LP"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 109,
+   "title": "Inner Sakura 015 Naruto CCG Light Play",
+   "card": {
+    "printings": [
+     "Normal",
+     "Diamond foil",
+     "Wavy foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "?",
+    "condition": "LP"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 110,
+   "title": "Genjutsu 401 Naruto CCG Light Play",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "?",
+    "condition": "LP"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 111,
+   "title": "The Symbol Of The Proud Clan 356 Rare Naruto CCG Light Play",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "?",
+    "condition": "LP"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 112,
+   "title": "Sage Art Giant Rasengan 906 Rare Naruto CCG Light Play",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "?",
+    "condition": "LP"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 113,
+   "title": "Pain Preta Path 1004 Naruto CCG Light Play",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "?",
+    "condition": "LP"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 114,
+   "title": "Naruto Ccg Sakura Haruno & Chiyo 1549 Non-Foil LP Bandai Vintage ",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "?",
+    "condition": "LP"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 116,
+   "title": "Youths Of The Land Of Wind 321 Rare Naruto CCG Light Play",
+   "card": {
+    "printings": [
+     "Normal",
+     "Diamond foil",
+     "Wavy foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "?",
+    "condition": "LP"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 120,
+   "title": "Naruto ccg Gama 912 foil  Nm/Lp",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "?",
+    "condition": "LP"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 121,
+   "title": "Bandai Naruto CCG Follower Of Jashin 727 Tales Of The Gallant Sage Foil",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 122,
+   "title": "Bandai Naruto CCG Exhaustion Of Stamina 010 Path To The Hokage Uncommon Wavy",
+   "card": {
+    "printings": [
+     "Normal",
+     "Diamond foil",
+     "Wavy foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Wavy foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Wavy foil",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 123,
+   "title": "Bandai Naruto CCG The 1st Hokage 1370 S24 Sage’s Legacy Rare",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "1st Edition"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 124,
+   "title": "Naruto ccg Naruto 975 & Giant Rasengan 538 Rare Nm/Lp",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "?",
+    "condition": "LP"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 126,
+   "title": "Naruto CCG Sasuke Uchiha Ninja Card - Eyes of the Serpent English 1005",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 127,
+   "title": "Jiraiya 294 Wavy Foil LP 1st edition Bandai Naruto Card TCG CCG",
+   "card": {
+    "printings": [
+     "Normal",
+     "Diamond foil",
+     "Wavy foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Wavy foil",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Wavy foil",
+    "edition": "1st Edition",
+    "condition": "LP"
+   }
+  },
+  {
+   "sale_id": 129,
+   "title": "2013 #N1646 NARUTO UZUMAKI (9 TAILS CLOAK) PSA 10",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "?",
+    "edition": "?"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 130,
+   "title": "2012 NARUTO CCG SERIES 26: SUSANO'O (SASUKE) AVENGER'S WRATH #N1537 PSA 10 🔮🔥",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "?",
+    "edition": "?"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 131,
+   "title": "2013 #N1646 NARUTO UZUMAKI (9 TAILS CLOAK) PSA 10",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "?",
+    "edition": "?"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 132,
+   "title": "2012 NARUTO CCG SERIES 26: AVENGER'S WRATH #N1537 SUSANO'O (SASUKE) PSA 9",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "9"
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "9"
+    ],
+    "printing": "?",
+    "edition": "?"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 133,
+   "title": "2012 NARUTO CCG SERIES 26: AVENGER'S WRATH #N1537 SUSANO'O (SASUKE) PSA 10",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "?",
+    "edition": "?"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 134,
+   "title": "2012 NARUTO CCG SERIES 26: SUSANO'O (SASUKE) AVENGER'S WRATH #N1537 PSA 10 ",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "?",
+    "edition": "?"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 141,
+   "title": "2012 NARUTO CCG SERIES 26: AVENGER'S WRATH #N1512 MADARA UCHIHA PSA 10",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Full art",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 142,
+   "title": "Naruto CCG Itachi Uchiha Textured Promo Card PR058 PSA 10 LOW POP",
+   "card": {
+    "printings": [
+     "Promo"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Promo",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Promo",
+    "edition": ""
+   }
+  },
+  {
+   "sale_id": 155,
+   "title": "2010 NARUTO CCG PROMO TARGET 3 PACK BLISTER #PR055 SASUKE UCHIHA PSA 10",
+   "card": {
+    "printings": [
+     "Promo"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Promo",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Promo",
+    "edition": ""
+   }
+  },
+  {
+   "sale_id": 156,
+   "title": "2011 NARUTO CCG SERIES 20 JIRAIYA (SAGE MODE) TOTG SAGE #N1067 1ST ED PSA 10 ",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Full art",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Full art",
+    "edition": "1st Edition"
+   }
+  },
+  {
+   "sale_id": 157,
+   "title": "2012 NARUTO CCG SERIES 26: AVENGER'S WRATH #N1512 MADARA UCHIHA PSA 10",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Full art",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 158,
+   "title": "2008 NARUTO CCG SERIES 9: THE CHOSEN NARUTO UZUMAKI & SASUKE UCHIHA PSA 10",
+   "card": {
+    "printings": [
+     "Super Rare foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Super Rare foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Super Rare foil",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 159,
+   "title": "2013 Naruto CCG Naruto Uzumaki (9 Tails Cloak) N-1646 BGS 10",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "BGS",
+     "10"
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "BGS",
+     "10"
+    ],
+    "printing": "?",
+    "edition": "?"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 161,
+   "title": "2006 Naruto CCG Naruto Uzumaki #N001 Diamond Foil",
+   "card": {
+    "printings": [
+     "Normal",
+     "Diamond foil",
+     "Wavy foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "9"
+    ],
+    "printing": "Diamond foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": null,
+    "printing": "Diamond foil",
+    "edition": "?"
+   },
+   "note": "grade ['PSA', '9'] came from outside the title; edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 163,
+   "title": "2006 Naruto CCG: The Path to Hokage Unlimited Naruto Uzumaki #N001 DIAMOND FOIL",
+   "card": {
+    "printings": [
+     "Normal",
+     "Diamond foil",
+     "Wavy foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Diamond foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Diamond foil",
+    "edition": "Unlimited"
+   }
+  },
+  {
+   "sale_id": 164,
+   "title": "2013 #N1646 NARUTO UZUMAKI(KCM) (9 TAILS CLOAK) PSA 10",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "?",
+    "edition": "?"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 165,
+   "title": "2013 ULTIMATE NINJA STORM 3 9 TAILS CLOAK #N1646 NARUTO UZUMAKI BGS 9.5",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "BGS",
+     "9.5"
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "BGS",
+     "9.5"
+    ],
+    "printing": "?",
+    "edition": "?"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 166,
+   "title": "Naruto CCG Naruto Uzumaki 9 Tails Cloak Super Rare PSA 10 Kurama 1646 LOW POP 🔥",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "?",
+    "edition": "?"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 168,
+   "title": "Bandai Naruto CCG 2010 Naruto Uzumaki Tailed Beast TP3 1st Foil PSA 10",
+   "card": {
+    "printings": [
+     "Normal"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "?",
+    "edition": ""
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 169,
+   "title": "Bandai Naruto CCG Naruto Uzumaki Sage Mode SP Foil 2007 Card #1395",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "?",
+    "condition": "LP"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 170,
+   "title": "PSA 10 SUPER RARE PAIN & ITACHI UCHIHA 1ST EDITION! 2011 Naruto CCG LOW GEM RATE",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Full art",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Full art",
+    "edition": "1st Edition"
+   }
+  },
+  {
+   "sale_id": 172,
+   "title": "2007 Naruto CCG Itachi Uchiha 1st EDITION Eternal Rivalry Diamond Foil NUS037",
+   "card": {
+    "printings": [
+     "Normal",
+     "Diamond foil",
+     "Wavy foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "BGS",
+     "9.5"
+    ],
+    "printing": "Diamond foil",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": null,
+    "printing": "Diamond foil",
+    "edition": "1st Edition"
+   },
+   "note": "grade ['BGS', '9.5'] came from outside the title"
+  },
+  {
+   "sale_id": 174,
+   "title": "Naruto CCG Kakashi Hatake & Itachi Uchiha PR-063",
+   "card": {
+    "printings": [
+     "Normal"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": null,
+    "printing": "Normal",
+    "edition": ""
+   },
+   "note": "grade ['PSA', '10'] came from outside the title"
+  },
+  {
+   "sale_id": 175,
+   "title": "2011 NARUTO CCG TALES OF THE GALLANT SAGE #1096 PAIN & ITACHI UCHIHA SR BGS 8.5",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "BGS",
+     "8.5"
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "BGS",
+     "8.5"
+    ],
+    "printing": "Full art",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 180,
+   "title": "2011 NARUTO CCG ULTIMATE BATTLE TINS #PR073 ITACHI UCHIHA BGS 9.5 GEM MINT",
+   "card": {
+    "printings": [
+     "Normal"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "BGS",
+     "9.5"
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "BGS",
+     "9.5"
+    ],
+    "printing": "Normal",
+    "edition": ""
+   }
+  },
+  {
+   "sale_id": 183,
+   "title": "PSA 10 Naruto CCG S26 Susano'o (Sasuke) 1 edtion",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "?",
+    "edition": "?"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 186,
+   "title": "Naruto CCG Susano'o (Sasuke) #1537 Spirit 2007 EN Near Mint",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "?",
+    "condition": "NM"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 188,
+   "title": "Naruto Sasuke Uchiha GenCon '12 Giveaway Promo PR 088 BGS 9.5",
+   "card": {
+    "printings": [
+     "Promo"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "BGS",
+     "9.5"
+    ],
+    "printing": "Promo",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "BGS",
+     "9.5"
+    ],
+    "printing": "Promo",
+    "edition": ""
+   }
+  },
+  {
+   "sale_id": 189,
+   "title": "Naruto CCG Bandai Susano'o Sasuke 1537 Super Rare FOIL Near Mint",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "?",
+    "condition": "NM"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 190,
+   "title": "Super Rare Naruto CCG Susano'o Sasuke N-1537 Avenger's Wrath - Minty",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "?"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 191,
+   "title": "NARUTO CCG - SASUKE UCHIHA (STATE 2) - TP3 - N-1194 - FOIL - 1ST EDITION BGS 9.5",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "BGS",
+     "9.5"
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "BGS",
+     "9.5"
+    ],
+    "printing": "Flat foil",
+    "edition": ""
+   },
+   "note": "printing: TP3 cards come in Normal or Flat foil, so 'FOIL' in the title = Flat foil (David, 2026-11-29; approval corrected from Normal)"
+  },
+  {
+   "sale_id": 192,
+   "title": "Bandai Naruto CCG Chase Susano'o Sasuke Uchiha Card 2007 English",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "?"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 199,
+   "title": "Bandai Naruto Ninja Fire Kakashi Hatake Holographic Card PS 004 (2002)",
+   "card": {
+    "printings": [
+     "Promo"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Promo",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Promo",
+    "edition": ""
+   }
+  },
+  {
+   "sale_id": 202,
+   "title": "2012 NARUTO CCG SERIES 26: AVENGER'S WRATH MIGHT GUY & KAKASHI HATAKE PSA 10",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Full art",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 203,
+   "title": "Bandai 2011 Naruto CCG Kakashi Hatake PR71 Foil Rare PSA 10 Graded",
+   "card": {
+    "printings": [
+     "Normal"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "?",
+    "edition": ""
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 204,
+   "title": "Naruto CCG Foil Kakashi Hatake Chibi Card PR-071 PSA 10 CONTENDER",
+   "card": {
+    "printings": [
+     "Normal"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "",
+    "condition": "NM"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); David 2026-11-29: 'PSA 10 contender' means raw, count as NM (approved as PSA 10 before this rule)"
+  },
+  {
+   "sale_id": 206,
+   "title": "Bandai Naruto Jiraiya Sage Mode SR Foil 1st Ed BGS 9.5",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "BGS",
+     "9.5"
+    ],
+    "printing": "Full art",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "BGS",
+     "9.5"
+    ],
+    "printing": "Full art",
+    "edition": "1st Edition"
+   }
+  },
+  {
+   "sale_id": 207,
+   "title": "PSA 8 2011 Naruto CCG S20 Jiraiya (Sage Mode) Foil 1st Ed #N1067",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "8"
+    ],
+    "printing": "Full art",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "8"
+    ],
+    "printing": "Full art",
+    "edition": "1st Edition"
+   }
+  },
+  {
+   "sale_id": 208,
+   "title": "2011 NARUTO TALES OF THE GALLANT SAGE #N1067 JIRAIYA (SAGE MODE) SR BGS 9.5",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "BGS",
+     "9.5"
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "BGS",
+     "9.5"
+    ],
+    "printing": "Full art",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 210,
+   "title": "2010 BANDAI NARUTO CCG - UNTOUCHABLES TIN - JIRAIYA & THE 4TH HOKAGE - BGS 9.5",
+   "card": {
+    "printings": [
+     "Normal"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "BGS",
+     "9.5"
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "BGS",
+     "9.5"
+    ],
+    "printing": "Normal",
+    "edition": ""
+   }
+  },
+  {
+   "sale_id": 211,
+   "title": "2010 BANDAI NARUTO CCG - UNTOUCHABLES TIN - JIRAIYA & THE 4TH HOKAGE - PSA 10",
+   "card": {
+    "printings": [
+     "Normal"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Normal",
+    "edition": ""
+   }
+  },
+  {
+   "sale_id": 213,
+   "title": "Bandai 2010 Naruto CCG Jiraiya & 4th Hokage PR065 Promo Foil PSA 9 LOW POP",
+   "card": {
+    "printings": [
+     "Normal"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "9"
+    ],
+    "printing": "?",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "9"
+    ],
+    "printing": "?",
+    "edition": ""
+   }
+  },
+  {
+   "sale_id": 217,
+   "title": "Naruto CCG S28 Sakura Haruno 1655 PSA 10",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Full art",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 218,
+   "title": "2007 NARUTO CCG SERIES 7: QUEST FOR POWER #NC003 SAKURA HARUNO PSA 8",
+   "card": {
+    "printings": [
+     "Normal",
+     "Diamond foil",
+     "Wavy foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "8"
+    ],
+    "printing": "Diamond foil",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "8"
+    ],
+    "printing": "?",
+    "edition": "?"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Diamond foil'); edition: title doesn't say, goes to review (David approved '1st Edition')"
+  },
+  {
+   "sale_id": 219,
+   "title": "2013 NARUTO CCG SERIES 28: ULTIMATE NINJA STORM 3 #N1655 SAKURA HARUNO PSA 10",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Full art",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 221,
+   "title": "2013 NARUTO CCG SERIES 28: ULTIMATE NINJA STORM 3 #N1655 SAKURA HARUNO PSA 10",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Full art",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 227,
+   "title": "2006 Naruto CCG - SAKURA HARUNO #N003 DIAMOND FOIL®",
+   "card": {
+    "printings": [
+     "Normal",
+     "Diamond foil",
+     "Wavy foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Diamond foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Diamond foil",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 228,
+   "title": "Naruto CCG, Sakura Haruno, 840, 1st Edition, Nm Black and Gold Super Rare Card",
+   "card": {
+    "printings": [
+     "Super Rare foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Super Rare foil",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Super Rare foil",
+    "edition": "1st Edition",
+    "condition": "NM"
+   }
+  },
+  {
+   "sale_id": 231,
+   "title": "Bandai Naruto CCG Hinata Hyuga (Student) 797 Rare Foil sundress LP Wear (photos)",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "?",
+    "condition": "LP"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 232,
+   "title": "Naruto CCG, Hinata Hyuga (1) , 1367, LP, Foil",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "?",
+    "condition": "LP"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 233,
+   "title": "2009 NARUTO CCG SERIES 13: FATEFUL REUNION #N549 NEJI/HINATA 1ST EDITION",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "8"
+    ],
+    "printing": "Normal",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": null,
+    "printing": "?",
+    "edition": "1st Edition"
+   },
+   "note": "grade ['PSA', '8'] came from outside the title; printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 234,
+   "title": "Naruto CCG, Hinata Hyuga (1) , 1367, Foil",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 235,
+   "title": "Naruto CCG Hinata Hyuga N-1367 Will to Survive Super Rare Foil NM Unlimited",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited",
+    "condition": "NM"
+   }
+  },
+  {
+   "sale_id": 236,
+   "title": "Super Rare English Hinata Hyuga Will to Survive N-1367 LP/NM Full Art Naruto CCG",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "?",
+    "condition": "LP"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 237,
+   "title": "Naruto CCG -Hinata Hyuga (Student) - N-797 - 1st Edition Bandai",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "1st Edition"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 244,
+   "title": "Kankuro, Temari, Gaara of the Desert N-1487 Full Art Super Mint Naruto CCG Card",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "?",
+    "condition": "NM"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 246,
+   "title": "Kakashi Hatake & The 4th Hokage N 1060 NM Super Rare Naruto Bandai CCG Card S20",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "?",
+    "condition": "NM"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 249,
+   "title": "Bandai Naruto CCG 2010 Naruto Uzumaki (Nine-Tails' Cloak) N976 PSA 10",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Flat foil",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "?",
+    "edition": "?"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Flat foil'); edition: title doesn't say, goes to review (David approved '1st Edition')"
+  },
+  {
+   "sale_id": 252,
+   "title": "Bandai Naruto CCG Naruto Uzumaki PR 072 Ultimate Battle Tins Promo Foil BGS 9.5",
+   "card": {
+    "printings": [
+     "Normal"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "BGS",
+     "9.5"
+    ],
+    "printing": "?",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "BGS",
+     "9.5"
+    ],
+    "printing": "?",
+    "edition": ""
+   }
+  },
+  {
+   "sale_id": 253,
+   "title": "Naruto Bandai CCG S24 Naruto Uzumaki (SAGE MODE) 1395 SUPER RARE BGS 9 Beckett",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "BGS",
+     "9"
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "BGS",
+     "9"
+    ],
+    "printing": "?",
+    "edition": "?"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 257,
+   "title": "2012 NARUTO CCG SERIES 26: AVENGER'S WRATH #N1537 SUSANO'O (SASUKE) PSA 10",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "?",
+    "edition": "?"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 258,
+   "title": "2012 NARUTO CCG SERIES 26: AVENGER'S WRATH #N1537 SUSANO'O (SASUKE) PSA 10",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "?",
+    "edition": "?"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 259,
+   "title": "2012 NARUTO CCG SERIES 26: AVENGER'S WRATH #N1537 SUSANO'O (SASUKE) PSA 10",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "?",
+    "edition": "?"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 261,
+   "title": "2012 NARUTO CCG SERIES 26: AVENGER'S WRATH #N1537 SUSANO'O (SASUKE) PSA 8",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "8"
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "8"
+    ],
+    "printing": "?",
+    "edition": "?"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 262,
+   "title": "2012 NARUTO CCG SERIES 26: AVENGER'S WRATH #N1537 SUSANO'O (SASUKE) PSA 8",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "8"
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "8"
+    ],
+    "printing": "?",
+    "edition": "?"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 263,
+   "title": "Naruto CCG Sasuke Uchiha N236 Unlimited Diamond Foil #236 PSA 10 Label Error",
+   "card": {
+    "printings": [
+     "Normal",
+     "Diamond foil",
+     "Wavy foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Diamond foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Diamond foil",
+    "edition": "Unlimited"
+   }
+  },
+  {
+   "sale_id": 264,
+   "title": "SASUKE UCHIHA PSA 10 (POP 4) NARUTO CCG SERIES 19: PATH OF PAIN #N1005 2010",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Full art",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 265,
+   "title": "Bandai Naruto CCG Sasuke Uchiha (State 2) Super Rare S18 934 PSA 9",
+   "card": {
+    "printings": [
+     "Super Rare foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "9"
+    ],
+    "printing": "Super Rare foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "9"
+    ],
+    "printing": "Super Rare foil",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 267,
+   "title": "Naruto CCG Bandai Sasuke Uchiha (State 2) S18 2010 1st Ed Foil PSA 8",
+   "card": {
+    "printings": [
+     "Super Rare foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "8"
+    ],
+    "printing": "Super Rare foil",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "8"
+    ],
+    "printing": "Super Rare foil",
+    "edition": "1st Edition"
+   }
+  },
+  {
+   "sale_id": 270,
+   "title": "Bandai Naruto CCG 2008 Sasuke & Itachi 1st Ed Diamond Foil N263 PSA 10",
+   "card": {
+    "printings": [
+     "Normal",
+     "Diamond foil",
+     "Wavy foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Diamond foil",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Diamond foil",
+    "edition": "1st Edition"
+   }
+  },
+  {
+   "sale_id": 271,
+   "title": "Naruto Ccg Sasuke Uchiha PR-055 Eyes Of Hawk BGS 9.5",
+   "card": {
+    "printings": [
+     "Promo"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "BGS",
+     "9.5"
+    ],
+    "printing": "Promo",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "BGS",
+     "9.5"
+    ],
+    "printing": "Promo",
+    "edition": ""
+   }
+  },
+  {
+   "sale_id": 272,
+   "title": "2010 NARUTO CCG PROMO TARGET 3 PACK BLISTER #PR055 SASUKE UCHIHA BGS 10",
+   "card": {
+    "printings": [
+     "Promo"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "BGS",
+     "10"
+    ],
+    "printing": "Promo",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "BGS",
+     "10"
+    ],
+    "printing": "Promo",
+    "edition": ""
+   }
+  },
+  {
+   "sale_id": 277,
+   "title": "2011 NARUTO CCG SERIES 20: TALES OF THE GALLANT SAGE PAIN & ITACHI UCHIHA PSA 10",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Full art",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 278,
+   "title": "2011 NARUTO CCG SERIES 20: TALES OF THE GALLANT SAGE PAIN & ITACHI UCHIHA PSA 9",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "9"
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "9"
+    ],
+    "printing": "Full art",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 279,
+   "title": "2011 NARUTO CCG ULTIMATE BATTLE TINS #PR073 ITACHI UCHIHA PSA 9",
+   "card": {
+    "printings": [
+     "Normal"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "9"
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "9"
+    ],
+    "printing": "Normal",
+    "edition": ""
+   }
+  },
+  {
+   "sale_id": 281,
+   "title": "2008 NARUTO CCG SERIES 8: BATTLE OF DESTINY #N259 ITACHI UCHIHA PSA 7",
+   "card": {
+    "printings": [
+     "Super Rare foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "7"
+    ],
+    "printing": "Super Rare foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "7"
+    ],
+    "printing": "Super Rare foil",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 283,
+   "title": "2011 NARUTO CCG ULTIMATE BATTLE TINS #PR073 ITACHI UCHIHA PSA 10",
+   "card": {
+    "printings": [
+     "Normal"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Normal",
+    "edition": ""
+   }
+  },
+  {
+   "sale_id": 284,
+   "title": "Bandai BGS 8.5 2008 Naruto Battle of Destiny Itachi Uchiha SR N259",
+   "card": {
+    "printings": [
+     "Super Rare foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "BGS",
+     "8.5"
+    ],
+    "printing": "Super Rare foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "BGS",
+     "8.5"
+    ],
+    "printing": "Super Rare foil",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 285,
+   "title": "2011 NARUTO CCG ULTIMATE BATTLE TINS #PR073 ITACHI UCHIHA BGS 9.5",
+   "card": {
+    "printings": [
+     "Normal"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "BGS",
+     "9.5"
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "BGS",
+     "9.5"
+    ],
+    "printing": "Normal",
+    "edition": ""
+   }
+  },
+  {
+   "sale_id": 286,
+   "title": "2008 Naruto CCG Itachi Uchiha N-365 Lineage Of Legends 1st Edition BGS 8.5 MT+",
+   "card": {
+    "printings": [
+     "Super Rare foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "BGS",
+     "8.5"
+    ],
+    "printing": "Super Rare foil",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "BGS",
+     "8.5"
+    ],
+    "printing": "Super Rare foil",
+    "edition": "1st Edition"
+   }
+  },
+  {
+   "sale_id": 287,
+   "title": "2012 Naruto CCG S26 The 6th Hokage #N1513 PSA GEM MT 10",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Full art",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 288,
+   "title": "2011 NARUTO CCG SERIES 20: TALES OF THE GALLANT SAGE JIRAIYA (SAGE MODE) PSA 10",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Full art",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 291,
+   "title": "The 4th Hokage N 1590 Naruto Ccg Series 27: Hero's Ascension Naruto PSA 10 *878",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Full art",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 292,
+   "title": "Naruto CCG PSA 9 1st Edition Foil 4th Hokage/Gamabunta N391 (2008)",
+   "card": {
+    "printings": [
+     "Super Rare foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "9"
+    ],
+    "printing": "Super Rare foil",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "9"
+    ],
+    "printing": "Super Rare foil",
+    "edition": "1st Edition"
+   }
+  },
+  {
+   "sale_id": 293,
+   "title": "2012 Naruto CCG N1590 The 4th Hokage PSA 9 Mint Hero's Ascension Super Rare",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "9"
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "9"
+    ],
+    "printing": "Full art",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 295,
+   "title": "2010 Naruto CCG TP3 N1184 1st EDITION FULL ART Naruto Uzumaki Gem Mint BGS 9.5",
+   "card": {
+    "printings": [
+     "Normal"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "BGS",
+     "9.5"
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "BGS",
+     "9.5"
+    ],
+    "printing": "?",
+    "edition": ""
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 296,
+   "title": "2011 NARUTO TALES OF THE GALLANT SAGE #1096 PAIN & ITACHI UCHIHA SR BGS 8.5",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "BGS",
+     "8.5"
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "BGS",
+     "8.5"
+    ],
+    "printing": "Full art",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 297,
+   "title": "Bandai Naruto CCG TP3 Sasuke Uchiha (State 2) FOIL N1194 1st Foil PSA 8",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "8"
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "8"
+    ],
+    "printing": "Flat foil",
+    "edition": ""
+   },
+   "note": "printing: TP3 cards come in Normal or Flat foil, so 'FOIL' in the title = Flat foil (David, 2026-11-29; approval corrected from Normal)"
+  },
+  {
+   "sale_id": 298,
+   "title": "2010 Naruto CCG TP3 Eight Tails N1186 1st Edition Foil ENG PSA 8",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "8"
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "8"
+    ],
+    "printing": "Flat foil",
+    "edition": ""
+   },
+   "note": "printing: TP3 cards come in Normal or Flat foil, so 'FOIL' in the title = Flat foil (David, 2026-11-29; approval corrected from Normal)"
+  },
+  {
+   "sale_id": 299,
+   "title": "Naruto Ccg Asuma Sarutobi 1173 Lp 1st Edition Foil Chibi Bandai Vintage",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "",
+    "condition": "LP"
+   },
+   "note": "printing: TP3 cards come in Normal or Flat foil, so 'FOIL' in the title = Flat foil (David, 2026-11-29; approval corrected from Normal)"
+  },
+  {
+   "sale_id": 300,
+   "title": "Naruto CCG - Shattered Bond - Mission - Foil Promo - PR-081 - LP",
+   "card": {
+    "printings": [
+     "Normal"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "",
+    "condition": "LP"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 301,
+   "title": "Naruto Ccg Eight Ninja Dogs PR-082 Lp Bandai Vintage Foil ",
+   "card": {
+    "printings": [
+     "Normal"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "",
+    "condition": "LP"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 305,
+   "title": "2007 NARUTO CCG SERIES 5: DREAM LEGACY #N195 KURENAI YUHI PSA 8",
+   "card": {
+    "printings": [
+     "Normal",
+     "Diamond foil",
+     "Wavy foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "8"
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "8"
+    ],
+    "printing": "?",
+    "edition": "?"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 306,
+   "title": "Bandai 2011 Naruto CCG Sasori PR069 Ultimate Battle Tin Foil Promo ENG BGS 9",
+   "card": {
+    "printings": [
+     "Normal"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "BGS",
+     "9"
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "BGS",
+     "9"
+    ],
+    "printing": "?",
+    "edition": ""
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 308,
+   "title": "Gaara of the Desert - N-287 - Rare - 1st Edition - Diamond Foil - Naruto CCG",
+   "card": {
+    "printings": [
+     "Normal",
+     "Diamond foil",
+     "Wavy foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Diamond foil",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Diamond foil",
+    "edition": "1st Edition"
+   }
+  },
+  {
+   "sale_id": 310,
+   "title": "Bandai Naruto CCG Kankuro, Temari, Gaara of the Desert N-1487 Super Rare LP",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "?",
+    "condition": "LP"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 314,
+   "title": "Gaara Of The Desert N179 1st Edition PSA 6",
+   "card": {
+    "printings": [
+     "Normal",
+     "Diamond foil",
+     "Wavy foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "6"
+    ],
+    "printing": "Normal",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "6"
+    ],
+    "printing": "?",
+    "edition": "1st Edition"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 317,
+   "title": "PSA 9 Naruto CCG Pain Deva Path 1619 Hero’s Ascension Starter Bandai NEW CERT!!",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "9"
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "9"
+    ],
+    "printing": "?",
+    "edition": "?"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 318,
+   "title": "2010 Naruto CCG Path of Pain N-1000 Pain Deva Path 1st Edittion BGS 9.5 *850",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "BGS",
+     "9.5"
+    ],
+    "printing": "Full art",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "BGS",
+     "9.5"
+    ],
+    "printing": "Full art",
+    "edition": "1st Edition"
+   }
+  },
+  {
+   "sale_id": 322,
+   "title": "Pain & Itachi Uchiha N-1096 NM",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "?",
+    "condition": "NM"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 325,
+   "title": "Pain & Itachi Uchiha N-1096 LP Bandai Naruto CCG Super Rare See Photos!!",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "?",
+    "condition": "LP"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 328,
+   "title": "Naruto Ccg Pain and Itachi Uchiha N-1096 Lp Bandai Vintage",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "?",
+    "condition": "LP"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 329,
+   "title": "NARUTO CCG TCG : Pain (Deva Weg) N1422 bgs 8.5",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "BGS",
+     "8.5"
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "BGS",
+     "8.5"
+    ],
+    "printing": "Full art",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 335,
+   "title": "Naruto CCG S19 Pain (Deva Path) N-1000 Foil NM Super Rare",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "?",
+    "condition": "NM"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 336,
+   "title": "Naruto CCG S19 Pain (Deva Path) N1000 Foil Bandai 2010",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 346,
+   "title": "Naruto CCG Madara Uchiha Super Rare 1512 S26 Avengers Wrath Full Art Foil",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 347,
+   "title": "2012 Naruto CCG S26 N1512 SUPER RARE FOIL Madara Uchiha GEM MT 10 PSA91664224",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Full art",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 348,
+   "title": "Super Rare Naruto CCG Madara Uchiha N-1685 Ultimate Ninja Storm 3 - Minty",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 350,
+   "title": "2011 Naruto CCG Madara Uchiha N-1111 SR 1st Edition Shattered Truth BGS 9",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "BGS",
+     "9"
+    ],
+    "printing": "Full art",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "BGS",
+     "9"
+    ],
+    "printing": "Full art",
+    "edition": "1st Edition"
+   }
+  },
+  {
+   "sale_id": 351,
+   "title": "NARUTO CCG Madara Uchiha Super Rare Foil Card 1512 S26 Naruto",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 354,
+   "title": "NARUTO CCG Madara Uchiha Super Rare Foil Card 1512 S26 Naruto",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 358,
+   "title": "Shonen Jump Naruto CCG Masked Man (Madara Uchiha) N-1578 Hologram Card",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "?"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 359,
+   "title": "Naruto CCG Madara Uchiha 1111 Super Rare LP",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "?",
+    "condition": "LP"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 360,
+   "title": "Shonen Jump Naruto CCG Masked Man Madara Uchiha Ninja 1578 ",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "?"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 367,
+   "title": "Madara Uchiha N 1111 Naruto Bandai Super Rare Foil CCG Tobi Obito Card",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 368,
+   "title": "Naruto Ccg Obito Uchiha 1571 S24 First Edition Foil",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "1st Edition"
+   }
+  },
+  {
+   "sale_id": 372,
+   "title": "Foil A Gift from a Friend Kakashi Obito Uchiha Mission M 613 Naruto CCG Bandai",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 373,
+   "title": "Naruto CCG Obito Uchiha N-901 Foil",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 377,
+   "title": "2011 NARUTO CCG SERIES 20: TALES OF THE GALLANT SAGE #N1081 OROCHIMARU PSA 10",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Full art",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 382,
+   "title": "Naruto CCG TCG Itachi Uchiha - N-907 - Super Rare - Foil Bandai",
+   "card": {
+    "printings": [
+     "Super Rare foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Super Rare foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Super Rare foil",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 384,
+   "title": "Naruto CCG Orochimaru N-1081 1st Edition Super Rare Card",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "1st Edition"
+   }
+  },
+  {
+   "sale_id": 388,
+   "title": "2013 Naruto CCG S28 N1677 STORM 3 FOIL Itachi Uchiha",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 392,
+   "title": "Sasuke Uchiha & Orochimaru BGS 9 Naruto CCG 1st Edition N550 Beckett Bandai 2009",
+   "card": {
+    "printings": [
+     "Super Rare foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "BGS",
+     "9"
+    ],
+    "printing": "Super Rare foil",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "BGS",
+     "9"
+    ],
+    "printing": "Super Rare foil",
+    "edition": "1st Edition"
+   }
+  },
+  {
+   "sale_id": 403,
+   "title": "Naruto Ccg Orochimaru N-1193 Lp 1st Edition Foil Chibi Bandai Vintage",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "",
+    "condition": "LP"
+   },
+   "note": "printing: TP3 cards come in Normal or Flat foil, so 'FOIL' in the title = Flat foil (David, 2026-11-29; approval corrected from Normal)"
+  },
+  {
+   "sale_id": 408,
+   "title": "Super Rare Naruto CCG Tsunade 1616 Breaking The Seal Hero's Ascension - Minty",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 411,
+   "title": "Naruto CCG Tsunade Breaking the Seal S27 1616 Super Rare",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 425,
+   "title": "Naruto Ccg Sakura Haruno And Tsunade N-685 Lp Bandai Vintage Super Rare",
+   "card": {
+    "printings": [
+     "Super Rare foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Super Rare foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Super Rare foil",
+    "edition": "?",
+    "condition": "LP"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 426,
+   "title": "Naruto Ccg Sakura Haruno And Tsunade N-685 Lp Bandai Vintage Super Rare",
+   "card": {
+    "printings": [
+     "Super Rare foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Super Rare foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Super Rare foil",
+    "edition": "?",
+    "condition": "LP"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 431,
+   "title": "Naruto Bandai CCG Jiraiya & Tsunade N-C014 1 Ed Quest For Power MP/HP Vintage",
+   "card": {
+    "printings": [
+     "Super Rare foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Super Rare foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Super Rare foil",
+    "edition": "?",
+    "condition": "HP"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 432,
+   "title": "2007 Bandai Naruto CCG The Fifth Hokage N247 1st Edition PSA 8 Tsunade",
+   "card": {
+    "printings": [
+     "Super Rare foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "8"
+    ],
+    "printing": "Super Rare foil",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "8"
+    ],
+    "printing": "Super Rare foil",
+    "edition": "1st Edition"
+   }
+  },
+  {
+   "sale_id": 435,
+   "title": "Naruto CCG Sakura Haruno & Tsunade N685 (Power of Kunoichi) Gold Foil Super Rare",
+   "card": {
+    "printings": [
+     "Super Rare foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Super Rare foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Super Rare foil",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 436,
+   "title": "Naruto CCG The Fifth Hokage - N-1036 - Rare - 1st Edition NM - Foil - Chibi",
+   "card": {
+    "printings": [
+     "Normal"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "",
+    "condition": "NM"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 438,
+   "title": "Naruto CCG Might Guy & Kakashi Hatake N-1525 Avenger's Wrath Super Rare Foil",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 439,
+   "title": "Bandai Naruto CCG Might Guy & Kakashi Hatake 1525 Super Rare Foil English",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 440,
+   "title": "Bandai Naruto CCG Might Guy & Kakashi Hatake 1525 Super Rare Foil English",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 441,
+   "title": "Naruto CCG Might Guy & Kakashi Hatake Ninja Eternal Rivals Foil Card 1525",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 442,
+   "title": "Naruto CCG Might Guy & Kakashi Hatake N-1525 Super Rare Card Full Art Gold Foil",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 443,
+   "title": "Bandai Naruto CCG Might Guy 1456 Kage Summit Super Rare Foil English 2007 NM",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "?",
+    "condition": "NM"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 444,
+   "title": "Naruto CCG Might Guy & Kakashi Hatake N-1525 Super Rare Card Full Art Gold Foil",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 445,
+   "title": "Naruto CCG Might Guy (The Blue Beast) 1456 Full Art Foil (LP/NM)",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "?",
+    "condition": "LP"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 446,
+   "title": "Naruto CCG, Might Guy & Kakashi Hatake, 1525, LP, Foil",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "?",
+    "condition": "LP"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 450,
+   "title": "Bandai Naruto CCG Might Guy 1456 Kage Summit Super Rare Foil English 2007 LP",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "?",
+    "condition": "LP"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 451,
+   "title": "Bandai Naruto CCG Might Guy 1456 Kage Summit Super Rare Foil English 2007",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 456,
+   "title": "Naruto CCG Bandai Might Guy 1456 FOIL Near Mint",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "?",
+    "condition": "NM"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 457,
+   "title": "Naruto CCG - Might Guy N-039 Diamond Foil LP - Bandai Vintage Card",
+   "card": {
+    "printings": [
+     "Normal",
+     "Diamond foil",
+     "Wavy foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Diamond foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Diamond foil",
+    "edition": "?",
+    "condition": "LP"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 466,
+   "title": "Naruto Killer Bee Version 2 N-1589 Super Rare Near Mint Foil CCG TCG English",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "?",
+    "condition": "NM"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 467,
+   "title": "Naruto Killer Bee Version 2 N-1589 Super Rare Near Mint Foil CCG TCG English",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "?",
+    "condition": "NM"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 471,
+   "title": "Naruto Ccg Killer Bee N-1303 Lp Bandai Vintage",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "?",
+    "condition": "LP"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 488,
+   "title": "Naruto CCG Super Rare Jiraiya N-352 Foil Lightly Played",
+   "card": {
+    "printings": [
+     "Super Rare foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Super Rare foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Super Rare foil",
+    "edition": "?",
+    "condition": "LP"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 495,
+   "title": "Naruto CCG, Neji Hyuga, 1155, 1st Edition, LP, Foil",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "1st Edition",
+    "condition": "LP"
+   }
+  },
+  {
+   "sale_id": 497,
+   "title": "Naruto Ccg Neji Hyuga N-033 Diamond Foil NM Bandai Vintage",
+   "card": {
+    "printings": [
+     "Normal",
+     "Diamond foil",
+     "Wavy foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Diamond foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Diamond foil",
+    "edition": "?",
+    "condition": "NM"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 504,
+   "title": "Naruto Ccg Neji Hyuga N-231 Diamond Foil 1st Edition LP Bandai Vintage",
+   "card": {
+    "printings": [
+     "Normal",
+     "Diamond foil",
+     "Wavy foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Diamond foil",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Diamond foil",
+    "edition": "1st Edition",
+    "condition": "LP"
+   }
+  },
+  {
+   "sale_id": 505,
+   "title": "1st Edition Naruto Collectible Card # 751: Single Card Rock Lee & Neji Hyuga",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "1st Edition"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 508,
+   "title": "Kisame Hoshigaki 1603 SR Beckett 9.5 Gem Mint Naruto Collectible Card Game ",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "BGS",
+     "9.5"
+    ],
+    "printing": "Normal",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "BGS",
+     "9.5"
+    ],
+    "printing": "?",
+    "edition": "?"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 511,
+   "title": "Naruto CCG Kisame Hoshigaki N-1603 Set 27 SR Super Rare Holo 2002MK / 2009SP",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 513,
+   "title": "Bandai Naruto CCG Kisame Hoshigaki 1603 Holo Super Rare EN Cost6 P8 D2",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 514,
+   "title": "Naruto Ccg Kisame Hoshigaki N-1603 Damaged Full Art Foil Bandai Vintage",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "?",
+    "condition": "DMG"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 515,
+   "title": "Naruto Ccg Kisame Hoshigaki 366 1st Edition Diamond Foil LP ",
+   "card": {
+    "printings": [
+     "Normal",
+     "Diamond foil",
+     "Wavy foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Diamond foil",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Diamond foil",
+    "edition": "1st Edition",
+    "condition": "LP"
+   }
+  },
+  {
+   "sale_id": 522,
+   "title": "Naruto Ccg Itachi Uchiha And Kisame Hoshigaki N-367 Super Rare 1st Edition LP...",
+   "card": {
+    "printings": [
+     "Super Rare foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Super Rare foil",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Super Rare foil",
+    "edition": "1st Edition",
+    "condition": "LP"
+   }
+  },
+  {
+   "sale_id": 525,
+   "title": "Naruto CCG Itachi Uchiha & Kisame Hoshigaki N-367 Super Rare 1st Edition",
+   "card": {
+    "printings": [
+     "Super Rare foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Super Rare foil",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Super Rare foil",
+    "edition": "1st Edition"
+   }
+  },
+  {
+   "sale_id": 527,
+   "title": "Naruto CCG: 1st Edition Kisame Hoshigaki, 1025 TP2, Super Rare Foil",
+   "card": {
+    "printings": [
+     "Normal"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": ""
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 535,
+   "title": "Bandai - Naruto CCG - Sasori Chibi Promo #PR-069 - Full Art - 2007 - NM!",
+   "card": {
+    "printings": [
+     "Normal"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "",
+    "condition": "NM"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 537,
+   "title": "Bandai Naruto CCG Sasori PR 069 Chibi Foil Promo Ninja Card English 2007 NM",
+   "card": {
+    "printings": [
+     "Normal"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "",
+    "condition": "NM"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 538,
+   "title": "Bandai - Naruto CCG - Sasori Chibi Promo #PR-069 - Full Art - 2007 - NM!",
+   "card": {
+    "printings": [
+     "Normal"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "",
+    "condition": "NM"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 539,
+   "title": "Bandai - Naruto CCG - Sasori Chibi Promo #PR-069 - Full Art - 2007",
+   "card": {
+    "printings": [
+     "Normal"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": ""
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 547,
+   "title": "Naruto CCG Chibi Sasori Promo PR 069 GRADABLE",
+   "card": {
+    "printings": [
+     "Normal"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": ""
+   }
+  },
+  {
+   "sale_id": 553,
+   "title": "Bandai Naruto CCG Sasori (Puppet Mode) 1330 Reinforcement Super Rare Foil",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 554,
+   "title": "Naruto CCG Sasori (Puppet Mode) 1330 1st Edition Super Rare (Mod. Play)",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "1st Edition"
+   }
+  },
+  {
+   "sale_id": 560,
+   "title": "Bandai Naruto CCG Sasori PR 069 Promo Foil Ninja Card English 2007",
+   "card": {
+    "printings": [
+     "Normal"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": ""
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 562,
+   "title": "Sasori (Childhood) - N-664 LP - 1st Edition FORETOLD PROPHECY Naruto SGC GM 10",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "SGC",
+     "10"
+    ],
+    "printing": "Normal",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "SGC",
+     "10"
+    ],
+    "printing": "?",
+    "edition": "1st Edition"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 564,
+   "title": "Naruto CCG Sasori Chibi Promo PR 069",
+   "card": {
+    "printings": [
+     "Normal"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": ""
+   }
+  },
+  {
+   "sale_id": 578,
+   "title": "Naruto CCG The Third Hokage 968",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 582,
+   "title": "Naruto Ccg The Third Hokage N-1446 Lp Bandai Vintage",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "?",
+    "condition": "LP"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 583,
+   "title": "Naruto Ccg The Third Hokage N-013 Diamond Foil NM",
+   "card": {
+    "printings": [
+     "Normal",
+     "Diamond foil",
+     "Wavy foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Diamond foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Diamond foil",
+    "edition": "?",
+    "condition": "NM"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 584,
+   "title": "Naruto Ccg The Third Hokage N-1446 Bandai Vintage",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 587,
+   "title": "Bandai Naruto Collectible Card Game The 3rd Hokage N-1229 S22 Mint",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "?",
+    "condition": "NM"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 588,
+   "title": "The 3rd Hokage Super Rare - Naruto CCG  - N-1229",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 590,
+   "title": "Naruto CCG The 3rd Hokage Ninja 1229",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 593,
+   "title": "Naruto CCG The 3rd Hokage Ninja 1229",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 601,
+   "title": "Naruto CCG The 3rd Hokage Ninja 1229",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 602,
+   "title": "Shonen Jump's Naruto CCG The 3rd Hokage N-1229 2006 English Holo Card",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 603,
+   "title": "Naruto CCG  Deidara Chibi Ninja Card PR070 Promo Foil 6/2 EN psa 9",
+   "card": {
+    "printings": [
+     "Normal"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "9"
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "9"
+    ],
+    "printing": "?",
+    "edition": ""
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 604,
+   "title": "Bandai Naruto CCG 2011 Promos Deidara PR 070 Promo Foil Ninja English BGS 9.5",
+   "card": {
+    "printings": [
+     "Normal"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "BGS",
+     "9.5"
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "BGS",
+     "9.5"
+    ],
+    "printing": "?",
+    "edition": ""
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 606,
+   "title": "Naruto Ccg Deidara Tournament Pk. 4 1337 CGC 10 Gem Mint",
+   "card": {
+    "printings": [
+     "Normal"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "CGC",
+     "10"
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "CGC",
+     "10"
+    ],
+    "printing": "Normal",
+    "edition": ""
+   }
+  },
+  {
+   "sale_id": 609,
+   "title": "Naruto CCG Deidara PR-070 Chibi Promo Foil Akatsuki Bandai",
+   "card": {
+    "printings": [
+     "Normal"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": ""
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 610,
+   "title": "Naruto Collectible Card Game Deidara Chibi Ninja Card PR070 Promo Foil 6/2 EN",
+   "card": {
+    "printings": [
+     "Normal"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": ""
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 611,
+   "title": "Naruto CCG Super Rare Deidara N-1337 Foil Lightly Played ",
+   "card": {
+    "printings": [
+     "Normal"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "",
+    "condition": "LP"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 617,
+   "title": "Bandai Shonen Jump Naruto CCG Holo Promo Deidara CHIBI PR 070 #2 NM CLEAN",
+   "card": {
+    "printings": [
+     "Normal"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "",
+    "condition": "NM"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 618,
+   "title": "Naruto CCG Deidara N-1281 1st Edition Super Rare Card",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "1st Edition"
+   }
+  },
+  {
+   "sale_id": 619,
+   "title": "Naruto CCG Deidara S23 1281 Foil",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 621,
+   "title": "Bandai Shonen Jump Naruto CCG Holo Promo Deidara PR 070",
+   "card": {
+    "printings": [
+     "Normal"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": ""
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 623,
+   "title": "Naruto CCG Deidara PR-070 Chibi Promo Foil Full Art Akatsuki Bandai",
+   "card": {
+    "printings": [
+     "Normal"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": ""
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 624,
+   "title": "Naruto CCG Holo Promo Deidara PR 070",
+   "card": {
+    "printings": [
+     "Normal"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": ""
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 625,
+   "title": "Bandai Naruto CCG Deidara Chibi Ninja Card PR070 Promo",
+   "card": {
+    "printings": [
+     "Normal"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": ""
+   }
+  },
+  {
+   "sale_id": 628,
+   "title": "Naruto CCG Deidara PR-070 Chibi Promo Foil LP",
+   "card": {
+    "printings": [
+     "Normal"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "",
+    "condition": "LP"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 630,
+   "title": "Naruto CCG Deidara PR-070 Chibi Promo Foil",
+   "card": {
+    "printings": [
+     "Normal"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": ""
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 632,
+   "title": "Bandai Shonen Jump Naruto CCG Holo Promo Deidara PR 070",
+   "card": {
+    "printings": [
+     "Normal"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": ""
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 635,
+   "title": "Bandai Naruto CCG Deidara Super Rare Foil Ninja Akatsuki EN 957",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "?"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 639,
+   "title": "Naruto Ccg Naruto Sage Mode Psa 10 Super Rare 1st Edition",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Full art",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "?",
+    "edition": "1st Edition"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Full art')"
+  },
+  {
+   "sale_id": 641,
+   "title": "PSA 10 NARUTO CCG BATTLE OF DESTINY ITACHI UCHIHA 1ST ED DIAMOND FOIL. POP 2",
+   "card": {
+    "printings": [
+     "Normal",
+     "Diamond foil",
+     "Wavy foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Diamond foil",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Diamond foil",
+    "edition": "1st Edition"
+   }
+  },
+  {
+   "sale_id": 643,
+   "title": "Naruto Ccg Sasuke Uchiha 1005 Foil Full Art LP ",
+   "card": {
+    "printings": [
+     "Full art"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Full art",
+    "edition": "?",
+    "condition": "LP"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 644,
+   "title": "Naruto Ccg Giant Chimera 1002 Foil LP Bandai Vintage ",
+   "card": {
+    "printings": [
+     "Normal",
+     "Flat foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Flat foil",
+    "edition": "?",
+    "condition": "LP"
+   },
+   "note": "edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 645,
+   "title": "2010 NARUTO CCG PROMO TARGET 3 PACK BLISTER #PR056 KAKASHI HATAKE PSA 10",
+   "card": {
+    "printings": [
+     "Promo"
+    ],
+    "editions": []
+   },
+   "approved": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Promo",
+    "edition": ""
+   },
+   "expect": {
+    "grade": [
+     "PSA",
+     "10"
+    ],
+    "printing": "Promo",
+    "edition": ""
+   }
+  },
+  {
+   "sale_id": 646,
+   "title": "2006 Naruto CCG: Coils of the Snake 1st Edition Foil Sasuke Uchiha #N062",
+   "card": {
+    "printings": [
+     "Normal",
+     "Diamond foil",
+     "Wavy foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Normal",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "1st Edition"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+  },
+  {
+   "sale_id": 647,
+   "title": "Naruto CCG Leaf Village's Great Athletic Meet Mission Card 205 Foil Holo 2002",
+   "card": {
+    "printings": [
+     "Normal",
+     "Diamond foil",
+     "Wavy foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Diamond foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "?"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Diamond foil'); edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  },
+  {
+   "sale_id": 648,
+   "title": "Naruto CCG Summoning Jutsu 204 1st Edition Foil ENG Tsunade 2002",
+   "card": {
+    "printings": [
+     "Normal",
+     "Diamond foil",
+     "Wavy foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Wavy foil",
+    "edition": "1st Edition"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "1st Edition"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Wavy foil')"
+  },
+  {
+   "sale_id": 649,
+   "title": "Bandai Naruto CCG Ninja Art: Spiral Spider Web 223 Holo Foil ENG 2002 Kidomaru",
+   "card": {
+    "printings": [
+     "Normal",
+     "Diamond foil",
+     "Wavy foil"
+    ],
+    "editions": [
+     "1st Edition",
+     "Unlimited"
+    ]
+   },
+   "approved": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "Diamond foil",
+    "edition": "Unlimited"
+   },
+   "expect": {
+    "grade": [
+     "Raw",
+     ""
+    ],
+    "printing": "?",
+    "edition": "?"
+   },
+   "note": "printing: title doesn't say, goes to review (David approved 'Diamond foil'); edition: title doesn't say, goes to review (David approved 'Unlimited')"
+  }
+ ]
+}

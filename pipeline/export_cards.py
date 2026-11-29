@@ -440,8 +440,9 @@ def image_url(path):
 def main():
     import supa
     with supa.Run("export_cards") as run:
-        sales = supa.select("sales", {"select": "id,card_id,price,sold_at,status,printing,edition,grader,grade,url,source,image_url",
-                                      "status": "eq.approved"})
+        import prices                          # A02: only sale prices that count (asking prices stay out)
+        sales = [s for s in supa.select("sales", {"select": "id,card_id,price,sold_at,status,printing,edition,grader,grade,url,source,image_url,price_basis",
+                                                  "status": "eq.approved"}) if prices.counts_as_sale_price(s)]
         data = build(supa.select("sets"), supa.select("cards"),
                      supa.select("scans", {"select": "*", "public": "eq.true"}),
                      image_url,
