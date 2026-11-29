@@ -64,7 +64,16 @@ def due(sales, checks, today):
 def lookup(page, iid):
     """Search 130point for one item number. Returns (result, price, snippet)."""
     page.goto(SEARCH, wait_until="domcontentloaded", timeout=45000)
-    box = page.locator("input[type=search], input[type=text]").first
+    page.wait_for_timeout(4000)   # let any "checking your browser" screen or scripts finish
+    box = page.locator("input[type=search], input[type=text], input:not([type]), textarea").first
+    try:
+        box.wait_for(state="visible", timeout=20000)
+    except Exception:
+        body = " ".join((page.inner_text("body") or "").split())
+        what = f"title={page.title()!r} url={page.url} inputs={page.locator('input').count()} iframes={page.locator('iframe').count()} body={body[:400]!r}"
+        if re.search(r"captcha|verify you are human|access denied|cloudflare|just a moment|too many requests", body + page.title(), re.I):
+            return "blocked", None, what[:600]
+        return "error", None, ("no search box: " + what)[:600]
     box.fill(iid)
     box.press("Enter")
     try:
@@ -99,6 +108,7 @@ def main():
         with sync_playwright() as p:
             browser = p.chromium.launch()
             page = browser.new_page(user_agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36")
+            errs = 0
             for s in todo:
                 iid = item_id(s)
                 sold = datetime.fromisoformat((s.get("sold_at") or today.isoformat()).replace("Z", "+00:00"))
@@ -121,6 +131,10 @@ def main():
                     supa.upsert("sale_price_checks", [row], "sale_id")
                     if result == "found":
                         supa.update("sales", {"id": s["id"]}, {"price": price, "price_basis": "offer_accepted"})
+                errs = errs + 1 if result == "error" else 0
+                if errs >= 3:
+                    print("3 errors in a row; stopping this run.")
+                    break
                 if result == "blocked":
                     print("130point is blocking the browser; stopping this run.")
                     break
