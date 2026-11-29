@@ -1,0 +1,113 @@
+# Nightly encrypted backup of the Jonin Supabase database (plan v2, task B08).
+#
+# What it does: dumps the whole database (all schemas, including accounts),
+# encrypts it with a passphrase, and uploads it to the PRIVATE R2 bucket
+# "jonin-backups". Nothing is printed and nothing is attached to the run,
+# because this repo and its Action logs are public.
+#
+# Secrets this needs (Settings -> Secrets and variables -> Actions):
+#   SUPABASE_DB_URL              Supabase "Session pooler" connection string, with the DB password
+#   BACKUP_PASSPHRASE            long random passphrase; keep a copy in your password manager,
+#                                without it a backup cannot be opened
+#   R2_BACKUP_ACCESS_KEY_ID      R2 API token limited to the jonin-backups bucket
+#   R2_BACKUP_SECRET_ACCESS_KEY
+#
+# Retention (PLACEHOLDER, David to confirm): keep 35 days of nightly backups,
+# plus the 1st of every month forever.
+#
+# Restore (summary): download the .gpg file, then
+#   gpg --decrypt FILE.dump.gpg > FILE.dump
+#   pg_restore --no-owner --no-privileges -d "<target db url>" FILE.dump
+# Never restore over the live database without a written plan (plan v2, Deployment and rollback).
+
+name: Nightly database backup
+
+on:
+  schedule:
+    - cron: "23 7 * * *"   # 2:23am New York (standard time)
+  workflow_dispatch: {}
+
+concurrency:
+  group: backup-db
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      R2_ENDPOINT: https://f6d20bce1fc2f76725b857ef0fed6d10.r2.cloudflarestorage.com
+      R2_BUCKET: jonin-backups
+      KEEP_DAYS: "35"
+    steps:
+      - name: Check secrets are set
+        env:
+          DB: ${{ secrets.SUPABASE_DB_URL }}
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+          KEY: ${{ secrets.R2_BACKUP_ACCESS_KEY_ID }}
+          SECRET: ${{ secrets.R2_BACKUP_SECRET_ACCESS_KEY }}
+        run: |
+          missing=""
+          [ -n "$DB" ] || missing="$missing SUPABASE_DB_URL"
+          [ -n "$PASS" ] || missing="$missing BACKUP_PASSPHRASE"
+          [ -n "$KEY" ] || missing="$missing R2_BACKUP_ACCESS_KEY_ID"
+          [ -n "$SECRET" ] || missing="$missing R2_BACKUP_SECRET_ACCESS_KEY"
+          if [ -n "$missing" ]; then echo "Missing secrets:$missing"; exit 1; fi
+
+      - name: Install Postgres 17 client
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-common > /dev/null
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y > /dev/null
+          sudo apt-get install -y -qq postgresql-client-17 > /dev/null
+          /usr/lib/postgresql/17/bin/pg_dump --version
+
+      - name: Dump, encrypt, upload
+        env:
+          DB: ${{ secrets.SUPABASE_DB_URL }}
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_BACKUP_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_BACKUP_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+        run: |
+          set -euo pipefail
+          umask 077
+          day=$(date -u +%F)
+          out="$RUNNER_TEMP/jonin-$day.dump"
+          /usr/lib/postgresql/17/bin/pg_dump --format=custom --compress=9 --no-owner --no-privileges \
+            --dbname="$DB" --file="$out" 2> "$RUNNER_TEMP/dump.err" || {
+              echo "pg_dump failed (details withheld from public log; check the connection string and password)"; exit 1; }
+          size=$(stat -c %s "$out")
+          echo "Dump size: $((size / 1024 / 1024)) MB"
+          if [ "$size" -lt 1000000 ]; then echo "Dump is under 1 MB, something is wrong"; exit 1; fi
+          # Sanity check: the dump must contain the core tables.
+          /usr/lib/postgresql/17/bin/pg_restore --list "$out" > "$RUNNER_TEMP/toc.txt"
+          for t in cards sales profiles memberships collection_items; do
+            grep -Eq "TABLE DATA public $t( |$)" "$RUNNER_TEMP/toc.txt" || { echo "Table $t missing from dump"; exit 1; }
+          done
+          printf '%s' "$PASS" > "$RUNNER_TEMP/pass"
+          gpg --batch --yes --quiet --pinentry-mode loopback --symmetric --cipher-algo AES256 \
+            --passphrase-file "$RUNNER_TEMP/pass" --output "$out.gpg" "$out"
+          rm -f "$RUNNER_TEMP/pass" "$out"
+          aws s3 cp "$out.gpg" "s3://$R2_BUCKET/db/jonin-$day.dump.gpg" --endpoint-url "$R2_ENDPOINT" --only-show-errors
+          echo "Uploaded db/jonin-$day.dump.gpg"
+
+      - name: Remove old backups
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_BACKUP_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_BACKUP_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+        run: |
+          set -euo pipefail
+          cutoff=$(date -u -d "-$KEEP_DAYS days" +%F)
+          aws s3 ls "s3://$R2_BUCKET/db/" --endpoint-url "$R2_ENDPOINT" | awk '{print $4}' | while read -r f; do
+            d=${f#jonin-}; d=${d%.dump.gpg}
+            case "$d" in ????-??-01) continue ;; esac          # keep the 1st of each month
+            if [[ "$d" < "$cutoff" ]]; then
+              aws s3 rm "s3://$R2_BUCKET/db/$f" --endpoint-url "$R2_ENDPOINT" --only-show-errors
+              echo "Removed $f"
+            fi
+          done
