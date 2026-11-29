@@ -1,5 +1,5 @@
 -- 049_trust_prices.sql — plan v2 Phase 2 "Trust the prices" (A02, A04), written 2026-11-29.
--- NOT APPLIED. David applies it after approving the PR (Supabase SQL editor, or Claude via apply_migration).
+-- Applied 2026-11-29 after David merged #74.
 --
 -- Changes no sale row: nothing is deleted, reclassified or re-statused. It only changes which approved sales
 -- the price functions read, then rebuilds the derived tables (price_ranges, price_estimates, price_estimates_cond).
@@ -14,10 +14,10 @@ begin;
 -- ------------------------------------------------------------------ A02: what counts as a sale price
 create or replace function public.sale_price_counts(p_basis text)
 returns boolean language sql immutable set search_path to 'public' as $$
-  select coalesce(p_basis, '') = any (array['final', 'offer_accepted', 'sold'])   -- PLACEHOLDER (A02)
+  select coalesce(p_basis, '') = any (array['final', 'offer_accepted', 'sold'])   -- A02, David 2026-11-29
 $$;
 comment on function public.sale_price_counts(text) is
-  'A02 placeholder (2026-11-29): which sales.price_basis values count in estimates, ranges and price lists. Keep in step with pipeline/settings.py SALE_PRICE_BASES.';
+  'A02 (David, 2026-11-29): which sales.price_basis values count in estimates, ranges and price lists. Keep in step with pipeline/settings.py SALE_PRICE_BASES.';
 
 -- ------------------------------------------------------------------ A04: one key per eBay sale
 create or replace function public.sale_key(p_external_id text)
@@ -45,7 +45,7 @@ from (
 where dup_rank = 1;
 revoke all on public.sales_for_prices from public, anon, authenticated;
 comment on view public.sales_for_prices is
-  'Approved sales that count as a sale price (A02 placeholder), each eBay item once (A04). Read by the refresh_price_* functions.';
+  'Approved sales that count as a sale price (A02), each eBay item once (A04). Read by the refresh_price_* functions.';
 
 -- ------------------------------------------------------------------ price functions read the view
 create or replace function public.refresh_price_ranges()
