@@ -140,3 +140,16 @@ jobs:
               echo "Removed $f"
             fi
           done
+
+      - name: Log this run to pipeline_runs (failure alerts, plan v2 Phase 1A)
+        if: always()
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          OUTCOME: ${{ job.status }}
+        run: |
+          if [ "$OUTCOME" = "success" ]; then err=null; else err='"backup run failed: see the Nightly database backup run on GitHub"'; fi
+          curl -sS -o /dev/null -w "logged: %{http_code}\n" -X POST "$SUPABASE_URL/rest/v1/pipeline_runs" \
+            -H "apikey: $SUPABASE_SERVICE_KEY" -H "Authorization: Bearer $SUPABASE_SERVICE_KEY" \
+            -H "Content-Type: application/json" -H "Prefer: return=minimal" \
+            -d "{\"job\":\"backup_db\",\"finished_at\":\"$(date -u +%FT%TZ)\",\"error\":$err}" || true
