@@ -212,7 +212,7 @@ if(!ses)showOffer();else{fnd.hidden=true;const sc=document.createElement('script
     const {data:m}=await sb.from('memberships').select('founding,active,until').eq('user_id',session.user.id).maybeSingle();
     if(m&&m.founding&&m.active&&(!m.until||new Date(m.until)>new Date())){fnd.classList.add('is-member');fnd.innerHTML='<b><svg class="jstar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.5l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg> You\'re a founding member</b><span>You\'re signed up. Jonin Club is yours, free, forever.</span>';fnd.hidden=false;join.hidden=true}else{fetch(SUPA+'/rest/v1/rpc/founding_spots_left',{method:'POST',headers:{apikey:SUPA_KEY,'Content-Type':'application/json'},body:'{}'}).then(r=>r.ok?r.json():null).then(n=>{if(n===0){spotsGone(true);const em=document.querySelector('#wl input[name=email]');if(em&&session.user.email)em.value=session.user.email}}).catch(()=>{})}}catch(_){}};
   sc.onerror=showOffer;document.head.appendChild(sc)}
-if(CHECKOUT_ON||p.get('checkout')==='test'){
+if(CHECKOUT_ON||p.get('checkout')==='test'||p.get('joined')){
   // Stripe checkout (G01). Signed-out visitors sign up first; founders and current members see their status instead.
   let sbP=null;
   const getSb=()=>sbP||(sbP=new Promise((ok,no)=>{if(window.supabase)return ok(window.supabase.createClient(SUPA,SUPA_KEY));
