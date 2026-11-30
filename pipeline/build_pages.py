@@ -1203,13 +1203,30 @@ def price_story(c):
     return f'<section class="pstory"><h3>Price story</h3><p>{e(t)}</p></section>\n' if t else ''
 
 
+def ed_tabs(c):
+    """1st Edition / Unlimited tabs under the scan (card page redesign part 2, David 2026-11-30), only for cards printed in
+    both. card-art.js uses them to filter For sale now and recent sales. Starts on the edition the free value is for."""
+    eds = [x for x in (c.get('ed') or []) if x]
+    if len(eds) < 2:
+        return ''
+    ped = next((x for x in eds if x in (c.get('prv') or '')), eds[0])
+    return ('<div class="vtabs" role="tablist" aria-label="Edition">'
+            + ''.join(f'<button type="button" role="tab" data-ed="{e(x)}" aria-selected="{"true" if x == ped else "false"}" tabindex="{0 if x == ped else -1}">{e(x)}</button>' for x in eds)
+            + '</div>')
+
+
 def value_box(c, ranks=None, pops=None):
     """Card page sidebar (redesign, David 2026-11-30): the free typical value, last sale and record sale in one box, plus
     the most valuable / most popular / article badges. Replaces the value line, activity line and record-sale box."""
     rt = range_text(c)
     pb = c.get('pb')
+    eds = [x for x in (c.get('ed') or []) if x]
+    ped = next((x for x in eds if x in (c.get('prv') or '')), '')
     if rt:
         big = f'<b class="vbv">{e(rt)}</b><small>typical {"graded" if c.get("prk") == "g" else "raw"} {e(ver_words(c) or "copy")}{" · " + e(basis_text(c)) if basis_text(c) else ""}</small>'
+        if len(eds) > 1 and ped:   # edition tabs: the free value is for one edition; the other edition gets a Club note
+            big = (f'<span class="vbed" data-ved="{e(ped)}">{big}</span><span class="vbed" data-ved="*other*" hidden>'
+                   '<b class="vbv vbnone">No free value yet</b><small>for this edition · exact values by version with Jonin Club</small></span>')
     elif pb is not None and 0 <= pb < len(BANDS):
         big = f'<b class="vbv">{e(BANDS[pb])}</b><small>across all versions</small>'
     else:
@@ -1224,8 +1241,21 @@ def value_box(c, ranks=None, pops=None):
     if len(t) > 4 and t[4]:
         g = (t[2] or '').split(' · ')[-1]
         tiles += f'<span><small>Record</small><b>{money(t[4])}</b><small>{e(g)}{" · " + e(sale_date(t[3]).rsplit(",", 1)[0]) if len(t) > 3 and t[3] else ""}</small></span>'
+    # Value by grade (David 2026-11-30): the free rough sold band per grade (same numbers as the For sale now grade tiles);
+    # exact estimates by version stay Jonin Club. PLACEHOLDER: up to 4 grades, best-selling first after Raw.
+    global _GRADE_RANGES
+    if _GRADE_RANGES is None:
+        grade_ranges_attr(c)
+    gr = (_GRADE_RANGES or {}).get(c['s'] + ':' + c['n']) or {}
+    order = sorted(gr, key=lambda k: (k != 'Raw', -gr[k][2]))[:4]
+    grades = ''.join(f'<li><span class="{"cg-raw" if k == "Raw" else "cg-" + re.sub("[^a-z]", "", k.split()[0].lower())}">{e(k)}</span>'
+                     f'<b>{money(gr[k][0]) if gr[k][0] == gr[k][1] else money(gr[k][0]) + "–" + money(gr[k][1])}</b>'
+                     f'<small>{gr[k][2]} sale{"s" if gr[k][2] != 1 else ""}</small></li>' for k in order) if len(order) > 1 else ''
+    if grades:
+        grades = (f'<div class="cpgr"><span class="vbl">Sold by grade · all versions</span><ul>{grades}</ul>'
+                  f'<a class="vbclub" href="/club/?card={quote(c["s"] + ":" + c["n"])}&amp;name={quote(c["name"])}">Exact values by version with Jonin Club →</a></div>')
     return (f'<section class="valbox"><a class="vbtop" href="#prices" data-jt="value-line"><span class="vbl">Value</span>{big}</a>'
-            + (f'<div class="vbt">{tiles}</div>' if tiles else '') + mv_badges(c, ranks, pops) + '</section>')
+            + (f'<div class="vbt">{tiles}</div>' if tiles else '') + grades + mv_badges(c, ranks, pops) + '</section>')
 
 
 def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None, ranks=None, pops=None):
@@ -1295,7 +1325,7 @@ def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None
     body = f'''<nav class="crumb"><a href="/">All cards</a> › <a href="/sets/">Sets</a> › <a href="/set/{set_slug(s)}/">{e(s["name"])}</a> › {e(c["n"])}</nav>
 <article class="cardpage cp2">
 <div class="side"><div class="art" data-card="{e(c["s"] + ":" + c["n"])}" data-alt="{e(card_alt(c, s))}">{art}</div><script src="/card-art.js?v={file_version('card-art.js')}" defer></script>
-{value_box(c, ranks, pops)}
+{ed_tabs(c)}{value_box(c, ranks, pops)}
 <section class="coll" id="coll" data-card="{e(c["s"] + ":" + c["n"])}" data-name="{e(c["name"] + " · " + c["n"])}"><h4>Your collection</h4><p class="mt">Mark what you have and want, add slabs. No account needed to start.</p><button type="button" class="primary" data-collgo data-jt="track-click">＋ Add to your collection</button></section><script src="/card-coll.js?v={file_version('card-coll.js')}" defer></script>
 {alerts}</div>
 <div class="info">
