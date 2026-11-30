@@ -547,3 +547,13 @@ a.mvbadge:hover{border-color:var(--acc);color:var(--ink)}
 .shr:hover .shbuy{background:var(--acc2)}
 .shmore{min-height:44px;border-radius:10px;border:1px solid var(--edge);background:var(--deep);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}.shmore:hover{border-color:var(--hov)}
 @media (max-width:560px){.shr{gap:10px;padding:8px}.shi img,.shi i{width:60px;height:60px}.shtt{display:none}.shp b{font-size:18px}.sh h3 .fsn{margin-left:0;width:100%}.shsep{display:none}}
+
+/* Sticky buy bar (card-art.js, Muse audit 2026-11-30) */
+.shbarfix{position:fixed;left:50%;bottom:12px;transform:translate(-50%,140%);z-index:880;width:min(720px,calc(100% - 24px));display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;background:var(--deep);border:1px solid var(--edge);border-radius:14px;box-shadow:0 14px 34px -12px rgba(0,0,0,.8);transition:transform .2s ease;visibility:hidden}
+.shbarfix.on{transform:translate(-50%,0);visibility:visible}
+.shbarfix .sbn{flex:1;min-width:0;display:grid;line-height:1.25}.shbarfix .sbn b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.shbarfix .sbn small{color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shbarfix .sbv{background:none;border:1px solid var(--edge);color:var(--ink);border-radius:10px;padding:9px 12px;font:600 13px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.shbarfix .sbb{background:var(--acc);color:var(--bg);border-radius:10px;padding:10px 14px;font:700 14px Inter,sans-serif;text-decoration:none;white-space:nowrap}
+body.sbon .jfb-fab{bottom:84px}
+@media(max-width:600px){.shbarfix{bottom:0;width:100%;border-radius:14px 14px 0 0;border-bottom:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom)) 12px}.shbarfix .sbv{display:none}body.sbon .jfb-fab{bottom:80px}}
+@media(prefers-reduced-motion:reduce){.shbarfix{transition:none}}

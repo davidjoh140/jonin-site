@@ -135,5 +135,21 @@
       sec.addEventListener('change',function(e){var k=e.target.getAttribute('data-k');if(!k)return;st[k]=e.target.value;if(k!=='sort')st.all=false;draw()});
       var tm;sec.addEventListener('input',function(e){var k=e.target.getAttribute('data-k');if(k!=='min'&&k!=='max')return;st[k]=e.target.value;st.all=false;clearTimeout(tm);tm=setTimeout(draw,350)});
       draw();
+      // Sticky buy bar (Muse audit 2026-11-30): once For sale now scrolls away, a slim bar at the bottom keeps the buy path in reach.
+      // PLACEHOLDERS for David: shows only after scrolling past the listings; "Buy" opens the cheapest Buy It Now copy;
+      // raw/graded prices are cheapest Buy It Now of each; phones drop the "View listings" button to keep "Buy" thumb-sized.
+      var binR=null,binG=null,best=null;
+      rows.forEach(function(x){if(x.kind==='AUCTION')return;var p=+x.price;
+        if(x.g==='Raw'){if(binR==null||p<binR)binR=p}else if(binG==null||p<binG)binG=p;
+        if(!best||p<+best.price)best=x});
+      var bar=document.createElement('div');bar.className='shbarfix';bar.setAttribute('aria-hidden','true');
+      bar.innerHTML='<span class="sbn"><b>'+esc(name)+'</b><small>'+[binR!=null?'Raw from '+money(binR):'',binG!=null?'Graded from '+money(binG):''].filter(Boolean).join(' · ')+
+        (binR==null&&binG==null?all.length+' auction'+(all.length===1?'':'s')+' live':'')+'</small></span>'+
+        '<button type="button" class="sbv">View listings</button>'+
+        (best?'<a class="sbb" href="https://www.ebay.com/itm/'+best.item_id+'?'+EPN+'" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="sticky-bar">Buy '+money(best.price)+' on eBay ↗</a>':'');
+      document.body.appendChild(bar);
+      bar.querySelector('.sbv').addEventListener('click',function(){sec.scrollIntoView({behavior:'smooth',block:'start'})});
+      if('IntersectionObserver' in window)new IntersectionObserver(function(es){var en=es[0],on=!en.isIntersecting&&en.boundingClientRect.top<0;
+        bar.classList.toggle('on',on);bar.setAttribute('aria-hidden',on?'false':'true');document.body.classList.toggle('sbon',on)}).observe(sec);
     });
 })();
