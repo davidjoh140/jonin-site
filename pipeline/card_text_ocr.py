@@ -203,11 +203,12 @@ def read_card(img, vocab, by_len, card_type=None):
     return {"rules": rules, "rules2": rules2, "quote": quote, "underline": [int(y), round(float(f), 2)]}
 
 
-def parse(read, name, vocab, by_len):
+def parse(read, name, vocab, by_len, card_type=None):
     """Rules-box lines -> traits, ability, body; quote-band lines -> flavor; plus quality numbers."""
     res = {"traits": None, "ability": None, "body": None, "flavor": None, "stats": None}
-    body, fixes, unknown, confs, min_confs = rules_body(read["rules"], res, vocab, by_len)
-    body2 = rules_body(read["rules2"], {"traits": None, "ability": None}, vocab, by_len)[0]
+    ninja = card_type == "Ninja"
+    body, fixes, unknown, confs, min_confs = rules_body(read["rules"], res, vocab, by_len, ninja)
+    body2 = rules_body(read["rules2"], {"traits": None, "ability": None}, vocab, by_len, ninja)[0]
     q_lines = [norm_quotes(L["text"]).strip() for L in read["quote"]]
     q_text = " ".join(q_lines)
     a, b = q_text.find('"'), q_text.rfind('"')
@@ -225,7 +226,13 @@ def parse(read, name, vocab, by_len):
     return res, q
 
 
-def rules_body(lines, res, vocab, by_len):
+# Ninja ability name: an all-caps run closed by "]" (often read as "}"), with the opening bracket often lost and
+# quote scraps in front of it on promo layouts. Lines like "Name: Tsunade" / "Ambush 1" aren't rules text (Nov 30).
+NINJA_ABILITY = re.compile(r"^(?:.*?[\[{(]\s*|.*?\s)?([A-Z][A-Z'’!.\- ]{2,}[A-Z!.])\s*[\]}]\s*(.*)$")
+NINJA_SKIP = re.compile(r"^(?:Ambush\s*\d*\s*)?Name:|^Ambush\s*\d*$")
+
+
+def rules_body(lines, res, vocab, by_len, ninja=False):
     body, fixes, unknown, confs, min_confs = [], 0, [], [], []
     for L in lines:
         raw = norm_quotes(L["text"]).strip()
@@ -238,6 +245,16 @@ def rules_body(lines, res, vocab, by_len):
         if raw.count("|") >= 2:                       # trait line (Ninja/Client)
             res["traits"] = " | ".join(p.strip() for p in raw.split("|") if p.strip())
             continue
+        if ninja:
+            if NINJA_SKIP.search(raw):
+                continue
+            mn = NINJA_ABILITY.match(raw)
+            if mn and not res.get("ability"):
+                res["ability"] = mn.group(1).strip()
+                body, fixes, unknown, confs, min_confs = [], 0, [], [], []   # anything above it was quote/scraps
+                raw = mn.group(2)
+                if not raw:
+                    continue
         m = re.match(r"^\[([^\]]+)\]\s*(.*)$", raw)
         if m:
             res["ability"] = m.group(1).strip()
@@ -349,7 +366,7 @@ def main():
 
     # 1) typed cards: compare
     for r in test_typed:
-        res, q = parse(read_card(load(masters[r["id"]]["r2_key"]), vocab, by_len, r["ty"]), r["n"], vocab, by_len)
+        res, q = parse(read_card(load(masters[r["id"]]["r2_key"]), vocab, by_len, r["ty"]), r["n"], vocab, by_len, r["ty"])
         clean = is_clean(r["ty"], res, q)
         body_ok = flat(res["body"]) == flat(r["b"])
         sim = round(difflib.SequenceMatcher(None, flat(res["body"]), flat(r["b"])).ratio(), 3)
@@ -368,7 +385,7 @@ def main():
     for cid, src in waiting:
         name = cards_meta.get(cid, {}).get("name")
         try:
-            res, q = parse(read_card(load(src), vocab, by_len, types.get(cid)), name, vocab, by_len)
+            res, q = parse(read_card(load(src), vocab, by_len, types.get(cid)), name, vocab, by_len, types.get(cid))
         except Exception as ex:
             print(f"skip {cid}: {ex}", flush=True)
             continue
