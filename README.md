@@ -34,6 +34,14 @@ Supabase is the only master card list. Nothing else is edited by hand.
 
 Repo secrets: `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `EBAY_CLIENT_ID`, `EBAY_CLIENT_SECRET`, `PSA_TOKEN`.
 
+## Shared with sleepers-scanner (edit here only)
+
+These files are the one source; sleepers-scanner copies them into its `jonin/` folder automatically
+(its **Sync from jonin-site** workflow, hourly + on demand), runs its tests, and opens a PR there to merge:
+`pipeline/prices.py`, `pipeline/match.py`, `pipeline/settings.py`, `pipeline/supa.py`, `pipeline/price_cases.json`,
+`pipeline/test_price_cases.py`, `supabase/functions/_shared/email_brand.json` (email colors, links, sender signatures,
+also used by `jonin-email.ts`). Never edit the scanner's copies.
+
 ## Card Index sync (one copy of the card list)
 
 - Supabase is the master. Card list edits (new cards, rarities, printings, decks) are made in Supabase only, never by hand in the Card Index or `public/cards.json`.

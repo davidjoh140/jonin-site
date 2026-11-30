@@ -12,36 +12,29 @@
 //   david  -> "Dave, Jonin" <david@jonin.cards>     personal emails, member emails, announcements
 //   buy    -> Jonin <buy@jonin.cards>                 seller confirmations, offers, buying follow-ups
 //   alerts -> Jonin Club <alerts@jonin.cards>         price / listing / Alt Art alerts
+//   leads  -> Jonin Leads <alerts@jonin.cards>        internal seller-lead notices to David
 //
 // Images are hosted at https://jonin.cards/email/ so they load in Gmail, Apple Mail and Outlook
 // without attachments.
 
-export type Sender = "david" | "buy" | "alerts";
+// Colors, links and each sender's signature come from email_brand.json (one source, also copied to the scanner).
+import brand from "./email_brand.json" with { type: "json" };
 
-const SITE = "https://jonin.cards";
+export type Sender = "david" | "buy" | "alerts" | "leads";
+
+const SITE: string = brand.site;
 const IMG = `${SITE}/email`;
 
-export const COLORS = {
-  ink: "#141019",      // headings
-  text: "#2a1e1a",     // body text
-  muted: "#6e5a4e",    // secondary text
-  faint: "#b8aea6",    // footer
-  red: "#b5121b",      // Akatsuki red: buttons, links
-  orange: "#f57c00",   // Naruto orange: accents
-  cream: "#fff8ef",    // card background
-  line: "#eadbc7",     // borders
-  page: "#f4ede4",     // outside the card
-};
+export const COLORS = brand.colors;
 
 export const LINKS = {
-  site: SITE,
-  sell: `${SITE}/sell`,
-  club: `${SITE}/club`,
-  instagram: "https://www.instagram.com/jonin.cards/",
-  // PLACEHOLDER: this is the founders invite from the founding-member email. Swap for a members invite if needed.
-  discord: "https://discord.gg/BarT4ePfHx",
-  // PLACEHOLDER: no alert-settings page yet, so this points at the Club page.
-  manageAlerts: `${SITE}/club`,
+  site: brand.links.site,
+  sell: brand.links.sell,
+  club: brand.links.club,
+  instagram: brand.links.instagram,
+  discord: brand.links.discord,            // PLACEHOLDER in email_brand.json: founders invite
+  manageAlerts: brand.links.manage_alerts, // PLACEHOLDER: no alert-settings page yet, points at the Club page
+  hub: brand.links.hub,
 };
 
 type Profile = {
@@ -54,35 +47,9 @@ type Profile = {
   footer: string;     // default "why you got this" line
 };
 
-export const SENDERS: Record<Sender, Profile> = {
-  david: {
-    from: "\"Dave, Jonin\" <david@jonin.cards>",
-    header: `${IMG}/header-david.png`,
-    name: "Dave",
-    title: "Jonin",
-    lines: ["The original Bandai Naruto CCG, and what your cards are worth."],
-    links: [["jonin.cards", LINKS.site], ["Instagram", LINKS.instagram], ["Sell your cards", LINKS.sell]],
-    footer: "You're getting this because you have an account at jonin.cards.",
-  },
-  buy: {
-    from: "Jonin <buy@jonin.cards>",
-    header: `${IMG}/header-buy.png`,
-    name: "Jonin Buying",
-    title: "Sell to Jonin or a trusted buyer",
-    lines: ["Local pickup in NJ · NY · PA, or ship to us."],
-    links: [["Get an offer", LINKS.sell], ["jonin.cards", LINKS.site], ["Instagram", LINKS.instagram]],
-    footer: "You're getting this because you asked Jonin for an offer at jonin.cards/sell. Reply any time with questions or more photos.",
-  },
-  alerts: {
-    from: "Jonin Club <alerts@jonin.cards>",
-    header: `${IMG}/header-alerts.png`,
-    name: "Jonin Club Alerts",
-    title: "Fast alerts for the original Bandai Naruto CCG",
-    lines: ["Questions? Email david@jonin.cards."],
-    links: [["Manage alerts", LINKS.manageAlerts], ["Jonin Club", LINKS.club], ["Discord", LINKS.discord]],
-    footer: "You're getting this because a card on your Jonin want list was just listed.",
-  },
-};
+export const SENDERS = Object.fromEntries(
+  Object.entries(brand.senders).map(([k, v]) => [k, { ...v, header: `${IMG}/${v.header}`, links: v.links as [string, string][] }]),
+) as Record<Sender, Profile>;
 
 // ---------- building blocks (each returns { html, text }) ----------
 

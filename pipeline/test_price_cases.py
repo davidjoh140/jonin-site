@@ -4,7 +4,6 @@ The same file and the same test run in jonin-site (pipeline/) and in the Sleeper
 two copies of prices.py can't drift apart without a test failing. Cases marked "open_question" are known
 misses waiting for David's decision: they are listed, not failed.
 """
-import hashlib
 import json
 from pathlib import Path
 
@@ -49,18 +48,5 @@ def test_never_confidently_wrong_about_raw_vs_graded():
             assert (got(c)["grade"][0] == "Raw") == (want[0] == "Raw"), c["title"]
 
 
-def test_cases_file_is_the_shared_copy():
-    """Both repos must carry the exact same cases file. Update this hash in both repos when the cases change."""
-    digest = hashlib.sha256((HERE / "price_cases.json").read_bytes()).hexdigest()[:16]
-    assert digest == CASES_SHA, f"price_cases.json changed ({digest}); copy it to the other repo and update CASES_SHA"
-
-
-def test_parser_is_the_shared_copy():
-    """A03: prices.py and match.py are one parser kept in two repos. Edit them in jonin-site, copy both files to
-    the scanner's jonin/ folder unchanged, and update PARSER_SHA in both copies of this test."""
-    digest = hashlib.sha256(b"".join((HERE / f).read_bytes() for f in ("prices.py", "match.py"))).hexdigest()[:16]
-    assert digest == PARSER_SHA, f"parser changed ({digest}); copy prices.py + match.py to the other repo and update PARSER_SHA"
-
-
-CASES_SHA = "2c5c3a86c230577b"
-PARSER_SHA = "1972cbd880098c23"
+# 2026-11-30: the hand-copy hash checks (CASES_SHA / PARSER_SHA) are gone. sleepers-scanner now copies the shared
+# files from jonin-site automatically (its "Sync from jonin-site" workflow), so jonin-site is the only place to edit them.
