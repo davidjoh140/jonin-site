@@ -1,61 +1,74 @@
 ---
-title: Naruto CCG foil types explained: diamond, wavy, prism, spiral and flat foil
-description: Every foil finish in the original Bandai Naruto CCG, including Black & Gold Super Rares, which sets used which, how to tell them apart, and why the same card can sell for very different prices.
+title: Naruto CCG foil types: how to tell diamond, wavy, prism, spiral and flat foils apart
+seo_title: Naruto CCG Foil Types: Diamond, Wavy, Prism, Spiral & Flat
+description: Every foil in the original Bandai Naruto CCG: diamond, wavy, prism, spiral, flat and Black & Gold. Which sets have which, and how to tell them apart.
 date: 2026-11-30
 cover: 9:N-333
 draft: false
 ---
-The same Naruto CCG card can come in several finishes. A card from one of the early sets might exist as a normal card, a diamond foil and a wavy foil, and each one sells for a different price. Here's how to tell the foils apart and which sets used which.
+The original Bandai Naruto CCG (2006 to 2013) used five foil patterns: **diamond**, **wavy**, **prism**, **spiral** and **flat foil**. Which ones a card can come in depends on its set. The same card can exist as a normal card plus two different foils, and each version sells for a different price, so knowing your foil type matters.
 
-## How foils show up in packs
+## Naruto CCG foil types by set
 
-Commons, Uncommons and Rares can all come as foils. On these foils the card's name stays non-foil.
+| Sets | Set names | Foil types |
+|---|---|---|
+| 1 to 8 | The Path to Hokage to Battle of Destiny | Diamond, wavy |
+| 9 | The Chosen | Prism, spiral |
+| 10 | Lineage of the Legends | Diamond, wavy |
+| 11 to 28 | Approaching Wind to Ultimate Ninja Storm 3 | Flat foil |
+| 16 and 17 | Broken Promises, Will of Fire | Also Black & Gold Super Rares (1st Edition only) |
 
-Each pack had one foil. When a pack had a Super Rare, the Super Rare took that foil slot.
+Super Rares are always foil: gold lettering on the name in sets 1 to 18, full art from set 19 on.
 
-## Which sets have which foils
+## How to tell if your Naruto card is a foil
 
-- **Sets 1 to 8 and set 10** (The Path to Hokage through Battle of Destiny, plus Lineage of the Legends): diamond and wavy.
-- **Set 9** (The Chosen): prism and spiral.
-- **Set 11 on** (Approaching Wind through Ultimate Ninja Storm 3): flat foil.
-- **Sets 16 and 17** (Broken Promises and Will of Fire) also have Black & Gold Super Rares, 1st Edition only.
+Every pack had one foil. Commons, Uncommons and Rares can all come as foils, and on these the card's name stays non-foil, so the whole card shines except the name. Tilt the card under a light to see the pattern.
 
-## Diamond foil and wavy foil (sets 1 to 8, and set 10)
+When a pack had a Super Rare, the Super Rare took the foil slot. Super Rares only come in foil, and you can spot one by the three dots after the copyright line.
 
-The early sets, from The Path to Hokage (2006) through Battle of Destiny (2008), printed foils in two patterns: **diamond** and **wavy**. Most cards in these sets exist as a normal card plus both foil versions. Lineage of the Legends (set 10) brought diamond and wavy back after The Chosen.
+## Diamond foil vs wavy foil (sets 1 to 8 and set 10)
 
-A diamond foil has a grid of diamond shapes across the whole card that sparkles as you tilt it. A wavy foil has rainbow ripples running through it instead.
+The early sets, from The Path to Hokage (2006) through Battle of Destiny (2008), printed foils in two patterns. Most cards in these sets exist as a normal card plus both foils. Lineage of the Legends (set 10) brought diamond and wavy back after The Chosen.
+
+- **Diamond foil:** a grid of diamond shapes across the whole card that sparkles as you tilt it.
+- **Wavy foil:** rainbow ripples running through the card instead.
 
 {{figs /img/guide/diamond-foil-j-259-chidori.webp | Chidori J-259 Naruto CCG diamond foil showing the diamond grid pattern | **Diamond foil:** a sparkling diamond grid. [[8:J-259]], Battle of Destiny. Photo via eBay seller. ;; /img/guide/wavy-foil-n-263-sasuke-itachi.webp | Sasuke Uchiha & Itachi Uchiha N-263 Naruto CCG wavy foil showing rainbow ripples | **Wavy foil:** rainbow ripples. [[8:N-263]], Battle of Destiny. Photo via eBay seller.}}
 
-When buying, check which foil a listing shows. Sellers often just write "foil", and the two patterns don't always sell for the same price.
+Diamond is the one collectors chase most. In Jonin's sales data, diamond foils sell far more often than wavy foils.
 
-## Prism and spiral (set 9 only)
+## Prism foil vs spiral foil (The Chosen, set 9)
 
-The Chosen (2008) is the only set with **prism** and **spiral** foils. It has no diamond or wavy foils.
+The Chosen (2008) is the only set with prism and spiral foils. It has no diamond or wavy foils.
 
-A prism foil is covered in sharp triangle facets, like cut glass. A spiral foil has smaller square sparkles. Sellers mix these two up a lot, so look at the pattern, not just the title.
+- **Prism foil:** sharp triangle facets, like cut glass.
+- **Spiral foil:** smaller square sparkles.
+
+Sellers mix these two up a lot, so check the pattern in the photo, not just the title.
 
 {{figs /img/guide/spiral-foil-m-us-083-rejection.webp | Rejection M-US-083 Naruto CCG spiral foil from The Chosen | **Spiral foil:** small square sparkles. [[9:M-US-083]], The Chosen. Photo via eBay seller. ;; /img/guide/prism-foil-n-325-naruto.webp | Naruto Uzumaki N-325 Naruto CCG prism foil from The Chosen showing triangle facets | **Prism foil:** sharp triangle facets. [[9:N-325]], The Chosen. Photo via eBay seller.}}
 
-## Flat foil (set 11 on)
+## Flat foil (Approaching Wind, set 11, and later)
 
-From Approaching Wind (set 11) on, the game used a single **flat foil** finish. So a card from these sets usually has only two finishes: normal and flat foil. That makes them simpler to collect, but the top foils from late sets are some of the most expensive cards in the game.
+From Approaching Wind on, the game used a single flat foil finish. A card from these sets usually has just two versions: normal and flat foil. That makes late sets simpler to collect, but their top foils are some of the most expensive cards in the game.
 
-## Super Rare foils
+## Super Rare foils: gold name vs full art
 
-Super Rares are their own thing. They only come in foil, and they took the pack's foil slot. You can spot one by the three dots after the copyright line.
+Super Rares only come in foil and always took the pack's foil slot. How they look depends on the set:
 
-- **Sets 1 to 18** (The Path to Hokage through Fangs of the Snake): Super Rares have gold lettering on the name.
-- **Set 19 on** (Path of Pain through Ultimate Ninja Storm 3): Super Rares are full art.
+- **Sets 1 to 18** (The Path to Hokage through Fangs of the Snake): gold foil lettering on the name.
+- **Set 19 on** (Path of Pain through Ultimate Ninja Storm 3): full art.
 
 {{cards 5:N-203, 20:N-1096}}
 
 Full-art Super Rares printed in the US often have a textured surface, but not all of them. The Sage Mode Super Rares, for example, are smooth.
 
-## Black & Gold Super Rares (sets 16 and 17, 1st Edition only)
+## Black & Gold Super Rares (Broken Promises and Will of Fire)
 
-Broken Promises (set 16) and Will of Fire (set 17) have one extra printing: **Black & Gold**, a special version of the Super Rare printed in black and gold instead of full color. All 14 Super Rares in Broken Promises and all 15 in Will of Fire have a Black & Gold version on top of the regular gold foil Super Rare. To tell them apart: the regular one has full-color art and frame with gold foil, while the Black & Gold one is black and gold across the whole card.
+Broken Promises (set 16) and Will of Fire (set 17) have one extra printing: **Black & Gold**, a version of the Super Rare printed in black and gold instead of full color. All 14 Super Rares in Broken Promises and all 15 in Will of Fire have one, on top of the regular gold foil Super Rare.
+
+- **Regular Super Rare:** full-color art and frame with gold foil.
+- **Black & Gold:** black and gold across the whole card.
 
 Black & Gold only exists in **1st Edition**. The regular Super Rare comes in both 1st Edition and Unlimited, so each of these cards has three versions: regular 1st Edition, regular Unlimited and Black & Gold 1st Edition. A listing for an "Unlimited Black & Gold" from these sets is most likely the regular Super Rare, mislabeled.
 
@@ -63,15 +76,39 @@ Black & Gold only exists in **1st Edition**. The regular Super Rare comes in bot
 
 The Fierce Ambitions collector tin also came with 10 Black & Gold Super Rares, numbered like older-set cards: [[T1:N-461]], [[T1:N-453]] and [[T1:N-473]], for example. Those were only made for the tin, and unlike sets 16 and 17 they come both with and without the 1st Edition stamp.
 
-## What about the /20 alternate arts?
+## Are the /20 alternate arts a foil type?
 
-Tales of the Gallant Sage has 20 special alternate arts, each limited to 20 copies. They aren't a separate foil type. They're alternate art versions of regular cards, and with only 20 of each, they're among the rarest cards in the game.
+No. Tales of the Gallant Sage has 20 special alternate arts, each limited to 20 copies. They're alternate art versions of regular cards, not a separate foil, and with only 20 of each they're among the rarest cards in the game.
 
-## Tips for buyers and sellers
+## Does the foil type change the price?
+
+Yes. Each foil is its own version of the card, with its own sales. A wavy foil sale tells you little about the diamond foil of the same card, and neither tells you much about the normal card.
 
 - **Name the foil.** "Foil" isn't enough for sets 1 to 10. Write diamond, wavy, prism or spiral.
 - **Check the card page.** Every card on Jonin lists the printings it came in, so you can see which foils exist before you buy.
-- **Compare like with like.** A wavy foil sale tells you little about the diamond foil of the same card. [Jonin Club](/club/) splits every sale by edition, foil and grade.
+- **Compare like with like.** [Jonin Club](/club/) splits every sale by edition, foil and grade.
+
+## Naruto CCG foil FAQ
+
+### Which Naruto CCG sets have diamond foils?
+
+Sets 1 to 8 (The Path to Hokage through Battle of Destiny) and set 10 (Lineage of the Legends). Every set with diamond foils also has wavy foils.
+
+### What's the difference between prism and spiral foils?
+
+Prism foils have sharp triangle facets like cut glass. Spiral foils have smaller square sparkles. Both only exist in The Chosen (set 9).
+
+### Are Naruto CCG Super Rares always foil?
+
+Yes. Super Rares only come in foil: gold lettering on the name in sets 1 to 18, full art from set 19 on.
+
+### A listing just says "foil". Which one is it?
+
+For sets 1 to 10, check the photo. Diamond foils show a grid of diamonds, wavy foils show rainbow ripples, and in The Chosen prism shows triangles while spiral shows small squares. From set 11 on, "foil" means flat foil.
+
+### Do Black & Gold Super Rares come in Unlimited?
+
+Not in Broken Promises or Will of Fire, where they're 1st Edition only. The Black & Gold Super Rares from the Fierce Ambitions tin come both with and without the 1st Edition stamp.
 
 ## See more
 
