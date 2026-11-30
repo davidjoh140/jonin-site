@@ -143,10 +143,26 @@ def ebay_item(utok, external_id):
     text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", " ", html)))[:5000]
     cond, src = prices.parse_condition(summary["title"], desc.get("40001"), text)
     summary["_condition"] = (cond, src)
+    # Cert number from the listing's item specifics (David 2026-11-29, A11 #3: keep the cert when we can get it).
+    specs = {}
+    for nv in item.findall("e:ItemSpecifics/e:NameValueList", NS):
+        specs[(nv.findtext("e:Name", default="", namespaces=NS) or "").strip().lower()] = nv.findtext("e:Value", default="", namespaces=NS)
+    summary["_cert"] = parse_cert(specs)
     live = st is None or f("e:SellingStatus/e:ListingStatus") == "Active"
     record = None if live else {"sold": qty > 0, "price": price, "qty_sold": qty,
                                 "best_offer_accepted": bo and not auction}
     return {"record": record, "summary": summary}
+
+
+def parse_cert(specs):
+    """Grading cert number from eBay item specifics ({lowercased name: value}), or None.
+    Sellers use names like "Certification Number" or "Cert Number"; only 6-12 digit values count."""
+    for name, value in (specs or {}).items():
+        if re.search(r"\bcert", name or ""):
+            m = re.search(r"\b(\d{6,12})\b", value or "")
+            if m:
+                return m.group(1)
+    return None
 
 
 def fill_thumbs(limit=200, table="sales"):
@@ -327,6 +343,8 @@ def main():
                 try:
                     got = ebay_item(utok, li["external_id"])
                     rec = got and got["record"]
+                    if got and got["summary"].get("_cert"):
+                        li["cert"] = got["summary"]["_cert"]
                     if got and got["summary"].get("_condition"):
                         cond, csrc = got["summary"]["_condition"]
                         if cond != prices.UNKNOWN or not li.get("condition"):
@@ -352,6 +370,8 @@ def main():
                 row = {k: li.get(k) for k in ("card_id", "title", "currency", "grader", "grade", "printing",
                                                "edition", "bids", "url", "image_url", "confidence",
                                                "match_reason", "external_id", "condition", "condition_source")}
+                if li.get("cert"):
+                    row["cert"] = li["cert"]
                 row.update(sale, source="eBay")
                 supa.insert("sales", [row], ignore_duplicates=True, returning=False)
                 stats[sale["status"]] += 1

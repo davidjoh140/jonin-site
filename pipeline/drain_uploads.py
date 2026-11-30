@@ -40,6 +40,8 @@ def upsert_scan(row, path):
     rec = {"card_id": row["card_id"], "printing": row["printing"], "edition": row.get("edition"),
            "image_url": f"storage:scans/{path}", "source": f"card-index:{row.get('source') or 'Online'}",
            "public": True, "quality": "clean", "ci_doc": row["doc_id"], "ci_asset": row["asset"]}
+    if row.get("source_url"):   # A11 #6 (David, 2026-11-29): where the scan came from, so it can be removed on request
+        rec["source_url"] = row["source_url"][:500]
     r = requests.post(f"{supa.URL}/rest/v1/scans", params={"on_conflict": "ci_doc"}, json=[rec],
                       headers=supa._h({"Content-Type": "application/json",
                                        "Prefer": "resolution=merge-duplicates,return=minimal"}), timeout=60)
