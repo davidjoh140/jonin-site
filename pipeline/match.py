@@ -7,6 +7,13 @@ FOIL_WORDS = [("BLACK & GOLD", "Black & Gold foil"), ("BLACK AND GOLD", "Black &
               ("BLACK/GOLD", "Black & Gold foil"), ("GOLD & BLACK", "Black & Gold foil"), ("GOLD AND BLACK", "Black & Gold foil"),
               ("DIAMOND", "Diamond foil"), ("WAVY", "Wavy foil"), ("PRISM", "Prism foil"), ("CHECKER", "Prism foil"),
               ("SPIRAL", "Spiral foil"), ("FLAT", "Flat foil"), ("FULL FOIL", "Flat foil"), ("FULL ART", "Full art")]
+# A05 (Nov 30): titles that aren't one English Bandai card, even with a card number in them. PLACEHOLDER lists.
+# "Card not included" displays/stands/cases (listing 4354).
+NOT_A_CARD = re.compile(r"\bCARDS?\s+(IS\s+|ARE\s+)?NOT\s+INCLUDED\b|\bNO\s+CARDS?\s+INCLUDED\b|\bDOES\s+NOT\s+INCLUDE\s+(THE\s+)?CARD"
+                        r"|\b(DISPLAY|STAND|CASE|HOLDER|FRAME|SLEEVE)S?\s+ONLY\b")
+# Japanese/Chinese/Korean cards and Carddass (N001 PSA 10, N-325). Words only: an English card's title can carry a
+# decorative kanji ("Playing Possum Jutsu 術 167"). "Japanese text" is left alone until David says what those are.
+OTHER_LANG = re.compile(r"\b(JAPANESE|JAPAN|JPN?|CHINESE|KOREAN|CARDDASS|NARUTIMATE)\b(?!\s+TEXT\b)")
 GAME_PHRASES = re.compile(r"\bNARUTO(?=\s+(CCG|TCG|CARD|CARDS|SHIPPUDEN|COLLECTIBLE|TRADING|BANDAI)\b)")
 STOP = {"THE", "OF", "A", "AN", "AND", "TO", "NO", "JUTSU", "STYLE"}
 
@@ -47,6 +54,8 @@ class Matcher:
         then the card's name must be in the title."""
         t = " " + re.sub(r"\s+", " ", title.upper()) + " "
         if any(f" {w.upper()} " in t or w.upper() in t and " " in w for w in lot_words):
+            return None
+        if NOT_A_CARD.search(t) or OTHER_LANG.search(t):
             return None
         nums = {_fmt(m) for m in NUM_RE.finditer(t)}
         if not nums and allow_bare:
