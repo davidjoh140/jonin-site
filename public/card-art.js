@@ -15,50 +15,110 @@
     }).catch(function(){});
 })();
 
-/* "For sale now" (2026-11-26): active eBay listings for this card, free for everyone, cheapest first,
-   placed top right on the card page (was above the price/sold-listings section). Data: card_listings() RPC (db/032_card_listings.sql), filled by the
-   collect-sales workflow every ~15 minutes. PLACEHOLDERS for David: 5 shown before "Show all", the empty-state text,
-   the "Offers OK" label and the affiliate note wording. */
+/* "For sale now" (redesign 2026-11-30, plan v2 card page shopping, mockup approved by David): active eBay listings for
+   this card, free for everyone, top right on the card page. Grade ladder (one tile per Raw / grader + grade, cheapest
+   price + count, tap to filter), filters, sort, grade badges, condition, NEW tag, "N available" for repeat listings.
+   Data: card_listings() RPC (db/059 adds condition + first_seen_at; without them the condition filter hides itself),
+   filled by the collect-sales workflow every ~15 minutes.
+   PLACEHOLDERS for David: SHOW (rows before "Show all"), NEW_DAYS, filters always shown, edition/foil filters only
+   when listings show more than one, grader colours, the empty-state and affiliate note wording. */
 (function(){
   var SUPA='https://cfzpayanhvvqtkuqfgof.supabase.co',KEY='sb_publishable_ZR1zggWL9FxxwfwoIASwSg_YDV3Nvfe';
   // customid = jonin_<spot>_<card slug> (plan v2 step 2, 2026-11-30; same format as pipeline/build_pages.py epn()).
   var EPNB='mkevt=1&mkcid=1&mkrid=711-53200-19255-0&campid=5339262225&toolid=10001&customid=';
-  var SHOW=5;
+  var SHOW=8,NEW_DAYS=2;
+  var COND={NM:'Near Mint',LP:'Lightly Played',MP:'Moderately Played',HP:'Heavily Played',DMG:'Damaged'},CORDER=['NM','LP','MP','HP','DMG'];
+  var GORDER=['Raw','PSA','BGS','CGC','SGC','TAG'];
   var art=document.querySelector('.cardpage .art[data-card]'),info=document.querySelector('.market')||document.querySelector('.cardpage .info');if(!art||!info)return;
-  var id=art.getAttribute('data-card'),name=(document.querySelector('.cardpage h1')||{}).textContent||'';
+  var id=art.getAttribute('data-card'),name=(document.querySelector('.cardpage h1')||{}).firstChild;name=name&&name.textContent?name.textContent.trim():'';
   var cslug=String(id).toLowerCase().replace(/:/,'-').replace(/[^a-z0-9_-]+/g,'-');
   var EPN=EPNB+'jonin_card-forsale_'+cslug,EPNS=EPNB+'jonin_card-search_'+cslug;
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function money(v){v=+v;return '$'+(v>=100?Math.round(v).toLocaleString('en-US'):v.toFixed(2).replace(/\.00$/,''))}
   function left(d){var ms=new Date(d)-Date.now();if(!(ms>0))return 'ending';var h=ms/36e5;return h<1?Math.max(1,Math.round(ms/6e4))+'m left':h<48?Math.round(h)+'h left':Math.round(h/24)+'d left'}
-  function type(x){if(x.kind==='AUCTION')return 'Auction · '+(x.ends_at?left(x.ends_at)+' · ':'')+x.bids+' bid'+(x.bids===1?'':'s');return 'Buy It Now'+(x.best_offer?' · Offers OK':'')}
-  var sec=document.createElement('section');sec.className='fs';sec.innerHTML='<h3>For sale now</h3><p class="none">Loading listings…</p>';
-  // 2026-11-26 cleanup: full-width .market row under the card, For sale now on the left, price estimate on the right.
-  // 2026-11-26 (David): listings go top right, under the card name, where the record sale used to be; it moved down to the price row.
+  function gl(x){return x.grader==='Raw'||!x.grader?'Raw':(x.grader+' '+(x.grade||'')).trim()}
+  function gcls(x){return 'g-'+String(x.grader||'Raw').toLowerCase().replace(/[^a-z]/g,'')}
+  function soon(x){return x.kind==='AUCTION'&&x.ends_at&&new Date(x.ends_at)-Date.now()<864e5}
+  function ver(x){return [x.edition,x.printing&&x.printing!=='?'?x.printing:''].filter(Boolean).join(' · ')}
+  var sec=document.createElement('section');sec.className='fs sh';sec.innerHTML='<h3>For sale now</h3><p class="none">Loading listings…</p>';
   var slot=document.querySelector('[data-fsslot]');
   if(slot)slot.appendChild(sec);else{var px=info.querySelector('section.px');if(px)info.insertBefore(sec,px);else info.appendChild(sec)}
   fetch(SUPA+'/rest/v1/rpc/card_listings',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_card_id:id})})
     .then(function(r){return r.ok?r.json():[]}).catch(function(){return []}).then(function(rows){
       rows=(rows||[]).filter(function(x){return /^\d{9,13}$/.test(x.item_id||'')});
-      // Repeat listings (David, 2026-11-29): a seller listing the same card several times stays separate in the data,
-      // but shows here as one row with "N available". PLACEHOLDER rule until seller names are stored:
-      // same title, price, type, edition, printing and grade = one group. Rows stay cheapest first.
-      var copies=rows.length,grp={},order=[];
-      rows.forEach(function(x){var k=[String(x.title||'').toLowerCase().replace(/\s+/g,' ').trim(),x.price,x.kind,x.edition,x.printing,x.grader,x.grade].join('|');
-        if(grp[k])grp[k].n++;else{grp[k]=x;x.n=1;order.push(x)}});
-      rows=order;
       var q='https://www.ebay.com/sch/i.html?_nkw='+encodeURIComponent(('naruto ccg '+name+' '+id.split(':')[1]).trim())+'&'+EPNS;
       if(!rows.length){sec.classList.add('empty');sec.innerHTML='<h3>For sale now</h3><p class="none">Nothing listed right now. <a href="'+esc(q)+'" target="_blank" rel="sponsored noopener">Search eBay →</a></p>';return}
-      var list=rows.map(function(x,i){
-        var g=x.grader==='Raw'||!x.grader?'Raw':x.grader+' '+(x.grade||'');
-        var ver=[x.edition,x.printing].filter(Boolean).map(esc).join(' · ')+' · <em'+(g==='Raw'?'':' class="slab"')+'>'+esc(g)+'</em>';
-        var img=x.image_url?'<img src="'+esc(x.image_url.replace(/s-l\d+\./,'s-l225.'))+'" alt="" loading="lazy" width="56" height="56">':'<i></i>';
-        return '<a class="fsr'+(i>=SHOW?' fsx" hidden':'"')+' href="https://www.ebay.com/itm/'+x.item_id+'?'+EPN+'" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="for-sale">'+
-          img+'<span class="fsm"><span class="fst">'+esc(x.title)+'</span><small>'+ver.replace(/^ · /,'')+'<span class="fsk">'+esc(type(x))+'</span></small></span>'+
-          '<b>'+money(x.price)+(x.n>1?'<span class="fsav">'+x.n+' available</span>':'')+'</b></a>'}).join('');
-      sec.innerHTML='<h3>For sale now <span class="fsn">'+copies+' for sale · asking from <b>'+money(rows[0].price)+'</b></span></h3><div class="fsl0">'+list+'</div>'+
-        (rows.length>SHOW?'<button class="pvmore" type="button">Show all '+rows.length+' listings</button>':'')+
-        '<p class="none">Cheapest first · updates every ~15 min · Jonin may earn a commission.</p>';
-      var b=sec.querySelector('.pvmore');if(b)b.onclick=function(){[].forEach.call(sec.querySelectorAll('.fsx'),function(a){a.hidden=false});b.remove()};
+      var hasCond=rows.some(function(x){return 'condition' in x}),newCut=Date.now()-NEW_DAYS*864e5;
+      // Repeat listings (David, 2026-11-29): same title, price, type, edition, printing and grade = one row, "N available".
+      var grp={},all=[];
+      rows.forEach(function(x){x.g=gl(x);var k=[String(x.title||'').toLowerCase().replace(/\s+/g,' ').trim(),x.price,x.kind,x.edition,x.printing,x.g].join('|');
+        if(grp[k])grp[k].n++;else{grp[k]=x;x.n=1;all.push(x)}});
+      var distinct=function(f){var o={};rows.forEach(function(x){var v=x[f];if(v&&v!=='?')o[v]=1});return Object.keys(o)};
+      var eds=distinct('edition'),prs=distinct('printing'),multi=eds.length>1||prs.length>1;   // one-version cards: no version label on every row
+      var st={kind:'',bucket:'',type:'',ending:false,cond:'',ed:'',pr:'',min:'',max:'',sort:'cheap',all:false};
+      // Grade ladder: one tile per Raw / grader + grade, cheapest price and count.
+      var bk={};rows.forEach(function(x){var b=bk[x.g]||(bk[x.g]={label:x.g,gr:x.grader||'Raw',n:0,min:+x.price,cls:gcls(x)});b.n++;b.min=Math.min(b.min,+x.price)});
+      var ladder=Object.keys(bk).map(function(k){return bk[k]}).sort(function(a,b){var ga=GORDER.indexOf(a.gr),gb=GORDER.indexOf(b.gr);
+        return (ga<0?99:ga)-(gb<0?99:gb)||(parseFloat(a.label.split(' ')[1])||0)-(parseFloat(b.label.split(' ')[1])||0)});
+      var nRaw=rows.filter(function(x){return x.g==='Raw'}).length;
+      function opts(list,cur,lab){return list.map(function(v){return '<option value="'+esc(v)+'"'+(v===cur?' selected':'')+'>'+esc(lab?lab(v):v)+'</option>'}).join('')}
+      function pass(x){
+        if(st.kind==='raw'&&x.g!=='Raw')return false;if(st.kind==='graded'&&x.g==='Raw')return false;
+        if(st.bucket&&x.g!==st.bucket)return false;
+        if(st.type==='bin'&&x.kind==='AUCTION')return false;if(st.type==='auc'&&x.kind!=='AUCTION')return false;if(st.type==='offer'&&!x.best_offer)return false;
+        if(st.ending&&!soon(x))return false;
+        if(st.cond==='none'&&(x.g!=='Raw'||x.condition))return false;if(st.cond&&st.cond!=='none'&&x.condition!==st.cond)return false;
+        if(st.ed&&x.edition!==st.ed)return false;if(st.pr&&x.printing!==st.pr)return false;
+        if(st.min!==''&&+x.price<+st.min)return false;if(st.max!==''&&+x.price>+st.max)return false;return true}
+      var SORT={cheap:function(a,b){return a.price-b.price},high:function(a,b){return b.price-a.price},
+        newest:function(a,b){return (b.first_seen_at||'')<(a.first_seen_at||'')?-1:(b.first_seen_at||'')>(a.first_seen_at||'')?1:a.price-b.price},
+        ending:function(a,b){return (a.kind==='AUCTION'&&a.ends_at?new Date(a.ends_at):9e15)-(b.kind==='AUCTION'&&b.ends_at?new Date(b.ends_at):9e15)||a.price-b.price}};
+      function row(x){
+        var slab=x.g!=='Raw',c=gcls(x);
+        var img=x.image_url?'<img src="'+esc(x.image_url.replace(/s-l\d+\./,'s-l225.'))+'" alt="" loading="lazy" width="72" height="72">':'<i></i>';
+        var tags='<span class="shg '+(slab?c:'g-raw')+'">'+esc(x.g)+'</span>'+
+          (slab||!hasCond?'':'<span class="shc'+(x.condition?'':' nc')+'">'+esc(x.condition?COND[x.condition]||x.condition:'Condition not listed')+'</span>')+
+          (multi&&ver(x)?'<span class="shv">'+esc(ver(x))+'</span>':'')+(x.n>1?'<span class="shv">'+x.n+' available</span>':'')+
+          (x.first_seen_at&&new Date(x.first_seen_at)>newCut?'<span class="shnew">NEW</span>':'');
+        var auc=x.kind==='AUCTION';
+        var type=auc?'Auction · '+(x.ends_at?left(x.ends_at)+' · ':'')+x.bids+' bid'+(x.bids===1?'':'s'):'Buy It Now'+(x.best_offer?' · Accepts offers':'');
+        return '<a class="shr" href="https://www.ebay.com/itm/'+x.item_id+'?'+EPN+'" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="for-sale">'+
+          '<span class="shi">'+img+(slab?'<span class="shb '+c+'">'+esc(x.g)+'</span>':'')+'</span>'+
+          '<span class="shm"><span class="sht">'+tags+'</span><span class="shtt">'+esc(x.title)+'</span><span class="shk'+(soon(x)?' soon':'')+'">'+esc(type)+'</span></span>'+
+          '<span class="shp"><small>'+(auc?'Current bid':'Price')+'</small><b>'+money(x.price)+'</b><span class="shbuy">'+(auc?'Bid':'Buy')+' ↗</span></span></a>'}
+      function chip(k,v,lab,on){return '<button type="button" class="shch'+(on?' on':'')+'" data-k="'+k+'" data-v="'+esc(v)+'">'+esc(lab)+'</button>'}
+      function draw(){
+        var list=all.filter(pass).sort(SORT[st.sort]);
+        var filtered=st.kind||st.bucket||st.type||st.ending||st.cond||st.ed||st.pr||st.min!==''||st.max!=='';
+        var h='<h3>For sale now <span class="shn">'+rows.length+'</span><span class="fsn">Live from eBay · updates every ~15 min</span></h3>';
+        if(ladder.length>1)h+='<div class="shl" role="group" aria-label="Filter by grade">'+ladder.map(function(b){var on=st.bucket===b.label;
+          return '<button type="button" class="sht1'+(on?' on':'')+'" data-k="bucket" data-v="'+esc(b.label)+'" aria-pressed="'+on+'"><span class="'+b.cls+'">'+esc(b.label)+'</span><b>from '+money(b.min)+'</b><small>'+b.n+' listed</small></button>'}).join('')+'</div>';
+        h+='<div class="shf">'+chip('kind','','All '+rows.length,!st.kind&&!st.bucket)+chip('kind','raw','Raw '+nRaw,st.kind==='raw')+chip('kind','graded','Graded '+(rows.length-nRaw),st.kind==='graded')+
+          '<span class="shsep"></span>'+chip('type','bin','Buy It Now',st.type==='bin')+chip('type','auc','Auction',st.type==='auc')+chip('type','offer','Accepts offers',st.type==='offer')+chip('ending','1','Ending in 24h',st.ending)+'</div>';
+        h+='<div class="shf">'+
+          (hasCond&&nRaw?'<label>Condition <select data-k="cond"><option value="">Any</option>'+opts(CORDER,st.cond,function(v){return COND[v]})+'<option value="none"'+(st.cond==='none'?' selected':'')+'>Not listed</option></select></label>':'')+
+          (eds.length>1?'<label>Edition <select data-k="ed"><option value="">Any</option>'+opts(eds,st.ed)+'</select></label>':'')+
+          (prs.length>1?'<label>Foil <select data-k="pr"><option value="">Any</option>'+opts(prs,st.pr)+'</select></label>':'')+
+          '<label>Price <input type="number" inputmode="decimal" min="0" placeholder="Min" data-k="min" value="'+esc(st.min)+'"> – <input type="number" inputmode="decimal" min="0" placeholder="Max" data-k="max" value="'+esc(st.max)+'"></label></div>';
+        h+='<div class="shbar"><span><b>'+list.length+' listing'+(list.length===1?'':'s')+'</b>'+(filtered?' match · <button type="button" class="shclr">Clear filters</button>':'')+'</span>'+
+          '<label>Sort <select data-k="sort">'+opts(['cheap','newest','ending','high'],st.sort,function(v){return {cheap:'Cheapest first',newest:'Newest',ending:'Ending soonest',high:'Highest price'}[v]})+'</select></label></div>';
+        h+='<div class="shlist">'+(list.length?(st.all?list:list.slice(0,SHOW)).map(row).join(''):'<p class="none">No listings match. <button type="button" class="shclr">Clear filters</button></p>')+'</div>';
+        if(!st.all&&list.length>SHOW)h+='<button class="shmore" type="button">Show all '+list.length+' listings</button>';
+        h+='<p class="none">Not finding it? <a href="'+esc(q)+'" target="_blank" rel="sponsored noopener">Search eBay →</a> · Jonin may earn a commission.</p>';
+        var foc=document.activeElement&&sec.contains(document.activeElement)?document.activeElement.getAttribute('data-k'):null;
+        sec.innerHTML=h;
+        if(foc==='min'||foc==='max'){var el=sec.querySelector('input[data-k="'+foc+'"]');if(el){el.focus();var v=el.value;el.value='';el.value=v}}
+      }
+      sec.addEventListener('click',function(e){
+        var b=e.target.closest('button');if(!b||!sec.contains(b))return;
+        if(b.classList.contains('shmore')){st.all=true;return draw()}
+        if(b.classList.contains('shclr')){st.kind=st.bucket=st.type=st.cond=st.ed=st.pr='';st.ending=false;st.min=st.max='';st.all=false;return draw()}
+        var k=b.getAttribute('data-k'),v=b.getAttribute('data-v');if(!k)return;st.all=false;
+        if(k==='kind'){st.kind=v;st.bucket=''}else if(k==='bucket'){st.bucket=st.bucket===v?'':v;st.kind=''}
+        else if(k==='type'){st.type=st.type===v?'':v}else if(k==='ending'){st.ending=!st.ending}
+        draw()});
+      sec.addEventListener('change',function(e){var k=e.target.getAttribute('data-k');if(!k)return;st[k]=e.target.value;if(k!=='sort')st.all=false;draw()});
+      var tm;sec.addEventListener('input',function(e){var k=e.target.getAttribute('data-k');if(k!=='min'&&k!=='max')return;st[k]=e.target.value;st.all=false;clearTimeout(tm);tm=setTimeout(draw,350)});
+      draw();
     });
 })();
