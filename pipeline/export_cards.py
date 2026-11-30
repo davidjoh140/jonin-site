@@ -436,6 +436,8 @@ def build(sets, cards, scans=(), url_for=lambda p: p, products=(), version=None,
             o["src"] = s["source"]
         if s.get("symbol_url"):
             o["symbol"] = s["symbol_url"]
+        if s.get("stamp_position"):   # where the 1st Edition stamp sits (Bottom / Top left), for the F09 guide
+            o["stamp"] = s["stamp_position"]
         out_sets.append(o)
     pnames = {p["id"]: p["name"] for p in products}
     px = price_rows(ranges)
