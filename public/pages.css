@@ -507,8 +507,8 @@ a.ghostbtn{display:inline-flex;align-items:center;padding:9px 14px;border:1px so
 .shl{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
 .sht1{flex:none;min-width:104px;display:grid;gap:1px;text-align:left;padding:9px 12px;border-radius:12px;border:1px solid var(--edge);background:var(--deep);color:var(--ink);cursor:pointer;font:inherit}
 .sht1:hover{border-color:var(--hov)}.sht1.on{border:2px solid var(--acc);padding:8px 11px;background:var(--buybg)}
-.sht1>span{font-size:12px;font-weight:700}.sht1 b{font-size:16px}.sht1 small{font-size:12px;color:var(--mute)}
-.shl .g-raw{color:var(--ink)}.shl .g-psa{color:#FF7A7A}.shl .g-bgs{color:#8DBBF2}.shl .g-cgc{color:#7FD1A8}.shl .g-sgc,.shl .g-tag{color:#D9CFC7}
+.sht1 b{font-size:16px}.sht1 small{font-size:12px;color:var(--mute)}
+.sht1>span{justify-self:start}.sht1.gold{border-color:#C8921E}.sht1.gold.on{border-color:#F5C542}
 .shf{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.shsep{width:1px;height:24px;background:var(--line)}
 .shch{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--edge);background:var(--panel);color:var(--ink);font:600 13px Inter,sans-serif;cursor:pointer;white-space:nowrap}
 .shch:hover{border-color:var(--hov)}.shch.on{background:var(--acc);border-color:var(--acc);color:var(--bg)}
@@ -520,11 +520,19 @@ a.ghostbtn{display:inline-flex;align-items:center;padding:9px 14px;border:1px so
 .shr{display:flex;gap:14px;align-items:center;padding:10px 12px 10px 10px;border:1px solid var(--line);border-radius:12px;background:var(--deep);color:var(--ink);text-decoration:none}
 .shr:hover{border-color:var(--hov);background:var(--ib)}
 .shi{position:relative;flex:none}.shi img,.shi i{width:72px;height:72px;border-radius:8px;object-fit:cover;display:block;background:var(--line)}
-.shb{position:absolute;left:-6px;bottom:-6px;font:800 11px Inter,sans-serif;color:#fff;border-radius:6px;padding:2px 6px;box-shadow:0 2px 6px #0008;white-space:nowrap}
-.shb.g-psa,.shg.g-psa{background:#B5121B;color:#fff}.shb.g-bgs,.shg.g-bgs{background:#1F5FA8;color:#fff}.shb.g-cgc,.shg.g-cgc{background:#2E7D5B;color:#fff}
-.shb.g-sgc,.shb.g-tag,.shg.g-sgc,.shg.g-tag{background:#4A4A4A;color:#fff}
+.shb{position:absolute;left:-6px;bottom:-6px}
+/* Grader tags (2026-11-30): slab-label style. PSA red, BGS blue, CGC green, SGC black, TAG purple (SGC/TAG colours are placeholders). PSA 10 + BGS 10 = gold. */
+.shg,.shb,.sht1>span{display:inline-block;font:800 12px/1.35 Inter,sans-serif;letter-spacing:.02em;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.shb{font-size:11px;padding:2px 7px}
+.shg.g-raw,.sht1>span.g-raw{background:var(--bg);border:1px solid var(--edge);color:var(--ink);font-weight:700}
+.g-psa,.g-bgs,.g-cgc,.g-sgc,.g-tag{color:#fff;border:1px solid #fff3;box-shadow:inset 0 1px 0 #ffffff40,0 1px 3px #0006;text-shadow:0 1px 1px #0005}
+.shb.g-psa,.shg.g-psa,.shl .g-psa{background:linear-gradient(180deg,#E3343E,#A30F18)}
+.shb.g-bgs,.shg.g-bgs,.shl .g-bgs{background:linear-gradient(180deg,#3F8BE0,#164A8A)}
+.shb.g-cgc,.shg.g-cgc,.shl .g-cgc{background:linear-gradient(180deg,#34B386,#1B6A4D)}
+.shb.g-sgc,.shg.g-sgc,.shl .g-sgc{background:linear-gradient(180deg,#3C3C3C,#0E0E0E);border-color:#8888}
+.shb.g-tag,.shg.g-tag,.shl .g-tag{background:linear-gradient(180deg,#8B6BE0,#4B2F9C)}
+.shb.g-gold,.shg.g-gold,.shl .g-gold{background:linear-gradient(135deg,#FFF6C2 0%,#F5C542 30%,#C8921E 62%,#FFE07A 100%);color:#3A2500;border-color:#FFE58A;text-shadow:0 1px 0 #fff6;box-shadow:inset 0 1px 0 #fff9,0 0 10px #F5C54266,0 1px 3px #0006}
 .shm{flex:1;min-width:0;display:grid;gap:4px}.sht{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.shg{font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px}.shg.g-raw{background:var(--bg);border:1px solid var(--edge)}
 .shc{font-size:12px;padding:2px 8px;border-radius:6px;background:var(--ib);border:1px solid var(--edge)}.shc.nc{color:var(--mute)}
 .shv{font-size:12px;color:var(--mute)}.shnew{font:700 11px Inter,sans-serif;color:var(--bg);background:var(--acc2);border-radius:6px;padding:1px 6px}
 .shtt{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

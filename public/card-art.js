@@ -37,7 +37,7 @@
   function money(v){v=+v;return '$'+(v>=100?Math.round(v).toLocaleString('en-US'):v.toFixed(2).replace(/\.00$/,''))}
   function left(d){var ms=new Date(d)-Date.now();if(!(ms>0))return 'ending';var h=ms/36e5;return h<1?Math.max(1,Math.round(ms/6e4))+'m left':h<48?Math.round(h)+'h left':Math.round(h/24)+'d left'}
   function gl(x){return x.grader==='Raw'||!x.grader?'Raw':(x.grader+' '+(x.grade||'')).trim()}
-  function gcls(x){return 'g-'+String(x.grader||'Raw').toLowerCase().replace(/[^a-z]/g,'')}
+  function gcls(x){var g=String(x.grader||'Raw').toLowerCase().replace(/[^a-z]/g,'');return 'g-'+g+((g==='psa'||g==='bgs')&&parseFloat(x.grade)===10?' g-gold':'')}   // PSA 10 / BGS 10 get the gold tag (David, 2026-11-30)
   function soon(x){return x.kind==='AUCTION'&&x.ends_at&&new Date(x.ends_at)-Date.now()<864e5}
   function ver(x){return [x.edition,x.printing&&x.printing!=='?'?x.printing:''].filter(Boolean).join(' · ')}
   var sec=document.createElement('section');sec.className='fs sh';sec.innerHTML='<h3>For sale now</h3><p class="none">Loading listings…</p>';
@@ -92,7 +92,7 @@
         var filtered=st.kind||st.bucket||st.type||st.ending||st.cond||st.ed||st.pr||st.min!==''||st.max!=='';
         var h='<h3>For sale now <span class="shn">'+rows.length+'</span><span class="fsn">Live from eBay · updates every ~15 min</span></h3>';
         if(ladder.length>1)h+='<div class="shl" role="group" aria-label="Filter by grade">'+ladder.map(function(b){var on=st.bucket===b.label;
-          return '<button type="button" class="sht1'+(on?' on':'')+'" data-k="bucket" data-v="'+esc(b.label)+'" aria-pressed="'+on+'"><span class="'+b.cls+'">'+esc(b.label)+'</span><b>from '+money(b.min)+'</b><small>'+b.n+' listed</small></button>'}).join('')+'</div>';
+          return '<button type="button" class="sht1'+(on?' on':'')+(/g-gold/.test(b.cls)?' gold':'')+'" data-k="bucket" data-v="'+esc(b.label)+'" aria-pressed="'+on+'"><span class="'+b.cls+'">'+esc(b.label)+'</span><b>from '+money(b.min)+'</b><small>'+b.n+' listed</small></button>'}).join('')+'</div>';
         h+='<div class="shf">'+chip('kind','','All '+rows.length,!st.kind&&!st.bucket)+chip('kind','raw','Raw '+nRaw,st.kind==='raw')+chip('kind','graded','Graded '+(rows.length-nRaw),st.kind==='graded')+
           '<span class="shsep"></span>'+chip('type','bin','Buy It Now',st.type==='bin')+chip('type','auc','Auction',st.type==='auc')+chip('type','offer','Accepts offers',st.type==='offer')+chip('ending','1','Ending in 24h',st.ending)+'</div>';
         h+='<div class="shf">'+
