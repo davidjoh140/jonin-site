@@ -1,0 +1,118 @@
+{
+  "_about": "One source for the Jonin email look: colors, links and each sender's signature. Used by supabase/functions/_shared/jonin-email.ts and copied automatically to sleepers-scanner jonin/email_brand.json (its Sync from jonin-site workflow). Edit here only. Images live at https://jonin.cards/email/<header>.",
+  "site": "https://jonin.cards",
+  "colors": {
+    "ink": "#141019",
+    "text": "#2a1e1a",
+    "muted": "#6e5a4e",
+    "faint": "#b8aea6",
+    "red": "#b5121b",
+    "orange": "#f57c00",
+    "cream": "#fff8ef",
+    "line": "#eadbc7",
+    "page": "#f4ede4"
+  },
+  "links": {
+    "site": "https://jonin.cards",
+    "sell": "https://jonin.cards/sell",
+    "club": "https://jonin.cards/club",
+    "instagram": "https://www.instagram.com/jonin.cards/",
+    "discord": "https://discord.gg/BarT4ePfHx",
+    "manage_alerts": "https://jonin.cards/club",
+    "hub": "https://claude.ai/artifact/Ay7MPQfKNGMbU7xRVB6ucg#leads"
+  },
+  "senders": {
+    "david": {
+      "from": "\"Dave, Jonin\" <david@jonin.cards>",
+      "header": "header-david.png",
+      "name": "Dave",
+      "title": "Jonin",
+      "lines": [
+        "The original Bandai Naruto CCG, and what your cards are worth."
+      ],
+      "links": [
+        [
+          "jonin.cards",
+          "https://jonin.cards"
+        ],
+        [
+          "Instagram",
+          "https://www.instagram.com/jonin.cards/"
+        ],
+        [
+          "Sell your cards",
+          "https://jonin.cards/sell"
+        ]
+      ],
+      "footer": "You're getting this because you have an account at jonin.cards."
+    },
+    "buy": {
+      "from": "Jonin <buy@jonin.cards>",
+      "header": "header-buy.png",
+      "name": "Jonin Buying",
+      "title": "Sell to Jonin or a trusted buyer",
+      "lines": [
+        "Local pickup in NJ · NY · PA, or ship to us."
+      ],
+      "links": [
+        [
+          "Get an offer",
+          "https://jonin.cards/sell"
+        ],
+        [
+          "jonin.cards",
+          "https://jonin.cards"
+        ],
+        [
+          "Instagram",
+          "https://www.instagram.com/jonin.cards/"
+        ]
+      ],
+      "footer": "You're getting this because you asked Jonin for an offer at jonin.cards/sell. Reply any time with questions or more photos."
+    },
+    "alerts": {
+      "from": "Jonin Club <alerts@jonin.cards>",
+      "header": "header-alerts.png",
+      "name": "Jonin Club Alerts",
+      "title": "Fast alerts for the original Bandai Naruto CCG",
+      "lines": [
+        "Questions? Email david@jonin.cards."
+      ],
+      "links": [
+        [
+          "Manage alerts",
+          "https://jonin.cards/club"
+        ],
+        [
+          "Jonin Club",
+          "https://jonin.cards/club"
+        ],
+        [
+          "Discord",
+          "https://discord.gg/BarT4ePfHx"
+        ]
+      ],
+      "footer": "You're getting this because a card on your Jonin want list was just listed."
+    },
+    "leads": {
+      "from": "Jonin Leads <alerts@jonin.cards>",
+      "header": "header-buy.png",
+      "name": "Jonin Hub",
+      "title": "Internal: new seller lead",
+      "lines": [
+        "Reply to this email to answer the seller directly."
+      ],
+      "links": [
+        [
+          "Open in Jonin Hub",
+          "https://claude.ai/artifact/Ay7MPQfKNGMbU7xRVB6ucg#leads"
+        ],
+        [
+          "Sell page",
+          "https://jonin.cards/sell"
+        ]
+      ],
+      "footer": "Internal notice for the Jonin team. Sellers never see this email."
+    }
+  }
+}
