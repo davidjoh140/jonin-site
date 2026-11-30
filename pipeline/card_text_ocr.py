@@ -187,11 +187,18 @@ def ocr_region(img, box, vocab, scale=2, psm="6"):
     return tess_lines(r, psm)
 
 
-def read_card(img, vocab, by_len):
+# Ninja cards have no colored line under the name, their text starts further left, and the Combat numbers sit on
+# the right edge and bottom of the text box (Nov 30: the Jutsu box cut the first letter of each line and read "4/0").
+# PLACEHOLDER box from sets 1, 9 and 20 at 1000x1400; check against the diagnose run.
+NINJA_BOX = (105, 1005, 885, 1310)
+
+
+def read_card(img, vocab, by_len, card_type=None):
     img = img.convert("RGB").resize((1000, 1400), Image.LANCZOS)
     y, f = find_underline(img)
-    rules = ocr_region(img, (150, y + 8, 968, 1345), vocab)
-    rules2 = ocr_region(img, (150, y + 8, 968, 1345), vocab, scale=3, psm="4")   # second, independent reading
+    box = NINJA_BOX if card_type == "Ninja" else (150, y + 8, 968, 1345)
+    rules = ocr_region(img, box, vocab)
+    rules2 = ocr_region(img, box, vocab, scale=3, psm="4")   # second, independent reading
     quote = ocr_region(img, (110, max(600, y - 340), 968, y - 135), vocab)
     return {"rules": rules, "rules2": rules2, "quote": quote, "underline": [int(y), round(float(f), 2)]}
 
@@ -249,6 +256,22 @@ def rules_body(lines, res, vocab, by_len):
     return body, fixes, unknown, confs, min_confs
 
 
+def clean_reasons(card_type, res, q):
+    """Every "clean" rule this card fails (empty list = clean). Used to see what holds cards back."""
+    why = []
+    if card_type not in CLEAN_TYPES: why.append(f"type {card_type} not read yet")
+    if q["underline"][1] < 0.5: why.append("layout not found")
+    if not q["readings_agree"]: why.append("two readings differ")
+    if not q["has_effect"]: why.append("no Effect line")
+    if not res["body"]: why.append("empty text")
+    if q["unknown"]: why.append("unknown words")
+    if not q["starts_with_label"]: why.append("doesn't start with a label")
+    if q["fixes"] > CLEAN_MAX_FIXES: why.append("too many fixes")
+    if q["conf"] < CLEAN_MIN_CONF: why.append("low confidence")
+    if q["min_word_conf"] < CLEAN_MIN_WORD_CONF: why.append("one weak word")
+    return why
+
+
 def is_clean(card_type, res, q):
     return bool(card_type in CLEAN_TYPES and q["underline"][1] >= 0.5 and q["readings_agree"] and q["has_effect"] and bool(res["body"]) and not q["unknown"] and q["starts_with_label"]
             and q["fixes"] <= CLEAN_MAX_FIXES and q["conf"] >= CLEAN_MIN_CONF
@@ -276,6 +299,7 @@ def main():
                     help="SAVE MODE: read every waiting card (this shard) and insert the clean ones into card_text")
     ap.add_argument("--shard", type=int, default=0)
     ap.add_argument("--shards", type=int, default=1)
+    ap.add_argument("--types", help="comma list (e.g. Ninja): test only typed and waiting cards of these types")
     a = ap.parse_args()
     rnd = random.Random(30)
 
@@ -301,6 +325,8 @@ def main():
                 masters[r["card_id"]] = r
         have = {r["id"] for r in typed}
         test_typed = [r for r in typed if r["id"] in masters]
+        if a.types:
+            test_typed = [r for r in test_typed if r["ty"] in set(a.types.split(","))]
         test_typed = rnd.sample(test_typed, min(a.typed_n, len(test_typed)))
         waiting_ids = sorted(cid for cid in masters if cid not in have and cid in meta)
         if a.write:
@@ -308,6 +334,9 @@ def main():
             import zlib   # fixed part per card, so parts can't overlap when another part saves first
             waiting_ids = [cid for cid in waiting_ids if zlib.crc32(cid.encode()) % a.shards == a.shard]
         else:
+            if a.types:
+                keep = set(a.types.split(","))
+                waiting_ids = [c for c in waiting_ids if meta[c].get("type") in keep]
             waiting_ids = rnd.sample(waiting_ids, min(a.waiting_n, len(waiting_ids)))
         waiting = [(cid, masters[cid]["r2_key"]) for cid in waiting_ids]
         cards_meta = meta
@@ -320,12 +349,14 @@ def main():
 
     # 1) typed cards: compare
     for r in test_typed:
-        res, q = parse(read_card(load(masters[r["id"]]["r2_key"]), vocab, by_len), r["n"], vocab, by_len)
+        res, q = parse(read_card(load(masters[r["id"]]["r2_key"]), vocab, by_len, r["ty"]), r["n"], vocab, by_len)
         clean = is_clean(r["ty"], res, q)
         body_ok = flat(res["body"]) == flat(r["b"])
         sim = round(difflib.SequenceMatcher(None, flat(res["body"]), flat(r["b"])).ratio(), 3)
         flav_ok = flat(res["flavor"]) == flat(r["f"])
         results.append({"set": "typed", "card_id": r["id"], "type": r["ty"], "clean": clean, "body_exact": body_ok,
+                        "traits_exact": flat(res["traits"]) == flat(r["tr"]), "ability_exact": flat(res["ability"]) == flat(r["ab"]),
+                        "why_not": clean_reasons(r["ty"], res, q),
                         "body_similarity": sim, "flavor_exact": flav_ok, "ocr": res, "quality": q,
                         "typed": {"body": r["b"], "flavor": r["f"], "traits": r["tr"], "ability": r["ab"]}})
         print(f"typed {r['id']:12} clean={clean!s:5} exact={body_ok!s:5} sim={sim}", flush=True)
@@ -337,13 +368,14 @@ def main():
     for cid, src in waiting:
         name = cards_meta.get(cid, {}).get("name")
         try:
-            res, q = parse(read_card(load(src), vocab, by_len), name, vocab, by_len)
+            res, q = parse(read_card(load(src), vocab, by_len, types.get(cid)), name, vocab, by_len)
         except Exception as ex:
             print(f"skip {cid}: {ex}", flush=True)
             continue
-        clean = is_clean(types.get(cid) or ("Mission" if ":M-" in cid else "Jutsu" if ":J-" in cid else "?"), res, q)
+        ctype = types.get(cid) or ("Mission" if ":M-" in cid else "Jutsu" if ":J-" in cid else "?")
+        clean = is_clean(ctype, res, q)
         results.append({"set": "waiting", "card_id": cid, "type": types.get(cid), "clean": clean, "ocr": res,
-                        "quality": q})
+                        "quality": q, "why_not": clean_reasons(ctype, res, q)})
         if a.write and clean:
             import supa
             # Rules text only. Quotes read badly in the test (37/200 exact), so flavor stays empty (PLACEHOLDER).
@@ -378,17 +410,34 @@ def report(results):
                 f"- Marked clean: **{len(tc)}**. Of those, rules text exactly right: **{exact_clean}/{len(tc)}**",
                 f"- Rules text exactly right overall: {sum(r['body_exact'] for r in t)}/{len(t)}",
                 f"- Average similarity: {sum(r['body_similarity'] for r in t) / len(t):.1%}",
-                f"- Quote exactly right: {sum(r['flavor_exact'] for r in t)}/{len(t)}", "",
-                "Clean but wrong (these would have gone live with a mistake):", ""]
+                f"- Quote exactly right: {sum(r['flavor_exact'] for r in t)}/{len(t)}",
+                f"- Traits line exactly right: {sum(r['traits_exact'] for r in t)}/{len(t)} · "
+                f"ability name exactly right: {sum(r['ability_exact'] for r in t)}/{len(t)}", ""]
+        # for a type not allowed yet (e.g. Ninja): how many would pass every other rule, and are those right?
+        ok = [r for r in t if all(x.startswith("type ") for x in r["why_not"])]
+        out += [f"- Passing every rule except card type: {len(ok)}, rules text exactly right: "
+                f"{sum(r['body_exact'] for r in ok)}/{len(ok)}", ""]
+        tally = collections.Counter(x for r in t for x in r["why_not"] if not x.startswith("type "))
+        out += ["Rules failed (besides card type):", ""] + [f"- {k}: {v}" for k, v in tally.most_common()] + [""]
+        out += ["Clean but wrong (these would have gone live with a mistake):", ""]
         for r in tc:
             if not r["body_exact"]:
                 out += [f"- `{r['card_id']}`", f"  - read:  {flat(r['ocr']['body'])}",
                         f"  - typed: {flat(r['typed']['body'])}"]
+        out += ["", "Every card where the reading differs from the typing:", ""]
+        for r in t:
+            if not r["body_exact"]:
+                out += [f"- `{r['card_id']}` ({r['body_similarity']:.0%})", f"  - read:  {flat(r['ocr']['body'])}",
+                        f"  - typed: {flat(r['typed']['body'])}",
+                        f"  - traits read: {r['ocr']['traits']!r} · ability read: {r['ocr']['ability']!r}"]
         out.append("")
     if w:
         wc = [r for r in w if r["clean"]]
         out += [f"## Waiting cards ({len(w)})", "", f"- Would go live: **{len(wc)}**",
                 f"- Would go to David's review: **{len(w) - len(wc)}**", ""]
+        tally = collections.Counter(x for r in w for x in r.get("why_not", []))
+        out += ["Why cards weren't clean (a card can fail several rules):", ""]
+        out += [f"- {k}: {v}" for k, v in tally.most_common()] + [""]
         for r in w:
             out += [f"### {r['card_id']} ({r['type']}) {'clean' if r['clean'] else 'REVIEW'}",
                     f"- body: {r['ocr']['body']!r}", f"- flavor: {r['ocr']['flavor']!r}",
