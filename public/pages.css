@@ -495,3 +495,4 @@ a.ghostbtn{display:inline-flex;align-items:center;padding:9px 14px;border:1px so
 .ig ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .ig li p{margin:2px 0 4px;font-size:14px;line-height:1.5;color:var(--ink)}
 .isrc{font-size:12px;color:var(--mute)}
+.decklists{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin:12px 0}.deckl{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}.deckl h3{margin:0 0 6px;font-size:15px;display:flex;justify-content:space-between;gap:8px}.deckl h3 span{font-size:12px;font-weight:400;color:var(--mute)}.deckl ul{list-style:none;margin:0;padding:0}.deckl li{padding:3px 0;font-size:14px;border-top:1px solid var(--line)}.deckl li:first-child{border-top:0}.deckl li b{display:inline-block;min-width:26px;color:var(--mute)}.deckl li small{color:var(--mute)}.deckl a{color:var(--acc)}

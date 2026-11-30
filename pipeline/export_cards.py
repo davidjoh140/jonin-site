@@ -415,7 +415,7 @@ def attr_map(rows):
     return out
 
 
-def build(sets, cards, scans=(), url_for=lambda p: p, products=(), version=None, ranges=(), sales=(), attrs=()):
+def build(sets, cards, scans=(), url_for=lambda p: p, products=(), version=None, ranges=(), sales=(), attrs=(), deck_cards=()):
     """Pure transform: Supabase rows -> the cards.json object (same key order as before).
     A card with recorded sales gets "pb": its free price band (see price_band); exact prices are Jonin Club only.
     "top": [rank, band, version, date] of its highest sale, for the most-valuable pages (see top_sales)."""
@@ -440,6 +440,11 @@ def build(sets, cards, scans=(), url_for=lambda p: p, products=(), version=None,
             o["stamp"] = s["stamp_position"]
         out_sets.append(o)
     pnames = {p["id"]: p["name"] for p in products}
+    in_decks = {}                          # card id -> the deck products whose list has it (deck_cards, 2026-11-30)
+    shown = {p["id"] for p in products if p.get("public", True) and p.get("slug")}
+    for r in sorted(deck_cards, key=lambda r: r["product_id"]):
+        if r.get("card_id") and r["product_id"] in shown and r["product_id"] not in in_decks.get(r["card_id"], []):
+            in_decks.setdefault(r["card_id"], []).append(r["product_id"])
     px = price_rows(ranges)
     tops = top_sales(sales)
     sales_by = {}
@@ -458,6 +463,8 @@ def build(sets, cards, scans=(), url_for=lambda p: p, products=(), version=None,
         if c.get("deck"):
             names = [pnames.get(d.strip(), d.strip()) for d in c["deck"].split(",") if d.strip()]
             o["deck"] = ", ".join(names)     # products it comes in (Supabase products table)
+        if c["id"] in in_decks:
+            o["dk"] = in_decks[c["id"]]      # card pages: "In decks" (links to the sealed pages)
         if c["id"] in best:
             u = best[c["id"]][1]["image_url"]
             o["img"] = url_for(u[len("storage:scans/"):]) if u.startswith("storage:scans/") else u
@@ -507,6 +514,7 @@ def main():
         import prices                          # A02: only sale prices that count (asking prices stay out)
         sales = [s for s in supa.select("sales", {"select": "id,card_id,price,sold_at,status,printing,edition,grader,grade,url,source,image_url,price_basis",
                                                   "status": "eq.approved"}) if prices.counts_as_sale_price(s)]
+        decks = supa.select("deck_cards", {"select": "product_id,card_id,number,name,qty,section,sort,source"})
         data = build(supa.select("sets"), supa.select("cards"),
                      supa.select("scans", {"select": "*", "public": "eq.true"}),
                      image_url,
@@ -514,7 +522,8 @@ def main():
                      (supa.select("checklist_version") or [{}])[0].get("version"),
                      supa.select("price_ranges"),
                      sales,
-                     supa.select("card_attrs", {"select": "card_id,field,value,status", "status": "eq.approved"}))
+                     supa.select("card_attrs", {"select": "card_id,field,value,status", "status": "eq.approved"}),
+                     decks)
         revealed = reveal_top_prices(data, sales)
         write_article_sales(sales)
         write_card_sales(sales)
@@ -528,7 +537,8 @@ def main():
                 supa.select("sealed_sales", {"select": "product_id,price,edition,sold_at,url,source,image_url",
                                              "status": "eq.approved"}),
                 supa.select("sealed_listings", {"select": "product_id,title,price,edition,kind,bids,best_offer,ends_at,url,image_url",
-                                                "state": "eq.active"}))
+                                                "state": "eq.active"}),
+                decks)
         except Exception as e:                 # sealed must never stop the card export
             print("sealed export failed:", e)
         # Collector activity (card pages, 2026-11-27): counts only, never who. "act": [collectors, haves, wants, slabs, votes]

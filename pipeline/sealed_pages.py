@@ -270,6 +270,43 @@ def about_block(p, s, ps):
     return f'<section class="others sabout"><h2>About this product</h2><dl class="sfacts">{body}</dl>{links}</section>'
 
 
+def section_title(sec):
+    """'main' -> 'Main deck', 'sideboard red' -> 'Sideboard (red)'."""
+    if sec == 'main':
+        return 'Main deck'
+    if sec.startswith('sideboard'):
+        rest = sec[len('sideboard'):].strip()
+        return 'Sideboard' + (f' ({rest})' if rest else '')
+    return sec[:1].upper() + sec[1:]
+
+
+def inside_block(p, ps):
+    """What's inside a theme / starter deck: the card list from deck_cards (2026-11-30)."""
+    d = p.get('inside')
+    if not d or not d.get('secs'):
+        return ''
+    kids = [x for x in ps if x.get('parent') == p['id']]
+    parts = []
+    for sec, rows in d['secs']:
+        items = []
+        for cid, name, qty, num in rows:
+            c = B.CARD_INDEX.get(cid) if cid else None
+            label = (f'<a href="/card/{B.slug(c)}/">{e(c["name"])}</a> <small>{e(c["n"])}</small>' if c
+                     else f'{e(name)}{" <small>" + e(num) + "</small>" if num else ""}')
+            items.append(f'<li><b>{int(qty)}×</b> {label}</li>')
+        n = sum(int(r[2]) for r in rows)
+        parts.append(f'<div class="deckl"><h3>{e(section_title(sec))}<span>{n} card{"s" if n != 1 else ""}</span></h3><ul>{"".join(items)}</ul></div>')
+    shared = (f'<p class="mt">Every version ({", ".join(e(short(x).split(": ", 1)[-1]) for x in kids)}) has this same main deck. '
+              'Open a version for its sideboard.</p>') if d.get('shared') and kids else ''
+    src = d.get('src') or []
+    srcs = ', '.join((f'<a href="{e(x)}" target="_blank" rel="noopener">{e(x.split("//", 1)[-1].split("/", 1)[0])}</a>'
+                      if x.startswith('http') else e(x)) for x in src)
+    note = (f'<p class="mt pgl">Lists from {srcs}. Spot a mistake? <button class="linkbtn" type="button" data-fb>Tell us</button>.</p>'
+            if srcs else '')
+    return (f'<section class="others" id="inside"><h2>What\'s inside<span>card list</span></h2>{shared}'
+            f'<div class="decklists">{"".join(parts)}</div>{note}</section>')
+
+
 def product_page(p, ps, sets_by_id):
     url = f'{B.SITE}/sealed/{p["slug"]}/'
     s = sets_by_id.get(p['set'])
@@ -318,6 +355,7 @@ def product_page(p, ps, sets_by_id):
 {stats_block(p)}
 <section class="market one">{price_block(p)}</section>
 {chart_block(p)}
+{inside_block(p, ps)}
 {family}
 {about_block(p, s, ps)}
 {others}
