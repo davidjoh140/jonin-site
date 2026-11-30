@@ -9,7 +9,7 @@ import shutil
 
 B = None   # build_pages module, set by setup()
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sealed.json')
-EPN = '&mkevt=1&mkcid=1&mkrid=711-53200-19255-0&campid=5339262225&toolid=10001&customid=jonin-sealed'
+# customid per spot and product (plan v2 step 2, 2026-11-30): same format as build_pages.epn().
 KIND = {'booster_box': 'Booster box', 'booster_pack': 'Booster pack', 'blister_pack': 'Blister pack',
         'blister_3pack': '3-pack blister', 'blister_box': 'Blister box', 'theme': 'Theme deck',
         'starter': 'Starter deck', 'tin': 'Tin', 'tournament_pack': 'Tournament pack'}
@@ -101,8 +101,8 @@ def short(p):
     return n
 
 
-def ebay(u):
-    return u + ('&' if '?' in u else '?') + EPN.lstrip('&') if u.startswith('https://') and 'ebay.com' in u else u
+def ebay(u, spot='sealed', key=''):
+    return u + ('&' if '?' in u else '?') + B.epn(spot, key).lstrip('&') if u.startswith('https://') and 'ebay.com' in u else u
 
 
 def span(p):
@@ -179,7 +179,7 @@ def index_page(ps, sets_by_id):
 
 
 def live_block(p):
-    q = 'https://www.ebay.com/sch/i.html?_nkw=' + B.quote('naruto ccg ' + p['name'] + ' sealed') + EPN
+    q = 'https://www.ebay.com/sch/i.html?_nkw=' + B.quote('naruto ccg ' + p['name'] + ' sealed') + B.epn('sealed-search', p['slug'])
     ll = p.get('live') or []
     if not ll:
         return (f'<section class="fs empty"><h3>For sale now</h3><p class="none">Nothing listed right now. '
@@ -190,7 +190,7 @@ def live_block(p):
         img = (f'<img src="{e(small)}" alt="{e(p["name"])} sealed, {e(ed_word(x.get("ed")) or "listed")} on eBay" loading="lazy" width="56" height="56">'
                if small else '<i></i>')
         kind = 'Auction' + (f' · {x["b"]} bid{"s" if x["b"] != 1 else ""}' if x.get('b') is not None else '') if x.get('k') == 'AUCTION' else 'Buy It Now' + (' · Offers OK' if x.get('bo') else '')
-        rows += (f'<a class="fsr" href="{e(ebay(x["u"]))}" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="sealed-for-sale">{img}'
+        rows += (f'<a class="fsr" href="{e(ebay(x["u"], 'sealed-forsale', p['slug']))}" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="sealed-for-sale">{img}'
                  f'<span class="fsm"><span class="fst">{e(x["t"])}</span><small>{e(ed_word(x.get("ed")))}<span class="fsk">{e(kind)}</span></small></span>'
                  f'<b>{B.money(x["p"])}</b></a>')
     n = p.get('live_n') or len(ll)
@@ -211,7 +211,7 @@ def price_block(p):
     recent = ''
     for price, ed, d, u, src in p.get('recent') or []:
         eb = u.startswith('https://') and 'ebay.com' in u
-        tag = (f'a class="pvsr pvfr" href="{e(ebay(u))}" target="_blank" rel="{"sponsored " if eb else ""}noopener"'
+        tag = (f'a class="pvsr pvfr" href="{e(ebay(u, 'sealed-sold', p['slug']))}" target="_blank" rel="{"sponsored " if eb else ""}noopener"'
                if u.startswith('https://') else 'span class="pvsr pvfr"')
         recent += (f'<{tag}><span>{e(B.sale_date(d))}</span><span class="pvty">{e(ed_word(ed))}</span><b>{B.money(price)}</b>'
                    f'<span class="pvl">{"eBay ↗" if eb else ""}</span></{tag.split()[0]}>')

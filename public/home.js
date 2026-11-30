@@ -184,8 +184,10 @@ const money=v=>'$'+(v>=100?Math.round(v).toLocaleString():(+v).toFixed(2).replac
 const shortDate=d=>d?new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'';
 const vkey=r=>[r.printing||'',r.edition||'',r.grader||'Raw',r.grade||''].join('|');
 // Free view: one price band per card. Exact prices by edition, foil and grade, and sold listings, are Jonin Club only.
-// eBay Partner Network tracking (campaign 5339262225). customid shows which part of the site the click came from.
-const EPN='mkevt=1&amp;mkcid=1&amp;mkrid=711-53200-19255-0&amp;campid=5339262225&amp;toolid=10001&amp;customid=jonin-site';
+// eBay Partner Network tracking (campaign 5339262225). customid = jonin_<spot>_<card slug> (plan v2 step 2, 2026-11-30;
+// same format as pipeline/build_pages.py epn()). Already HTML-escaped (&amp;) for use inside templates.
+const epnTag=(spot,cardId)=>'mkevt=1&amp;mkcid=1&amp;mkrid=711-53200-19255-0&amp;campid=5339262225&amp;toolid=10001&amp;customid='+('jonin_'+spot+(cardId?'_'+String(cardId).replace(/:/,'-'):'')).toLowerCase().replace(/[^a-z0-9_-]+/g,'-').slice(0,100);
+const EPN=epnTag('site');
 // Phone back-swipe (feedback #9, 2026-11-26): an open card gets its own history entry, so Back closes the card instead of leaving the page.
 let CARDH=0,POPSKIP=null;
 // One card view only (2026-11-26): opening a card goes to its card page (the old popup is gone).
@@ -476,7 +478,7 @@ function condBlock(c,p,e,j){const k=ck(cid(c),p,e,'have'),cs=condsOf(k),id=cid(c
   return sel+uniq.map(cd=>{const est=estCond(id,p,e,cd),n=cs.filter(x=>x===cd).length;
     const cm=all?compsFor(all,p,e,cd).slice(0,3):[];
     const val=est?`<b>≈ ${money(+est.estimate)}</b>${n>1?` <span class="mt">each · ${money(est.estimate*n)} for ${n}</span>`:''}<span class="mt"> · ${est.exact?plural(est.sales_count,cd+' sale'):'no '+cd+' sales yet, estimate from all conditions'}</span>`:`<span class="mt">No ${cd} sales yet</span>`;
-    return `<div class="cpx"><span class="cb">${cd}</span>${val}${cm.length?`<span class="cmps">${cm.map(x=>{const t=`${money(+x.price)} · ${esc(shortDate(x.sold_at))}`;return /^https:\/\//.test(x.url||'')?`<a href="${esc(x.url)}${x.url.includes('?')?'&amp;':'?'}${EPN}" target="_blank" rel="sponsored noopener" title="Open this ${cd} comp on eBay">${t} ↗</a>`:`<a>${t}</a>`}).join('')}</span>`:''}</div>`}).join('')}
+    return `<div class="cpx"><span class="cb">${cd}</span>${val}${cm.length?`<span class="cmps">${cm.map(x=>{const t=`${money(+x.price)} · ${esc(shortDate(x.sold_at))}`;return /^https:\/\//.test(x.url||'')?`<a href="${esc(x.url)}${x.url.includes('?')?'&amp;':'?'}${epnTag('collection-comp',id)}" target="_blank" rel="sponsored noopener" title="Open this ${cd} comp on eBay">${t} ↗</a>`:`<a>${t}</a>`}).join('')}</span>`:''}</div>`}).join('')}
 async function saveSlab(c){const f=$('#slabf');if(!f)return;const msg=$('#slabmsg');const cs=combos(c),j=f.querySelector('[name=v]')?+f.querySelector('[name=v]').value:0;const [p,e]=cs[j]||['Normal',''];
   const grade=f.querySelector('[name=gr]').value.trim(),cert=f.querySelector('[name=ce]').value.trim(),grader=f.querySelector('[name=g]').value;
   if(!grade){msg.textContent='Add the grade.';return}
