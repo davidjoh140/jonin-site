@@ -25,6 +25,8 @@ MAP = json.loads((ROOT / "pipeline" / "char_art.json").read_text())
 CARDS = {(c["s"], c["n"]): c for c in json.loads((ROOT / "public" / "cards.json").read_text())["cards"]}
 W, H = 480, 360
 BASE_W = 350  # width the old art was cut from
+STD = (0.10, 0.073, 0.80)  # the usual art window as fractions of the card (x, y, width); used when the match is weak
+MIN_SCORE = 0.6
 
 
 def fetch(url):
@@ -75,6 +77,8 @@ def main(only):
         scan, url = scan_for(s, n)
         old = Image.open(OUT / f"{slug}.webp").convert("RGB")
         x, y, w, score = locate(scan, old)
+        if score < MIN_SCORE:  # scan art differs from the old crop: use the usual window
+            x, y, w = round(STD[0] * scan.width), round(STD[1] * scan.height), round(STD[2] * scan.width)
         h = round(w * H / W)
         x, y = max(0, min(x, scan.width - w)), max(0, min(y, scan.height - h))
         art = scan.crop((x, y, x + w, y + h)).resize((W, H), Image.LANCZOS)
