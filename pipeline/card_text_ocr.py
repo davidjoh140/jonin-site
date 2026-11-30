@@ -150,7 +150,7 @@ SHORT_OK = {"1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "a", "A", "I", "of
 
 def is_junk(tok, conf):
     core = tok.strip(".,;:!?\"'()")
-    if re.fullmatch(r"\(\d\)|X|=|[+\-]?[0-9X]+(/[+\-]?[0-9X]+)?|\|", tok) and conf >= 40:
+    if re.fullmatch(r"\(\d\)|X|=|[+\-]?[0-9X]+(/[+\-]?[0-9X]+)?|\|", tok.rstrip(".,;:")) and conf >= 40:
         return False   # numbers, X, =, +X/+0 and a "|" that may be a misread "1"
     return ((len(core) <= 2 and core not in SHORT_OK and core.lower() not in SHORT_OK) or conf < 35
             or not re.search(r"[A-Za-z0-9]", tok))
