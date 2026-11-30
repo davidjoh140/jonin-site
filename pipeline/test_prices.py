@@ -53,6 +53,12 @@ def test_black_and_gold():
     assert p("Naruto CCG Sakura N-840 1st Edition Gold Foil Super Rare", SR_BG) == (prices.UNKNOWN, False)  # could be either
     assert p("Naruto CCG Sakura N-840 1st Edition BGS 10 Black Label", SR_BG)[0] != "Black & Gold foil"
     assert prices.parse_edition("Tsunade N-843 Black & Gold", SR_BG, "Black & Gold foil") == ("1st Edition", False)
+    # B&G + Unlimited is a contradiction: held for review, not priced (David, 2026-11-30)
+    assert prices.parse_edition("Tsunade N-843 Black & Gold Unlimited", SR_BG, "Black & Gold foil") == (prices.UNKNOWN, False)
+    assert prices.parse_edition("Kakuzu 786 Black Gold SR UNL NM", SR_BG, "Black & Gold foil") == (prices.UNKNOWN, False)
+    # the tin's Black & Gold comes in both editions, so Unlimited there is fine
+    TIN_BG = {"printings": ["Black & Gold"], "editions": ["1st Edition", "Unlimited"]}
+    assert prices.parse_edition("Kankuro N-461 Black & Gold Unlimited tin", TIN_BG, "Black & Gold") == ("Unlimited", False)
     assert prices.parse_edition("Tsunade N-843", SR_BG, "Super Rare foil") == (prices.UNKNOWN, False)
 
 

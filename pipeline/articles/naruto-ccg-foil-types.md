@@ -55,13 +55,13 @@ Full-art Super Rares printed in the US often have a textured surface, but not al
 
 ## Black & Gold Super Rares (sets 16 and 17, 1st Edition only)
 
-Broken Promises (set 16) and Will of Fire (set 17) have one extra printing: **Black & Gold**. Every Super Rare in these two sets has a Black & Gold version on top of the regular gold foil Super Rare. The art is printed in black on a gold foil card, with no other colors.
+Broken Promises (set 16) and Will of Fire (set 17) have one extra printing: **Black & Gold**, a special version of the Super Rare printed in black and gold instead of full color. All 14 Super Rares in Broken Promises and all 15 in Will of Fire have a Black & Gold version on top of the regular gold foil Super Rare. To tell them apart: the regular one has full-color art and frame with gold foil, while the Black & Gold one is black and gold across the whole card.
 
-Black & Gold only exists in **1st Edition**. The regular Super Rare comes in both 1st Edition and Unlimited, so each of these cards has three versions: regular 1st Edition, regular Unlimited and Black & Gold 1st Edition. If someone lists an Unlimited Black & Gold, it isn't one.
+Black & Gold only exists in **1st Edition**. The regular Super Rare comes in both 1st Edition and Unlimited, so each of these cards has three versions: regular 1st Edition, regular Unlimited and Black & Gold 1st Edition. A listing for an "Unlimited Black & Gold" from these sets is most likely the regular Super Rare, mislabeled.
 
 {{figs /img/guide/super-rare-n-840-sakura-unlimited.webp | Sakura Haruno N-840 regular Super Rare from Will of Fire, Unlimited | **Regular Super Rare:** full color, gold foil. [[17:N-840]], Unlimited. Photo via eBay seller. ;; /img/guide/black-gold-n-840-sakura-1st-edition.webp | Sakura Haruno N-840 Black & Gold Super Rare from Will of Fire, 1st Edition | **Black & Gold:** black art on gold foil. Same card, 1st Edition. Photo via eBay seller.}}
 
-The Fierce Ambitions collector tin also came with 10 Black & Gold Super Rares, reprinting older cards like [[T1:N-453]] and [[T1:N-473]]. Those were only made for the tin.
+The Fierce Ambitions collector tin also came with 10 Black & Gold Super Rares, numbered like older-set cards: [[T1:N-461]], [[T1:N-453]] and [[T1:N-473]], for example. Those were only made for the tin, and unlike sets 16 and 17 they come both with and without the 1st Edition stamp.
 
 ## What about the /20 alternate arts?
 
