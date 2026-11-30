@@ -365,9 +365,10 @@ def teaser_rows(c):
     return '<div class="rows" aria-hidden="true" data-nosnippet>' + ''.join(rows) + '</div>'
 
 
-def price_block(c):
+def price_block(c, compact=False):
     """Free "Price range": one price band for the whole card. Exact prices by edition, foil and grade,
-    and every sold listing, are Jonin Club only."""
+    and every sold listing, are Jonin Club only. compact (card page redesign, David 2026-11-30): the sidebar value box
+    already shows the range, so the Prices section keeps only recent sales, the Club teaser and the links."""
     pb = c.get('pb')
     lock = (f'<a class="pxt" href="/club/?card={quote(c["s"] + ":" + c["n"])}&amp;name={quote(c["name"])}" '
             'aria-label="Alerts, estimates and every sale with Jonin Club">'
@@ -376,6 +377,9 @@ def price_block(c):
     # Seller note (David, 2026-11-27): one line under the price box, same promise as sell.jonin.cards. PLACEHOLDER wording.
     guide += '<p class="mt pgl sellnote"><a href="/sell/" data-jt="sell-click" data-jt-from="card-page">Have this card? Sell to Jonin or a trusted buyer →</a></p>'
     rt = range_text(c)
+    if compact:
+        rb = recent_block(c)
+        return f'<section class="px pxc">{rb or '<p class="mt">No sales recorded for this card yet.</p>'}{lock}{guide}</section>'
     if rt:
         bt = basis_text(c)
         return (f'<section class="px"><h3>Sales</h3>'   # Muse audit 2026-11-30: range number shown once, in the value line up top
@@ -1199,6 +1203,31 @@ def price_story(c):
     return f'<section class="pstory"><h3>Price story</h3><p>{e(t)}</p></section>\n' if t else ''
 
 
+def value_box(c, ranks=None, pops=None):
+    """Card page sidebar (redesign, David 2026-11-30): the free typical value, last sale and record sale in one box, plus
+    the most valuable / most popular / article badges. Replaces the value line, activity line and record-sale box."""
+    rt = range_text(c)
+    pb = c.get('pb')
+    if rt:
+        big = f'<b class="vbv">{e(rt)}</b><small>typical {"graded" if c.get("prk") == "g" else "raw"} {e(ver_words(c) or "copy")}{" · " + e(basis_text(c)) if basis_text(c) else ""}</small>'
+    elif pb is not None and 0 <= pb < len(BANDS):
+        big = f'<b class="vbv">{e(BANDS[pb])}</b><small>across all versions</small>'
+    else:
+        big = '<b class="vbv vbnone">No sales yet</b><small>We add sales as they happen</small>'
+    tiles = ''
+    rs = card_sales(c)
+    if rs:
+        p, v, d = rs[0][0], rs[0][1], rs[0][2]
+        g = (v or '').split(' · ')[-1] if v else ''
+        tiles += f'<span><small>Last sale</small><b>{money(p)}</b><small>{e(g)}{" · " if g else ""}{e(sale_date(d).rsplit(",", 1)[0])}</small></span>'
+    t = c.get('top') or []
+    if len(t) > 4 and t[4]:
+        g = (t[2] or '').split(' · ')[-1]
+        tiles += f'<span><small>Record</small><b>{money(t[4])}</b><small>{e(g)}{" · " + e(sale_date(t[3]).rsplit(",", 1)[0]) if len(t) > 3 and t[3] else ""}</small></span>'
+    return (f'<section class="valbox"><a class="vbtop" href="#prices" data-jt="value-line"><span class="vbl">Value</span>{big}</a>'
+            + (f'<div class="vbt">{tiles}</div>' if tiles else '') + mv_badges(c, ranks, pops) + '</section>')
+
+
 def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None, ranks=None, pops=None):
     img = c.get('img') if re.match(r'^https://', c.get('img') or '') else ''
     url = f'{SITE}/card/{slug(c)}/'
@@ -1233,7 +1262,7 @@ def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None
             ch = char_of(x, chars_by_name or {})
             if ch and ch['slug'] + ':' + ch['label'] not in chs:
                 chs.append(ch['slug'] + ':' + ch['label'])
-        rows.insert(3 if cy else 2, ('Votes', f'<span class="cvotes" data-card="{e(c["s"] + ":" + c["n"])}" data-chars="{e(",".join(chs))}">…</span>'))
+        # Votes row removed from the card page (redesign, David 2026-11-30); voting stays on the character pages.
     if c.get('note'):
         rows.append(('Note', e(c['note'])))
     dk = [SEALED_BY_ID[x] for x in (c.get('dk') or []) if x in SEALED_BY_ID]
@@ -1255,33 +1284,36 @@ def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None
     nav = ''.join([
         f'<a class="pn" href="/card/{slug(prev)}/" rel="prev">‹ {e(prev["n"])} {e(prev["name"])}</a>' if prev else '<span></span>',
         f'<a class="pn" href="/card/{slug(nxt)}/" rel="next">{e(nxt["n"])} {e(nxt["name"])} ›</a>' if nxt else '<span></span>'])
-    nt_html, nt_cards = '', []   # Muse audit 2026-11-30: near-top 'More <character> cards' cut; the row under the card stays
+    # Card page redesign (David 2026-11-30, mockup on the design canvas): a sticky sidebar (scan, value box, collection,
+    # alerts), then For sale now, one Prices section and one Card details section. Removed: the value line and activity
+    # line (now the value box), the Votes row, the small "More <character> cards" strip (the full row stays below), and
+    # the slab-name line under the title (kept as "Slab label" in Card details, for search).
+    alerts = f'<a class="alertbtn" href="/club/?card={quote(c['s'] + ':' + c['n'])}&amp;name={quote(c['name'])}" data-jt="alerts-click">Get alerts for this card</a>'
+    links = (f'<p class="plinks"><a href="{e(sold(card_q(c), 'slab', c))}" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="slab">eBay sold · slabs ↗</a>'
+             f'<a href="{e(sold(card_q(c), 'raw', c))}" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="raw">eBay sold · raw ↗</a>{psa}</p>')
+    ps = (c.get('ps') or '').strip()
     body = f'''<nav class="crumb"><a href="/">All cards</a> › <a href="/sets/">Sets</a> › <a href="/set/{set_slug(s)}/">{e(s["name"])}</a> › {e(c["n"])}</nav>
-<article class="cardpage">
+<article class="cardpage cp2">
 <div class="side"><div class="art" data-card="{e(c["s"] + ":" + c["n"])}" data-alt="{e(card_alt(c, s))}">{art}</div><script src="/card-art.js?v={file_version('card-art.js')}" defer></script>
-</div>
+{value_box(c, ranks, pops)}
+<section class="coll" id="coll" data-card="{e(c["s"] + ":" + c["n"])}" data-name="{e(c["name"] + " · " + c["n"])}"><h4>Your collection</h4><p class="mt">Mark what you have and want, add slabs. No account needed to start.</p><button type="button" class="primary" data-collgo data-jt="track-click">＋ Add to your collection</button></section><script src="/card-coll.js?v={file_version('card-coll.js')}" defer></script>
+{alerts}</div>
 <div class="info">
 <div class="cnav">{f'<a href="/card/{slug(prev)}/" aria-label="Previous card: {e(prev["name"])} {e(prev["n"])}" data-key="prev">‹</a>' if prev else ''}{f'<a href="/card/{slug(nxt)}/" aria-label="Next card: {e(nxt["name"])} {e(nxt["n"])}" data-key="next">›</a>' if nxt else ''}</div>
 <h1>{e(c["name"])} <span class="h1s">{e(s["name"])} · {e(c["n"])}{(" · " + e(c["r"])) if known_rar(c) else ""}</span></h1>
-<p class="mt slabname">{e(slab_name(c, s))}</p>
 {quick_links(c, s, set_cards, char_lists or {}, chars_by_name or {})}
-{value_line(c)}{mv_badges(c, ranks, pops)}<div class="fsslot" data-fsslot{grade_ranges_attr(c)}></div>
-<section class="coll" id="coll" data-card="{e(c["s"] + ":" + c["n"])}" data-name="{e(c["name"] + " · " + c["n"])}"><h4>Your collection</h4><p class="mt">Mark what you have and want, add slabs. No account needed to start.</p><button type="button" class="primary" data-collgo data-jt="track-click">＋ Add to your collection</button></section><script src="/card-coll.js?v={file_version('card-coll.js')}" defer></script>{activity_line(c)}<dl>{''.join(f'<dt>{k}</dt><dd>{v}</dd>' for k, v in rows)}</dl>
-{about_card(c, s, set_cards, char_lists or {}, chars_by_name or {})}{card_text(c)}{price_story(c)}{foil_note(c, s)}{('<script src="/card-votes.js?v=' + file_version('card-votes.js') + '" defer></script>') if cl else ''}
-<div class="links">
-<a href="{e(sold(card_q(c), 'slab', c))}" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="slab">eBay sold · slabs</a>
-<a href="{e(sold(card_q(c), 'raw', c))}" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="raw">eBay sold · raw</a>
-{psa}
-<a href="/club/?card={quote(c['s'] + ':' + c['n'])}&amp;name={quote(c['name'])}" data-jt="alerts-click">🔔 Alerts for this card</a>
-</div>
-<button type="button" class="fbcard" data-fb data-fbcard>✎ Something wrong or missing on this card? Tell us</button>
+<div class="fsslot" data-fsslot{grade_ranges_attr(c)}></div>
+<section class="cpsec" id="prices"><h2>Prices</h2>{f'<p class="pstory1">{e(ps)}</p>' if ps else ''}
+<div class="market{'' if sold_slab(c) else ' one'}">{price_block(c, compact=True)}<div class="mside">{history_block(c)}{sold_slab(c)}</div></div>
+{links}</section>
+<section class="cpsec cpdet"><h2>Card details</h2><dl>{''.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in rows)}</dl>
+{about_card(c, s, set_cards, char_lists or {}, chars_by_name or {})}{foil_note(c, s)}{card_text(c)}
+<p class="slabname">Slab label: {e(slab_name(c, s))} · <button type="button" class="fbcard" data-fb data-fbcard>Something wrong or missing? Tell us</button></p></section>
 {newbie('card')}
 </div>
 </article>
-<div class="market{'' if sold_slab(c) else ' one'}" id="prices">{sold_slab(c)}{price_block(c)}</div>{history_block(c)}
-{nt_html}
 <nav class="prevnext">{nav}</nav>
-{related_rows(c, s, set_cards, char_lists or {}, chars_by_name or {}, nt_cards)}
+{related_rows(c, s, set_cards, char_lists or {}, chars_by_name or {}, ())}
 '''
     return HEAD.format(title=e(title), desc=e(desc), url=url, img=e(img or SITE + '/og.png'),
                        tw='summary_large_image', ld=ld) + body + FOOT
