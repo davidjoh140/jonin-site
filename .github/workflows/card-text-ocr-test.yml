@@ -32,7 +32,7 @@ jobs:
           R2_ENDPOINT: https://f6d20bce1fc2f76725b857ef0fed6d10.r2.cloudflarestorage.com
           R2_BUCKET: jonin-scans
         run: |
-          python pipeline/card_text_ocr.py --typed-n "${{ inputs.typed_n || 50 }}" --waiting-n "${{ inputs.waiting_n || 50 }}"
+          python pipeline/card_text_ocr.py --typed-n "${{ inputs.typed_n || 200 }}" --waiting-n "${{ inputs.waiting_n || 0 }}"
           cat out/ocr_test.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
