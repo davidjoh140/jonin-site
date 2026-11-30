@@ -81,6 +81,14 @@ def slab_num(c):
     return '#' + c['n'].replace('-', '')
 
 
+def title_name(c, s):
+    """Shorter card-page <title> wording (SEO audit 2026-11-30): slab_name without the 'Series 18: ' prefix,
+    e.g. '2010 Naruto CCG Fangs of the Snake Sasuke Uchiha (State 2) #N934'. The page still shows slab_name."""
+    y = set_year(s)
+    st = s['name'] if s.get('kind') == 'Main' else slab_set(s)
+    return f"{y + ' ' if y else ''}Naruto CCG {st} {c['name']} {slab_num(c)}"
+
+
 def slab_name(c, s):
     """'2010 Naruto CCG Series 18: Fangs of the Snake Sasuke Uchiha (State 2) #N934', the PSA slab wording."""
     y = set_year(s)
@@ -1181,7 +1189,7 @@ def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None
     img = c.get('img') if re.match(r'^https://', c.get('img') or '') else ''
     url = f'{SITE}/card/{slug(c)}/'
     eds = [x for x in (c.get('ed') or []) if x]
-    title = f"{slab_name(c, s)} value | Jonin"
+    title = f"{title_name(c, s)} value | Jonin"
     y = set_year(s)
     rt = range_text(c)
     band = BANDS[c['pb']] if c.get('pb') is not None and 0 <= c['pb'] < len(BANDS) else ''
@@ -1240,8 +1248,7 @@ def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None
 <section class="coll" id="coll" data-card="{e(c["s"] + ":" + c["n"])}" data-name="{e(c["name"] + " · " + c["n"])}"><h4>Your collection</h4><p class="mt">Mark what you have and want, add slabs. No account needed to start.</p><button type="button" class="primary" data-collgo data-jt="track-click">＋ Add to your collection</button></section><script src="/card-coll.js?v={file_version('card-coll.js')}" defer></script></div>
 <div class="info">
 <div class="cnav">{f'<a href="/card/{slug(prev)}/" aria-label="Previous card: {e(prev["name"])} {e(prev["n"])}" data-key="prev">‹</a>' if prev else ''}{f'<a href="/card/{slug(nxt)}/" aria-label="Next card: {e(nxt["name"])} {e(nxt["n"])}" data-key="next">›</a>' if nxt else ''}</div>
-<h1>{e(c["name"])}</h1>
-<p class="mt">{e(s["name"])} · {e(c["n"])}{(" · " + e(c["r"])) if known_rar(c) else ""}</p>
+<h1>{e(c["name"])}<span class="h1s">{e(s["name"])} · {e(c["n"])}{(" · " + e(c["r"])) if known_rar(c) else ""}</span></h1>
 <p class="mt slabname">{e(slab_name(c, s))}</p>
 {quick_links(c, s, set_cards, char_lists or {}, chars_by_name or {})}
 {value_line(c)}{activity_line(c)}{mv_badges(c, ranks, pops)}<div class="fsslot" data-fsslot></div><dl>{''.join(f'<dt>{k}</dt><dd>{v}</dd>' for k, v in rows)}</dl>
@@ -1419,7 +1426,7 @@ def sets_index(sets, by_set):
     url = f'{SITE}/sets/'
     n_cards = sum(len(by_set[x['id']]) for x in sets)
     mains = [x for x in sets if x.get('kind') == 'Main']
-    title = 'Every Naruto CCG set: all Bandai Naruto card game sets and card lists (2006–2013) | Jonin'
+    title = 'Every Naruto CCG set and card list (2006–2013) | Jonin'
     desc = (f'All {len(sets)} sets of the original Bandai Naruto CCG in one list: {len(mains)} main sets from '
             f'{mains[0]["name"]} to {mains[-1]["name"]}, plus tournament packs, collector tins and promos. {n_cards:,} cards.' if mains else
             f'All {len(sets)} sets of the original Bandai Naruto CCG.')

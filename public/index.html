@@ -153,7 +153,7 @@ footer{border-top:1px solid var(--line2);color:var(--mute);font-size:12px;text-a
 .legend summary::-webkit-details-marker{display:none}
 .legend summary::after{content:"";width:6px;height:6px;border-right:1.5px solid var(--mute);border-bottom:1.5px solid var(--mute);transform:rotate(45deg);margin:-3px 3px 0 0}
 .legend[open] summary::after{transform:rotate(-135deg);margin-top:3px}
-.legend h3{font:700 12px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;margin:16px 0 6px;color:var(--acc)}
+.legend .lh{font:700 12px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;margin:16px 0 6px;color:var(--acc)}
 .legend p{margin:8px 0 10px;color:var(--mute);font-size:13px;line-height:1.45}
 .legend ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .legend li{display:flex;align-items:center;gap:12px;font-size:13.5px}
@@ -187,7 +187,7 @@ footer{border-top:1px solid var(--line2);color:var(--mute);font-size:12px;text-a
 .card:hover .art{transform:translateY(-3px) rotate(-.6deg);box-shadow:0 16px 28px -14px rgba(0,0,0,.8),0 0 0 1px var(--hov);border-color:var(--hov)}
 .card:active .art{transform:scale(.98);transition-duration:.1s}
 .card .nm{transition:color .2s}
-.tpx{font:700 17px "Baloo 2",sans-serif;color:var(--acc);line-height:1.1}.tpx.none{height:18.7px}.card:hover .nm{color:var(--acc2)}
+.tpx{font:700 17px "Baloo 2",sans-serif;color:var(--acc);line-height:1.1}.tpx.none{height:18.7px}.tpx small{font:500 11px Inter,sans-serif;color:var(--mute)}.card:hover .nm{color:var(--acc2)}
 .card.in{animation:rise .5s var(--ease) both;animation-delay:calc(var(--k,0)*12ms)}#grid.quick .card.in{animation-duration:.18s;animation-delay:calc(var(--k,0)*3ms)}
 @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .set{transition:transform .35s var(--spring),border-color .2s,box-shadow .3s}
@@ -373,7 +373,7 @@ else{var jgo=function(){var jm=location.hash.match(/(?:^#|&)card=([^&]+)/);if(jm
 <body>
 <header><div class="hw">
   <a class="logo" href="#" aria-label="Jonin home"><span class="jc" aria-hidden="true"><i></i><i><b>J</b></i></span><span aria-hidden="true">ONIN</span></a>
-  <nav><a href="#" data-v="cards" class="on">Cards</a><a href="#sets" data-v="sets">Sets</a><a href="/characters/">Characters</a><a href="/lists/">Lists</a><a href="/sealed/">Sealed</a><a href="/news/">News</a><a href="/articles/">Articles</a><div class="pn"><a class="pnb" href="/club/"><svg class="lk" viewBox="0 0 14 17" aria-hidden="true"><defs><linearGradient id="lkn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE99A"/><stop offset=".45" stop-color="#F2C14E"/><stop offset="1" stop-color="#B07A1C"/></linearGradient></defs><g class="lift"><path class="sh" d="M4 8.5V5.5a3 3 0 0 1 6 0v3" fill="none" stroke="#E0B045" stroke-width="2.1" stroke-linecap="round"/></g><g class="bd"><rect x="1" y="8" width="12" height="9" rx="2.2" fill="url(#lkn)" stroke="#8C5F14" stroke-width=".6"/><circle cx="7" cy="11.7" r="1.35" fill="#5C3D0A"/><rect x="6.4" y="12" width="1.2" height="2.6" rx=".55" fill="#5C3D0A"/></g></svg>Jonin Club</a><div class="pdd"><div class="scr"><i class="rod"></i><div class="paper"><div class="in"><div class="pad"><h4>What Jonin Club unlocks</h4><ul><li>Alerts for the cards you&#39;re hunting, by Discord DM or email</li><li>Alt Art /20 sniper: a ping the moment a limited alt art is listed</li><li>Buy and sell posts from the Naruto CCG marketplaces</li><li>Average sold price and an estimate for every version</li><li>Every sale, by edition, foil and grade</li><li>Collection spreadsheet export and a Jonin Club badge</li></ul><a class="go" href="/club/">See Jonin Club →</a></div></div></div><i class="rod"></i></div></div></div></nav>
+  <nav><a href="#" data-v="cards" class="on">Cards</a><a href="/sets/" data-v="sets">Sets</a><a href="/characters/">Characters</a><a href="/lists/">Lists</a><a href="/sealed/">Sealed</a><a href="/news/">News</a><a href="/articles/">Articles</a><div class="pn"><a class="pnb" href="/club/"><svg class="lk" viewBox="0 0 14 17" aria-hidden="true"><defs><linearGradient id="lkn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE99A"/><stop offset=".45" stop-color="#F2C14E"/><stop offset="1" stop-color="#B07A1C"/></linearGradient></defs><g class="lift"><path class="sh" d="M4 8.5V5.5a3 3 0 0 1 6 0v3" fill="none" stroke="#E0B045" stroke-width="2.1" stroke-linecap="round"/></g><g class="bd"><rect x="1" y="8" width="12" height="9" rx="2.2" fill="url(#lkn)" stroke="#8C5F14" stroke-width=".6"/><circle cx="7" cy="11.7" r="1.35" fill="#5C3D0A"/><rect x="6.4" y="12" width="1.2" height="2.6" rx=".55" fill="#5C3D0A"/></g></svg>Jonin Club</a><div class="pdd"><div class="scr"><i class="rod"></i><div class="paper"><div class="in"><div class="pad"><h4>What Jonin Club unlocks</h4><ul><li>Alerts for the cards you&#39;re hunting, by Discord DM or email</li><li>Alt Art /20 sniper: a ping the moment a limited alt art is listed</li><li>Buy and sell posts from the Naruto CCG marketplaces</li><li>Average sold price and an estimate for every version</li><li>Every sale, by edition, foil and grade</li><li>Collection spreadsheet export and a Jonin Club badge</li></ul><a class="go" href="/club/">See Jonin Club →</a></div></div></div><i class="rod"></i></div></div></div></nav>
   <a class="igf" href="https://www.instagram.com/jonin.cards/" target="_blank" rel="noopener" aria-label="Follow Jonin on Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.3" fill="currentColor"/></svg><span>Follow<span class="h"> @jonin.cards</span></span></a>
   <a class="sell" href="/sell/">Sell your cards</a>
   <span class="acct" id="acct"></span>
@@ -387,7 +387,7 @@ else{var jgo=function(){var jm=location.hash.match(/(?:^#|&)card=([^&]+)/);if(jm
     <details class="legend" id="legend" open>
       <summary>How it works</summary>
       <p>Every card shows its rarity symbol and the foils it was printed in.</p>
-      <h3>Rarity</h3>
+      <p class="lh">Rarity</p>
       <ul>
         <li><span class="rs rs-C" aria-hidden="true">C</span>Common</li>
         <li><span class="rs rs-U" aria-hidden="true"><i></i></span>Uncommon</li>
@@ -397,7 +397,7 @@ else{var jgo=function(){var jm=location.hash.match(/(?:^#|&)card=([^&]+)/);if(jm
         <li><span class="rs rs-UR" aria-hidden="true">UR</span>Ultra Rare</li>
         <li><span class="rs rs-P" aria-hidden="true">PR</span>Promo</li>
       </ul>
-      <h3>Foils</h3>
+      <p class="lh">Foils</p>
       <p>Foil versions show as small chips in the corner of a card.</p>
       <ul>
         <li><span class="fx f-flat" aria-hidden="true"></span>Flat foil</li>
@@ -462,10 +462,10 @@ b.innerHTML=ctaHTML(n,true);b.hidden=false}})();</script>
 </div>
 <footer class="c"><div class="igrow"><a class="igbtn" href="https://www.instagram.com/jonin.cards/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.3" fill="currentColor"/></svg><span>Follow <b class="h">@jonin.cards</b></span></a><span>New finds, top sales and set spotlights on Instagram.</span></div>Jonin is an independent fan reference. Naruto © Masashi Kishimoto / Shueisha; the Naruto CCG was published by Bandai. Not affiliated with either. Some eBay links are affiliate links: Jonin may earn a small commission at no cost to you. <a href="/privacy/" style="color:var(--ink)">Privacy</a> · <a href="/terms/" style="color:var(--ink)">Terms</a> · <a data-fb href="#feedback" style="color:var(--ink)">Send feedback</a></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
-<script src="/home.js?v=89369a72"></script>
+<script src="/home.js?v=6bab71fe"></script>
 <button class="totop" id="totop" type="button" aria-label="Back to top"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 <script>(function(){var b=document.getElementById('totop');function u(){b.classList.toggle('on',window.scrollY>500)}addEventListener('scroll',u,{passive:true});u();b.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})})})();</script>
 <script src="/feedback.js?v=45736d11" defer></script>
-<script src="/battle.js?v=5" defer></script>
+<script src="/battle.js?v=6" defer></script>
 </body>
 </html>
