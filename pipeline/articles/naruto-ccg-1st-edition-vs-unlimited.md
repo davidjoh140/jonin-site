@@ -3,7 +3,7 @@ title: Naruto CCG 1st Edition vs Unlimited: how to tell which one you have
 description: How to spot the 1st Edition stamp on original Bandai Naruto CCG cards, where it sits on each set, and how to check a PSA slab.
 date: 2026-11-30
 cover: 13:N-548
-draft: true
+draft: false
 ---
 Every main set of the original Bandai Naruto CCG, from The Path to Hokage (2006) to Ultimate Ninja Storm 3 (2013), was printed as both 1st Edition and Unlimited. The two look the same except for one thing: a small "1st Edition" stamp. If the stamp is there, the card is 1st Edition. If it isn't, the card is Unlimited.
 
