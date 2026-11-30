@@ -6,6 +6,7 @@ Articles live in pipeline/articles/<slug>.md: a front-matter block, then the bod
   description: ...      (search/social snippet)
   date: 2026-11-25      (publish date)
   cover: P:PR088        (card whose scan is the cover image; defaults to the first card mentioned)
+  tag: Top sales        (label on the articles list tile; defaults to Guide)
   draft: true           (built at its URL but hidden: noindex, not listed, not in the sitemap, no "Featured in")
   ---
 Body: blank-line paragraphs, ## / ### headings, "- " lists, **bold**, *italic*, [text](url).
@@ -161,6 +162,32 @@ GUIDE_CSS = ('<style>.figs{display:grid;grid-template-columns:repeat(auto-fit,mi
              '.edtbl th{color:var(--mute);font-weight:600;font-size:13px}.edtbl td.n{color:var(--mute);width:2.5em}</style>')
 
 
+# Articles look (David, 2026-11-30): list tiles with a Read button, roomier article text, a sticky
+# "In this article" box (dropdown on phones), bolder links and solid buttons. Inlined on article pages and
+# the articles list so pages.css (and every page's ?v= stamp) doesn't change.
+ARTICLE_CSS = '<style>.sethead .btns{display:none}.alist.big{max-width:none;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px;margin-top:8px}.alist.big li{display:flex}.alist.big a{flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;border-radius:16px;width:100%;transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease}.alist.big a:hover{transform:translateY(-3px);border-color:var(--acc);box-shadow:0 10px 28px rgba(0,0,0,.35)}.alist.big img{width:100%;height:190px;aspect-ratio:auto;object-fit:cover;object-position:50% 22%;border-radius:0;border-bottom:1px solid var(--line)}.alist.big a>div{display:flex;flex-direction:column;flex:1;padding:16px 18px 18px}.alist.big .tag{align-self:flex-start;font:700 11px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent);border-radius:999px;padding:5px 9px;margin-bottom:10px}.alist.big b{font-size:23px;line-height:1.2;color:var(--ink)}.alist.big span.d{margin-top:6px}.alist.big p{font-size:15px;line-height:1.55;color:color-mix(in srgb,var(--ink) 78%,var(--mute));margin:10px 0 16px;flex:1}.alist .read{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;background:var(--acc);color:#1A0F02;font:700 14px/1 Inter,sans-serif;padding:10px 16px;border-radius:10px}.alist a:hover .read{background:var(--acc2)}.postwrap{display:grid;grid-template-columns:minmax(0,720px) 240px;gap:56px;align-items:start}.toc{position:sticky;top:20px;margin-top:8px;padding:16px 18px;background:var(--panel);border:1px solid var(--line);border-radius:14px}.toc h4{margin:0 0 10px;font:700 12px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}.toc a{display:block;padding:7px 10px;margin:0 -10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px;line-height:1.35}.toc a:hover{background:var(--line);color:var(--acc)}.toc a.on{color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}@media (max-width:1000px){.postwrap{grid-template-columns:1fr}.toc{position:static;order:-1;margin:0 0 6px}}.post{max-width:720px}.post>.mt{color:var(--mute);margin:0 0 26px;padding-bottom:20px;border-bottom:1px solid var(--line2)}.post>p,.post>ul{font-size:18px;line-height:1.75;margin:0 0 20px;color:color-mix(in srgb,var(--ink) 92%,var(--mute))}.post>ul li{margin-bottom:6px}.post>h2{font:700 28px/1.2 "Baloo 2",sans-serif;margin:52px 0 14px;padding-left:14px;border-left:4px solid var(--acc);scroll-margin-top:20px}.post>h3{margin:32px 0 10px}.post>p a,.post>ul li a,.figs figcaption a{color:var(--acc);font-weight:600;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--acc) 55%,transparent)}.post>p a:hover,.post>ul li a:hover,.figs figcaption a:hover{text-decoration-color:var(--acc);color:var(--acc2)}.post .acard dd a{text-decoration:none}.figs figcaption{font-size:15px!important;color:color-mix(in srgb,var(--ink) 80%,var(--mute))!important}.figs figure{border-radius:14px!important}.acard{padding:20px;gap:22px;border-radius:16px}.acard dl{border-radius:12px;border:1px solid var(--line)}.acard .band{font-size:26px}.acard .btns{display:flex;flex-wrap:wrap;gap:10px}.post a.ghostbtn{font-weight:700;padding:11px 18px;border-radius:10px;font-size:15px}.post .acard .btns a.ghostbtn:first-child{background:var(--acc);border-color:var(--acc);color:#1A0F02}.post .acard .btns a.ghostbtn:first-child:hover{background:var(--acc2);border-color:var(--acc2)}.post .acard .btns a.ghostbtn:first-child::after{content:" →"}.acard h3 a:hover{color:var(--acc);text-decoration:underline;text-underline-offset:3px}.post .acard dd a[href*="ebay"]{display:inline-flex;align-items:center;margin-left:4px;padding:3px 10px;border-radius:999px;border:1px solid var(--acc);color:var(--acc);font-weight:600;font-size:13px}.post .acard dd a[href*="ebay"]:hover{background:var(--acc);color:#1A0F02}.post .others h2,.others h2{font-size:24px}.chip{padding:7px 14px 7px 7px;font-size:14px;font-weight:500}.chip:hover{border-color:var(--acc);color:var(--acc)}.others .alist{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));max-width:none}.others .alist a{padding:16px 18px;border-radius:14px;flex-direction:column;align-items:flex-start;gap:6px}.others .alist a::after{content:"Read article →";color:var(--acc);font-weight:700;font-size:14px;margin-top:6px}.others .alist a:hover{border-color:var(--acc);transform:translateY(-2px)}.tocm{display:none}@media (max-width:1000px){.postwrap>.toc{display:none}.tocm{display:block;margin:0 0 26px;background:var(--panel);border:1px solid var(--line);border-radius:12px}.tocm summary{cursor:pointer;padding:12px 16px;font:700 14px Inter,sans-serif;color:var(--ink);list-style:none;display:flex;justify-content:space-between}.tocm summary::after{content:"▾";color:var(--acc)}.tocm[open] summary::after{content:"▴"}.tocm .toc{position:static;border:0;background:none;margin:0;padding:0 16px 12px}.tocm .toc h4{display:none}.post>.mt{margin-bottom:16px;border:0;padding:0}}</style>'
+
+
+def h2_id(text, used):
+    base = re.sub(r'[^a-z0-9]+', '-', re.sub(r'<[^>]+>', '', html.unescape(text)).lower()).strip('-')[:60] or 'section'
+    i, k = 1, base
+    while k in used:
+        i += 1
+        k = f'{base}-{i}'
+    used.add(k)
+    return k
+
+
+def toc_html(body):
+    """(desktop box, phone dropdown) linking to the article's ## headings; empty below 3 headings."""
+    hs = re.findall(r'<h2 id="([^"]+)">(.*?)</h2>', body)
+    if len(hs) < 3:
+        return '', ''
+    links = ''.join(f'<a href="#{i}">{B.e(re.sub(r":\s*\$[\d,.]+$", "", html.unescape(re.sub(r"<[^>]+>", "", t))))}</a>' for i, t in hs)
+    box = f'<nav class="toc" aria-label="In this article"><h4>In this article</h4>{links}</nav>'
+    return box, f'<details class="tocm"><summary>In this article</summary>{box}</details>'
+
+
 def figs_block(spec, cards_by_key):
     """{{figs SRC | ALT | CAPTION ;; SRC | ALT | CAPTION}}: a row of photos with captions (site paths or https URLs)."""
     items = []
@@ -186,7 +213,7 @@ def editions_table(sets_by_id):
 
 
 def article_body(a, cards_by_key, sets_by_id):
-    out = []
+    out, used = [], set()
     if re.search(r'\{\{(figs|editions)\b', a['body']):
         out.append(GUIDE_CSS)
     for block in re.split(r'\n\s*\n', a['body'].strip()):
@@ -214,7 +241,7 @@ def article_body(a, cards_by_key, sets_by_id):
         elif b.startswith('### '):
             out.append(f'<h3>{inline_md(b[4:], cards_by_key)}</h3>')
         elif b.startswith('## '):
-            out.append(f'<h2>{inline_md(b[3:], cards_by_key)}</h2>')
+            out.append(f'<h2 id="{h2_id(b[3:], used)}">{inline_md(b[3:], cards_by_key)}</h2>')
         elif all(l.strip().startswith('- ') for l in b.splitlines()):
             out.append('<ul>' + ''.join(f'<li>{inline_md(l.strip()[2:], cards_by_key)}</li>' for l in b.splitlines()) + '</ul>')
         else:
@@ -259,12 +286,14 @@ def article_page(a, arts, cards_by_key, sets_by_id):
                  + '</ul></section>') if more else ''
     chips = ''.join(f'<a class="chip" href="/card/{B.slug(c)}/">{e(c["name"])} {e(c["n"])}</a>' for c in mentioned)
     chips_html = f'<section class="others"><h2>Cards in this article</h2><div class="chips">{chips}</div></section>' if chips else ''
+    body_html = article_body(a, cards_by_key, sets_by_id)
+    toc_box, toc_drop = toc_html(body_html)
     draft = '<p class="draftnote">Draft: only people with this link can see it. Not listed or indexed yet.</p>' if a['draft'] else ''
     body = (f'<nav class="crumb"><a href="/">All cards</a> › <a href="/articles/">Articles</a> › {e(title)}</nav>\n'
-            f'<article class="post">\n{draft}<h1>{e(title)}</h1>\n'
+            f'{ARTICLE_CSS}<div class="postwrap"><article class="post">\n{draft}<h1>{e(title)}</h1>\n'
             f'<p class="mt">{e(nice_date(a.get("date", "")))} · {max(1, round(words / 220))} min read</p>\n'
-            f'{article_body(a, cards_by_key, sets_by_id)}\n'
-            f'{share_row(url, title)}\n{chips_html}\n</article>\n{more_html}\n')
+            f'{toc_drop}{body_html}\n'
+            f'{share_row(url, title)}\n{chips_html}\n</article>{toc_box}</div>\n{more_html}\n')
     ld = B.ld_json({'@context': 'https://schema.org', '@graph': [
         {'@type': 'Article', 'headline': title, 'description': desc, 'url': url, 'image': img,
          'datePublished': a.get('date', ''), 'author': {'@type': 'Organization', 'name': 'Jonin', 'url': SITE},
@@ -289,14 +318,14 @@ def articles_index(arts, cards_by_key):
         cover = cover_of(a, cards_by_key)
         img = (f'<img loading="lazy" src="{e(cover["img"])}" alt="{e(B.card_alt(cover, B.SETS_BY_ID[cover["s"]]))}" width="750" height="1050">'
                if cover and re.match(r'^https://', cover.get('img') or '') else '')
-        return (f'<li><a href="/articles/{a["slug"]}/">{img}<div><b>{e(a["title"])}</b>'
-                f'<span>{e(nice_date(a.get("date", "")))}</span><p>{e(a.get("description", ""))}</p></div></a></li>')
+        return (f'<li><a href="/articles/{a["slug"]}/">{img}<div><span class="tag">{e(a.get("tag") or "Guide")}</span>'
+                f'<b>{e(a["title"])}</b><span class="d">{e(nice_date(a.get("date", "")))}</span>'
+                f'<p>{e(a.get("description", ""))}</p><span class="read">Read article →</span></div></a></li>')
     items = ''.join(row(a) for a in arts if not a['draft']) or '<li class="empty">First article coming soon.</li>'
     body = (f'<nav class="crumb"><a href="/">All cards</a> › Articles</nav>\n'
             f'<section class="sethead"><h1>Articles</h1>\n'
             f'<p class="lede">Top sales, the most valuable cards, and the stories behind them.</p>\n'
-            f'<p class="btns"><a class="igbtn" href="{INSTAGRAM}" target="_blank" rel="noopener">{B.IG_SVG}<span>Follow <b class="h">@jonin.cards</b></span></a></p></section>\n'
-            f'<ul class="alist big">{items}</ul>\n')
+            f'</section>\n{ARTICLE_CSS}<ul class="alist big">{items}</ul>\n')
     ld = B.ld_json({'@context': 'https://schema.org', '@graph': [
         {'@type': 'CollectionPage', 'name': title, 'description': desc, 'url': url},
         B.crumbs(('Naruto CCG cards', SITE + '/'), ('Articles', url))]})
