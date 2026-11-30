@@ -378,8 +378,8 @@ def price_block(c):
     rt = range_text(c)
     if rt:
         bt = basis_text(c)
-        return (f'<section class="px"><h3>Price range<span> typical copy</span></h3>'
-                f'<p class="band">{e(rt)}</p><p class="mt">Sold price range for a {"graded" if c.get("prk") == "g" else "raw"} {e(ver_words(c)) or "copy"}{" copy" if ver_words(c) else ""}, {e(bt) if bt else "from real sales"}. '
+        return (f'<section class="px"><h3>Sales</h3>'   # Muse audit 2026-11-30: range number shown once, in the value line up top
+                f'<p class="mt">Up top, <b>{e(rt)}</b> is what a {"graded" if c.get("prk") == "g" else "raw"} {e(ver_words(c)) or "copy"}{" copy" if ver_words(c) else ""} sold for, {e(bt) if bt else "from real sales"}. '
                 f'{"Other versions" if c.get("prk") == "g" else "Foils, 1st Editions and graded copies"} can sell for more.</p>'
                 f'{recent_block(c)}{lock}{guide}</section>')
     if pb is None or not 0 <= pb < len(BANDS):
@@ -1255,17 +1255,18 @@ def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None
     nav = ''.join([
         f'<a class="pn" href="/card/{slug(prev)}/" rel="prev">‹ {e(prev["n"])} {e(prev["name"])}</a>' if prev else '<span></span>',
         f'<a class="pn" href="/card/{slug(nxt)}/" rel="next">{e(nxt["n"])} {e(nxt["name"])} ›</a>' if nxt else '<span></span>'])
-    nt_html, nt_cards = near_top(c, s, set_cards, char_lists or {}, chars_by_name or {})
+    nt_html, nt_cards = '', []   # Muse audit 2026-11-30: near-top 'More <character> cards' cut; the row under the card stays
     body = f'''<nav class="crumb"><a href="/">All cards</a> › <a href="/sets/">Sets</a> › <a href="/set/{set_slug(s)}/">{e(s["name"])}</a> › {e(c["n"])}</nav>
 <article class="cardpage">
 <div class="side"><div class="art" data-card="{e(c["s"] + ":" + c["n"])}" data-alt="{e(card_alt(c, s))}">{art}</div><script src="/card-art.js?v={file_version('card-art.js')}" defer></script>
-<section class="coll" id="coll" data-card="{e(c["s"] + ":" + c["n"])}" data-name="{e(c["name"] + " · " + c["n"])}"><h4>Your collection</h4><p class="mt">Mark what you have and want, add slabs. No account needed to start.</p><button type="button" class="primary" data-collgo data-jt="track-click">＋ Add to your collection</button></section><script src="/card-coll.js?v={file_version('card-coll.js')}" defer></script></div>
+</div>
 <div class="info">
 <div class="cnav">{f'<a href="/card/{slug(prev)}/" aria-label="Previous card: {e(prev["name"])} {e(prev["n"])}" data-key="prev">‹</a>' if prev else ''}{f'<a href="/card/{slug(nxt)}/" aria-label="Next card: {e(nxt["name"])} {e(nxt["n"])}" data-key="next">›</a>' if nxt else ''}</div>
 <h1>{e(c["name"])} <span class="h1s">{e(s["name"])} · {e(c["n"])}{(" · " + e(c["r"])) if known_rar(c) else ""}</span></h1>
 <p class="mt slabname">{e(slab_name(c, s))}</p>
 {quick_links(c, s, set_cards, char_lists or {}, chars_by_name or {})}
-{value_line(c)}{activity_line(c)}{mv_badges(c, ranks, pops)}<div class="fsslot" data-fsslot{grade_ranges_attr(c)}></div><dl>{''.join(f'<dt>{k}</dt><dd>{v}</dd>' for k, v in rows)}</dl>
+{value_line(c)}{mv_badges(c, ranks, pops)}<div class="fsslot" data-fsslot{grade_ranges_attr(c)}></div>
+<section class="coll" id="coll" data-card="{e(c["s"] + ":" + c["n"])}" data-name="{e(c["name"] + " · " + c["n"])}"><h4>Your collection</h4><p class="mt">Mark what you have and want, add slabs. No account needed to start.</p><button type="button" class="primary" data-collgo data-jt="track-click">＋ Add to your collection</button></section><script src="/card-coll.js?v={file_version('card-coll.js')}" defer></script>{activity_line(c)}<dl>{''.join(f'<dt>{k}</dt><dd>{v}</dd>' for k, v in rows)}</dl>
 {about_card(c, s, set_cards, char_lists or {}, chars_by_name or {})}{card_text(c)}{price_story(c)}{foil_note(c, s)}{('<script src="/card-votes.js?v=' + file_version('card-votes.js') + '" defer></script>') if cl else ''}
 <div class="links">
 <a href="{e(sold(card_q(c), 'slab', c))}" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="slab">eBay sold · slabs</a>

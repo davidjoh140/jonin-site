@@ -84,7 +84,7 @@
         var slab=x.g!=='Raw',c=gcls(x);
         var img=x.image_url?'<img src="'+esc(x.image_url.replace(/s-l\d+\./,'s-l225.'))+'" alt="" loading="lazy" width="72" height="72">':'<i></i>';
         var tags='<span class="shg '+(slab?c:'g-raw')+'">'+esc(x.g)+'</span>'+
-          (slab||!hasCond?'':'<span class="shc'+(x.condition?'':' nc')+'">'+esc(x.condition?COND[x.condition]||x.condition:'Condition not listed')+'</span>')+
+          (slab||!hasCond?'':'<span class="shc'+(x.condition?'':' nc')+'"'+(x.condition?'':' title="The seller did not say what condition this copy is in. Check the photos before buying."')+'>'+(x.condition?esc(COND[x.condition]||x.condition):'⚠ Condition not listed')+'</span>')+
           (multi&&ver(x)?'<span class="shv">'+esc(ver(x))+'</span>':'')+(x.n>1?'<span class="shv">'+x.n+' available</span>':'')+
           (x.first_seen_at&&new Date(x.first_seen_at)>newCut?'<span class="shnew">NEW</span>':'');
         var auc=x.kind==='AUCTION';
@@ -97,7 +97,9 @@
       function draw(){
         var list=all.filter(pass).sort(SORT[st.sort]);
         var filtered=st.kind||st.bucket||st.type||st.ending||st.cond||st.ed||st.pr||st.min!==''||st.max!=='';
-        var h='<h3>For sale now <span class="shn">'+rows.length+'</span><span class="fsn">Live from eBay · updates every ~15 min</span></h3>';
+        // Muse audit 2026-11-30: one count. Repeat listings are grouped, so say "18 copies in 14 listings" when they differ.
+        var cnt=rows.length===all.length?all.length+' listing'+(all.length===1?'':'s'):rows.length+' copies in '+all.length+' listings';
+        var h='<h3>For sale now <span class="shn">'+all.length+'</span><span class="fsn">'+cnt+' · live from eBay · updates every ~15 min</span></h3>';
         if(ladder.length>1)h+='<div class="shl" role="group" aria-label="Filter by grade">'+ladder.map(function(b){var on=st.bucket===b.label;
           return '<button type="button" class="sht1'+(on?' on':'')+(/g-gold/.test(b.cls)?' gold':'')+'" data-k="bucket" data-v="'+esc(b.label)+'" aria-pressed="'+on+'"><span class="'+b.cls+'">'+esc(b.label)+'</span><b>'+(b.min!=null?'from '+money(b.min):'bid '+money(b.bid))+'</b><small>'+b.n+' listed</small>'+(sold[b.label]?'<small class="shsold" title="Rough sold range from '+sold[b.label][2]+' sale'+(sold[b.label][2]===1?'':'s')+'">Sold '+band(sold[b.label])+'</small>':'')+'</button>'}).join('')+'</div>';
         h+='<div class="shf">'+chip('kind','','All '+rows.length,!st.kind&&!st.bucket)+chip('kind','raw','Raw '+nRaw,st.kind==='raw')+chip('kind','graded','Graded '+(rows.length-nRaw),st.kind==='graded')+

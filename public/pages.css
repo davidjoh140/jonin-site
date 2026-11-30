@@ -233,7 +233,7 @@ a.mvbadge:hover{border-color:var(--acc);color:var(--ink)}
 /* SEO audit 2026-11-30: set + number sit inside the card H1, styled like the old grey line under it */
 .cardpage .info h1{flex-wrap:wrap;row-gap:4px;margin-bottom:18px}.cardpage .info h1 .h1s{flex-basis:100%;font:400 15px/1.55 Inter,system-ui,sans-serif;color:var(--mute)}
 .cnav{position:absolute;top:0;right:0;display:flex;gap:8px}.cnav a{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);text-decoration:none;font-size:22px;line-height:1}.cnav a:hover{border-color:var(--acc);color:var(--acc)}
-.side{display:grid;gap:18px;align-content:start;min-width:0}.coll{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0;display:grid;gap:8px;justify-items:start}.coll h4{margin:0;font:700 18px "Baloo 2",sans-serif}.coll p{margin:0}.coll .primary{cursor:pointer;font:600 14px Inter,sans-serif;background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.side{display:grid;gap:18px;align-content:start;min-width:0}.info .coll{margin:14px 0}.coll{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0;display:grid;gap:8px;justify-items:start}.coll h4{margin:0;font:700 18px "Baloo 2",sans-serif}.coll p{margin:0}.coll .primary{cursor:pointer;font:600 14px Inter,sans-serif;background:var(--acc);border-color:var(--acc);color:var(--bg)}
 .coll.on{display:block;padding:0;background:none;border:0}.coll iframe{display:block;width:100%;height:150px;border:0;background:transparent}
 .coll iframe.full{position:fixed;inset:0;width:100vw;height:100vh!important;z-index:1000}
 .fbcard{all:unset;cursor:pointer;display:block;margin:14px 0 0;font-size:13px;color:var(--mute)}.fbcard:hover{color:var(--acc)}
@@ -519,8 +519,8 @@ a.mvbadge:hover{border-color:var(--acc);color:var(--ink)}
 .shbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px;font-size:14px}
 .shclr{background:none;border:0;padding:0;color:var(--acc);font:600 14px Inter,sans-serif;cursor:pointer}.shclr:hover{text-decoration:underline}
 .shlist{display:grid;gap:8px}
-.shsold{display:block;color:var(--mut,#8a8a8a);font-size:11px}
-.shgrp{margin:6px 0 0;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mut,#8a8a8a)}.shgrp span{font-weight:500;margin-left:4px}
+.shsold{display:block;color:var(--mute);font-size:11px}
+.shgrp{margin:6px 0 0;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}.shgrp span{font-weight:500;margin-left:4px}
 .shr{display:flex;gap:14px;align-items:center;padding:10px 12px 10px 10px;border:1px solid var(--line);border-radius:12px;background:var(--deep);color:var(--ink);text-decoration:none}
 .shr:hover{border-color:var(--hov);background:var(--ib)}
 .shi{position:relative;flex:none}.shi img,.shi i{width:72px;height:72px;border-radius:8px;object-fit:cover;display:block;background:var(--line)}
@@ -537,7 +537,7 @@ a.mvbadge:hover{border-color:var(--acc);color:var(--ink)}
 .shb.g-tag,.shg.g-tag,.shl .g-tag{background:linear-gradient(180deg,#8B6BE0,#4B2F9C)}
 .shb.g-gold,.shg.g-gold,.shl .g-gold{background:linear-gradient(135deg,#FFF6C2 0%,#F5C542 30%,#C8921E 62%,#FFE07A 100%);color:#3A2500;border-color:#FFE58A;text-shadow:0 1px 0 #fff6;box-shadow:inset 0 1px 0 #fff9,0 0 10px #F5C54266,0 1px 3px #0006}
 .shm{flex:1;min-width:0;display:grid;gap:4px}.sht{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.shc{font-size:12px;padding:2px 8px;border-radius:6px;background:var(--ib);border:1px solid var(--edge)}.shc.nc{color:var(--mute)}
+.shc{font-size:12px;padding:2px 8px;border-radius:6px;background:var(--ib);border:1px solid var(--edge)}.shc.nc{color:#FFC46B;background:#3A2A10;border-color:#6B4A12}
 .shv{font-size:12px;color:var(--mute)}.shnew{font:700 11px Inter,sans-serif;color:var(--bg);background:var(--acc2);border-radius:6px;padding:1px 6px}
 .shtt{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .shk{font-size:12px;color:var(--mute)}.shk.soon{color:var(--acc2);font-weight:600}
