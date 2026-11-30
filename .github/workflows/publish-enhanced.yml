@@ -2,7 +2,7 @@
 # a public scans row). Every 30 minutes and on demand.
 name: Publish approved enhanced scans
 on:
-  schedule: [{ cron: "*/30 * * * *" }]
+  schedule: [{ cron: "11,41 * * * *" }]   # off the busy :00/:30 marks, where GitHub drops scheduled runs (Nov 30: none ran 9:49-11:09)
   workflow_dispatch:
 concurrency: { group: publish-enhanced, cancel-in-progress: false }
 permissions:
