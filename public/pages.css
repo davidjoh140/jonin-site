@@ -593,3 +593,20 @@ body.sbon .jfb-fab{bottom:84px}
 .cp2 .fsslot{order:6;margin:4px 0 0}.cp2 .coll{order:7}.cp2 .alertbtn{order:8}.cp2 #prices{order:9}.cp2 .cpdet{order:10}.cp2 .newbie{order:11}
 .cp2 .vbv{font-size:22px}.cp2 .vbt{grid-template-columns:1fr;gap:6px}.cp2 .vbt>span{padding:6px 8px}
 }
+
+/* Card page redesign part 2 (David 2026-11-30): edition tabs, sold by grade, Below typical tag, want toast. */
+.vtabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:4px;background:var(--deep);border:1px solid var(--line);border-radius:12px}
+.vtabs button{min-height:40px;border:0;border-radius:9px;background:none;color:var(--mute);font:700 13px Inter,sans-serif;cursor:pointer}
+.vtabs button[aria-selected="true"]{background:var(--acc);color:var(--bg)}.vtabs button:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.vbed{display:grid;gap:2px}.vbed[hidden]{display:none}
+.cpgr{display:grid;gap:4px}.cpgr ul{list-style:none;margin:0;padding:0;display:grid}
+.cpgr li{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:baseline;padding:6px 0;border-top:1px solid var(--line)}
+.cpgr li span{font-size:13px;font-weight:700}.cpgr li b{font-size:14px;text-align:right}.cpgr li small{grid-column:1/-1;font-size:11px;color:var(--mute)}
+.cg-psa{color:#FF7A7A}.cg-bgs{color:#8DBBF2}.cg-cgc{color:#7FD1A8}.vbt[hidden]{display:none}
+.vbclub{font-size:12px;font-weight:600;color:#FFB04D;text-decoration:none}.vbclub:hover{text-decoration:underline}
+.shdeal{font:700 11px Inter,sans-serif;color:#7FD1A8;background:#16302A;border:1px solid #2E7D5B;border-radius:6px;padding:1px 7px}
+.wtoast{width:max-content;max-width:min(92vw,460px);display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:14px}.wtoast button{background:none;border:0;padding:0;color:var(--acc);font:700 14px Inter,sans-serif;cursor:pointer}
+.pvsr[hidden]{display:none!important}
+@media (max-width:760px){.cp2 .vtabs{order:4;grid-column:1/-1}.cp2 .art,.cp2 .valbox{order:5}.cp2 .cpgr li{padding:4px 0}}
+.shbarfix .sbw{background:none;border:1px solid var(--edge);color:var(--ink);border-radius:10px;padding:9px 12px;font:600 13px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+body.sbon .wtoast{bottom:84px}

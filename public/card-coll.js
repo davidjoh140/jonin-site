@@ -17,6 +17,15 @@
     box.classList.add('on');box.innerHTML='<p class="mt cload">Loading your collection…</p>';box.appendChild(f);
     f.addEventListener('load',function(){var l=box.querySelector('.cload');if(l)l.remove()});
   }
+  // One-tap want (card page redesign part 2, David 2026-11-30): the phone bar's ♡ toggles this card's want in the embedded
+  // editor (same code and storage as the panel), for the version picked in the edition tabs, else the first version.
+  // cb(on, undo): on = wanted after the tap, or null if the editor didn't load. undo() taps it back.
+  window.joninWant=function(ed,cb){if(!box)return cb&&cb(null);load();var f=box.querySelector('iframe'),n=0;
+    (function go(){var d=null;try{d=f.contentDocument}catch(_){}var bs=d?[].slice.call(d.querySelectorAll('#mycoll [data-want]')):[];
+      if(!bs.length){if(++n<80)return setTimeout(go,250);return cb&&cb(null)}
+      var b=bs.filter(function(x){var r=x.parentNode;return ed&&r&&r.textContent.indexOf(ed)>-1})[0]||bs[0],j=b.getAttribute('data-want');
+      var tap=function(after){var x=d.querySelector('#mycoll [data-want="'+j+'"]');if(x)x.click();setTimeout(function(){var y=d.querySelector('#mycoll [data-want="'+j+'"]');after&&after(!!y&&y.getAttribute('aria-pressed')==='true')},350)};
+      tap(function(on){cb&&cb(on,function(){tap()})})})()};
   if(box){
     // Starts when the box is near the screen (audit fix 2026-11-27): on phones it sits below the card image, so the page
     // shows first and the collection box loads as you scroll toward it.
