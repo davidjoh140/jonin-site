@@ -136,6 +136,14 @@ def tile(p):
             f'<span class="tt">{e(short(p))}</span><span class="tn">{e(p["set_name"])}</span>{price}{live}</a>')
 
 
+def set_number(sid):
+    """Label shown before the set name on /sealed/: Set 1, Tournament Pack 1, Tin 1."""
+    m = re.fullmatch(r'(TP|T)?(\d+)', sid)
+    if not m:
+        return sid
+    return {'TP': 'Tournament Pack', 'T': 'Tin', None: 'Set'}[m.group(1)] + ' ' + m.group(2)
+
+
 def index_page(ps, sets_by_id):
     url = f'{B.SITE}/sealed/'
     priced = [p for p in ps if p.get('ranges')]
@@ -151,9 +159,13 @@ def index_page(ps, sets_by_id):
     blocks = ''
     for sid in order:
         s = sets_by_id.get(sid) or {'id': sid, 'name': groups[sid][0]['set_name']}
-        head = (f'<a href="/set/{e(B.set_slug(s))}/">{B.sym_img(s)}{e(s["name"])}</a>' if sid in sets_by_id else e(s['name']))
-        blocks += (f'<section class="cgroup" id="set-{e(sid.lower())}"><h2>{head}<span>{len(groups[sid])} item{"s" if len(groups[sid]) != 1 else ""}</span></h2>'
-                   f'<div class="grid sgrid">{"".join(tile(p) for p in groups[sid])}</div></section>')
+        num = f'<span class="snum">{e(set_number(sid))}</span>'
+        head = (f'<a href="/set/{e(B.set_slug(s))}/">{num}{B.sym_img(s)}<b class="sname">{e(s["name"])}</b></a>' if sid in sets_by_id
+                else f'{num}<b class="sname">{e(s["name"])}</b>')
+        # Boosters first (box, then packs), then blisters, decks, tins (KIND_ORDER). David, 2026-11-30.
+        items = sorted(groups[sid], key=lambda p: KIND_ORDER.index(p['kind']) if p['kind'] in KIND_ORDER else 99)
+        blocks += (f'<section class="cgroup sgroup" id="set-{e(sid.lower())}"><h2>{head}<span class="scount">{len(items)} item{"s" if len(items) != 1 else ""}</span></h2>'
+                   f'<div class="grid sgrid">{"".join(tile(p) for p in items)}</div></section>')
     kinds = [k for k in KIND_ORDER if any(p['kind'] == k for p in ps)]
     chips = ('<div class="chips sfilt" role="group" aria-label="Show only"><button class="chip on" type="button" data-sk="">All</button>'
              + ''.join(f'<button class="chip" type="button" data-sk="{k}">{ICON[k]} {e(KIND_PLURAL[k])}</button>' for k in kinds) + '</div>')
