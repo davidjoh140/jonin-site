@@ -61,7 +61,7 @@ Black & Gold only exists in **1st Edition**. The regular Super Rare comes in bot
 
 {{figs /img/guide/super-rare-n-840-sakura-unlimited.webp | Sakura Haruno N-840 regular Super Rare from Will of Fire, Unlimited | **Regular Super Rare:** full color, gold foil. [[17:N-840]], Unlimited. Photo via eBay seller. ;; /img/guide/black-gold-n-840-sakura-1st-edition.webp | Sakura Haruno N-840 Black & Gold Super Rare from Will of Fire, 1st Edition | **Black & Gold:** black art on gold foil. Same card, 1st Edition. Photo via eBay seller.}}
 
-The Fierce Ambitions collector tin also came with 10 Black & Gold Super Rares, reprinting older cards like [[T1:N-453]] and [[T1:N-473]]. Those were only made for the tin.
+The Fierce Ambitions collector tin also came with 10 Black & Gold Super Rares, reprinting older cards like [[T1:N-453]] and [[T1:N-473]]. Those were only made for the tin, and unlike the set 16 and 17 versions, they turn up both with and without the 1st Edition stamp.
 
 ## What about the /20 alternate arts?
 
