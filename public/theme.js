@@ -61,6 +61,8 @@
   s.defer=true;s.src='https://cloud.umami.is/script.js';
   s.setAttribute('data-website-id','8f5abd87-d29c-4e49-8544-c1ca76ff15b0');
   s.setAttribute('data-domains','jonin.cards');
+  // D04 privacy: never send anything after ? or # (sign-in codes, reset tokens, invite codes ride there)
+  s.setAttribute('data-exclude-search','true');s.setAttribute('data-exclude-hash','true');
   document.head.appendChild(s);
 })();
 /* Visitor tracking for sign-ups (Umami custom events) and the "New to Jonin?" box.

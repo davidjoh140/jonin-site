@@ -94,6 +94,7 @@
         (st==='free'?'<a class="jmi jprem" role="menuitem" href="/club/">'+lb('lock','Join Jonin Club')+'</a>':'')+
         fb+themeRow()+
         '<button type="button" class="jmi jout" role="menuitem" '+(s.home?'data-signout':'data-jsignout')+'>'+lb('door','Sign out')+'</button>'+
+        '<button type="button" class="jmi jdel" role="menuitem" data-jdel>Delete account</button>'+
       '</div></div>';
   }
 
@@ -111,6 +112,7 @@
     if(th&&window.joninSetTheme){var id=window.joninSetTheme(th.getAttribute('data-jt'));var b=document.querySelectorAll('[data-jt]');for(var i=0;i<b.length;i++)b[i].setAttribute('aria-checked',b[i].getAttribute('data-jt')===id);return}
     if(t.closest&&t.closest('[data-jsignout]')){signOut();return}
     if(t.closest&&t.closest('[data-jmsg]')){closeAll();openMsgs();return}
+    if(t.closest&&t.closest('[data-jdel]')){closeAll();openDelete();return}
     if(t.closest&&t.closest('.jmi'))closeAll();
     else if(!(t.closest&&t.closest('.jac')))closeAll();
   },true);
@@ -260,6 +262,37 @@
   }
   window.addEventListener('jonin:xp',function(){var s=session();if(!s)return;
     rest('/rest/v1/rpc/my_xp',s.access_token,{}).then(function(x){if(!x)return;rankCheck(s.user.id,x);var c=ls(CK);if(c&&c.uid===s.user.id){c.pts=x;try{localStorage.setItem(CK,JSON.stringify(c))}catch(_){}}LAST='';load()}).catch(function(){})});
+  // ---- delete account (plan v2, B12): type DELETE, then the delete-account edge function does the rest ----
+  function openDelete(){
+    var s=session();if(!s||!s.access_token)return;
+    var d=document.createElement('div');d.className='jmo';
+    d.innerHTML='<div class="jmbox" role="dialog" aria-modal="true" aria-labelledby="jdelh"><button class="jmx" type="button" aria-label="Close">×</button>'+
+      '<h2 id="jdelh">Delete your account?</h2>'+
+      '<p>This permanently deletes your profile, collection, slabs, lists, votes and scrolls. It can’t be undone.</p>'+
+      '<p>If you’re in Jonin Club, your subscription is cancelled right away.</p>'+
+      '<p>Type <b>DELETE</b> to confirm.</p>'+
+      '<textarea rows="1" style="min-height:44px" aria-label="Type DELETE to confirm" autocomplete="off"></textarea>'+
+      '<p class="jme" aria-live="polite"></p>'+
+      '<button type="button" class="jmgo" disabled>Delete my account</button></div>';
+    document.body.appendChild(d);
+    var box=d.querySelector('textarea'),go=d.querySelector('.jmgo'),msg=d.querySelector('.jme');
+    box.addEventListener('input',function(){go.disabled=box.value.trim()!=='DELETE'});
+    d.addEventListener('click',function(e){if(e.target===d||e.target.closest('.jmx'))d.remove()});
+    go.addEventListener('click',function(){
+      go.disabled=true;msg.className='jme';msg.textContent='Deleting…';
+      fetch(SUPA+'/functions/v1/delete-account',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+s.access_token,'Content-Type':'application/json'},body:JSON.stringify({confirm:'DELETE'})})
+        .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})})
+        .then(function(x){
+          if(!x.ok||!x.j.ok){msg.className='jme err';msg.textContent=(x.j&&x.j.error)||'Something went wrong. Nothing was deleted.';go.disabled=false;return}
+          try{localStorage.removeItem(TK);localStorage.removeItem(CK)}catch(_){}
+          if(window.jtrack)jtrack('account-deleted',{});
+          d.querySelector('.jmbox').innerHTML='<h2>Your account is deleted</h2><p>Thanks for being part of Jonin.</p><button type="button" class="jmgo">Close</button>';
+          d.querySelector('.jmgo').addEventListener('click',function(){location.href='/'});
+        })
+        .catch(function(){msg.className='jme err';msg.textContent='Couldn’t reach Jonin. Nothing was deleted. Try again.';go.disabled=false});
+    });
+    setTimeout(function(){box.focus()},50);
+  }
   function signOut(){
     var s=session();
     if(s&&s.access_token)fetch(SUPA+'/auth/v1/logout',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+s.access_token}}).catch(function(){});
@@ -386,7 +419,8 @@
     '.jmb small{display:block;margin-top:3px;font-size:11px;opacity:.75}.jmq{display:block;margin-bottom:6px;padding:6px 8px;border-left:3px solid var(--acc,#F57C00);background:rgba(255,255,255,.04);border-radius:4px;font-size:12.5px;color:var(--mute,#B8AEA6)}'+
     '.jmbox textarea{background:var(--panel,#241E2D);border:1px solid var(--edge,#3A3046);border-radius:10px;padding:10px 12px;color:var(--ink,#FFF4E6);font:15px/1.45 Inter,system-ui,sans-serif;outline:none;width:100%;box-sizing:border-box;resize:vertical;min-height:70px}'+
     '.jmbox textarea:focus{border-color:var(--red,#B5121B)}.jmgo{min-height:42px;border-radius:10px;background:var(--red,#B5121B);border:0;color:var(--ont,#fff);font:600 15px Inter,system-ui,sans-serif;cursor:pointer}.jmgo:disabled{opacity:.6}'+
-    '.jme{font-size:13px;min-height:18px}.jme.err{color:#ff8b8b}';
+    '.jme{font-size:13px;min-height:18px}.jme.err{color:#ff8b8b}'+
+    '.jmi.jdel{font-size:12px;color:var(--mute,#B8AEA6)!important;opacity:.7;padding-top:4px;padding-bottom:6px}.jmi.jdel:hover{color:#ff8b8b!important;opacity:1}';
     document.head.appendChild(c)})();
   function setUnread(n){UNREAD=n||0;each('.jdot',function(d){d.hidden=!UNREAD});each('.jmn',function(b){b.hidden=!UNREAD;b.textContent=UNREAD})}
   var lastPoll=0;
