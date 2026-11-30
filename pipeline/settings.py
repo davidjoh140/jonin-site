@@ -44,6 +44,9 @@ SALES_SKIP_WORDS = ["kayou", "mythos", " 2x ", " 3x ", " 4x ", "proxy", "custom"
 # 152 of 156 times. PLACEHOLDER: David may turn either back on.
 ASSUME_NORMAL_IF_NO_FOIL = False   # PLACEHOLDER (was True): no foil word in the title -> Normal printing
 ASSUME_UNLIMITED_IF_NO_1ST = False # PLACEHOLDER (was True): no "1st Edition" in the title -> Unlimited
+# David, 2026-11-30: a Common or Uncommon whose title doesn't say foil is a normal copy (a seller with a foil says so).
+# Covers ~540 listings that were counting toward neither price. Other rarities still wait for review.
+ASSUME_NORMAL_RARITIES = ["Common", "Uncommon"]
 
 # A02 (decided by David 2026-11-29): which sale prices count in estimates, ranges and every price list: final sales and accepted offers with a known amount count; asking prices
 # ("listed", a Best Offer sale whose accepted amount we don't know) and unconfirmed prices don't.
