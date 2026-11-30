@@ -206,8 +206,8 @@ def live_block(p):
                  f'<span class="fsm"><span class="fst">{e(x["t"])}</span><small>{e(ed_word(x.get("ed")))}<span class="fsk">{e(kind)}</span></small></span>'
                  f'<b>{B.money(x["p"])}</b></a>')
     n = p.get('live_n') or len(ll)
-    return (f'<section class="fs"><h3>For sale now <span class="fsn">{n} on eBay · from <b>{B.money(ll[0]["p"])}</b></span></h3>'
-            f'<div class="fsl0">{rows}</div><p class="none">Cheapest first · updates about every hour · Jonin may earn a commission. '
+    return (f'<section class="fs"><h3>For sale now <span class="fsn">{n} on eBay · from <b>{B.money(p.get("live_from") or min(x["p"] for x in ll))}</b></span></h3>'
+            f'<div class="fsl0">{rows}</div><p class="none">Most expensive first · updates about every hour · Jonin may earn a commission. '
             f'<a href="{e(q)}" target="_blank" rel="sponsored noopener">See all on eBay →</a></p></section>')
 
 

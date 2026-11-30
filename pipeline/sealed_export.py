@@ -2,7 +2,7 @@
 
 Called from export_cards.py with the service key; the sealed tables themselves aren't readable from the site.
 Free for everyone (same as cards, David 2026-11-27): the price range per edition, the last five sold, and what's
-listed now (cheapest first, affiliate links).
+listed now (most expensive first, affiliate links).
 """
 import json
 from datetime import datetime, timezone
@@ -61,7 +61,7 @@ def build(products, sets, ranges, sales, listings, now=None, deck_cards=()):
         sold.setdefault(s["product_id"], []).append(
             [float(s["price"]), s.get("edition") or "", (s.get("sold_at") or "")[:10], s.get("url") or "",
              s.get("source") or "eBay", s.get("image_url") or ""])
-    for li in sorted(listings, key=lambda x: float(x.get("price") or 0)):
+    for li in sorted(listings, key=lambda x: float(x.get("price") or 0), reverse=True):   # most expensive first
         if not li.get("price") or (li.get("ends_at") and li["ends_at"] < now):
             continue                                  # ended, waiting to be settled
         live.setdefault(li["product_id"], []).append(
@@ -94,7 +94,7 @@ def build(products, sets, ranges, sales, listings, now=None, deck_cards=()):
                     "confirmed": bool(p.get("confirmed")), "img": img, "credit": credit,
                     "art": p.get("art") or "", "parent": p.get("parent_id") or "",
                     "ranges": sorted(rng.get(p["id"], []), key=lambda r: r["ed"]),
-                    "recent": [x[:5] for x in ss[:RECENT]], "live": ll[:LIVE], "live_n": len(ll),
+                    "recent": [x[:5] for x in ss[:RECENT]], "live": ll[:LIVE], "live_n": len(ll), "live_from": min((x["p"] for x in ll), default=None),
                     "hist": [[x[2], x[0], x[1]] for x in reversed(ss[:HIST]) if x[2]],
                     "stats": stats(ss)})
         if p["id"] in decks:

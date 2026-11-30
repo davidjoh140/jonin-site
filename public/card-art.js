@@ -55,7 +55,7 @@
         if(grp[k])grp[k].n++;else{grp[k]=x;x.n=1;all.push(x)}});
       var distinct=function(f){var o={};rows.forEach(function(x){var v=x[f];if(v&&v!=='?')o[v]=1});return Object.keys(o)};
       var eds=distinct('edition'),prs=distinct('printing'),multi=eds.length>1||prs.length>1;   // one-version cards: no version label on every row
-      var st={kind:'',bucket:'',type:'',ending:false,cond:'',ed:'',pr:'',min:'',max:'',sort:'cheap',all:false};
+      var st={kind:'',bucket:'',type:'',ending:false,cond:'',ed:'',pr:'',min:'',max:'',sort:'high',all:false};
       // Grade ladder: one tile per Raw / grader + grade, cheapest price and count.
       var bk={};rows.forEach(function(x){var b=bk[x.g]||(bk[x.g]={label:x.g,gr:x.grader||'Raw',n:0,min:+x.price,cls:gcls(x)});b.n++;b.min=Math.min(b.min,+x.price)});
       var ladder=Object.keys(bk).map(function(k){return bk[k]}).sort(function(a,b){var ga=GORDER.indexOf(a.gr),gb=GORDER.indexOf(b.gr);
@@ -101,7 +101,7 @@
           (prs.length>1?'<label>Foil <select data-k="pr"><option value="">Any</option>'+opts(prs,st.pr)+'</select></label>':'')+
           '<label>Price <input type="number" inputmode="decimal" min="0" placeholder="Min" data-k="min" value="'+esc(st.min)+'"> – <input type="number" inputmode="decimal" min="0" placeholder="Max" data-k="max" value="'+esc(st.max)+'"></label></div>';
         h+='<div class="shbar"><span><b>'+list.length+' listing'+(list.length===1?'':'s')+'</b>'+(filtered?' match · <button type="button" class="shclr">Clear filters</button>':'')+'</span>'+
-          '<label>Sort <select data-k="sort">'+opts(['cheap','newest','ending','high'],st.sort,function(v){return {cheap:'Cheapest first',newest:'Newest',ending:'Ending soonest',high:'Highest price'}[v]})+'</select></label></div>';
+          '<label>Sort <select data-k="sort">'+opts(['high','cheap','newest','ending'],st.sort,function(v){return {cheap:'Cheapest first',newest:'Newest',ending:'Ending soonest',high:'Highest price'}[v]})+'</select></label></div>';
         h+='<div class="shlist">'+(list.length?(st.all?list:list.slice(0,SHOW)).map(row).join(''):'<p class="none">No listings match. <button type="button" class="shclr">Clear filters</button></p>')+'</div>';
         if(!st.all&&list.length>SHOW)h+='<button class="shmore" type="button">Show all '+list.length+' listings</button>';
         h+='<p class="none">Not finding it? <a href="'+esc(q)+'" target="_blank" rel="sponsored noopener">Search eBay →</a> · Jonin may earn a commission.</p>';
