@@ -99,7 +99,7 @@ function match(c){
 // Price band on each grid tile (free). Exact prices are Jonin Club only.
 const BANDS0=['Under $10','$10–50','$50–200','$200+'],money0=v=>'$'+(v>=100?Math.round(v).toLocaleString('en-US'):String(v)),band=c=>{if(c.pr&&c.pr.length===2)return c.pr[0]===c.pr[1]?'about '+money0(c.pr[0]):money0(c.pr[0])+'–'+money0(c.pr[1]);const b=(D&&D.bands)||BANDS0;return c.pb==null?null:b[c.pb]??null};
 const tpx=c=>{if(MEMBER&&EST){const e=tileEst(c);return e?`<div class="tpx est">≈ ${money(e.estimate)}</div>`:'<div class="tpx none"></div>'}
-  const bd=band(c);return bd?`<div class="tpx">${esc(bd)}</div>`:'<div class="tpx none"></div>'};
+  const bd=band(c),n=c.pr&&c.prn;return bd?`<div class="tpx">${esc(bd)}${n?`<small> · ${n} sale${n===1?'':'s'}</small>`:''}</div>`:'<div class="tpx none"></div>'};
 // Jonin Club: price estimates per exact version (weighted toward the newest sales), loaded once for members.
 // Tiles show the RAW estimate of the card's most-sold version (David's call); ties prefer Unlimited, then Normal.
 let EST=null;

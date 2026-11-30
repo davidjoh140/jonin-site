@@ -8,8 +8,10 @@ How it works (runs every 15 minutes from GitHub Actions):
        - with EBAY_REFRESH_TOKEN set, eBay's own record says whether it sold and for how much;
        - without it, an auction with bids counts at the last bid we saw, and a Buy It Now that
          vanished is marked "gone" and recorded as no sale (C04: ended is not sold).
-  5. Every sale waits in `sales` as pending until David OKs or vetoes it in the Buying Desk
-     (settings.SALES_AUTO_APPROVE_CONFIDENCE = None). Only OK'd sales reach the public range.
+  5. Every sale is saved as pending (settings.SALES_AUTO_APPROVE_CONFIDENCE = None). The database function
+     auto_approve_sales() (db/058, pg_cron every 15 min) approves the clear ones: strong match, confirmed final or
+     130point-confirmed offer price, exact version, not an outlier. The rest wait for David in the Buying Desk.
+     Only approved sales reach the public range.
 
 Env: SUPABASE_URL, SUPABASE_SERVICE_KEY, EBAY_CLIENT_ID, EBAY_CLIENT_SECRET,
      EBAY_AUTH_TOKEN or EBAY_REFRESH_TOKEN (optional, a user token for eBay's Trading API GetItem).
