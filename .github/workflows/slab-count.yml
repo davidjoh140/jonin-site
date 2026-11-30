@@ -1,0 +1,24 @@
+# One-off, read-only slab count for card page shopping (plan v2, Nov 30). Writes nothing.
+# Delete this workflow and pipeline/slab_count.py once the listings fix is picked.
+name: Slab count (read-only)
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [slab-count]
+permissions: { contents: read }
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install requests
+      - name: Count
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
+          EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
+        run: cd pipeline && python slab_count.py
