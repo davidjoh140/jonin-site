@@ -1,0 +1,602 @@
+{
+ "naruto": {
+  "card": "7/N-C-009",
+  "scan": "https://img.jonin.cards/web/7/N-C-009.webp",
+  "scan_size": [
+   500,
+   700
+  ],
+  "crop": [
+   50,
+   51,
+   400,
+   300
+  ],
+  "score": 0.917
+ },
+ "sasuke": {
+  "card": "8/N-289",
+  "scan": "https://img.jonin.cards/web/8/N-289.webp",
+  "scan_size": [
+   500,
+   700
+  ],
+  "crop": [
+   50,
+   53,
+   400,
+   300
+  ],
+  "score": 0.973
+ },
+ "kakashi": {
+  "card": "10/N-377",
+  "scan": "https://img.jonin.cards/web/10/N-377.webp",
+  "scan_size": [
+   500,
+   700
+  ],
+  "crop": [
+   36,
+   51,
+   409,
+   307
+  ],
+  "score": 0.826
+ },
+ "itachi": {
+  "card": "11/N-453",
+  "scan": "https://img.jonin.cards/web/11/N-453.webp",
+  "scan_size": [
+   500,
+   700
+  ],
+  "crop": [
+   50,
+   51,
+   400,
+   300
+  ],
+  "score": 0.949
+ },
+ "gaara": {
+  "card": "7/N-US-043",
+  "scan": "https://img.jonin.cards/web/7/N-US-043.webp",
+  "scan_size": [
+   500,
+   700
+  ],
+  "crop": [
+   50,
+   51,
+   400,
+   300
+  ],
+  "score": 0.928
+ },
+ "sakura": {
+  "card": "P/PR003",
+  "scan": "https://img.jonin.cards/web/P/PR003.webp",
+  "scan_size": [
+   500,
+   700
+  ],
+  "crop": [
+   49,
+   53,
+   400,
+   300
+  ],
+  "score": 0.932
+ },
+ "hinata": {
+  "card": "24/N-1367",
+  "scan": "https://img.jonin.cards/site/scans/ci/24/n-1367_full-foil-1st-edition-41fa614d.webp",
+  "scan_size": [
+   500,
+   700
+  ],
+  "crop": [
+   50,
+   51,
+   400,
+   300
+  ],
+  "score": 0.991
+ },
+ "jiraiya": {
+  "card": "3/N-101",
+  "scan": "https://img.jonin.cards/web/3/N-101.webp",
+  "scan_size": [
+   500,
+   700
+  ],
+  "crop": [
+   51,
+   56,
+   397,
+   298
+  ],
+  "score": 0.679
+ },
+ "minato": {
+  "card": "15/N-702",
+  "scan": "https://img.jonin.cards/web/15/N-702.webp",
+  "scan_size": [
+   500,
+   700
+  ],
+  "crop": [
+   49,
+   50,
+   403,
+   302
+  ],
+  "score": 0.968
+ },
+ "madara": {
+  "card": "26/N-1512",
+  "scan": "https://img.jonin.cards/site/scans/ci/26/n-1512_full-foil-unlimited-2a2590ae.webp",
+  "scan_size": [
+   500,
+   700
+  ],
+  "crop": [
+   50,
+   51,
+   400,
+   300
+  ],
+  "score": 0.992
+ },
+ "obito": {
+  "card": "22/N-1223",
+  "scan": "https://img.jonin.cards/web/22/N-1223.webp",
+  "scan_size": [
+   500,
+   700
+  ],
+  "crop": [
+   49,
+   50,
+   403,
+   302
+  ],
+  "score": 0.972
+ },
+ "pain": {
+  "card": "24/N-1422",
+  "scan": "https://img.jonin.cards/site/scans/ci/24/n-1422_full-foil-1st-edition-779ede62.webp",
+  "scan_size": [
+   500,
+   700
+  ],
+  "crop": [
+   50,
+   51,
+   400,
+   300
+  ],
+  "score": 0.992
+ },
+ "shikamaru": {
+  "card": "8/N-278",
+  "scan": "https://img.jonin.cards/web/8/N-278.webp",
+  "scan_size": [
+   500,
+   700
+  ],
+  "crop": [
+   50,
+   51,
+   400,
+   300
+  ],
+  "score": 0.936
+ },
+ "rock-lee": {
+  "card": "6/N-US-020",
+  "scan": "https://img.jonin.cards/web/6/N-US-020.webp",
+  "scan_size": [
+   500,
+   700
+  ],
+  "crop": [
+   41,
+   57,
+   409,
+   307
+  ],
+  "score": 0.404
+ },
+ "neji": {
+  "card": "TP4/N-560",
+  "scan": "https://img.jonin.cards/web/TP4/N-560.webp",
+  "scan_size": [
+   500,
+   700
+  ],
+  "crop": [
+   193,
+   51,
+   166,
+   124
+  ],
+  "score": 0.444
+ },
+ "orochimaru": {
+  "card": "14/N-607",
+  "scan": "https://img.jonin.cards/web/14/N-607.webp",
+  "scan_size": [
+   500,
+   700
+  ],
+  "crop": [
+   49,
+   50,
+   403,
+   302
+  ],
+  "score": 0.962
+ },
+ "tsunade": {
+  "card": "5/N-201",
+  "scan": "https://img.jonin.cards/web/5/N-201.webp",
+  "scan_size": [
+   500,
+   700
+  ],
+  "crop": [
+   50,
+   51,
+   400,
+   300
+  ],
+  "score": 0.937
+ },
+ "deidara": {
+  "card": "19/N-957",
+  "scan": "https://img.jonin.cards/web/19/N-957.webp",
+  "scan_size": [
+   500,
+   700
+  ],
+  "crop": [
+   49,
+   50,
+   403,
+   302
+  ],
+  "score": 0.972
+ },
+ "might-guy": {
+  "card": "P/PR039",
+  "scan": "https://img.jonin.cards/web/P/PR039.webp",
+  "scan_size": [
+   500,
+   700
+  ],
+  "crop": [
+   49,
+   53,
+   400,
+   300
+  ],
+  "score": 0.938
+ },
+ "killer-bee": {
+  "card": "23/N-1303",
+  "scan": "https://img.jonin.cards/web/23/N-1303.webp",
+  "scan_size": [
+   500,
+   700
+  ],
+  "crop": [
+   49,
+   50,
+   403,
+   302
+  ],
+  "score": 0.986
+ },
+ "ino": {
+  "card": "3/N-088",
+  "scan": "https://img.jonin.cards/web/3/N-088.webp",
+  "scan_size": [
+   500,
+   700
+  ],
+  "crop": [
+   50,
+   51,
+   400,
+   300
+  ],
+  "score": 0.957
+ },
+ "choji": {
+  "card": "7/N-239",
+  "scan": "https://img.jonin.cards/web/7/N-239.webp",
+  "scan_size": [
+   500,
+   700
+  ],
+  "crop": [
+   50,
+   51,
+   400,
+   300
+  ],
+  "score": 0.936
+ },
+ "temari": {
+  "card": "14/N-642",
+  "scan": "https://img.jonin.cards/web/14/N-642.webp",
+  "scan_size": [
+   500,
+   700
+  ],
+  "crop": [
+   49,
+   50,
+   403,
+   302
+  ],
+  "score": 0.96
+ },
+ "kiba": {
+  "card": "20/N-1049",
+  "scan": "https://img.jonin.cards/web/20/N-1049.webp",
+  "scan_size": [
+   500,
+   700
+  ],
+  "crop": [
+   49,
+   50,
+   403,
+   302
+  ],
+  "score": 0.972
+ },
+ "tenten": {
+  "card": "23/N-1277",
+  "scan": "https://img.jonin.cards/web/23/N-1277.webp",
+  "scan_size": [
+   500,
+   700
+  ],
+  "crop": [
+   49,
+   50,
+   403,
+   302
+  ],
+  "score": 0.978
+ },
+ "shino": {
+  "card": "4/N-156",
+  "scan": "https://img.jonin.cards/web/4/N-156.webp",
+  "scan_size": [
+   500,
+   700
+  ],
+  "crop": [
+   50,
+   51,
+   400,
+   300
+  ],
+  "score": 0.961
+ },
+ "kabuto": {
+  "card": "5/N-216",
+  "scan": "https://img.jonin.cards/web/5/N-216.webp",
+  "scan_size": [
+   500,
+   700
+  ],
+  "crop": [
+   50,
+   51,
+   400,
+   300
+  ],
+  "score": 0.957
+ },
+ "kisame": {
+  "card": "6/N-US-038",
+  "scan": "https://img.jonin.cards/web/6/N-US-038.webp",
+  "scan_size": [
+   500,
+   700
+  ],
+  "crop": [
+   50,
+   51,
+   400,
+   300
+  ],
+  "score": 0.952
+ },
+ "kankuro": {
+  "card": "16/N-738",
+  "scan": "https://img.jonin.cards/web/16/N-738.webp",
+  "scan_size": [
+   500,
+   700
+  ],
+  "crop": [
+   49,
+   51,
+   403,
+   302
+  ],
+  "score": 0.959
+ },
+ "haku": {
+  "card": "1/N-043",
+  "scan": "https://img.jonin.cards/web/1/N-043.webp",
+  "scan_size": [
+   500,
+   700
+  ],
+  "crop": [
+   49,
+   51,
+   400,
+   300
+  ],
+  "score": 0.941
+ },
+ "zabuza": {
+  "card": "9/N-323",
+  "scan": "https://img.jonin.cards/web/9/N-323.webp",
+  "scan_size": [
+   500,
+   700
+  ],
+  "crop": [
+   50,
+   51,
+   400,
+   300
+  ],
+  "score": 0.971
+ },
+ "asuma": {
+  "card": "23/N-1282",
+  "scan": "https://img.jonin.cards/web/23/N-1282.webp",
+  "scan_size": [
+   500,
+   700
+  ],
+  "crop": [
+   49,
+   50,
+   403,
+   302
+  ],
+  "score": 0.972
+ },
+ "sai": {
+  "card": "22/N-1236",
+  "scan": "https://img.jonin.cards/web/22/N-1236.webp",
+  "scan_size": [
+   500,
+   700
+  ],
+  "crop": [
+   49,
+   50,
+   403,
+   302
+  ],
+  "score": 0.978
+ },
+ "third-hokage": {
+  "card": "9/N-US-083",
+  "scan": "https://img.jonin.cards/site/scans/ci/9/n-us-083_super-rare-foil-1st-edition-be7ff987.webp",
+  "scan_size": [
+   500,
+   700
+  ],
+  "crop": [
+   50,
+   51,
+   400,
+   300
+  ],
+  "score": 0.972
+ },
+ "sasori": {
+  "card": "13/N-544",
+  "scan": "https://img.jonin.cards/web/13/N-544.webp",
+  "scan_size": [
+   500,
+   700
+  ],
+  "crop": [
+   49,
+   50,
+   403,
+   302
+  ],
+  "score": 0.92
+ },
+ "hidan": {
+  "card": "22/N-1226",
+  "scan": "https://img.jonin.cards/web/22/N-1226.webp",
+  "scan_size": [
+   500,
+   700
+  ],
+  "crop": [
+   49,
+   50,
+   403,
+   302
+  ],
+  "score": 0.973
+ },
+ "kakuzu": {
+  "card": "21/N-1153",
+  "scan": "https://img.jonin.cards/web/21/N-1153.webp",
+  "scan_size": [
+   500,
+   700
+  ],
+  "crop": [
+   49,
+   50,
+   403,
+   302
+  ],
+  "score": 0.977
+ },
+ "konohamaru": {
+  "card": "15/N-683",
+  "scan": "https://img.jonin.cards/web/15/N-683.webp",
+  "scan_size": [
+   500,
+   700
+  ],
+  "crop": [
+   49,
+   50,
+   403,
+   302
+  ],
+  "score": 0.973
+ },
+ "iruka": {
+  "card": "P/PR008",
+  "scan": "https://img.jonin.cards/web/P/PR008.webp",
+  "scan_size": [
+   500,
+   700
+  ],
+  "crop": [
+   50,
+   51,
+   400,
+   300
+  ],
+  "score": 0.971
+ },
+ "yamato": {
+  "card": "15/N-677",
+  "scan": "https://img.jonin.cards/web/15/N-677.webp",
+  "scan_size": [
+   500,
+   700
+  ],
+  "crop": [
+   49,
+   50,
+   403,
+   302
+  ],
+  "score": 0.968
+ }
+}
