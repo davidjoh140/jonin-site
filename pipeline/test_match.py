@@ -65,3 +65,16 @@ def test_bare_number_needs_full_name():
     assert r and r[0]["id"] == "19:N-968" and r[4] == "1st Edition"
     assert M.match("Naruto CCG 2006 Bandai Kakashi Hatake card", LOT_WORDS, allow_bare=True) is None
     assert M.match("Naruto CCG The Third Hokage 968", LOT_WORDS) is None     # off unless asked
+
+
+def test_a05_display_without_card_skipped():
+    assert m("Naruto CCG Naruto Uzumaki N-001 acrylic display stand card not included") is None
+    assert m("Naruto CCG Naruto Uzumaki N-001 display case only") is None
+
+
+def test_a05_japanese_skipped():
+    assert m("PSA 10 Naruto Uzumaki #N001 Naruto Shippuden S1 Japanese Gem Mint Card 2007") is None
+    assert m("Naruto TCG Uzumaki Naruto N-325 2005 Japanese Naruto CCG TCG") is None
+    assert m("Naruto Card Game Naruto Shinobi-19 UR N-019 FOIL 1st Set Bandai 2002 JP") is None
+    assert m("Naruto Uzumaki PR忍-1 (PR-1) NARUTO Card Game Japan Bandai TCG Promo Vintage") is None
+    assert M.match("Naruto CCG Playing Possum Jutsu 術 167 Wavy Foil 1st Edition First LP", LOT_WORDS, allow_bare=True)[0]["id"] == "6:J-167"

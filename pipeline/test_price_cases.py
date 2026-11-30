@@ -63,4 +63,4 @@ def test_parser_is_the_shared_copy():
 
 
 CASES_SHA = "2c5c3a86c230577b"
-PARSER_SHA = "eaa44c65f6d4718f"
+PARSER_SHA = "1ff40501b4b14dca"
