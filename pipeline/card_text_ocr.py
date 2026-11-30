@@ -102,7 +102,7 @@ def clean_line(line, vocab, by_len, quote=False):
     if quote:
         s = re.sub(r"(?<!\S)\|(?=\s)", "I", s)
     else:
-        s = re.sub(r"(?<!\S)[|](?= [A-Za-z(])", "1", s)
+        s = re.sub(r"(?<!\S)[|¦│](?=\s+[A-Za-z(\"])", "1", s)
         s = re.sub(r"(?<![\w|])[!lI](?= (card|cards|Ninja|Ninjas|Client|Mission|Jutsu|of|or|more|turn|time|Damage|coin)\b)", "1", s)
     s = re.sub(r"\s+[|]\s+$", "", s)
     fixes, unknown, out = 0, [], []
@@ -118,11 +118,11 @@ def clean_line(line, vocab, by_len, quote=False):
 
 # ---------- Tesseract ----------
 
-def tess_lines(img):
+def tess_lines(img, psm="6"):
     """Tesseract TSV -> list of {y, text, conf}."""
     with tempfile.NamedTemporaryFile(suffix=".png") as f:
         img.save(f.name)
-        tsv = subprocess.run(["tesseract", f.name, "-", "--psm", "6", "tsv"], capture_output=True, text=True).stdout
+        tsv = subprocess.run(["tesseract", f.name, "-", "--psm", psm, "tsv"], capture_output=True, text=True).stdout
     lines = collections.OrderedDict()
     for row in tsv.splitlines()[1:]:
         p = row.split("\t")
@@ -168,31 +168,51 @@ def find_underline(img):
     return best_y, float(best_f)
 
 
-def ocr_region(img, box, vocab):
+def ocr_region(img, box, vocab, scale=2, psm="6"):
     """Tesseract on one region, choosing dark-on-light or light-on-dark by the region's brightness."""
     import numpy as np
     r = img.crop(box).convert("L")
-    r = r.resize((r.width * 2, r.height * 2), Image.LANCZOS)
+    r = r.resize((r.width * scale, r.height * scale), Image.LANCZOS)
     r = ImageOps.autocontrast(r)
     if np.asarray(r).mean() < 128:
         r = ImageOps.invert(r)
-    return tess_lines(r)
+    return tess_lines(r, psm)
 
 
 def read_card(img, vocab, by_len):
     img = img.convert("RGB").resize((1000, 1400), Image.LANCZOS)
     y, f = find_underline(img)
     rules = ocr_region(img, (150, y + 8, 968, 1345), vocab)
+    rules2 = ocr_region(img, (150, y + 8, 968, 1345), vocab, scale=3, psm="4")   # second, independent reading
     quote = ocr_region(img, (110, max(600, y - 340), 968, y - 135), vocab)
-    return {"rules": rules, "quote": quote, "underline": [int(y), round(float(f), 2)]}
+    return {"rules": rules, "rules2": rules2, "quote": quote, "underline": [int(y), round(float(f), 2)]}
 
 
 def parse(read, name, vocab, by_len):
     """Rules-box lines -> traits, ability, body; quote-band lines -> flavor; plus quality numbers."""
     res = {"traits": None, "ability": None, "body": None, "flavor": None, "stats": None}
+    body, fixes, unknown, confs, min_confs = rules_body(read["rules"], res, vocab, by_len)
+    body2 = rules_body(read["rules2"], {"traits": None, "ability": None}, vocab, by_len)[0]
+    q_lines = [norm_quotes(L["text"]).strip() for L in read["quote"]]
+    q_text = " ".join(q_lines)
+    a, b = q_text.find('"'), q_text.rfind('"')
+    if a >= 0 and b > a:
+        res["flavor"] = clean_line(q_text[a:b + 1], vocab, by_len, quote=True)[0]
+    res["body"] = "\n".join(body) or None
+    q = {"fixes": fixes, "unknown": unknown, "conf": round(sum(confs) / len(confs), 1) if confs else 0,
+         "min_word_conf": round(min(min_confs), 1) if min_confs else 0,
+         "starts_with_label": bool(body) and body[0].startswith(LABELS + ("This ",)),
+         "readings_agree": flat("\n".join(body)) == flat("\n".join(body2)),
+         "underline": read["underline"]}
+    return res, q
+
+
+def rules_body(lines, res, vocab, by_len):
     body, fixes, unknown, confs, min_confs = [], 0, [], [], []
-    for L in read["rules"]:
+    for L in lines:
         raw = norm_quotes(L["text"]).strip()
+        raw = re.sub(r"^[|¦│!lI1]\s+(?=(" + "|".join(re.escape(x) for x in LABELS) + "))", "", raw)
+        raw = re.sub(r"\s+[|¦│]$", "", raw)
         toks = WORD.findall(raw)
         if NOISE.search(raw) or not toks or sum(known(t, vocab) for t in toks) / len(toks) < 0.5 \
                 or (len(toks) <= 2 and not raw.startswith(LABELS) and L["conf"] < 85):
@@ -215,21 +235,11 @@ def parse(read, name, vocab, by_len):
             body[-1] += " " + txt                      # wrapped line
         else:
             body.append(txt)
-    q_lines = [norm_quotes(L["text"]).strip() for L in read["quote"]]
-    q_text = " ".join(q_lines)
-    a, b = q_text.find('"'), q_text.rfind('"')
-    if a >= 0 and b > a:
-        res["flavor"] = clean_line(q_text[a:b + 1], vocab, by_len, quote=True)[0]
-    res["body"] = "\n".join(body) or None
-    q = {"fixes": fixes, "unknown": unknown, "conf": round(sum(confs) / len(confs), 1) if confs else 0,
-         "min_word_conf": round(min(min_confs), 1) if min_confs else 0,
-         "starts_with_label": bool(body) and body[0].startswith(LABELS + ("This ",)),
-         "underline": read["underline"]}
-    return res, q
+    return body, fixes, unknown, confs, min_confs
 
 
 def is_clean(card_type, res, q):
-    return bool(card_type in CLEAN_TYPES and q["underline"][1] >= 0.5 and bool(res["body"]) and not q["unknown"] and q["starts_with_label"]
+    return bool(card_type in CLEAN_TYPES and q["underline"][1] >= 0.5 and q["readings_agree"] and bool(res["body"]) and not q["unknown"] and q["starts_with_label"]
             and q["fixes"] <= CLEAN_MAX_FIXES and q["conf"] >= CLEAN_MIN_CONF
             and q["min_word_conf"] >= CLEAN_MIN_WORD_CONF)
 
@@ -324,7 +334,7 @@ def report(results):
     out = ["# Card text test (free text recognition)", "",
            "Nothing was saved. PLACEHOLDER 'clean' rules: Jutsu/Mission only, every word known, "
            f"<= {CLEAN_MAX_FIXES} corrections, confidence >= {CLEAN_MIN_CONF}, weakest word >= {CLEAN_MIN_WORD_CONF}, "
-           "rules text starts with a label (Target:, Effect:, ...).", ""]
+           "rules text starts with a label (Target:, Effect:, ...), two independent readings agree word for word.", ""]
     if t:
         exact_clean = sum(r["body_exact"] for r in tc)
         out += [f"## Already-typed cards ({len(t)}), checked against Claude's typing", "",
