@@ -27,7 +27,7 @@ Supabase is the only master card list. Nothing else is edited by hand.
 ## Scan pipeline
 
 - `db/002_scan_pipeline.sql`, then `db/003_backfill.sql` (one time): adds `scan_candidates`, `checklist_changes`, `pipeline_runs`, the `scans` storage bucket, and the columns cards.json needs.
-- `pipeline/find_scans.py` (**Find card scans** workflow, daily + on demand): searches eBay, pulls PSA slab images for graded listings with a cert number, matches each to a card, stores the image in Supabase Storage and queues it in `scan_candidates` as `pending`.
+- `pipeline/find_scans.py` was retired on 2026-11-30 (the scan hunt stopped Nov 27). Its eBay/PSA helpers live in `pipeline/ebay_psa.py`. `scan_candidates` stays for scans queued by other paths.
 - Approving a candidate (`status = 'approved'`) creates the public scan automatically; un-approving removes it.
 - Settings marked PLACEHOLDER in `pipeline/settings.py` are starting guesses to revisit.
 - Don't re-run `db/seed.sql` once scans exist: it deletes every scan. It now refuses to run on any database that already has cards or scans.

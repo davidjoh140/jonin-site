@@ -18,7 +18,7 @@ from PIL import Image
 
 import sealed
 import supa
-from find_scans import EBAY, Budget, OutOfCalls, big, ebay_token, fetch_image
+from ebay_psa import EBAY, Budget, OutOfCalls, big, ebay_token, fetch_image
 
 PER_PRODUCT = 4        # PLACEHOLDER: photos queued per product
 MAX_CALLS = 150        # PLACEHOLDER: eBay calls per run (one per product, then the broad searches)
