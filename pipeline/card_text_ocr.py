@@ -103,6 +103,9 @@ def clean_line(line, vocab, by_len, quote=False):
         s = re.sub(r"(?<!\S)\|(?=\s)", "I", s)
     else:
         s = re.sub(r"(?<!\S)[|¦│](?=\s+[A-Za-z(\"])", "1", s)
+        s = re.sub(r"(?<!\S)i(?= (card|cards|Ninja|Ninjas|Client|Mission|Jutsu|of|or|more|turn|time|Damage|coin)\b)", "1", s)
+        s = re.sub(r"([+\-]) (\d|X)(?=/)", r"\1\2", s)          # "+ 1/+0" -> "+1/+0"
+        s = re.sub(r"\btum\b", "turn", s)
         s = re.sub(r"(?<![\w|])[!lI](?= (card|cards|Ninja|Ninjas|Client|Mission|Jutsu|of|or|more|turn|time|Damage|coin)\b)", "1", s)
     s = re.sub(r"\s+[|]\s+$", "", s)
     fixes, unknown, out = 0, [], []
@@ -202,6 +205,7 @@ def parse(read, name, vocab, by_len):
     q = {"fixes": fixes, "unknown": unknown, "conf": round(sum(confs) / len(confs), 1) if confs else 0,
          "min_word_conf": round(min(min_confs), 1) if min_confs else 0,
          "starts_with_label": bool(body) and body[0].startswith(LABELS + ("This ",)),
+         "has_effect": any(b.startswith(("Effect:", "Valid:", "Permanent", "Counter Effect:")) for b in body),
          "readings_agree": flat("\n".join(body)) == flat("\n".join(body2)),
          "underline": read["underline"]}
     return res, q
@@ -239,7 +243,7 @@ def rules_body(lines, res, vocab, by_len):
 
 
 def is_clean(card_type, res, q):
-    return bool(card_type in CLEAN_TYPES and q["underline"][1] >= 0.5 and q["readings_agree"] and bool(res["body"]) and not q["unknown"] and q["starts_with_label"]
+    return bool(card_type in CLEAN_TYPES and q["underline"][1] >= 0.5 and q["readings_agree"] and q["has_effect"] and bool(res["body"]) and not q["unknown"] and q["starts_with_label"]
             and q["fixes"] <= CLEAN_MAX_FIXES and q["conf"] >= CLEAN_MIN_CONF
             and q["min_word_conf"] >= CLEAN_MIN_WORD_CONF)
 
@@ -334,7 +338,7 @@ def report(results):
     out = ["# Card text test (free text recognition)", "",
            "Nothing was saved. PLACEHOLDER 'clean' rules: Jutsu/Mission only, every word known, "
            f"<= {CLEAN_MAX_FIXES} corrections, confidence >= {CLEAN_MIN_CONF}, weakest word >= {CLEAN_MIN_WORD_CONF}, "
-           "rules text starts with a label (Target:, Effect:, ...), two independent readings agree word for word.", ""]
+           "rules text starts with a label (Target:, Effect:, ...), two independent readings agree word for word, an Effect/Valid/Permanent line was found.", ""]
     if t:
         exact_clean = sum(r["body_exact"] for r in tc)
         out += [f"## Already-typed cards ({len(t)}), checked against Claude's typing", "",
