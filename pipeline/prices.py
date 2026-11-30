@@ -80,6 +80,8 @@ def parse_printing(title, card, printing_from_matcher=""):
         return UNKNOWN, False     # "foil" but the card has several foil kinds
     if printing_from_matcher in opts:
         return printing_from_matcher, False
+    if "Normal" in opts and card.get("rarity") in cfg.ASSUME_NORMAL_RARITIES:
+        return "Normal", True     # David 2026-11-30: no foil word on a Common/Uncommon = normal copy
     if cfg.ASSUME_NORMAL_IF_NO_FOIL and "Normal" in opts:
         return "Normal", True
     return UNKNOWN, False

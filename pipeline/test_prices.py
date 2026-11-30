@@ -200,3 +200,14 @@ def test_condition():
     assert pc("Naruto N-001 foil", None, "Grading scale: NM, LP, MP, HP") == (prices.UNKNOWN, "")
     assert pc("Naruto N-001 foil") == (prices.UNKNOWN, "")
     assert pc("Hidden Lotus J-US005 Rare Unlimited Diamond Foil LP/MP Pi") == ("MP", "title")
+
+
+def test_common_uncommon_without_foil_word_is_normal():
+    # David 2026-11-30: a Common/Uncommon title that doesn't say foil is a normal copy; other rarities wait
+    from prices import parse_printing, UNKNOWN
+    two = ["Normal", "Flat foil"]
+    assert parse_printing("Iruka Umino (Childhood) (N-708) LP Naruto CCG", {"printings": two, "rarity": "Common"}) == ("Normal", True)
+    assert parse_printing("HAKU N-017 UNCOMMON THE PATH TO HOKAGE", {"printings": ["Normal", "Diamond foil", "Wavy foil"],
+                                                                     "rarity": "Uncommon"}) == ("Normal", True)
+    assert parse_printing("Chase 402 NM 1st Edition FOIL", {"printings": two, "rarity": "Common"}) == ("Flat foil", False)
+    assert parse_printing("Kakashi N-109 NM", {"printings": two, "rarity": "Rare"}) == (UNKNOWN, False)
