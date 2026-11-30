@@ -62,3 +62,24 @@ def test_range_basis_counts_the_sales_behind_the_range():
     sales = [s(10, "2026-11-01T00:00:00"), s(12, "2026-11-14T00:00:00"), s(500, "2026-11-20", "PSA"), s(9, "2026-10-01", ed="1st Edition")]
     assert range_basis(sales, "raw", ("Normal", "")) == (2, "2026-11-14")
     assert range_basis(sales, "graded", ("Normal", "")) == (3, "2026-11-20")
+
+
+def test_sale_photos_come_down_after_the_window(tmp_path):
+    from datetime import datetime, timezone
+    import json
+    import export_cards as ex
+    now = datetime(2026, 11, 29, tzinfo=timezone.utc)
+    site, raw = tmp_path / "sales", tmp_path / "raw"
+    site.mkdir(); raw.mkdir()
+    for n in ("kakashi-pr-071-psa-10-5.jpg", "naruto-n-1-raw-6.jpg", "7.jpg"):
+        (site / n).write_bytes(b"x"); (raw / n).write_bytes(b"x")
+    tiles = tmp_path / "tiles.json"
+    tiles.write_text(json.dumps({"kakashi-pr-071-psa-10-5.jpg": {"status": "ok"}, "naruto-n-1-raw-6.jpg": {"status": "ok"}}))
+    sales = [{"id": 5, "sold_at": "2026-11-14T00:00:00", "image_url": "https://i.ebayimg.com/a.jpg"},   # recent: kept
+             {"id": 6, "sold_at": "2026-08-01", "image_url": "https://i.ebayimg.com/b.jpg"}]            # 120 days: removed
+    # sale 7 is no longer in the approved list: removed
+    assert ex.prune_sale_photos(sales, now, dirs=(site, raw), tiles=tiles) == 4
+    assert sorted(p.name for p in site.iterdir()) == ["kakashi-pr-071-psa-10-5.jpg"]
+    assert json.loads(tiles.read_text()) == {"kakashi-pr-071-psa-10-5.jpg": {"status": "ok"}}
+    assert ex.photo_in_window({"sold_at": "2026-11-14"}, now) and not ex.photo_in_window({"sold_at": "2026-08-01"}, now)
+    assert ex.sale_photo({"id": 6, "sold_at": "2026-08-01", "image_url": "https://i.ebayimg.com/b.jpg"}) == ""

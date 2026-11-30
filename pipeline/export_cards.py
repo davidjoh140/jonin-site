@@ -10,6 +10,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from datetime import datetime, timezone
 
 try:
     from settings import PRICE_BAND_CUTOFFS
@@ -169,11 +170,60 @@ def photo_name(x, c=None):
     return f"{stem}-{int(x['id'])}.jpg" if stem else f"{int(x['id'])}.jpg"
 
 
+# A11 #2 (David, 2026-11-29): a copied eBay sale photo comes down once the listing is gone from eBay.
+# PLACEHOLDER: 90 days after the sale, about how long eBay keeps a finished listing visible. The sold price stays.
+SALE_PHOTO_DAYS = 90
+RAW_PHOTOS = Path(__file__).resolve().parent / "sale_photos_raw"
+TILES = Path(__file__).resolve().parent / "slab_tiles.json"
+
+
+def photo_in_window(x, now=None):
+    d = str(x.get("sold_at") or "")[:10]
+    if not d:
+        return False
+    now = now or datetime.now(timezone.utc)
+    try:
+        sold = datetime.strptime(d, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+    except ValueError:
+        return False
+    return (now - sold).days <= SALE_PHOTO_DAYS
+
+
+def photo_sale_id(name):
+    """Sale id from a saved photo name ('deidara-n-1281-raw-618.jpg' or '618.jpg'), or None."""
+    m = re.search(r"(?:^|-)(\d+)\.jpg$", name)
+    return int(m.group(1)) if m else None
+
+
+def prune_sale_photos(sales, now=None, dirs=None, tiles=None):
+    """Delete copied sale photos (site copy, raw original, tile note) for sales that are past the window,
+    no longer approved, or no longer have an eBay photo. Returns the number of files removed."""
+    keep = {int(x["id"]) for x in sales if x.get("id") and (x.get("image_url") or "").startswith("https://")
+            and photo_in_window(x, now)}
+    removed, gone = 0, set()
+    for d in (dirs or (SALE_PHOTOS, RAW_PHOTOS)):
+        if not d.is_dir():
+            continue
+        for f in d.iterdir():
+            sid = photo_sale_id(f.name)
+            if f.suffix == ".jpg" and sid is not None and sid not in keep:
+                f.unlink()
+                gone.add(f.name)
+                removed += 1
+    tp = tiles or TILES
+    if gone and tp.is_file():
+        t = json.loads(tp.read_text())
+        t2 = {k: v for k, v in t.items() if k not in gone}
+        if t2 != t:
+            tp.write_text(json.dumps(t2, indent=1, sort_keys=True) + "\n")
+    return removed
+
+
 def sale_photo(x, fetch=None, c=None):
     """The sale's own listing photo (usually the slab), copied onto the site once as img/sales/<name>-<sale id>.jpg.
     eBay photos disappear after a while, so we keep our own copy. Returns the site URL, or "" without one."""
     sid, src = x.get("id"), x.get("image_url") or ""
-    if not sid or not src.startswith("https://"):
+    if not sid or not src.startswith("https://") or not photo_in_window(x):
         return ""
     name = photo_name(x, c)
     dest = SALE_PHOTOS / name
@@ -467,6 +517,7 @@ def main():
         write_article_sales(sales)
         write_card_sales(sales)
         write_card_history(sales)
+        run.stats["sale_photos_removed"] = prune_sale_photos(sales)
         write_votes(supa.select("card_votes", {"select": "character,card_id,user_id"}))
         try:                                   # sealed products (sealed_export.py) -> pipeline/sealed.json
             import sealed_export
