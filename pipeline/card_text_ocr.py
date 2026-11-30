@@ -289,6 +289,24 @@ def clean_reasons(card_type, res, q):
     return why
 
 
+# DRAFT Ninja rules for David to decide on (Nov 30), only reported in tests, never used to save:
+# both readings agree, every word known, no sign of a missing Chakra icon, confidence thresholds as for Jutsu.
+# No "starts with a label" / "Effect line" rule: Ninja text usually starts "When this Ninja...".
+ICON_GAP = re.compile(r"@|\bQ\b|\bpay\s*[.,]|\bas\s*\.$|\bcost of\s+(or|and)\b|\(\s*\)")
+
+
+def draft_ninja_reasons(res, q):
+    why = []
+    if not res["body"]: why.append("empty text")
+    if not q["readings_agree"]: why.append("two readings differ")
+    if q["unknown"]: why.append("unknown words")
+    if res["body"] and ICON_GAP.search(res["body"]): why.append("missing Chakra icon")
+    if q["fixes"] > CLEAN_MAX_FIXES: why.append("too many fixes")
+    if q["conf"] < CLEAN_MIN_CONF: why.append("low confidence")
+    if q["min_word_conf"] < CLEAN_MIN_WORD_CONF: why.append("one weak word")
+    return why
+
+
 def is_clean(card_type, res, q):
     return bool(card_type in CLEAN_TYPES and q["underline"][1] >= 0.5 and q["readings_agree"] and q["has_effect"] and bool(res["body"]) and not q["unknown"] and q["starts_with_label"]
             and q["fixes"] <= CLEAN_MAX_FIXES and q["conf"] >= CLEAN_MIN_CONF
@@ -316,6 +334,7 @@ def main():
                     help="SAVE MODE: read every waiting card (this shard) and insert the clean ones into card_text")
     ap.add_argument("--shard", type=int, default=0)
     ap.add_argument("--shards", type=int, default=1)
+    ap.add_argument("--main-sets", action="store_true", help="test: waiting cards from numbered main sets only")
     ap.add_argument("--types", help="comma list (e.g. Ninja): test only typed and waiting cards of these types")
     a = ap.parse_args()
     rnd = random.Random(30)
@@ -354,6 +373,8 @@ def main():
             if a.types:
                 keep = set(a.types.split(","))
                 waiting_ids = [c for c in waiting_ids if meta[c].get("type") in keep]
+            if a.main_sets:
+                waiting_ids = [c for c in waiting_ids if c.split(":")[0].isdigit()]
             waiting_ids = rnd.sample(waiting_ids, min(a.waiting_n, len(waiting_ids)))
         waiting = [(cid, masters[cid]["r2_key"]) for cid in waiting_ids]
         cards_meta = meta
@@ -373,7 +394,7 @@ def main():
         flav_ok = flat(res["flavor"]) == flat(r["f"])
         results.append({"set": "typed", "card_id": r["id"], "type": r["ty"], "clean": clean, "body_exact": body_ok,
                         "traits_exact": flat(res["traits"]) == flat(r["tr"]), "ability_exact": flat(res["ability"]) == flat(r["ab"]),
-                        "why_not": clean_reasons(r["ty"], res, q),
+                        "why_not": clean_reasons(r["ty"], res, q), "draft_why": draft_ninja_reasons(res, q),
                         "body_similarity": sim, "flavor_exact": flav_ok, "ocr": res, "quality": q,
                         "typed": {"body": r["b"], "flavor": r["f"], "traits": r["tr"], "ability": r["ab"]}})
         print(f"typed {r['id']:12} clean={clean!s:5} exact={body_ok!s:5} sim={sim}", flush=True)
@@ -392,7 +413,7 @@ def main():
         ctype = types.get(cid) or ("Mission" if ":M-" in cid else "Jutsu" if ":J-" in cid else "?")
         clean = is_clean(ctype, res, q)
         results.append({"set": "waiting", "card_id": cid, "type": types.get(cid), "clean": clean, "ocr": res,
-                        "quality": q, "why_not": clean_reasons(ctype, res, q)})
+                        "quality": q, "why_not": clean_reasons(ctype, res, q), "draft_why": draft_ninja_reasons(res, q)})
         if a.write and clean:
             import supa
             # Rules text only. Quotes read badly in the test (37/200 exact), so flavor stays empty (PLACEHOLDER).
@@ -434,6 +455,10 @@ def report(results):
         ok = [r for r in t if all(x.startswith("type ") for x in r["why_not"])]
         out += [f"- Passing every rule except card type: {len(ok)}, rules text exactly right: "
                 f"{sum(r['body_exact'] for r in ok)}/{len(ok)}", ""]
+        dp = [r for r in t if not r["draft_why"]]
+        out += [f"- DRAFT Ninja rules: would pass {len(dp)}, rules text exactly right {sum(r['body_exact'] for r in dp)}/{len(dp)}"]
+        out += [f"  - passed but wrong: `{r['card_id']}` read: {flat(r['ocr']['body'])} / typed: {flat(r['typed']['body'])}"
+                for r in dp if not r["body_exact"]] + [""]
         tally = collections.Counter(x for r in t for x in r["why_not"] if not x.startswith("type "))
         out += ["Rules failed (besides card type):", ""] + [f"- {k}: {v}" for k, v in tally.most_common()] + [""]
         out += ["Clean but wrong (these would have gone live with a mistake):", ""]
@@ -455,8 +480,11 @@ def report(results):
         tally = collections.Counter(x for r in w for x in r.get("why_not", []))
         out += ["Why cards weren't clean (a card can fail several rules):", ""]
         out += [f"- {k}: {v}" for k, v in tally.most_common()] + [""]
+        dw = [r for r in w if not r.get("draft_why")]
+        dt = collections.Counter(x for r in w for x in r.get("draft_why", []))
+        out += [f"DRAFT Ninja rules: would save **{len(dw)}** of {len(w)}", ""] + [f"- {k}: {v}" for k, v in dt.most_common()] + [""]
         for r in w:
-            out += [f"### {r['card_id']} ({r['type']}) {'clean' if r['clean'] else 'REVIEW'}",
+            out += [f"### {r['card_id']} ({r['type']}) {'DRAFT-PASS' if not r.get('draft_why') else 'review: ' + ', '.join(r['draft_why'])}",
                     f"- body: {r['ocr']['body']!r}", f"- flavor: {r['ocr']['flavor']!r}",
                     f"- traits: {r['ocr']['traits']!r} · ability: {r['ocr']['ability']!r}",
                     f"- confidence {r['quality']['conf']}, fixes {r['quality']['fixes']}, "

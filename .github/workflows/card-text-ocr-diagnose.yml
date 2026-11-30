@@ -26,7 +26,7 @@ jobs:
           R2_ENDPOINT: https://f6d20bce1fc2f76725b857ef0fed6d10.r2.cloudflarestorage.com
           R2_BUCKET: jonin-scans
         run: |
-          python pipeline/card_text_ocr.py --types Ninja --typed-n 45 --waiting-n 60 > run.log
-          sed -n '1,/^### /p' out/ocr_test.md | tee -a "$GITHUB_STEP_SUMMARY"
+          python pipeline/card_text_ocr.py --types Ninja --main-sets --typed-n 45 --waiting-n 100 > run.log
+          sed -n '1,/^### /p' out/ocr_test.md >> "$GITHUB_STEP_SUMMARY"; echo "=== FULL REPORT ==="; cat out/ocr_test.md
       - uses: actions/upload-artifact@v4
         with: { name: ocr-ninja, path: out/ }
