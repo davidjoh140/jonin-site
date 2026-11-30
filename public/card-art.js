@@ -57,7 +57,10 @@
       var eds=distinct('edition'),prs=distinct('printing'),multi=eds.length>1||prs.length>1;   // one-version cards: no version label on every row
       var st={kind:'',bucket:'',type:'',ending:false,cond:'',ed:'',pr:'',min:'',max:'',sort:'high',all:false};
       // Grade ladder: one tile per Raw / grader + grade, cheapest price and count.
-      var bk={};rows.forEach(function(x){var b=bk[x.g]||(bk[x.g]={label:x.g,gr:x.grader||'Raw',n:0,min:+x.price,cls:gcls(x)});b.n++;b.min=Math.min(b.min,+x.price)});
+      // Tile "from" = cheapest Buy It Now copy (Muse audit 2026-11-30: a $1.25 opening bid read as "PSA 9 from $1.25").
+      // A grade with only auctions shows its lowest current bid, labelled "bid".
+      var bk={};rows.forEach(function(x){var b=bk[x.g]||(bk[x.g]={label:x.g,gr:x.grader||'Raw',n:0,min:null,bid:null,cls:gcls(x)});b.n++;
+        if(x.kind==='AUCTION')b.bid=b.bid==null?+x.price:Math.min(b.bid,+x.price);else b.min=b.min==null?+x.price:Math.min(b.min,+x.price)});
       var ladder=Object.keys(bk).map(function(k){return bk[k]}).sort(function(a,b){var ga=GORDER.indexOf(a.gr),gb=GORDER.indexOf(b.gr);
         return (ga<0?99:ga)-(gb<0?99:gb)||(parseFloat(a.label.split(' ')[1])||0)-(parseFloat(b.label.split(' ')[1])||0)});
       var nRaw=rows.filter(function(x){return x.g==='Raw'}).length;
@@ -92,7 +95,7 @@
         var filtered=st.kind||st.bucket||st.type||st.ending||st.cond||st.ed||st.pr||st.min!==''||st.max!=='';
         var h='<h3>For sale now <span class="shn">'+rows.length+'</span><span class="fsn">Live from eBay · updates every ~15 min</span></h3>';
         if(ladder.length>1)h+='<div class="shl" role="group" aria-label="Filter by grade">'+ladder.map(function(b){var on=st.bucket===b.label;
-          return '<button type="button" class="sht1'+(on?' on':'')+(/g-gold/.test(b.cls)?' gold':'')+'" data-k="bucket" data-v="'+esc(b.label)+'" aria-pressed="'+on+'"><span class="'+b.cls+'">'+esc(b.label)+'</span><b>from '+money(b.min)+'</b><small>'+b.n+' listed</small></button>'}).join('')+'</div>';
+          return '<button type="button" class="sht1'+(on?' on':'')+(/g-gold/.test(b.cls)?' gold':'')+'" data-k="bucket" data-v="'+esc(b.label)+'" aria-pressed="'+on+'"><span class="'+b.cls+'">'+esc(b.label)+'</span><b>'+(b.min!=null?'from '+money(b.min):'bid '+money(b.bid))+'</b><small>'+b.n+' listed</small></button>'}).join('')+'</div>';
         h+='<div class="shf">'+chip('kind','','All '+rows.length,!st.kind&&!st.bucket)+chip('kind','raw','Raw '+nRaw,st.kind==='raw')+chip('kind','graded','Graded '+(rows.length-nRaw),st.kind==='graded')+
           '<span class="shsep"></span>'+chip('type','bin','Buy It Now',st.type==='bin')+chip('type','auc','Auction',st.type==='auc')+chip('type','offer','Accepts offers',st.type==='offer')+chip('ending','1','Ending in 24h',st.ending)+'</div>';
         h+='<div class="shf">'+
@@ -102,7 +105,13 @@
           '<label>Price <input type="number" inputmode="decimal" min="0" placeholder="Min" data-k="min" value="'+esc(st.min)+'"> – <input type="number" inputmode="decimal" min="0" placeholder="Max" data-k="max" value="'+esc(st.max)+'"></label></div>';
         h+='<div class="shbar"><span><b>'+list.length+' listing'+(list.length===1?'':'s')+'</b>'+(filtered?' match · <button type="button" class="shclr">Clear filters</button>':'')+'</span>'+
           '<label>Sort <select data-k="sort">'+opts(['high','cheap','newest','ending'],st.sort,function(v){return {cheap:'Cheapest first',newest:'Newest',ending:'Ending soonest',high:'Highest price'}[v]})+'</select></label></div>';
-        h+='<div class="shlist">'+(list.length?(st.all?list:list.slice(0,SHOW)).map(row).join(''):'<p class="none">No listings match. <button type="button" class="shclr">Clear filters</button></p>')+'</div>';
+        // Buy It Now and auctions in separate groups (Muse audit 2026-11-30), each in the chosen sort; "Ending soonest" puts auctions first.
+        var bins=list.filter(function(x){return x.kind!=='AUCTION'}),aucs=list.filter(function(x){return x.kind==='AUCTION'});
+        var grps=st.sort==='ending'?[['Auctions · current bids',aucs],['Buy It Now',bins]]:[['Buy It Now',bins],['Auctions · current bids',aucs]];
+        var room=st.all?1e9:SHOW,body='';
+        grps.forEach(function(g){if(!g[1].length||room<=0)return;var part=g[1].slice(0,room);room-=part.length;
+          body+=(bins.length&&aucs.length?'<p class="shgrp">'+g[0]+' <span>'+g[1].length+'</span></p>':'')+part.map(row).join('')});
+        h+='<div class="shlist">'+(list.length?body:'<p class="none">No listings match. <button type="button" class="shclr">Clear filters</button></p>')+'</div>';
         if(!st.all&&list.length>SHOW)h+='<button class="shmore" type="button">Show all '+list.length+' listings</button>';
         h+='<p class="none">Not finding it? <a href="'+esc(q)+'" target="_blank" rel="sponsored noopener">Search eBay →</a> · Jonin may earn a commission.</p>';
         var foc=document.activeElement&&sec.contains(document.activeElement)?document.activeElement.getAttribute('data-k'):null;
