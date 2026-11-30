@@ -22,7 +22,11 @@ NOT_GRADED = re.compile(r"\b(PSA|BGS|CGC|SGC|TAG)\s*(READY|CANDIDATE|WORTHY|\?)|
 # unless the title names another condition.
 CONTENDER = re.compile(r"\b(PSA|BGS|CGC|SGC|TAG)\s*10\s*CONTENDER\b")
 # Specific foil words first; "foil" alone only counts when the card has one foil kind.
-FOIL_WORDS = [(r"DIAMOND[\s-]*SPIRAL|\bSPIRAL\b", "Spiral foil"),
+# Black & Gold: an extra 1st Edition-only Super Rare printing in sets 16-17, plus the Fierce Ambitions tin cards
+# (David, 2026-11-30). "Black Label" (BGS) must not match.
+BLACK_GOLD = r"\bBLACK\s*(?:&|AND|\+|/|-)?\s*GOLD\b|\bGOLD\s*(?:&|AND|\+|/|-)\s*BLACK\b|\bB\s*&\s*G\b"
+FOIL_WORDS = [(BLACK_GOLD, "Black & Gold foil"),
+              (r"DIAMOND[\s-]*SPIRAL|\bSPIRAL\b", "Spiral foil"),
               (r"CHECKER|\bPRISM", "Prism foil"),
               (r"\bFLAT\b|\bFULL\s*FOIL\b", "Flat foil"),
               (r"\bDIAMOND\b", "Diamond foil"),
@@ -65,6 +69,10 @@ def parse_printing(title, card, printing_from_matcher=""):
     for pat, p in FOIL_WORDS:
         if re.search(pat, t) and p in opts:
             return p, False
+    # Black & Gold only exists in 1st Edition (David, 2026-11-30), so an Unlimited copy that doesn't say
+    # Black & Gold can only be the regular Super Rare. A 1st Edition one could be either, so it waits for review.
+    if "Black & Gold foil" in opts and "Super Rare foil" in opts and re.search(r"\bUNLIMITED\b|\bUNL\b", t):
+        return "Super Rare foil", False
     if ANY_FOIL.search(t):
         foils = [p for p in opts if p != "Normal" and "Starter" not in p]
         if len(foils) == 1:
@@ -77,13 +85,16 @@ def parse_printing(title, card, printing_from_matcher=""):
     return UNKNOWN, False
 
 
-def parse_edition(title, card):
+def parse_edition(title, card, printing=""):
     """(edition, assumed). Cards printed in only one edition (or none) get it for free."""
     eds = [e for e in (card.get("editions") or []) if e]
     if not eds:
         return "", False
     if len(eds) == 1:
         return eds[0], False
+    # PLACEHOLDER until editions can be stored per printing: Black & Gold is 1st Edition only (David, 2026-11-30)
+    if printing == "Black & Gold foil" and "1st Edition" in eds:
+        return "1st Edition", False
     t = title.upper()
     if re.search(r"\b1ST\b|FIRST\s+ED", t) and "1st Edition" in eds:
         return "1st Edition", False
@@ -130,7 +141,7 @@ def to_listing(it, matcher, seen_iso, big=lambda u: u):
         return None
     card, conf, reason, printing_m, _ = hit
     printing, ap = parse_printing(title, card, printing_m)
-    edition, ae = parse_edition(title, card)
+    edition, ae = parse_edition(title, card, printing)
     grader, grade = parse_grade(title)
     opts = it.get("buyingOptions") or []
     auction = "AUCTION" in opts
