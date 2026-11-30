@@ -581,12 +581,13 @@ def mv_badges(c, ranks, pops=None):
     arts = AB.FEATURED.get(c['s'] + ':' + c['n']) or []
     if not ranks and not pops and not arts:
         return ''
-    out = ''.join(f'<a class="mvbadge" href="/character/{ch["slug"]}/most-valuable/">🏆 #{r} most valuable {e(ch["label"])} card</a>'
-                  for ch, r in ranks or [])
-    out += ''.join((f'<a class="mvbadge" href="/most-popular/">⭐ #{r} most popular Naruto CCG card</a>' if ch is None else
-                    f'<a class="mvbadge" href="/character/{ch["slug"]}/most-popular/">⭐ #{r} most popular {e(ch["label"])} card</a>')
-                   for ch, r in pops or [])
-    out += ''.join(f'<a class="mvbadge art" href="/articles/{sl}/">📰 {e(t)}</a>' for sl, t in arts)
+    # Tighter (David, 2026-11-30): one chip per list type, each rank its own link: "🏆 Most valuable #1 Itachi · #1 Pain".
+    mv = [f'<a href="/character/{ch["slug"]}/most-valuable/">#{r} {e(ch["label"])}</a>' for ch, r in ranks or []]
+    pp = [f'<a href="/most-popular/">#{r} overall</a>' if ch is None else
+          f'<a href="/character/{ch["slug"]}/most-popular/">#{r} {e(ch["label"])}</a>' for ch, r in pops or []]
+    out = (f'<span class="mvbadge"><i>🏆 Most valuable</i>{"<s>·</s>".join(mv)}</span>' if mv else '')
+    out += (f'<span class="mvbadge"><i>⭐ Most popular</i>{"<s>·</s>".join(pp)}</span>' if pp else '')
+    out += ''.join(f'<a class="mvbadge art" href="/articles/{sl}/" title="{e(t)}">📰 {e(t)}</a>' for sl, t in arts)
     return f'<div class="mvbadges">{out}</div>'
 
 
