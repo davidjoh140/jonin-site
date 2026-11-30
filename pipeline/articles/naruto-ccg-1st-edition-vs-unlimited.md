@@ -32,9 +32,9 @@ From A New Chronicle on, look at the top left border, just above the round Ninja
 
 {{figs /img/guide/1st-edition-stamp-top-left-n-548.webp | 1st Edition stamp in the top left corner of Sasuke Uchiha N-548 | **1st Edition:** the stamp sits above the Ninja symbol. [[13:N-548]], Fateful Reunion. ;; /img/guide/1st-edition-stamp-top-left-n-1129.webp | 1st Edition stamp in the top left corner of Sasuke Uchiha N-1129 | Same spot on a later set. [[21:N-1129]], Shattered Truths.}}
 
-Here's the same card both ways. On the 1st Edition copy, the stamp is in the top left. On the Unlimited copy, that corner is empty.
+Here are two cards from the same set, A New Chronicle. On the 1st Edition card, the stamp sits in the top left border. On the Unlimited card, that border is empty.
 
-{{figs /img/guide/1st-edition-slab-n-548.webp | Sasuke Uchiha N-548 1st Edition in a PSA slab | **1st Edition** [[13:N-548]] ;; https://img.jonin.cards/site/scans/ci/13/n-548_normal-unlimited-5b00e211.webp | Sasuke Uchiha N-548 Unlimited Naruto CCG card | **Unlimited** [[13:N-548]]}}
+{{figs /img/guide/1st-edition-n-469-a-new-chronicle.webp | Konohamaru N-469 1st Edition Naruto CCG card with the stamp in the top left | **1st Edition:** stamp in the top left. [[12:N-469]] ;; /img/guide/unlimited-n-512-a-new-chronicle.webp | Ninja Dog Squad N-512 Unlimited Naruto CCG card with no stamp in the top left | **Unlimited:** no stamp. [[12:N-512]]}}
 
 ## Why it's easy to miss
 
