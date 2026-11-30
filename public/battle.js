@@ -16,7 +16,7 @@
   function face(c){return '<span class="art"><img src="/char-art/'+esc(c.slug)+'.webp" alt="'+esc(c.label)+'" width="480" height="360" decoding="async"></span>'}
   function pct(n,t){return t?Math.round(n/t*100):0}
   var css='.jbt{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px}'+
-    '.jbt h3{margin:0;font:700 18px/1.1 "Baloo 2",sans-serif;display:flex;justify-content:space-between;align-items:baseline;gap:8px}.jbt h3 small{font:600 12px Inter,sans-serif;color:var(--acc)}'+
+    '.jbt .bh{margin:0;font:700 18px/1.1 "Baloo 2",sans-serif;display:flex;justify-content:space-between;align-items:baseline;gap:8px}.jbt .bh small{font:600 12px Inter,sans-serif;color:var(--acc)}'+
     '.jbt .q{margin:0;font-size:13px;color:var(--mute)}.jbt .vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}'+
     '.jbt .vs b.x{font:800 20px "Baloo 2",sans-serif;color:var(--acc);text-shadow:0 0 12px rgba(0,0,0,.6)}'+
     '.jbt .f{all:unset;cursor:pointer;display:grid;justify-items:center;gap:6px;padding:6px;border-radius:10px;border:1px solid var(--line);text-align:center;transition:border-color .15s,transform .15s}'+
@@ -32,7 +32,7 @@
     'background:var(--panel);border:1px solid var(--acc);box-shadow:0 4px 14px rgba(0,0,0,.45);display:grid;place-items:center;font-size:24px;line-height:1;text-decoration:none;animation:jbtpop .35s ease-out}'+
     '.jbt-fab i{position:absolute;top:3px;right:3px;width:11px;height:11px;border-radius:50%;background:var(--acc);border:2px solid var(--panel)}.jbt-fab[hidden]{display:none}}'+
     '@keyframes jbtpop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}@media (prefers-reduced-motion:reduce){.jbt-fab{animation:none}}'+
-    '.jbt.big{padding:18px;gap:14px}.jbt.big h3{font-size:24px}.jbt.big .f>span.nm{font-size:20px}.jbt.big .vs{gap:14px}';
+    '.jbt.big{padding:18px;gap:14px}.jbt.big .bh{font-size:24px}.jbt.big .f>span.nm{font-size:20px}.jbt.big .vs{gap:14px}';
   var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 
   var D=null,busy=false;
@@ -43,7 +43,7 @@
     fab.addEventListener('click',function(){if(window.jtrack)jtrack('battle-fab',{})});document.body.appendChild(fab)}
   function render(){if(fab)fab.hidden=!D||!!D.mine;els.forEach(function(el){
     var big=el.hasAttribute('data-big');el.className=(el.className.replace(/\bjbt\b|\bbig\b/g,'')+' jbt'+(big?' big':'')).trim();
-    if(!D){el.innerHTML='<h3>⚔️ Daily battle</h3><p class="q">Loading today’s battle…</p>';return}
+    if(!D){el.innerHTML='<div class="bh">⚔️ Daily battle</div><p class="q">Loading today’s battle…</p>';return}
     var voted=!!D.mine,t=D.votes?D.votes.a+D.votes.b:0,s=D.scrolls||0;
     var side=function(c,k){var n=D.votes?D.votes[k]:0,p=pct(n,t);
       return '<button type="button" class="f'+(voted?' done':'')+(D.mine===c.slug?' mine':'')+'" data-pick="'+esc(c.slug)+'"'+(voted?' disabled':'')+' aria-label="Vote '+esc(c.label)+'">'+face(c)+'<span class="nm">'+esc(c.label)+'</span>'+
@@ -53,13 +53,13 @@
     // Streaks (2026-11-27): consecutive days voted; milestones pay bonus scrolls (db/039_battle_streaks.sql).
     var sk=D.streak||0,nx=D.next,skl=sk?'<p class="sk">🔥 <b>'+sk+'-day streak</b>'+(nx?' · '+(nx.days-sk)+' more day'+(nx.days-sk===1?'':'s')+' for +'+nx.scrolls+' bonus scrolls':'')+'</p>':
       (D.signed_in&&nx?'<p class="sk">🔥 Vote '+nx.days+' days in a row for +'+nx.scrolls+' bonus scrolls</p>':'');
-    el.innerHTML='<h3>⚔️ Daily battle'+(s?'<small>+'+s+' scrolls</small>':'')+'</h3>'+skl+
+    el.innerHTML='<div class="bh">⚔️ Daily battle'+(s?'<small>+'+s+' scrolls</small>':'')+'</div>'+skl+
       '<p class="q">'+(voted?'You picked '+esc(D.mine===D.a.slug?D.a.label:D.b.label)+'. '+t+' vote'+(t===1?'':'s')+' so far. New battle tomorrow.':'Who wins in a 1v1? Tap to vote.')+'</p>'+
       '<div class="vs">'+side(D.a,'a')+'<b class="x" aria-hidden="true">VS</b>'+side(D.b,'b')+'</div>'+
       (!D.signed_in?'<p class="ft">Sign in free to vote and earn '+s+' scrolls a day.</p>':'')+
       (yl?'<p class="ft">'+yl+'</p>':'')+(big?'':'<p class="ft"><a href="/battle/">Battle page →</a></p>');
   })}
-  function load(){rpc('today_battle').then(function(d){D=d;render()}).catch(function(){els.forEach(function(el){el.innerHTML='<h3>⚔️ Daily battle</h3><p class="q">Couldn’t load today’s battle. Refresh to try again.</p>'})})}
+  function load(){rpc('today_battle').then(function(d){D=d;render()}).catch(function(){els.forEach(function(el){el.innerHTML='<div class="bh">⚔️ Daily battle</div><p class="q">Couldn’t load today’s battle. Refresh to try again.</p>'})})}
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.jbt [data-pick]');if(!b||!D||D.mine||busy)return;
     if(!session()){if(typeof window.openAuth==='function')window.openAuth('up');else location.href='/#signup';if(window.jtrack)jtrack('battle-signin',{});return}
     busy=true;var pick=b.getAttribute('data-pick');
