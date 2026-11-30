@@ -305,7 +305,8 @@ def main():
         waiting_ids = sorted(cid for cid in masters if cid not in have and cid in meta)
         if a.write:
             test_typed = []
-            waiting_ids = [cid for i, cid in enumerate(waiting_ids) if i % a.shards == a.shard]
+            import zlib   # fixed part per card, so parts can't overlap when another part saves first
+            waiting_ids = [cid for cid in waiting_ids if zlib.crc32(cid.encode()) % a.shards == a.shard]
         else:
             waiting_ids = rnd.sample(waiting_ids, min(a.waiting_n, len(waiting_ids)))
         waiting = [(cid, masters[cid]["r2_key"]) for cid in waiting_ids]
