@@ -33,6 +33,14 @@ SALES_PAGES_PER_QUERY = 10         # PLACEHOLDER: 200 listings per page; must co
 SALES_ENDING_WINDOW_MINUTES = 30   # PLACEHOLDER: each run re-checks auctions ending within this window
 SALES_MAX_CALLS_PER_RUN = 120      # PLACEHOLDER: eBay Browse calls per run (runs every 15 min)
 SALES_MAX_SETTLE_PER_RUN = 150     # PLACEHOLDER: ended listings looked up per run
+# More listings (plan v2 card page shopping, David 2026-11-30): the 3 broad searches stop at 2,000 results each,
+# which hid ~210 slabs (172 of them $1,000+). These run on the hourly full sweep, after the broad searches.
+SLAB_QUERIES = ["naruto psa", "naruto bgs", "naruto cgc"]   # PLACEHOLDER
+SLAB_PAGES_PER_QUERY = 5           # PLACEHOLDER: 200 listings per page (~15 Browse calls per full sweep)
+# Buy It Now listings the capped searches stopped seeing are never settled (the sweep is never "complete").
+# Each run looks up the oldest unseen ones on eBay, so sold or ended listings leave card pages and sold ones become sales.
+SALES_STALE_RECHECK_HOURS = 6      # PLACEHOLDER: not seen by search for this long
+SALES_STALE_RECHECK_PER_RUN = 20   # PLACEHOLDER: GetItem lookups per run (~1,900/day; eBay allows 5,000/day)
 
 # Extra title words that mean "not a real single card" for prices.
 SALES_SKIP_WORDS = ["kayou", "mythos", " 2x ", " 3x ", " 4x ", "proxy", "custom", "fan made", "fanmade", "orica", "reprint", "replica", "art card",

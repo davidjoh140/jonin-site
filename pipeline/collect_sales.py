@@ -185,6 +185,18 @@ def fill_thumbs(limit=200, table="sales"):
     return done
 
 
+def stale_listings(active, ended, seen_ids, t):
+    """Buy It Now listings search hasn't seen for SALES_STALE_RECHECK_HOURS, oldest first, capped per run."""
+    taken = {li["external_id"] for li in ended}
+    cut = t - timedelta(hours=cfg.SALES_STALE_RECHECK_HOURS)
+    due = [li for li in active if li["kind"] != "AUCTION" and li["external_id"] not in taken
+           and li["external_id"] not in seen_ids and li.get("seen_at")
+           and datetime.fromisoformat(li["seen_at"].replace("Z", "+00:00")) < cut]
+    due.sort(key=lambda li: li["seen_at"])
+    pick = [dict(li, _stale=True) for li in due[:cfg.SALES_STALE_RECHECK_PER_RUN]]
+    return {"due": len(due), "pick": pick}
+
+
 def last_full_sweep():
     rows = supa.select("pipeline_runs", {"select": "started_at,stats", "job": "eq.collect_sales",
                                          "error": "is.null", "order": "started_at.desc", "limit": "50"})
@@ -279,6 +291,12 @@ def main():
                         take(it)
                     if got >= cfg.SALES_PAGES_PER_QUERY * 200:
                         complete = False              # more results than we read: can't tell what vanished
+                for q in cfg.SLAB_QUERIES:                    # slabs past the broad searches' 2,000 cap
+                    for it in search(tok, q, budget, cfg.SLAB_PAGES_PER_QUERY):
+                        stats["seen"] += 1
+                        stats["slab_seen"] = stats.get("slab_seen", 0) + 1
+                        seen_ids.add(f"ebay:{it['itemId']}")
+                        take(it)
                 sealed_complete = complete
                 for q in (cfg.SEALED_QUERIES if products else []):   # sealed: a few narrow searches
                     got = 0
@@ -316,6 +334,10 @@ def main():
                 ended.append(li)
             elif li["kind"] != "AUCTION" and ((ends and ends < t) or (full and stats.get("complete") and li["external_id"] not in seen_ids)):
                 ended.append(li)
+        stale = stale_listings(active, ended, seen_ids, t)
+        stats["stale_due"] = stale["due"]
+        ended += stale["pick"]
+        stats["stale_checked"] = stats["stale_live"] = stats["stale_unknown"] = 0
         utok = None
         try:
             utok = user_token()
@@ -339,8 +361,14 @@ def main():
         known.discard(None)
         stats["duplicate_skipped"] = 0
         for li in ended[:cfg.SALES_MAX_SETTLE_PER_RUN]:
-            stats["ended"] += 1
-            rec = None
+            is_stale = li.get("_stale")
+            if is_stale:
+                if not utok:
+                    continue                                  # can't look it up without the user token
+                stats["stale_checked"] += 1
+            else:
+                stats["ended"] += 1
+            rec, got = None, None
             if utok:
                 try:
                     got = ebay_item(utok, li["external_id"])
@@ -359,6 +387,12 @@ def main():
                     print("GetItem failed for", li["external_id"], e)
                 if rec is None and li["kind"] != "AUCTION" and not (li.get("ends_at") and
                         datetime.fromisoformat(li["ends_at"].replace("Z", "+00:00")) < t):
+                    if is_stale:                              # still live (or eBay didn't say): back of the queue
+                        stats["stale_live" if got else "stale_unknown"] += 1
+                        upd = {"seen_at": iso(t)}
+                        if got and li.get("condition") != prices.UNKNOWN and li.get("condition"):
+                            upd["condition"], upd["condition_source"] = li["condition"], li["condition_source"]
+                        supa.update("listings", {"external_id": li["external_id"]}, upd)
                     continue                                  # still live on eBay, just missing from search
             state, sale = prices.settle(li, rec, t)
             if rec is not None:
