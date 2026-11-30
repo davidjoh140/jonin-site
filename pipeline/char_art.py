@@ -1,71 +1,84 @@
-"""Re-cut the /characters/ grid art (public/char-art/<slug>.webp, 480x360) from the current card scans.
+"""Cut the /characters/ grid art (public/char-art/<slug>.webp, 480x360) from the card scans, face in the middle.
 
-Each character's source card is in char_art.json ("set/number"). The old art was cut from the small 350x490 scans,
-so this finds where that old crop sits on the new scan (multi-scale template match on the old art itself) and cuts
-the same window from the full-size new scan. Same framing, sharper picture.
+char_art.json   slug -> "set/number" (which card the art comes from)
+char_faces.json slug -> [x, y] face centre as a fraction of the whole card (set by hand, Nov 30 2026)
 
-Reads public card images over HTTPS (img.jonin.cards), so it needs no secrets. Run from the repo root:
-    python pipeline/char_art.py            # all 40
+The window is 4:3, centred on the face, and kept inside the card's art area (ART, fractions of the card) so no frame
+or text box shows. It starts at 80% of the card's width and shrinks (down to MIN_W) only as far as needed to put the
+face in the exact middle; if even that can't, it centres as close as the art area allows.
+
+Source image: the 1400x1960 enhanced master in R2 when R2 credentials are set (sharpest), else the public 500x700
+web scan, else the card's current main image. Run from the repo root:
+    python pipeline/char_art.py            # all
     python pipeline/char_art.py naruto     # just some
-Writes a report to pipeline/char_art_report.json (match score per character; low scores = check by eye).
+Writes pipeline/char_art_report.json (source, crop, how far off centre the face ended up).
 """
 import io
 import json
+import os
 import sys
 from pathlib import Path
 
-import cv2
-import numpy as np
 import requests
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "public" / "char-art"
 MAP = json.loads((ROOT / "pipeline" / "char_art.json").read_text())
+FACES = json.loads((ROOT / "pipeline" / "char_faces.json").read_text())
 CARDS = {(c["s"], c["n"]): c for c in json.loads((ROOT / "public" / "cards.json").read_text())["cards"]}
 W, H = 480, 360
-BASE_W = 350  # width the old art was cut from
-STD = (0.10, 0.073, 0.80)  # the usual art window as fractions of the card (x, y, width); used when the match is weak
-MIN_SCORE = 0.6
+ART = (0.048, 0.034, 0.952, 0.586)  # art area on the card: left, top, right, bottom (inside the frame, above the quote)
+START_W, MIN_W = 0.80, 0.45          # window width as a fraction of the card's width
 
 
-def fetch(url):
-    r = requests.get(url, timeout=60)
-    r.raise_for_status()
-    return Image.open(io.BytesIO(r.content)).convert("RGB")
+def _s3():
+    if not os.environ.get("R2_ACCESS_KEY_ID"):
+        return None
+    import boto3
+    return boto3.client("s3", endpoint_url=os.environ["R2_ENDPOINT"], region_name="auto",
+                        aws_access_key_id=os.environ["R2_ACCESS_KEY_ID"],
+                        aws_secret_access_key=os.environ["R2_SECRET_ACCESS_KEY"])
 
 
-def scan_for(s, n):
-    """The enhanced web scan if there is one, else the card's current main image."""
-    c = CARDS.get((s, n))
-    urls = [f"https://img.jonin.cards/web/{s}/{n}.webp"]
-    if c and c.get("img") and c["img"] not in urls:
-        urls.append(c["img"])
-    for u in urls:
+S3 = _s3()
+
+
+def load(s, n):
+    if S3:
         try:
-            return fetch(u), u
+            key = f"masters/{s}/{n}.webp"
+            body = S3.get_object(Bucket=os.environ.get("R2_BUCKET", "jonin-scans"), Key=key)["Body"].read()
+            return Image.open(io.BytesIO(body)).convert("RGB"), "r2:" + key
+        except Exception:
+            pass
+    c = CARDS.get((s, n))
+    for u in [f"https://img.jonin.cards/web/{s}/{n}.webp"] + ([c["img"]] if c and c.get("img") else []):
+        try:
+            r = requests.get(u, timeout=60)
+            r.raise_for_status()
+            return Image.open(io.BytesIO(r.content)).convert("RGB"), u
         except Exception:
             continue
     raise RuntimeError(f"no scan for {s}/{n}")
 
 
-def locate(scan, old):
-    """(x, y, w) of the old crop on the scan, in scan pixels, plus the match score."""
-    k = BASE_W / scan.width
-    small = cv2.cvtColor(np.array(scan.resize((BASE_W, round(scan.height * k)), Image.LANCZOS)), cv2.COLOR_RGB2GRAY)
-    tmpl_full = cv2.cvtColor(np.array(old), cv2.COLOR_RGB2GRAY)
-    best = (-1, 0, 0, 0)
-    for tw in range(100, BASE_W + 1, 2):
-        th = round(tw * H / W)
-        if th > small.shape[0]:
+def window(fx, fy, aspect):
+    """(left, top, width, height, off) in card fractions. aspect = card height / card width."""
+    l, t, r, b = ART
+    best = None
+    w = START_W
+    while w >= MIN_W - 1e-9:
+        h = w * 0.75 / aspect  # 4:3 in pixels, as a fraction of card height
+        x = min(max(fx - w / 2, l), r - w)
+        y = min(max(fy - h / 2, t), b - h)
+        off = abs(x + w / 2 - fx) + abs((y + h / 2 - fy) * aspect)
+        if best is None or off < best[4] - 1e-4:
+            best = (x, y, w, h, off)
+        if off < 0.004:
             break
-        t = cv2.resize(tmpl_full, (tw, th), interpolation=cv2.INTER_AREA)
-        res = cv2.matchTemplate(small, t, cv2.TM_CCOEFF_NORMED)
-        _, mx, _, loc = cv2.minMaxLoc(res)
-        if mx > best[0]:
-            best = (mx, loc[0], loc[1], tw)
-    score, x, y, tw = best
-    return round(x / k), round(y / k), round(tw / k), score
+        w -= 0.01
+    return best
 
 
 def main(only):
@@ -74,17 +87,13 @@ def main(only):
         if only and slug not in only:
             continue
         s, n = ref.split("/")
-        scan, url = scan_for(s, n)
-        old = Image.open(OUT / f"{slug}.webp").convert("RGB")
-        x, y, w, score = locate(scan, old)
-        if score < MIN_SCORE:  # scan art differs from the old crop: use the usual window
-            x, y, w = round(STD[0] * scan.width), round(STD[1] * scan.height), round(STD[2] * scan.width)
-        h = round(w * H / W)
-        x, y = max(0, min(x, scan.width - w)), max(0, min(y, scan.height - h))
-        art = scan.crop((x, y, x + w, y + h)).resize((W, H), Image.LANCZOS)
-        art.save(OUT / f"{slug}.webp", "WEBP", quality=85, method=6)
-        report[slug] = {"card": ref, "scan": url, "scan_size": scan.size, "crop": [x, y, w, h], "score": round(score, 3)}
-        print(f"{slug:14} {ref:14} score {score:.3f}  crop {w}x{h} from {scan.width}x{scan.height}")
+        img, src = load(s, n)
+        fx, fy = FACES[slug]
+        x, y, w, h, off = window(fx, fy, img.height / img.width)
+        box = (round(x * img.width), round(y * img.height), round((x + w) * img.width), round((y + h) * img.height))
+        img.crop(box).resize((W, H), Image.LANCZOS).save(OUT / f"{slug}.webp", "WEBP", quality=85, method=6)
+        report[slug] = {"card": ref, "source": src, "size": img.size, "crop": box, "face_off_centre": round(off, 3)}
+        print(f"{slug:14} {ref:14} {box[2]-box[0]}px wide from {img.width}  off {off:.3f}  {src}")
     (ROOT / "pipeline" / "char_art_report.json").write_text(json.dumps(report, indent=1))
 
 
