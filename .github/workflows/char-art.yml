@@ -1,0 +1,29 @@
+# Re-cuts the /characters/ grid art from the current card scans (pipeline/char_art.py) and commits it back to the
+# branch it ran on. Runs on demand, or on a push to a char-art-* branch (so it can be tried before merging).
+# No secrets: it only reads public images from img.jonin.cards.
+name: Character art refresh
+on:
+  workflow_dispatch:
+  push:
+    branches: ["char-art-*"]
+    paths: ["pipeline/char_art.py", "pipeline/char_art.json", ".github/workflows/char-art.yml"]
+permissions:
+  contents: write
+jobs:
+  cut:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q pillow requests opencv-python-headless numpy
+      - name: Cut character art
+        run: python pipeline/char_art.py
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add public/char-art pipeline/char_art_report.json
+          git diff --cached --quiet || git commit -m "Re-cut character art from current scans"
+          git push
