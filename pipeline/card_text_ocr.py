@@ -29,6 +29,7 @@ CLEAN_TYPES = {"Jutsu", "Mission"}   # PLACEHOLDER
 CLEAN_MIN_CONF = 80                  # PLACEHOLDER (Tesseract 0-100)
 CLEAN_MAX_FIXES = 2                  # PLACEHOLDER
 CLEAN_MIN_WORD_CONF = 60             # PLACEHOLDER: weakest single word on the rules lines
+# also required: the line under the card name was found (layout recognised)
 OUT = "out"
 
 LABELS = ("Requirements:", "Target:", "Effect:", "Valid:", "Permanent", "Sacrifice:", "Cost:", "Condition:",
@@ -95,10 +96,14 @@ def correct_word(tok, vocab, by_len):
     return pre + new + post, True
 
 
-def clean_line(line, vocab, by_len):
+def clean_line(line, vocab, by_len, quote=False):
     """Fix common Tesseract slips, then correct words. Returns (text, fixes, unknown words)."""
     s = line
-    s = re.sub(r"(?<![\w|])[|!lI](?= (card|cards|Ninja|Ninjas|Client|Mission|Jutsu|of|or|more|turn|time)\b)", "1", s)
+    if quote:
+        s = re.sub(r"(?<!\S)\|(?=\s)", "I", s)
+    else:
+        s = re.sub(r"(?<!\S)[|](?= [A-Za-z(])", "1", s)
+        s = re.sub(r"(?<![\w|])[!lI](?= (card|cards|Ninja|Ninjas|Client|Mission|Jutsu|of|or|more|turn|time|Damage|coin)\b)", "1", s)
     s = re.sub(r"\s+[|]\s+$", "", s)
     fixes, unknown, out = 0, [], []
     for tok in s.split():
@@ -145,61 +150,53 @@ SHORT_OK = {"1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "a", "A", "I", "of
 
 def is_junk(tok, conf):
     core = tok.strip(".,;:!?\"'()")
-    if re.fullmatch(r"\(\d\)", tok):
-        return False
+    if re.fullmatch(r"\(\d\)|X|=|[+\-]?[0-9X]+(/[+\-]?[0-9X]+)?|\|", tok) and conf >= 40:
+        return False   # numbers, X, =, +X/+0 and a "|" that may be a misread "1"
     return ((len(core) <= 2 and core not in SHORT_OK and core.lower() not in SHORT_OK) or conf < 35
             or not re.search(r"[A-Za-z0-9]", tok))
 
 
+def find_underline(img):
+    """y of the colored line under the card name (Jutsu ~1032, Mission ~1020 on a 1000x1400 card)."""
+    import numpy as np
+    hsv = np.asarray(img.convert("HSV"), dtype=float)
+    best_y, best_f = 1025, 0.0
+    for y in range(950, 1110):
+        f = ((hsv[y, 200:800, 1] > 110) & (hsv[y, 200:800, 2] > 120)).mean()
+        if f > best_f:
+            best_y, best_f = y, f
+    return best_y, float(best_f)
+
+
+def ocr_region(img, box, vocab):
+    """Tesseract on one region, choosing dark-on-light or light-on-dark by the region's brightness."""
+    import numpy as np
+    r = img.crop(box).convert("L")
+    r = r.resize((r.width * 2, r.height * 2), Image.LANCZOS)
+    r = ImageOps.autocontrast(r)
+    if np.asarray(r).mean() < 128:
+        r = ImageOps.invert(r)
+    return tess_lines(r)
+
+
 def read_card(img, vocab, by_len):
     img = img.convert("RGB").resize((1000, 1400), Image.LANCZOS)
-    region = img.crop((40, 700, 960, 1355)).convert("L")
-    region = region.resize((region.width * 2, region.height * 2), Image.LANCZOS)
-    dark = ImageOps.autocontrast(region)
-    light = ImageOps.invert(dark)
-    cand = [dict(L, src="dark") for L in tess_lines(dark)] + [dict(L, src="light") for L in tess_lines(light)]
-
-    def score(L):
-        toks = WORD.findall(norm_quotes(L["text"]))
-        ok = sum(1 for t in toks if known(t, vocab))
-        return (ok / len(toks) if toks else 0) * L["conf"]
-
-    # keep the better reading where the two passes found the same line (same height)
-    cand.sort(key=lambda L: L["y"])
-    kept = []
-    for L in cand:
-        if kept and abs(kept[-1]["y"] - L["y"]) < 22:
-            if score(L) > score(kept[-1]):
-                kept[-1] = L
-        else:
-            kept.append(L)
-    return [L for L in kept if not NOISE.search(L["text"]) and len(WORD.findall(L["text"])) >= 1 and score(L) > 15]
+    y, f = find_underline(img)
+    rules = ocr_region(img, (150, y + 8, 968, 1345), vocab)
+    quote = ocr_region(img, (110, max(600, y - 340), 968, y - 135), vocab)
+    return {"rules": rules, "quote": quote, "underline": [int(y), round(float(f), 2)]}
 
 
-def parse(lines, name, vocab, by_len):
-    """Lines (top to bottom) -> traits, ability, body, flavor + quality numbers."""
+def parse(read, name, vocab, by_len):
+    """Rules-box lines -> traits, ability, body; quote-band lines -> flavor; plus quality numbers."""
     res = {"traits": None, "ability": None, "body": None, "flavor": None, "stats": None}
-    body, flavor, fixes, unknown, confs, min_confs = [], [], 0, [], [], []
-    in_quote = False
-    name_l = (name or "").lower()
-    for L in lines:
+    body, fixes, unknown, confs, min_confs = [], 0, [], [], []
+    for L in read["rules"]:
         raw = norm_quotes(L["text"]).strip()
-        if name_l and difflib.SequenceMatcher(None, re.sub(r"[^a-z ]", "", raw.lower()), name_l).ratio() > 0.75:
-            continue                                   # the card's name bar
-        if (raw.startswith('"') and not body) or in_quote:   # the quote printed on the art
-            txt, f, u = clean_line(raw, vocab, by_len)
-            q_end = txt.rfind('"')
-            if q_end > 0 and (len(flavor) > 0 or txt.count('"') >= 2):
-                flavor.append(txt[:q_end + 1])
-                in_quote = False
-                rest = txt[q_end + 1:].strip()
-                if not rest:
-                    continue
-                raw = rest                          # same line carries on with the name bar / rules text
-            else:
-                flavor.append(txt)
-                in_quote = len(flavor) < 4
-                continue
+        toks = WORD.findall(raw)
+        if NOISE.search(raw) or not toks or sum(known(t, vocab) for t in toks) / len(toks) < 0.5 \
+                or (len(toks) <= 2 and not raw.startswith(LABELS) and L["conf"] < 85):
+            continue                                   # border / art scraps, not rules text
         if raw.count("|") >= 2:                       # trait line (Ninja/Client)
             res["traits"] = " | ".join(p.strip() for p in raw.split("|") if p.strip())
             continue
@@ -209,11 +206,8 @@ def parse(lines, name, vocab, by_len):
             raw = m.group(2)
             if not raw:
                 continue
-        if not body and not raw.startswith(LABELS) and not re.match(r"^\(\d\)", raw):
-            if len(WORD.findall(raw)) < 3:
-                continue                               # stray marks before the rules text starts
-        txt, f, u = clean_line(raw, vocab, by_len)
-        fixes += f
+        txt, fx, u = clean_line(raw, vocab, by_len)
+        fixes += fx
         unknown += u
         confs.append(L["conf"])
         min_confs.append(L.get("min_conf", L["conf"]))
@@ -221,16 +215,21 @@ def parse(lines, name, vocab, by_len):
             body[-1] += " " + txt                      # wrapped line
         else:
             body.append(txt)
+    q_lines = [norm_quotes(L["text"]).strip() for L in read["quote"]]
+    q_text = " ".join(q_lines)
+    a, b = q_text.find('"'), q_text.rfind('"')
+    if a >= 0 and b > a:
+        res["flavor"] = clean_line(q_text[a:b + 1], vocab, by_len, quote=True)[0]
     res["body"] = "\n".join(body) or None
-    res["flavor"] = " ".join(flavor) or None
     q = {"fixes": fixes, "unknown": unknown, "conf": round(sum(confs) / len(confs), 1) if confs else 0,
          "min_word_conf": round(min(min_confs), 1) if min_confs else 0,
-         "starts_with_label": bool(body) and body[0].startswith(LABELS + ("This ",))}
+         "starts_with_label": bool(body) and body[0].startswith(LABELS + ("This ",)),
+         "underline": read["underline"]}
     return res, q
 
 
 def is_clean(card_type, res, q):
-    return (card_type in CLEAN_TYPES and bool(res["body"]) and not q["unknown"] and q["starts_with_label"]
+    return bool(card_type in CLEAN_TYPES and q["underline"][1] >= 0.5 and bool(res["body"]) and not q["unknown"] and q["starts_with_label"]
             and q["fixes"] <= CLEAN_MAX_FIXES and q["conf"] >= CLEAN_MIN_CONF
             and q["min_word_conf"] >= CLEAN_MIN_WORD_CONF)
 
@@ -299,6 +298,8 @@ def main():
                         "body_similarity": sim, "flavor_exact": flav_ok, "ocr": res, "quality": q,
                         "typed": {"body": r["b"], "flavor": r["f"], "traits": r["tr"], "ability": r["ab"]}})
         print(f"typed {r['id']:12} clean={clean!s:5} exact={body_ok!s:5} sim={sim}", flush=True)
+        if not body_ok:
+            print(f"   read : {flat(res['body'])}\n   typed: {flat(r['b'])}", flush=True)
 
     # 2) waiting cards: what it would save
     for cid, src in waiting:
