@@ -75,6 +75,8 @@ def main():
                    if f.lower().endswith((".jpg", ".jpeg", ".png", ".webp")))
     mine = [f for i, f in enumerate(files) if i % shards == shard]
     done = {r["src_path"] for r in supa.select("enhanced_scans", {"select": "src_path", "status": "neq.unmatched"})}
+    hand = {r["src_path"]: r for r in supa.select("enhanced_scans", {"select": "src_path,card_id,tag", "status": "eq.unmatched",
+                                                                      "card_id": "not.is.null"})}   # matched by hand
     allc = supa.select("cards", {"select": "id,set_id,number"})
     cards = {(c["set_id"], c["number"]): c["id"] for c in allc}
     by_number = {}
@@ -96,6 +98,8 @@ def main():
         set_id = set_for(folder)
         nums, tag = number_for(name)
         card_id, num = resolve(cards, by_number, set_id, nums) if set_id and nums else (None, None)
+        if rel in hand:
+            card_id, set_id, tag = hand[rel]["card_id"], hand[rel]["card_id"].split(":", 1)[0], hand[rel]["tag"] or tag
         if card_id:
             num = card_id.split(":", 1)[1]
         if not card_id:
