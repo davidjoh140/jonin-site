@@ -33,6 +33,7 @@ jobs:
           R2_BUCKET: jonin-scans
         run: |
           python pipeline/card_text_ocr.py ${{ matrix.args }} > run.log
-          { echo "## ${{ matrix.name }}"; sed -n '1,/^## Waiting/p' out/ocr_test.md; sed -n '/^Why cards/,/^### /p' out/ocr_test.md | grep -v '^### '; } >> "$GITHUB_STEP_SUMMARY"
+          { echo "## ${{ matrix.name }}"; sed -n '1,/^## Waiting/p' out/ocr_test.md; sed -n '/^## Waiting/,/^### /p' out/ocr_test.md | grep -v '^### '; } | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "=== sample of waiting cards (first 25) ==="; sed -n '/^### /,$p' out/ocr_test.md | head -150
       - uses: actions/upload-artifact@v4
         with: { name: "ocr-diagnose-${{ matrix.name }}", path: out/ }
