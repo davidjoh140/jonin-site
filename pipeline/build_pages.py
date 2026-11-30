@@ -968,6 +968,7 @@ def detail_html(f, v):
 
 # ---- Card-page text (2026-11-27): foil/version note and collector activity. Wording is a placeholder for David to edit. ----
 FOIL_ART = '/articles/naruto-ccg-foil-types/'
+SEALED_BY_ID = {}   # filled in main(): sealed product id -> product (pipeline/sealed.json), for "In decks"
 CARD_INDEX = {}   # filled in main(): card key -> card, plus "n:<number>" -> the main-set card with that number
 
 
@@ -1213,6 +1214,9 @@ def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None
         rows.insert(3 if cy else 2, ('Votes', f'<span class="cvotes" data-card="{e(c["s"] + ":" + c["n"])}" data-chars="{e(",".join(chs))}">…</span>'))
     if c.get('note'):
         rows.append(('Note', e(c['note'])))
+    dk = [SEALED_BY_ID[x] for x in (c.get('dk') or []) if x in SEALED_BY_ID]
+    if dk:   # the theme / starter decks whose card list has this card (deck_cards, 2026-11-30)
+        rows.append(('In decks', ', '.join(f'<a href="/sealed/{e(x["slug"])}/#inside">{e(x["name"])}</a>' for x in dk)))
     # F07 (plan v2): the page is about one card. No Product, Offer or price properties: Jonin doesn't sell the card,
     # and price wording (A07) isn't settled. The scan is the page's main image, with the same words as its alt text.
     thing = {'@type': 'Thing', 'name': f"{c['name']} ({c['n']})", 'description': desc, 'url': url,
@@ -1731,6 +1735,8 @@ def main():
     chars_by_name = {nm: ch for ch in chars for nm in ch['names'] + ch['extra']}
     AB.setup(sys.modules[__name__])
     SP.setup(sys.modules[__name__])   # set pages show each set's sealed products
+    SEALED_BY_ID.clear()
+    SEALED_BY_ID.update({x['id']: x for x in SP.load()})
     AB.load_sales()
     articles = AB.load_articles()
     cards_by_key = {c['s'] + ':' + c['n']: c for c in d['cards']}

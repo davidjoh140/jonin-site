@@ -22,7 +22,32 @@ def stats(ss):
     return {"n": len(ps), "avg": round(sum(ps) / len(ps), 2), "high": max(ps), "low": min(ps), "last": [ss[0][0], ss[0][2]]}
 
 
-def build(products, sets, ranges, sales, listings, now=None):
+def decklists(products, deck_cards):
+    """product id -> {"secs": [[section, [[card_id, name, qty, number], ...]], ...], "src": [...], "shared": bool}.
+    A deck entry with no list of its own (The Path to Hokage: Naruto) shows the main deck its versions share,
+    when every version lists the same one."""
+    by = {}
+    for r in sorted(deck_cards, key=lambda r: (r["product_id"], 0 if r.get("section") == "main" else 1,
+                                                r.get("section") or "", r.get("sort") or 0)):
+        d = by.setdefault(r["product_id"], {"secs": [], "src": [], "shared": False})
+        sec = r.get("section") or "main"
+        if not d["secs"] or d["secs"][-1][0] != sec:
+            d["secs"].append([sec, []])
+        d["secs"][-1][1].append([r.get("card_id") or "", r.get("name") or r.get("number") or "", r.get("qty") or 1,
+                                 r.get("number") or ""])
+        if r.get("source") and r["source"] not in d["src"]:
+            d["src"].append(r["source"])
+    for p in products:
+        if p["id"] in by:
+            continue
+        kids = [by.get(k["id"]) for k in products if k.get("parent_id") == p["id"]]
+        mains = [next((sec for sec in (k or {}).get("secs", []) if sec[0] == "main"), None) for k in kids]
+        if len(kids) > 1 and all(mains) and all(m == mains[0] for m in mains):
+            by[p["id"]] = {"secs": [mains[0]], "src": kids[0]["src"], "shared": True}
+    return by
+
+
+def build(products, sets, ranges, sales, listings, now=None, deck_cards=()):
     now = (now or datetime.now(timezone.utc)).isoformat()
     set_name = {s["id"]: s["name"] for s in sets}
     set_sort = {s["id"]: s.get("sort", 99) for s in sets}
@@ -52,6 +77,7 @@ def build(products, sets, ranges, sales, listings, now=None):
         extra = [x for k in ids for x in sold.get(k, [])]
         if extra:
             sold[parent] = sorted(sold.get(parent, []) + extra, key=lambda x: x[2], reverse=True)
+    decks = decklists(products, deck_cards)
     out = []
     for p in sorted(products, key=lambda p: (set_sort.get(p["set_id"], 99), p.get("sort") or 0, p["name"])):
         if not p.get("public", True) or not p.get("slug"):
@@ -71,11 +97,13 @@ def build(products, sets, ranges, sales, listings, now=None):
                     "recent": [x[:5] for x in ss[:RECENT]], "live": ll[:LIVE], "live_n": len(ll),
                     "hist": [[x[2], x[0], x[1]] for x in reversed(ss[:HIST]) if x[2]],
                     "stats": stats(ss)})
+        if p["id"] in decks:
+            out[-1]["inside"] = decks[p["id"]]
     return {"products": out}
 
 
-def write(products, sets, ranges, sales, listings):
-    data = build(products, sets, ranges, sales, listings)
+def write(products, sets, ranges, sales, listings, deck_cards=()):
+    data = build(products, sets, ranges, sales, listings, deck_cards=deck_cards)
     text = json.dumps(data, ensure_ascii=False, separators=(",", ":"), sort_keys=True) + "\n"
     if not OUT.exists() or OUT.read_text() != text:
         OUT.write_text(text)
