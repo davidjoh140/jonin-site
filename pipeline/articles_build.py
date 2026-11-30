@@ -2,7 +2,8 @@
 
 Articles live in pipeline/articles/<slug>.md: a front-matter block, then the body in simple Markdown.
   ---
-  title: ...            (required)
+  title: ...            (required; the on-page heading)
+  seo_title: ...        (optional; shorter Google/tab title, ~60 chars. Defaults to title)
   description: ...      (search/social snippet)
   date: 2026-11-25      (publish date)
   cover: P:PR088        (card whose scan is the cover image; defaults to the first card mentioned)
@@ -16,6 +17,7 @@ Cards: {{card SET:NUM}} on its own line = a card block (scan, set, top sale, eBa
        {{cards SET:NUM, SET:NUM}} on its own line = a row of card tiles; [[SET:NUM]] inline = a link to the card page.
 Photos: {{figs SRC | ALT | CAPTION ;; SRC | ALT | CAPTION}} on its own line = a row of captioned photos
        (site paths like /img/guide/x.webp, or https URLs).
+Tables: rows of "| a | b |" lines; the first row is the header (a "|---|" separator row is optional).
 Guides: {{editions}} on its own line = the live set table of 1st Edition / Unlimited status and stamp position.
 """
 import datetime, html, os, re, shutil
@@ -212,9 +214,20 @@ def editions_table(sets_by_id):
             + ''.join(rows) + '</table>')
 
 
+def md_table(block, cards_by_key):
+    """Simple Markdown table: first row is the header; a |---| separator row is skipped."""
+    rows = [[c.strip() for c in l.strip()[1:-1].split('|')] for l in block.splitlines()
+            if not re.fullmatch(r'\|[\s:|-]+\|', l.strip())]
+    if not rows:
+        return ''
+    head = ''.join(f'<th>{inline_md(c, cards_by_key)}</th>' for c in rows[0])
+    body = ''.join('<tr>' + ''.join(f'<td>{inline_md(c, cards_by_key)}</td>' for c in r) + '</tr>' for r in rows[1:])
+    return f'<table class="edtbl"><tr>{head}</tr>{body}</table>'
+
+
 def article_body(a, cards_by_key, sets_by_id):
     out, used = [], set()
-    if re.search(r'\{\{(figs|editions)\b', a['body']):
+    if re.search(r'\{\{(figs|editions)\b', a['body']) or re.search(r'(?m)^\s*\|.*\|\s*$', a['body']):
         out.append(GUIDE_CSS)
     for block in re.split(r'\n\s*\n', a['body'].strip()):
         b = block.strip()
@@ -238,6 +251,8 @@ def article_body(a, cards_by_key, sets_by_id):
                 out += [card_block(c, sets_by_id[c['s']]) for c in cs]
             elif cs:
                 out.append(f'<div class="grid">{"".join(B.tile(c, sets_by_id[c["s"]]) for c in cs)}</div>')
+        elif all(l.strip().startswith('|') and l.strip().endswith('|') for l in b.splitlines()):
+            out.append(md_table(b, cards_by_key))
         elif b.startswith('### '):
             out.append(f'<h3>{inline_md(b[4:], cards_by_key)}</h3>')
         elif b.startswith('## '):
@@ -300,7 +315,7 @@ def article_page(a, arts, cards_by_key, sets_by_id):
          'publisher': {'@type': 'Organization', 'name': 'Jonin', 'url': SITE, 'sameAs': [INSTAGRAM]},
          'mentions': [{'@type': 'Thing', 'name': f"{c['name']} ({c['n']})", 'url': f'{SITE}/card/{B.slug(c)}/'} for c in mentioned]},
         B.crumbs(('Naruto CCG cards', SITE + '/'), ('Articles', SITE + '/articles/'), (title, url))]})
-    page = B.HEAD.format(title=e(title + ' | Jonin'), desc=e(desc), url=url, img=e(img), tw='summary_large_image', ld=ld) + body + B.FOOT
+    page = B.HEAD.format(title=e((a.get('seo_title') or title) + ' | Jonin'), desc=e(desc), url=url, img=e(img), tw='summary_large_image', ld=ld) + body + B.FOOT
     page = page.replace('<meta property="og:type" content="website">', '<meta property="og:type" content="article">', 1)
     if a['draft']:
         page = page.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex">', 1)
