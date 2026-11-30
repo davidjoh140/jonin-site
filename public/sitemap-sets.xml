@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 <url><loc>https://jonin.cards/set/1/</loc><lastmod>2026-11-30</lastmod></url>
-<url><loc>https://jonin.cards/set/2/</loc><lastmod>2026-11-29</lastmod></url>
+<url><loc>https://jonin.cards/set/2/</loc><lastmod>2026-11-30</lastmod></url>
 <url><loc>https://jonin.cards/set/3/</loc><lastmod>2026-11-30</lastmod></url>
 <url><loc>https://jonin.cards/set/4/</loc><lastmod>2026-11-30</lastmod></url>
 <url><loc>https://jonin.cards/set/5/</loc><lastmod>2026-11-30</lastmod></url>
 <url><loc>https://jonin.cards/set/6/</loc><lastmod>2026-11-30</lastmod></url>
-<url><loc>https://jonin.cards/set/7/</loc><lastmod>2026-11-29</lastmod></url>
+<url><loc>https://jonin.cards/set/7/</loc><lastmod>2026-11-30</lastmod></url>
 <url><loc>https://jonin.cards/set/8/</loc><lastmod>2026-11-30</lastmod></url>
-<url><loc>https://jonin.cards/set/9/</loc><lastmod>2026-11-29</lastmod></url>
+<url><loc>https://jonin.cards/set/9/</loc><lastmod>2026-11-30</lastmod></url>
 <url><loc>https://jonin.cards/set/10/</loc><lastmod>2026-11-30</lastmod></url>
-<url><loc>https://jonin.cards/set/11/</loc><lastmod>2026-11-29</lastmod></url>
+<url><loc>https://jonin.cards/set/11/</loc><lastmod>2026-11-30</lastmod></url>
 <url><loc>https://jonin.cards/set/12/</loc><lastmod>2026-11-30</lastmod></url>
 <url><loc>https://jonin.cards/set/13/</loc><lastmod>2026-11-30</lastmod></url>
 <url><loc>https://jonin.cards/set/14/</loc><lastmod>2026-11-30</lastmod></url>
@@ -18,7 +18,7 @@
 <url><loc>https://jonin.cards/set/16/</loc><lastmod>2026-11-30</lastmod></url>
 <url><loc>https://jonin.cards/set/17/</loc><lastmod>2026-11-30</lastmod></url>
 <url><loc>https://jonin.cards/set/tp1/</loc><lastmod>2026-11-30</lastmod></url>
-<url><loc>https://jonin.cards/set/18/</loc><lastmod>2026-11-29</lastmod></url>
+<url><loc>https://jonin.cards/set/18/</loc><lastmod>2026-11-30</lastmod></url>
 <url><loc>https://jonin.cards/set/19/</loc><lastmod>2026-11-30</lastmod></url>
 <url><loc>https://jonin.cards/set/tp2/</loc><lastmod>2026-11-30</lastmod></url>
 <url><loc>https://jonin.cards/set/20/</loc><lastmod>2026-11-30</lastmod></url>
@@ -36,5 +36,8 @@
 <url><loc>https://jonin.cards/set/t2/</loc><lastmod>2026-11-30</lastmod></url>
 <url><loc>https://jonin.cards/set/t3/</loc><lastmod>2026-11-30</lastmod></url>
 <url><loc>https://jonin.cards/set/t4/</loc><lastmod>2026-11-30</lastmod></url>
+<url><loc>https://jonin.cards/set/t5/</loc><lastmod>2026-11-30</lastmod></url>
+<url><loc>https://jonin.cards/set/t6/</loc><lastmod>2026-11-30</lastmod></url>
+<url><loc>https://jonin.cards/set/t7/</loc><lastmod>2026-11-30</lastmod></url>
 <url><loc>https://jonin.cards/set/p/</loc><lastmod>2026-11-30</lastmod></url>
 </urlset>
