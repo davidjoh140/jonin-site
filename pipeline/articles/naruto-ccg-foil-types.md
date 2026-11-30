@@ -3,7 +3,7 @@ title: Naruto CCG foil types explained: diamond, wavy, prism, spiral and flat fo
 description: Every foil finish in the original Bandai Naruto CCG, which sets used which, how to tell them apart, and why the same card can sell for very different prices.
 date: 2026-11-30
 cover: 9:N-333
-draft: true
+draft: false
 ---
 The same Naruto CCG card can come in several finishes. A card from one of the early sets might exist as a normal card, a diamond foil and a wavy foil, and each one sells for a different price. Here's how to tell the foils apart and which sets used which.
 
