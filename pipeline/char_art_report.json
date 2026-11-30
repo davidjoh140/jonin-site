@@ -1,0 +1,602 @@
+{
+ "naruto": {
+  "card": "7/N-C-009",
+  "source": "r2:masters/7/N-C-009.webp",
+  "size": [
+   1400,
+   1960
+  ],
+  "crop": [
+   231,
+   445,
+   1169,
+   1149
+  ],
+  "face_off_centre": 0.001
+ },
+ "sasuke": {
+  "card": "8/N-289",
+  "source": "r2:masters/8/N-289.webp",
+  "size": [
+   1400,
+   1960
+  ],
+  "crop": [
+   67,
+   442,
+   963,
+   1114
+  ],
+  "face_off_centre": 0.004
+ },
+ "kakashi": {
+  "card": "10/N-377",
+  "source": "r2:masters/10/N-377.webp",
+  "size": [
+   1400,
+   1960
+  ],
+  "crop": [
+   210,
+   67,
+   1274,
+   865
+  ],
+  "face_off_centre": 0.004
+ },
+ "itachi": {
+  "card": "11/N-453",
+  "source": "r2:masters/11/N-453.webp",
+  "size": [
+   1400,
+   1960
+  ],
+  "crop": [
+   67,
+   67,
+   1075,
+   823
+  ],
+  "face_off_centre": 0.004
+ },
+ "gaara": {
+  "card": "7/N-US-043",
+  "source": "r2:masters/7/N-US-043.webp",
+  "size": [
+   1400,
+   1960
+  ],
+  "crop": [
+   258,
+   67,
+   1322,
+   865
+  ],
+  "face_off_centre": 0.002
+ },
+ "sakura": {
+  "card": "P/PR003",
+  "source": "r2:masters/P/PR003.webp",
+  "size": [
+   1400,
+   1960
+  ],
+  "crop": [
+   67,
+   228,
+   907,
+   858
+  ],
+  "face_off_centre": 0.002
+ },
+ "hinata": {
+  "card": "24/N-1367",
+  "source": "r2:masters/24/N-1367.webp",
+  "size": [
+   1400,
+   1960
+  ],
+  "crop": [
+   140,
+   209,
+   1260,
+   1049
+  ],
+  "face_off_centre": 0.0
+ },
+ "jiraiya": {
+  "card": "3/N-101",
+  "source": "r2:masters/3/N-101.webp",
+  "size": [
+   1400,
+   1960
+  ],
+  "crop": [
+   70,
+   68,
+   1106,
+   845
+  ],
+  "face_off_centre": 0.0
+ },
+ "minato": {
+  "card": "15/N-702",
+  "source": "r2:masters/15/N-702.webp",
+  "size": [
+   1400,
+   1960
+  ],
+  "crop": [
+   318,
+   67,
+   1130,
+   676
+  ],
+  "face_off_centre": 0.002
+ },
+ "madara": {
+  "card": "26/N-1512",
+  "source": "r2:masters/26/N-1512.webp",
+  "size": [
+   1400,
+   1960
+  ],
+  "crop": [
+   829,
+   281,
+   1333,
+   659
+  ],
+  "face_off_centre": 0.032
+ },
+ "obito": {
+  "card": "22/N-1223",
+  "source": "r2:masters/22/N-1223.webp",
+  "size": [
+   1400,
+   1960
+  ],
+  "crop": [
+   136,
+   67,
+   1088,
+   781
+  ],
+  "face_off_centre": 0.003
+ },
+ "pain": {
+  "card": "24/N-1422",
+  "source": "r2:masters/24/N-1422.webp",
+  "size": [
+   1400,
+   1960
+  ],
+  "crop": [
+   647,
+   162,
+   1333,
+   677
+  ],
+  "face_off_centre": 0.001
+ },
+ "shikamaru": {
+  "card": "8/N-278",
+  "source": "r2:masters/8/N-278.webp",
+  "size": [
+   1400,
+   1960
+  ],
+  "crop": [
+   132,
+   67,
+   888,
+   634
+  ],
+  "face_off_centre": 0.004
+ },
+ "rock-lee": {
+  "card": "6/N-US-020",
+  "source": "r2:masters/6/N-US-020.webp",
+  "size": [
+   1400,
+   1960
+  ],
+  "crop": [
+   148,
+   67,
+   1044,
+   739
+  ],
+  "face_off_centre": 0.002
+ },
+ "neji": {
+  "card": "TP4/N-560",
+  "source": "r2:masters/TP4/N-560.webp",
+  "size": [
+   1400,
+   1960
+  ],
+  "crop": [
+   139,
+   67,
+   1217,
+   875
+  ],
+  "face_off_centre": 0.0
+ },
+ "orochimaru": {
+  "card": "14/N-607",
+  "source": "r2:masters/14/N-607.webp",
+  "size": [
+   1400,
+   1960
+  ],
+  "crop": [
+   647,
+   86,
+   1333,
+   600
+  ],
+  "face_off_centre": 0.004
+ },
+ "tsunade": {
+  "card": "5/N-201",
+  "source": "r2:masters/5/N-201.webp",
+  "size": [
+   1400,
+   1960
+  ],
+  "crop": [
+   325,
+   67,
+   941,
+   529
+  ],
+  "face_off_centre": 0.003
+ },
+ "deidara": {
+  "card": "19/N-957",
+  "source": "r2:masters/19/N-957.webp",
+  "size": [
+   1400,
+   1960
+  ],
+  "crop": [
+   477,
+   89,
+   1331,
+   730
+  ],
+  "face_off_centre": 0.0
+ },
+ "might-guy": {
+  "card": "P/PR039",
+  "source": "r2:masters/P/PR039.webp",
+  "size": [
+   1400,
+   1960
+  ],
+  "crop": [
+   67,
+   112,
+   949,
+   774
+  ],
+  "face_off_centre": 0.001
+ },
+ "killer-bee": {
+  "card": "23/N-1303",
+  "source": "r2:masters/23/N-1303.webp",
+  "size": [
+   1400,
+   1960
+  ],
+  "crop": [
+   183,
+   67,
+   1107,
+   760
+  ],
+  "face_off_centre": 0.002
+ },
+ "ino": {
+  "card": "3/N-088",
+  "source": "r2:masters/3/N-088.webp",
+  "size": [
+   1400,
+   1960
+  ],
+  "crop": [
+   67,
+   102,
+   1117,
+   890
+  ],
+  "face_off_centre": 0.003
+ },
+ "choji": {
+  "card": "7/N-239",
+  "source": "r2:masters/7/N-239.webp",
+  "size": [
+   1400,
+   1960
+  ],
+  "crop": [
+   140,
+   76,
+   1260,
+   916
+  ],
+  "face_off_centre": 0.0
+ },
+ "temari": {
+  "card": "14/N-642",
+  "source": "r2:masters/14/N-642.webp",
+  "size": [
+   1400,
+   1960
+  ],
+  "crop": [
+   204,
+   67,
+   904,
+   592
+  ],
+  "face_off_centre": 0.003
+ },
+ "kiba": {
+  "card": "20/N-1049",
+  "source": "r2:masters/20/N-1049.webp",
+  "size": [
+   1400,
+   1960
+  ],
+  "crop": [
+   67,
+   323,
+   571,
+   701
+  ],
+  "face_off_centre": 0.014
+ },
+ "tenten": {
+  "card": "23/N-1277",
+  "source": "r2:masters/23/N-1277.webp",
+  "size": [
+   1400,
+   1960
+  ],
+  "crop": [
+   381,
+   180,
+   1333,
+   894
+  ],
+  "face_off_centre": 0.002
+ },
+ "shino": {
+  "card": "4/N-156",
+  "source": "r2:masters/4/N-156.webp",
+  "size": [
+   1400,
+   1960
+  ],
+  "crop": [
+   349,
+   67,
+   1231,
+   728
+  ],
+  "face_off_centre": 0.002
+ },
+ "kabuto": {
+  "card": "5/N-216",
+  "source": "r2:masters/5/N-216.webp",
+  "size": [
+   1400,
+   1960
+  ],
+  "crop": [
+   146,
+   67,
+   1210,
+   865
+  ],
+  "face_off_centre": 0.002
+ },
+ "kisame": {
+  "card": "6/N-US-038",
+  "source": "r2:masters/6/N-US-038.webp",
+  "size": [
+   1400,
+   1960
+  ],
+  "crop": [
+   441,
+   67,
+   1071,
+   539
+  ],
+  "face_off_centre": 0.001
+ },
+ "kankuro": {
+  "card": "16/N-738",
+  "source": "r2:masters/16/N-738.webp",
+  "size": [
+   1400,
+   1960
+  ],
+  "crop": [
+   119,
+   270,
+   1239,
+   1110
+  ],
+  "face_off_centre": 0.0
+ },
+ "haku": {
+  "card": "1/N-043",
+  "source": "r2:masters/1/N-043.webp",
+  "size": [
+   1400,
+   1960
+  ],
+  "crop": [
+   557,
+   67,
+   1173,
+   529
+  ],
+  "face_off_centre": 0.003
+ },
+ "zabuza": {
+  "card": "9/N-323",
+  "source": "r2:masters/9/N-323.webp",
+  "size": [
+   1400,
+   1960
+  ],
+  "crop": [
+   155,
+   67,
+   1177,
+   833
+  ],
+  "face_off_centre": 0.004
+ },
+ "asuma": {
+  "card": "23/N-1282",
+  "source": "r2:masters/23/N-1282.webp",
+  "size": [
+   1400,
+   1960
+  ],
+  "crop": [
+   286,
+   67,
+   1140,
+   707
+  ],
+  "face_off_centre": 0.001
+ },
+ "sai": {
+  "card": "22/N-1236",
+  "source": "r2:masters/22/N-1236.webp",
+  "size": [
+   1400,
+   1960
+  ],
+  "crop": [
+   206,
+   67,
+   1130,
+   760
+  ],
+  "face_off_centre": 0.002
+ },
+ "third-hokage": {
+  "card": "9/N-US-083",
+  "source": "r2:masters/9/N-US-083.webp",
+  "size": [
+   1400,
+   1960
+  ],
+  "crop": [
+   106,
+   227,
+   1226,
+   1067
+  ],
+  "face_off_centre": 0.0
+ },
+ "sasori": {
+  "card": "13/N-544",
+  "source": "r2:masters/13/N-544.webp",
+  "size": [
+   1400,
+   1960
+  ],
+  "crop": [
+   237,
+   67,
+   1077,
+   697
+  ],
+  "face_off_centre": 0.004
+ },
+ "hidan": {
+  "card": "22/N-1226",
+  "source": "r2:masters/22/N-1226.webp",
+  "size": [
+   1400,
+   1960
+  ],
+  "crop": [
+   417,
+   67,
+   1075,
+   560
+  ],
+  "face_off_centre": 0.001
+ },
+ "kakuzu": {
+  "card": "21/N-1153",
+  "source": "r2:masters/21/N-1153.webp",
+  "size": [
+   1400,
+   1960
+  ],
+  "crop": [
+   451,
+   206,
+   1333,
+   868
+  ],
+  "face_off_centre": 0.001
+ },
+ "konohamaru": {
+  "card": "15/N-683",
+  "source": "r2:masters/15/N-683.webp",
+  "size": [
+   1400,
+   1960
+  ],
+  "crop": [
+   108,
+   92,
+   1228,
+   932
+  ],
+  "face_off_centre": 0.0
+ },
+ "iruka": {
+  "card": "P/PR008",
+  "source": "r2:masters/P/PR008.webp",
+  "size": [
+   1400,
+   1960
+  ],
+  "crop": [
+   168,
+   67,
+   1120,
+   781
+  ],
+  "face_off_centre": 0.003
+ },
+ "yamato": {
+  "card": "15/N-677",
+  "source": "r2:masters/15/N-677.webp",
+  "size": [
+   1400,
+   1960
+  ],
+  "crop": [
+   237,
+   67,
+   1189,
+   781
+  ],
+  "face_off_centre": 0.003
+ }
+}
