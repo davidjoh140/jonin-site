@@ -205,7 +205,9 @@ def parse(read, name, vocab, by_len):
     q = {"fixes": fixes, "unknown": unknown, "conf": round(sum(confs) / len(confs), 1) if confs else 0,
          "min_word_conf": round(min(min_confs), 1) if min_confs else 0,
          "starts_with_label": bool(body) and body[0].startswith(LABELS + ("This ",)),
-         "has_effect": any(b.startswith(("Effect:", "Valid:", "Permanent", "Counter Effect:")) for b in body),
+         "has_effect": any(b.startswith(("Effect:", "Valid:", "Counter Effect:")) for b in body)
+                       and not (body and body[0].startswith("Permanent") and len(body[0].split()) > 2
+                                and not body[0].startswith("Permanent\n")),
          "readings_agree": flat("\n".join(body)) == flat("\n".join(body2)),
          "underline": read["underline"]}
     return res, q
