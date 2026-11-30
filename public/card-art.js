@@ -21,10 +21,13 @@
    the "Offers OK" label and the affiliate note wording. */
 (function(){
   var SUPA='https://cfzpayanhvvqtkuqfgof.supabase.co',KEY='sb_publishable_ZR1zggWL9FxxwfwoIASwSg_YDV3Nvfe';
-  var EPN='mkevt=1&mkcid=1&mkrid=711-53200-19255-0&campid=5339262225&toolid=10001&customid=jonin-forsale';
+  // customid = jonin_<spot>_<card slug> (plan v2 step 2, 2026-11-30; same format as pipeline/build_pages.py epn()).
+  var EPNB='mkevt=1&mkcid=1&mkrid=711-53200-19255-0&campid=5339262225&toolid=10001&customid=';
   var SHOW=5;
   var art=document.querySelector('.cardpage .art[data-card]'),info=document.querySelector('.market')||document.querySelector('.cardpage .info');if(!art||!info)return;
   var id=art.getAttribute('data-card'),name=(document.querySelector('.cardpage h1')||{}).textContent||'';
+  var cslug=String(id).toLowerCase().replace(/:/,'-').replace(/[^a-z0-9_-]+/g,'-');
+  var EPN=EPNB+'jonin_card-forsale_'+cslug,EPNS=EPNB+'jonin_card-search_'+cslug;
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function money(v){v=+v;return '$'+(v>=100?Math.round(v).toLocaleString('en-US'):v.toFixed(2).replace(/\.00$/,''))}
   function left(d){var ms=new Date(d)-Date.now();if(!(ms>0))return 'ending';var h=ms/36e5;return h<1?Math.max(1,Math.round(ms/6e4))+'m left':h<48?Math.round(h)+'h left':Math.round(h/24)+'d left'}
@@ -44,7 +47,7 @@
       rows.forEach(function(x){var k=[String(x.title||'').toLowerCase().replace(/\s+/g,' ').trim(),x.price,x.kind,x.edition,x.printing,x.grader,x.grade].join('|');
         if(grp[k])grp[k].n++;else{grp[k]=x;x.n=1;order.push(x)}});
       rows=order;
-      var q='https://www.ebay.com/sch/i.html?_nkw='+encodeURIComponent(('naruto ccg '+name+' '+id.split(':')[1]).trim())+'&'+EPN;
+      var q='https://www.ebay.com/sch/i.html?_nkw='+encodeURIComponent(('naruto ccg '+name+' '+id.split(':')[1]).trim())+'&'+EPNS;
       if(!rows.length){sec.classList.add('empty');sec.innerHTML='<h3>For sale now</h3><p class="none">Nothing listed right now. <a href="'+esc(q)+'" target="_blank" rel="sponsored noopener">Search eBay →</a></p>';return}
       var list=rows.map(function(x,i){
         var g=x.grader==='Raw'||!x.grader?'Raw':x.grader+' '+(x.grade||'');

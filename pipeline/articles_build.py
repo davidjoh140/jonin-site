@@ -98,11 +98,11 @@ def inline_md(t, cards_by_key):
     return re.sub(r'(?<![*\w])\*(?!\s)(.+?)\*', r'<i>\1</i>', t)
 
 
-def sale_link(url, src):
+def sale_link(url, src, card=''):
     if not url:
         return ' · Private sale' if src in ('', 'Private') else ' · ' + B.e(src)
     ebay = 'ebay.com' in url
-    href = url + (("&" if "?" in url else "?") + B.EPN.lstrip("&") if ebay else '')
+    href = url + (("&" if "?" in url else "?") + B.epn('article', card).lstrip("&") if ebay else '')
     where = 'eBay' if ebay else (src if src and src not in ('Private', 'Other') else 'the sale')
     return (f' · <a href="{B.e(href)}" target="_blank" rel="{"sponsored " if ebay else ""}noopener">'
             f'See it on {B.e(where)} ↗</a>')
@@ -137,7 +137,7 @@ def card_block(c, s, sale=None):
     sale = ''
     if price:
         sale = (f'<dl><dt>{label}</dt><dd><b class="band">{e(B.money(price))}</b></dd>'
-                f'<dt>Version</dt><dd>{e(ver) or "—"}</dd><dt>Sold</dt><dd>{e(day) or "—"}{sale_link(url, src)}</dd></dl>')
+                f'<dt>Version</dt><dd>{e(ver) or "—"}</dd><dt>Sold</dt><dd>{e(day) or "—"}{sale_link(url, src, B.slug(c))}</dd></dl>')
     card = B.slug(c)
     return (f'<figure class="acard"><a class="mvart" href="/card/{card}/">{img}</a><figcaption>'
             f'<h3><a href="/card/{card}/">{e(c["name"])}</a></h3>'

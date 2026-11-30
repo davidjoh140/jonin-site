@@ -20,8 +20,19 @@ PSA_POP = 'https://www.psacard.com/pop/tcg-cards/'
 PSA = json.loads(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'psa_sets.json')).read())
 SOLD = 'https://www.ebay.com/sch/i.html?LH_Sold=1&LH_Complete=1&_sop=13&_nkw='
 NOT_KO = ' -kayou -mythos -proxy -custom -orica -fan'
-# eBay Partner Network tracking (campaign 5339262225); customid tells card-page clicks apart in EPN reports.
-EPN = '&mkevt=1&mkcid=1&mkrid=711-53200-19255-0&campid=5339262225&toolid=10001&customid=jonin-card-page'
+# eBay Partner Network tracking (campaign 5339262225). Plan v2 step 2 (David, 2026-11-30): every eBay link's customid
+# says where on the site the click came from, so EPN reports show which cards and spots earn.
+# PLACEHOLDER format for David to review: jonin_<spot>_<card or product slug>, e.g. jonin_card-forsale_1-n-001.
+# The same format is built in public/card-art.js, public/acct.js and public/home.js; keep them in step.
+EPN_BASE = '&mkevt=1&mkcid=1&mkrid=711-53200-19255-0&campid=5339262225&toolid=10001&customid='
+
+
+def epn(spot, key=''):
+    tag = 'jonin_' + spot + ('_' + key if key else '')
+    return EPN_BASE + re.sub(r'[^a-z0-9_-]+', '-', tag.lower()).strip('-')[:100]
+
+
+EPN = epn('card-page')   # fallback tag for links with no better spot
 
 
 def slug(c):
@@ -108,9 +119,9 @@ def range_text(c):
     return f'about {money(a)}' if a == b else f'{money(a)}–{money(b)}'
 
 
-def sold(q, kind):
+def sold(q, kind, c=None):
     extra = ' (psa,bgs,cgc,sgc)' if kind == 'slab' else ' -psa -bgs -cgc -sgc'
-    return SOLD + quote('naruto ' + q + extra + NOT_KO) + EPN
+    return SOLD + quote('naruto ' + q + extra + NOT_KO) + epn('card-soldsearch-' + kind, slug(c) if c else '')
 
 
 def card_q(c):
@@ -283,7 +294,7 @@ def recent_block(c):
     rows = ''
     for p, v, d, u, src in rs:
         ebay = u.startswith('https://') and 'ebay.com' in u
-        href = u + ('&' if '?' in u else '?') + EPN.lstrip('&') if ebay else u
+        href = u + ('&' if '?' in u else '?') + epn('card-sold', slug(c)).lstrip('&') if ebay else u
         tag = (f'a class="pvsr pvfr" href="{e(href)}" target="_blank" rel="{"sponsored " if ebay else ""}noopener"'
                if u.startswith('https://') else 'span class="pvsr pvfr"')
         rows += (f'<{tag}><span>{e(sale_date(d))}</span><span class="pvty">{e(v) or "Sale"}</span><b>{money(p)}</b>'
@@ -1232,8 +1243,8 @@ def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None
 {value_line(c)}{activity_line(c)}{mv_badges(c, ranks, pops)}<div class="fsslot" data-fsslot></div><dl>{''.join(f'<dt>{k}</dt><dd>{v}</dd>' for k, v in rows)}</dl>
 {about_card(c, s, set_cards, char_lists or {}, chars_by_name or {})}{card_text(c)}{price_story(c)}{foil_note(c, s)}{('<script src="/card-votes.js?v=' + file_version('card-votes.js') + '" defer></script>') if cl else ''}
 <div class="links">
-<a href="{e(sold(card_q(c), 'slab'))}" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="slab">eBay sold · slabs</a>
-<a href="{e(sold(card_q(c), 'raw'))}" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="raw">eBay sold · raw</a>
+<a href="{e(sold(card_q(c), 'slab', c))}" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="slab">eBay sold · slabs</a>
+<a href="{e(sold(card_q(c), 'raw', c))}" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="raw">eBay sold · raw</a>
 {psa}
 <a href="/club/?card={quote(c['s'] + ':' + c['n'])}&amp;name={quote(c['name'])}" data-jt="alerts-click">🔔 Alerts for this card</a>
 </div>

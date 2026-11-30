@@ -132,7 +132,10 @@
   // "⭐ Founder" / "⭐ Jonin Club", static card pages swap the blurred teaser for real price estimates and sold listings,
   // and the "Every sale of this card" locks on list pages link to the card page instead. Signing out puts it back.
   // PLACEHOLDER wording ("Founder", "Your Jonin Club includes", "See sales →") for David to fine-tune.
-  var EPN='mkevt=1&mkcid=1&mkrid=711-53200-19255-0&campid=5339262225&toolid=10001&customid=jonin-site';
+  // customid = jonin_<spot>_<card slug> (plan v2 step 2, 2026-11-30; same format as pipeline/build_pages.py epn()).
+  var EPNB='mkevt=1&mkcid=1&mkrid=711-53200-19255-0&campid=5339262225&toolid=10001&customid=';
+  function epn(spot,cardId){return EPNB+('jonin_'+spot+(cardId?'_'+String(cardId).replace(/:/,'-'):'')).toLowerCase().replace(/[^a-z0-9_-]+/g,'-').slice(0,100)}
+  var EPN=epn('site');
   var PREM='';
   function money(v){v=+v;return '$'+(v>=100?Math.round(v).toLocaleString('en-US'):v.toFixed(2).replace(/\.00$/,''))}
   function lDate(d){try{return new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}catch(_){return ''}}
@@ -171,7 +174,7 @@
       box.innerHTML='<h4 class="pxfh">Recent sales</h4><div class="pvsl">'+rows.map(function(y){
         var g=!y.grader||y.grader==='Raw'?'Raw':y.grader+' '+(y.grade||'');
         var ver=[y.edition,y.printing].filter(Boolean).concat([g]).map(esc).join(' · ');
-        var ok=/^https:\/\//.test(y.url||''),href=ok?esc(y.url+(y.url.indexOf('?')>-1?'&':'?')+EPN):'';
+        var ok=/^https:\/\//.test(y.url||''),href=ok?esc(y.url+(y.url.indexOf('?')>-1?'&':'?')+epn('card-sold',decodeURIComponent(m[1]))):'';
         return '<'+(ok?'a href="'+href+'" target="_blank" rel="sponsored noopener"':'span')+' class="pvsr pvfr"><span>'+esc(lDate(y.sold_at))+'</span><span class="pvty">'+ver+' · '+esc(TYPE[y.sale_type]||'Sale')+'</span><b>'+money(y.price)+'</b><span class="pvl">'+(ok?'eBay ↗':'')+'</span></'+(ok?'a':'span')+'>'}).join('')+'</div>'+(rows.length>=5?more:'');
     }).catch(function(){box.innerHTML='<p class="none">Could not load recent sales. Refresh to try again.</p>'});
   }
@@ -202,7 +205,7 @@
         var g=!x.grader||x.grader==='Raw'?'Raw':x.grader+' '+(x.grade||'');
         var ver=[x.edition,x.printing].filter(Boolean).map(esc).join(' · ')+' · <em'+(g==='Raw'?'':' class="slab"')+'>'+esc(g)+'</em>';
         var list=by[vk(x)]||[];
-        var lis=list.map(function(y){var ok=/^https:\/\//.test(y.url||''),href=ok?esc(y.url+(y.url.indexOf('?')>-1?'&':'?')+EPN):'';
+        var lis=list.map(function(y){var ok=/^https:\/\//.test(y.url||''),href=ok?esc(y.url+(y.url.indexOf('?')>-1?'&':'?')+epn('card-club',id)):'';
           return '<'+(ok?'a href="'+href+'" target="_blank" rel="sponsored noopener"':'span')+' class="pvsr"><span>'+esc(lDate(y.sold_at))+'</span><span class="pvty">'+esc(TYPE[y.sale_type]||'Sale')+'</span><b>'+money(y.price)+'</b><span class="pvl">'+(ok?'eBay ↗':'')+'</span></'+(ok?'a':'span')+'>'}).join('');
         return '<details class="pvrow"><summary><span class="pvn">'+ver.replace(/^ · /,'')+'</span><span class="pvc">'+x.sales_count+(x.last_sold_at?'<small>last '+esc(sDate(x.last_sold_at))+'</small>':'')+'</span><b>'+money(x.estimate)+(x.avg_price!=null?'<small class="pvav">avg '+money(x.avg_price)+'</small>':'')+'</b></summary>'+(x.listing_cap!=null?'<p class="pvcap">Listed now for '+money(x.listing_cap)+', so the estimate won’t go above that.</p>':'')+
           (lis?'<div class="pvsl">'+lis+'</div>':'')+'</details>'}).join('')+
