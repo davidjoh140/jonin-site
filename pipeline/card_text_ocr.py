@@ -1,0 +1,354 @@
+"""Card text by free text recognition (Tesseract), TEST ONLY (2026-11-30). Writes nothing to the database.
+
+Replaces the paused Claude "card text" scheduled tasks if David approves the results. This test run:
+  1. reads ~50 cards that Claude already typed (public.card_text) and compares what Tesseract reads with that text,
+     so we know how often a card marked "clean" is really right;
+  2. reads ~50 cards still waiting and shows what it would save, and which ones it would send to David for review.
+Output: out/ocr_test.md (report) and out/ocr_test.json (every card). Nothing is inserted or changed anywhere.
+
+How a card is read: the lower half of the enhanced scan goes through Tesseract twice (dark text on the light rules
+box, and light text on the art for the quote), lines are sorted into quote / traits / ability / rules text, and each
+word is checked against the words already used on the 1,108 typed cards; near-misses are corrected ("Bpponent" ->
+"opponent", "| card" -> "1 card").
+
+PLACEHOLDER rules for "clean" (David decides the real ones after the test; see CLEAN_* below):
+  - Jutsu and Mission cards only (Ninja/Client corner stats and trait lines aren't read reliably yet -> review);
+  - every rules-text word is a known word after correction, at most CLEAN_MAX_FIXES corrections;
+  - Tesseract's average confidence on the rules lines is at least CLEAN_MIN_CONF.
+
+Env (GitHub Actions): SUPABASE_URL, SUPABASE_SERVICE_KEY, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_ENDPOINT,
+R2_BUCKET. Local run without R2: --local <dir with index.json> --typed <typed.json>.
+"""
+import argparse, collections, difflib, io, json, os, random, re, subprocess, sys, tempfile
+
+from PIL import Image, ImageOps
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+CLEAN_TYPES = {"Jutsu", "Mission"}   # PLACEHOLDER
+CLEAN_MIN_CONF = 80                  # PLACEHOLDER (Tesseract 0-100)
+CLEAN_MAX_FIXES = 2                  # PLACEHOLDER
+CLEAN_MIN_WORD_CONF = 60             # PLACEHOLDER: weakest single word on the rules lines
+OUT = "out"
+
+LABELS = ("Requirements:", "Target:", "Effect:", "Valid:", "Permanent", "Sacrifice:", "Cost:", "Condition:",
+          "Triggered:", "Combo", "Injured:", "Healthy:", "Attack:", "Support:", "Strategy")
+NOISE = re.compile(r"(©|MASASHI|KISHIMOTO|KISHIIZOTO|20[0-9]{2}\b.*\b(BANDAI|SHUEISHA)|^\W*$)", re.I)
+WORD = re.compile(r"[A-Za-z][A-Za-z'’\-]*")
+
+
+ACCENTS = str.maketrans("éèêáàíóúÉ", "eeeaaiouE")   # Tesseract reads "e" as "é" on these scans
+
+
+def norm_quotes(s):
+    return (s or "").translate(ACCENTS).replace("“", '"').replace("”", '"').replace("’", "'").replace("‘", "'")
+
+
+def flat(s):
+    """For comparing: same quotes, single spaces, no line breaks."""
+    return re.sub(r"\s+", " ", norm_quotes(s)).strip()
+
+
+# ---------- vocabulary from the typed cards ----------
+
+def build_vocab(typed):
+    words = collections.Counter()
+    for r in typed:
+        for f in ("tr", "ab", "b", "f", "n"):
+            for w in WORD.findall(norm_quotes(r.get(f) or "")):
+                words[w.lower().strip("'-")] += 1
+    vocab = {w for w, n in words.items() if w}
+    by_len = collections.defaultdict(list)
+    for w in vocab:
+        by_len[len(w)].append(w)
+    return vocab, by_len
+
+
+def known(w, vocab):
+    """A game word from the typed cards, or a common English word (wordfreq zipf >= 2.5)."""
+    w = norm_quotes(w).lower().strip("'-")
+    if w in vocab or len(w) <= 2:
+        return True
+    try:
+        from wordfreq import zipf_frequency
+        return zipf_frequency(w, "en") >= 2.5 or (w.endswith("'s") and zipf_frequency(w[:-2], "en") >= 2.5)
+    except ImportError:
+        return False
+
+
+def correct_word(tok, vocab, by_len):
+    """Returns (word, fixed?). Keeps case of the first letter."""
+    m = re.match(r"^(\W*)([A-Za-z][A-Za-z'’\-]*)(\W*)$", tok)
+    if not m:
+        return tok, False
+    pre, core, post = m.groups()
+    low = norm_quotes(core).lower().strip("'-")
+    if known(low, vocab):
+        return tok, False   # never "correct" a real word into a different one
+    pool = [w for n in (len(low) - 1, len(low), len(low) + 1) for w in by_len.get(n, [])]
+    hit = difflib.get_close_matches(low, pool, n=1, cutoff=0.8)
+    if not hit:
+        return tok, False
+    new = hit[0]
+    if core[0].isupper():
+        new = new[0].upper() + new[1:]
+    return pre + new + post, True
+
+
+def clean_line(line, vocab, by_len):
+    """Fix common Tesseract slips, then correct words. Returns (text, fixes, unknown words)."""
+    s = line
+    s = re.sub(r"(?<![\w|])[|!lI](?= (card|cards|Ninja|Ninjas|Client|Mission|Jutsu|of|or|more|turn|time)\b)", "1", s)
+    s = re.sub(r"\s+[|]\s+$", "", s)
+    fixes, unknown, out = 0, [], []
+    for tok in s.split():
+        new, fixed = correct_word(tok, vocab, by_len)
+        fixes += fixed
+        core = re.sub(r"[^A-Za-z'’\-]", "", new).lower().strip("'-")
+        if core and not known(core, vocab):
+            unknown.append(new)
+        out.append(new)
+    return " ".join(out), fixes, unknown
+
+
+# ---------- Tesseract ----------
+
+def tess_lines(img):
+    """Tesseract TSV -> list of {y, text, conf}."""
+    with tempfile.NamedTemporaryFile(suffix=".png") as f:
+        img.save(f.name)
+        tsv = subprocess.run(["tesseract", f.name, "-", "--psm", "6", "tsv"], capture_output=True, text=True).stdout
+    lines = collections.OrderedDict()
+    for row in tsv.splitlines()[1:]:
+        p = row.split("\t")
+        if len(p) < 12 or not p[11].strip() or float(p[10]) < 0:
+            continue
+        key = (p[2], p[3], p[4])
+        L = lines.setdefault(key, {"y": int(p[7]) + int(p[9]) / 2, "words": [], "confs": []})
+        L["words"].append(p[11])
+        L["confs"].append(float(p[10]))
+    out = []
+    for L in lines.values():
+        w, c = L["words"], L["confs"]
+        while w and is_junk(w[0], c[0]):     # stray marks from the card border / art
+            w, c = w[1:], c[1:]
+        while w and (is_junk(w[-1], c[-1]) or (len(w) > 1 and w[-1] in ("A", "I", "a"))):   # no sentence ends in "A"
+            w, c = w[:-1], c[:-1]
+        if w:
+            out.append({"y": L["y"], "text": " ".join(w), "conf": sum(c) / len(c), "min_conf": min(c)})
+    return out
+
+
+SHORT_OK = {"1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "a", "A", "I", "of", "or", "to", "in", "is", "it", "be",
+            "by", "an", "at", "up", "no", "if", "on", "as", "do", "go", "me", "my", "we", "us", "he", "so"}
+
+
+def is_junk(tok, conf):
+    core = tok.strip(".,;:!?\"'()")
+    if re.fullmatch(r"\(\d\)", tok):
+        return False
+    return ((len(core) <= 2 and core not in SHORT_OK and core.lower() not in SHORT_OK) or conf < 35
+            or not re.search(r"[A-Za-z0-9]", tok))
+
+
+def read_card(img, vocab, by_len):
+    img = img.convert("RGB").resize((1000, 1400), Image.LANCZOS)
+    region = img.crop((40, 700, 960, 1355)).convert("L")
+    region = region.resize((region.width * 2, region.height * 2), Image.LANCZOS)
+    dark = ImageOps.autocontrast(region)
+    light = ImageOps.invert(dark)
+    cand = [dict(L, src="dark") for L in tess_lines(dark)] + [dict(L, src="light") for L in tess_lines(light)]
+
+    def score(L):
+        toks = WORD.findall(norm_quotes(L["text"]))
+        ok = sum(1 for t in toks if known(t, vocab))
+        return (ok / len(toks) if toks else 0) * L["conf"]
+
+    # keep the better reading where the two passes found the same line (same height)
+    cand.sort(key=lambda L: L["y"])
+    kept = []
+    for L in cand:
+        if kept and abs(kept[-1]["y"] - L["y"]) < 22:
+            if score(L) > score(kept[-1]):
+                kept[-1] = L
+        else:
+            kept.append(L)
+    return [L for L in kept if not NOISE.search(L["text"]) and len(WORD.findall(L["text"])) >= 1 and score(L) > 15]
+
+
+def parse(lines, name, vocab, by_len):
+    """Lines (top to bottom) -> traits, ability, body, flavor + quality numbers."""
+    res = {"traits": None, "ability": None, "body": None, "flavor": None, "stats": None}
+    body, flavor, fixes, unknown, confs, min_confs = [], [], 0, [], [], []
+    in_quote = False
+    name_l = (name or "").lower()
+    for L in lines:
+        raw = norm_quotes(L["text"]).strip()
+        if name_l and difflib.SequenceMatcher(None, re.sub(r"[^a-z ]", "", raw.lower()), name_l).ratio() > 0.75:
+            continue                                   # the card's name bar
+        if (raw.startswith('"') and not body) or in_quote:   # the quote printed on the art
+            txt, f, u = clean_line(raw, vocab, by_len)
+            q_end = txt.rfind('"')
+            if q_end > 0 and (len(flavor) > 0 or txt.count('"') >= 2):
+                flavor.append(txt[:q_end + 1])
+                in_quote = False
+                rest = txt[q_end + 1:].strip()
+                if not rest:
+                    continue
+                raw = rest                          # same line carries on with the name bar / rules text
+            else:
+                flavor.append(txt)
+                in_quote = len(flavor) < 4
+                continue
+        if raw.count("|") >= 2:                       # trait line (Ninja/Client)
+            res["traits"] = " | ".join(p.strip() for p in raw.split("|") if p.strip())
+            continue
+        m = re.match(r"^\[([^\]]+)\]\s*(.*)$", raw)
+        if m:
+            res["ability"] = m.group(1).strip()
+            raw = m.group(2)
+            if not raw:
+                continue
+        if not body and not raw.startswith(LABELS) and not re.match(r"^\(\d\)", raw):
+            if len(WORD.findall(raw)) < 3:
+                continue                               # stray marks before the rules text starts
+        txt, f, u = clean_line(raw, vocab, by_len)
+        fixes += f
+        unknown += u
+        confs.append(L["conf"])
+        min_confs.append(L.get("min_conf", L["conf"]))
+        if body and not txt.startswith(LABELS) and not re.match(r"^\(\d\)", txt):
+            body[-1] += " " + txt                      # wrapped line
+        else:
+            body.append(txt)
+    res["body"] = "\n".join(body) or None
+    res["flavor"] = " ".join(flavor) or None
+    q = {"fixes": fixes, "unknown": unknown, "conf": round(sum(confs) / len(confs), 1) if confs else 0,
+         "min_word_conf": round(min(min_confs), 1) if min_confs else 0,
+         "starts_with_label": bool(body) and body[0].startswith(LABELS + ("This ",))}
+    return res, q
+
+
+def is_clean(card_type, res, q):
+    return (card_type in CLEAN_TYPES and bool(res["body"]) and not q["unknown"] and q["starts_with_label"]
+            and q["fixes"] <= CLEAN_MAX_FIXES and q["conf"] >= CLEAN_MIN_CONF
+            and q["min_word_conf"] >= CLEAN_MIN_WORD_CONF)
+
+
+# ---------- inputs ----------
+
+def r2_loader():
+    import boto3
+    s3 = boto3.client("s3", endpoint_url=os.environ["R2_ENDPOINT"], region_name="auto",
+                      aws_access_key_id=os.environ["R2_ACCESS_KEY_ID"],
+                      aws_secret_access_key=os.environ["R2_SECRET_ACCESS_KEY"])
+    bucket = os.environ.get("R2_BUCKET", "jonin-scans")
+    return lambda key: Image.open(io.BytesIO(s3.get_object(Bucket=bucket, Key=key)["Body"].read()))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--typed-n", type=int, default=50)
+    ap.add_argument("--waiting-n", type=int, default=50)
+    ap.add_argument("--local", help="folder with index.json from the text-scans branch (no R2, waiting cards only)")
+    ap.add_argument("--typed", help="typed cards as JSON (local runs)")
+    a = ap.parse_args()
+    rnd = random.Random(30)
+
+    if a.local:
+        typed = json.load(open(a.typed))
+        types = {r["id"]: r["ty"] for r in typed}
+        idx = json.load(open(os.path.join(a.local, "index.json")))["cards"]
+        names = {}
+        test_typed = []
+        waiting = [(cid, os.path.join(a.local, p)) for cid, p in idx.items()]
+        load = lambda p: Image.open(p)
+        cards_meta = {}
+    else:
+        import supa
+        rows = supa.select("card_text", {"select": "card_id,traits,ability,body,flavor,stats"})
+        meta = {c["id"]: c for c in supa.select("cards", {"select": "id,name,type"})}
+        typed = [{"id": r["card_id"], "tr": r["traits"], "ab": r["ability"], "b": r["body"], "f": r["flavor"],
+                  "s": r["stats"], "n": meta.get(r["card_id"], {}).get("name"),
+                  "ty": meta.get(r["card_id"], {}).get("type")} for r in rows]
+        masters = {}
+        for r in supa.select("enhanced_scans", {"select": "card_id,tag,r2_key", "r2_key": "not.is.null"}):
+            if r["card_id"] and (r["card_id"] not in masters or (masters[r["card_id"]]["tag"] and not r["tag"])):
+                masters[r["card_id"]] = r
+        have = {r["id"] for r in typed}
+        test_typed = [r for r in typed if r["id"] in masters]
+        test_typed = rnd.sample(test_typed, min(a.typed_n, len(test_typed)))
+        waiting_ids = sorted(cid for cid in masters if cid not in have and cid in meta)
+        waiting = [(cid, masters[cid]["r2_key"]) for cid in rnd.sample(waiting_ids, min(a.waiting_n, len(waiting_ids)))]
+        cards_meta = meta
+        types = {cid: m["type"] for cid, m in meta.items()}
+        load = r2_loader()
+
+    test_ids = {r["id"] for r in test_typed}
+    vocab, by_len = build_vocab([r for r in typed if r["id"] not in test_ids])   # test cards can't "cheat"
+    results = []
+
+    # 1) typed cards: compare
+    for r in test_typed:
+        res, q = parse(read_card(load(masters[r["id"]]["r2_key"]), vocab, by_len), r["n"], vocab, by_len)
+        clean = is_clean(r["ty"], res, q)
+        body_ok = flat(res["body"]) == flat(r["b"])
+        sim = round(difflib.SequenceMatcher(None, flat(res["body"]), flat(r["b"])).ratio(), 3)
+        flav_ok = flat(res["flavor"]) == flat(r["f"])
+        results.append({"set": "typed", "card_id": r["id"], "type": r["ty"], "clean": clean, "body_exact": body_ok,
+                        "body_similarity": sim, "flavor_exact": flav_ok, "ocr": res, "quality": q,
+                        "typed": {"body": r["b"], "flavor": r["f"], "traits": r["tr"], "ability": r["ab"]}})
+        print(f"typed {r['id']:12} clean={clean!s:5} exact={body_ok!s:5} sim={sim}", flush=True)
+
+    # 2) waiting cards: what it would save
+    for cid, src in waiting:
+        name = cards_meta.get(cid, {}).get("name")
+        res, q = parse(read_card(load(src), vocab, by_len), name, vocab, by_len)
+        clean = is_clean(types.get(cid) or ("Mission" if ":M-" in cid else "Jutsu" if ":J-" in cid else "?"), res, q)
+        results.append({"set": "waiting", "card_id": cid, "type": types.get(cid), "clean": clean, "ocr": res,
+                        "quality": q})
+        print(f"wait  {cid:12} clean={clean!s:5} conf={q['conf']} fixes={q['fixes']} unknown={q['unknown'][:4]}",
+              flush=True)
+
+    os.makedirs(OUT, exist_ok=True)
+    json.dump(results, open(os.path.join(OUT, "ocr_test.json"), "w"), indent=1, ensure_ascii=False)
+    open(os.path.join(OUT, "ocr_test.md"), "w").write(report(results))
+    print(report(results))
+
+
+def report(results):
+    t = [r for r in results if r["set"] == "typed"]
+    w = [r for r in results if r["set"] == "waiting"]
+    tc = [r for r in t if r["clean"]]
+    out = ["# Card text test (free text recognition)", "",
+           "Nothing was saved. PLACEHOLDER 'clean' rules: Jutsu/Mission only, every word known, "
+           f"<= {CLEAN_MAX_FIXES} corrections, confidence >= {CLEAN_MIN_CONF}, weakest word >= {CLEAN_MIN_WORD_CONF}, "
+           "rules text starts with a label (Target:, Effect:, ...).", ""]
+    if t:
+        exact_clean = sum(r["body_exact"] for r in tc)
+        out += [f"## Already-typed cards ({len(t)}), checked against Claude's typing", "",
+                f"- Marked clean: **{len(tc)}**. Of those, rules text exactly right: **{exact_clean}/{len(tc)}**",
+                f"- Rules text exactly right overall: {sum(r['body_exact'] for r in t)}/{len(t)}",
+                f"- Average similarity: {sum(r['body_similarity'] for r in t) / len(t):.1%}",
+                f"- Quote exactly right: {sum(r['flavor_exact'] for r in t)}/{len(t)}", "",
+                "Clean but wrong (these would have gone live with a mistake):", ""]
+        for r in tc:
+            if not r["body_exact"]:
+                out += [f"- `{r['card_id']}`", f"  - read:  {flat(r['ocr']['body'])}",
+                        f"  - typed: {flat(r['typed']['body'])}"]
+        out.append("")
+    if w:
+        wc = [r for r in w if r["clean"]]
+        out += [f"## Waiting cards ({len(w)})", "", f"- Would go live: **{len(wc)}**",
+                f"- Would go to David's review: **{len(w) - len(wc)}**", ""]
+        for r in w:
+            out += [f"### {r['card_id']} ({r['type']}) {'clean' if r['clean'] else 'REVIEW'}",
+                    f"- body: {r['ocr']['body']!r}", f"- flavor: {r['ocr']['flavor']!r}",
+                    f"- traits: {r['ocr']['traits']!r} · ability: {r['ocr']['ability']!r}",
+                    f"- confidence {r['quality']['conf']}, fixes {r['quality']['fixes']}, "
+                    f"unknown {r['quality']['unknown']}", ""]
+    return "\n".join(out)
+
+
+if __name__ == "__main__":
+    main()
