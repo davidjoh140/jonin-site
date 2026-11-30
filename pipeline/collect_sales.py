@@ -26,7 +26,7 @@ import prices
 import sealed
 import settings as cfg
 import supa
-from find_scans import EBAY, Budget, OutOfCalls, big, ebay_token, fetch_image
+from ebay_psa import EBAY, Budget, OutOfCalls, big, ebay_token, fetch_image
 from match import Matcher
 
 TRADING = "https://api.ebay.com/ws/api.dll"
