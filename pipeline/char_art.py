@@ -4,7 +4,7 @@ char_art.json   slug -> "set/number" (which card the art comes from)
 char_faces.json slug -> [x, y] face centre as a fraction of the whole card (set by hand, Nov 30 2026)
 
 The window is 4:3, centred on the face, and kept inside the card's art area (ART, fractions of the card) so no frame
-or text box shows. It starts at 80% of the card's width and shrinks (down to MIN_W) only as far as needed to put the
+or text box shows. It starts at 80% of the card's width and shrinks (down to MIN_W, still wider than 480px on a 1400px master) only as far as needed to put the
 face in the exact middle; if even that can't, it centres as close as the art area allows.
 
 Source image: the 1400x1960 enhanced master in R2 when R2 credentials are set (sharpest), else the public 500x700
@@ -29,7 +29,7 @@ FACES = json.loads((ROOT / "pipeline" / "char_faces.json").read_text())
 CARDS = {(c["s"], c["n"]): c for c in json.loads((ROOT / "public" / "cards.json").read_text())["cards"]}
 W, H = 480, 360
 ART = (0.048, 0.034, 0.952, 0.586)  # art area on the card: left, top, right, bottom (inside the frame, above the quote)
-START_W, MIN_W = 0.80, 0.45          # window width as a fraction of the card's width
+START_W, MIN_W = 0.80, 0.36          # window width as a fraction of the card's width
 
 
 def _s3():
