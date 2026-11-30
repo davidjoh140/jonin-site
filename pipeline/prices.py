@@ -94,10 +94,14 @@ def parse_edition(title, card, printing=""):
         return "", False
     if len(eds) == 1:
         return eds[0], False
+    t = title.upper()
     # PLACEHOLDER until editions can be stored per printing: Black & Gold is 1st Edition only (David, 2026-11-30)
     if printing == "Black & Gold foil" and "1st Edition" in eds:
+        # A set 16/17 "Black & Gold ... Unlimited" can't be right as written: most likely the regular Super Rare
+        # mislabeled. Hold it for David's review so it stays out of prices (David, 2026-11-30).
+        if re.search(r"\bUNLIMITED\b|\bUNL\b", t):
+            return UNKNOWN, False
         return "1st Edition", False
-    t = title.upper()
     if re.search(r"\b1ST\b|FIRST\s+ED", t) and "1st Edition" in eds:
         return "1st Edition", False
     if re.search(r"\bUNLIMITED\b|\bUNL\b", t) and "Unlimited" in eds:
