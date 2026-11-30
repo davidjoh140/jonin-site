@@ -344,7 +344,7 @@ function fbQuick(x){const m=(x.message||'').toLowerCase(),c=FBD.CB[x.card_id],ou
   return out}
 function fbFilesTxt(x){const fs=(FBD.files[x.id]||[]).filter(f=>f.status==='new');if(!fs.length)return'';
   return`\n\nI attached ${fs.length} file${fs.length>1?'s':''} (Supabase storage, private bucket feedback-files; rows in feedback_files):\n`+fs.map(f=>`- id ${f.id}, ${f.path}: card ${f.card_id||'?'}, ${f.printing||'version ?'}${f.edition?', '+f.edition:''}${f.note?' ('+f.note+')':''}`).join('\n')+
-  `\nCut each into a clean card scan the way the jonin-scan-intake skill does and stage it for jonin.cards (scan_uploads), then set feedback_files.status = 'used'. Ask me if the card or version is unclear.`}
+  `\nCut each into a clean card scan the way the jonin-scan-intake skill does and stage it for jonin.cards (scan_uploads) with source_url = 'feedback:${x.id}:file:<file id>', then set feedback_files.status = 'used'. Ask me if the card or version is unclear.`}
 function fbClaudeUrl(x,dir){const CB=FBD.CB,c=CB[x.card_id];
   const t=`Jonin feedback note #${x.id} needs a fix (jonin.cards → /admin Feedback; Supabase project cfzpayanhvvqtkuqfgof, table feedback).\n\nThe note: "${(x.message||'').slice(0,1200)}"`+
   (c?`\nCard: ${c.name} (${c.id}), rarity ${c.rarity}; printings now: ${lst(c.printings).join(', ')||'none'}; editions now: ${lst(c.editions).join(', ')||'none'}.`:'')+
