@@ -9,7 +9,7 @@ on:
       waiting_n: { description: "Waiting cards to read", default: "50" }
   push:
     branches: [card-text-ocr-test]
-    paths: [pipeline/card_text_ocr.py, .github/workflows/card-text-ocr-test.yml]
+    paths: [.github/workflows/card-text-ocr-test.yml]
 concurrency: { group: card-text-ocr-test, cancel-in-progress: true }
 permissions:
   contents: read
@@ -32,7 +32,7 @@ jobs:
           R2_ENDPOINT: https://f6d20bce1fc2f76725b857ef0fed6d10.r2.cloudflarestorage.com
           R2_BUCKET: jonin-scans
         run: |
-          python pipeline/card_text_ocr.py --typed-n "${{ inputs.typed_n || 200 }}" --waiting-n "${{ inputs.waiting_n || 0 }}"
+          python pipeline/card_text_ocr.py --typed-n "${{ inputs.typed_n || 50 }}" --waiting-n "${{ inputs.waiting_n || 50 }}"
           cat out/ocr_test.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()

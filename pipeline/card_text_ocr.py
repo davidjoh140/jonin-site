@@ -1,4 +1,9 @@
-"""Card text by free text recognition (Tesseract), TEST ONLY (2026-11-30). Writes nothing to the database.
+"""Card text by free text recognition (Tesseract) (2026-11-30).
+
+Default is a TEST that writes nothing. With --write (workflow "Card text OCR"), it reads every card still waiting
+for text and inserts only the clean ones into public.card_text: rules text only, no quote, source_scan "ocr:<r2 key>"
+so reader-made rows can always be found. It never changes existing rows. David approved going live on Nov 30 after a
+200-card check (37/40 clean cards exactly right); mistakes get fixed as they're found.
 
 Replaces the paused Claude "card text" scheduled tasks if David approves the results. This test run:
   1. reads ~50 cards that Claude already typed (public.card_text) and compares what Tesseract reads with that text,
@@ -267,6 +272,10 @@ def main():
     ap.add_argument("--waiting-n", type=int, default=50)
     ap.add_argument("--local", help="folder with index.json from the text-scans branch (no R2, waiting cards only)")
     ap.add_argument("--typed", help="typed cards as JSON (local runs)")
+    ap.add_argument("--write", action="store_true",
+                    help="SAVE MODE: read every waiting card (this shard) and insert the clean ones into card_text")
+    ap.add_argument("--shard", type=int, default=0)
+    ap.add_argument("--shards", type=int, default=1)
     a = ap.parse_args()
     rnd = random.Random(30)
 
@@ -294,7 +303,12 @@ def main():
         test_typed = [r for r in typed if r["id"] in masters]
         test_typed = rnd.sample(test_typed, min(a.typed_n, len(test_typed)))
         waiting_ids = sorted(cid for cid in masters if cid not in have and cid in meta)
-        waiting = [(cid, masters[cid]["r2_key"]) for cid in rnd.sample(waiting_ids, min(a.waiting_n, len(waiting_ids)))]
+        if a.write:
+            test_typed = []
+            waiting_ids = [cid for i, cid in enumerate(waiting_ids) if i % a.shards == a.shard]
+        else:
+            waiting_ids = rnd.sample(waiting_ids, min(a.waiting_n, len(waiting_ids)))
+        waiting = [(cid, masters[cid]["r2_key"]) for cid in waiting_ids]
         cards_meta = meta
         types = {cid: m["type"] for cid, m in meta.items()}
         load = r2_loader()
@@ -317,20 +331,36 @@ def main():
         if not body_ok:
             print(f"   read : {flat(res['body'])}\n   typed: {flat(r['b'])}", flush=True)
 
-    # 2) waiting cards: what it would save
+    # 2) waiting cards: what it would save (and, with --write, saves the clean ones)
+    saved = 0
     for cid, src in waiting:
         name = cards_meta.get(cid, {}).get("name")
-        res, q = parse(read_card(load(src), vocab, by_len), name, vocab, by_len)
+        try:
+            res, q = parse(read_card(load(src), vocab, by_len), name, vocab, by_len)
+        except Exception as ex:
+            print(f"skip {cid}: {ex}", flush=True)
+            continue
         clean = is_clean(types.get(cid) or ("Mission" if ":M-" in cid else "Jutsu" if ":J-" in cid else "?"), res, q)
         results.append({"set": "waiting", "card_id": cid, "type": types.get(cid), "clean": clean, "ocr": res,
                         "quality": q})
+        if a.write and clean:
+            import supa
+            # Rules text only. Quotes read badly in the test (37/200 exact), so flavor stays empty (PLACEHOLDER).
+            # source_scan "ocr:..." marks every reader-made row so they can be found and fixed later.
+            supa.insert("card_text", [{"card_id": cid, "traits": res["traits"], "ability": res["ability"],
+                                       "body": res["body"], "flavor": None, "stats": None,
+                                       "source_scan": "ocr:" + src}], ignore_duplicates=True, returning=False)
+            saved += 1
         print(f"wait  {cid:12} clean={clean!s:5} conf={q['conf']} fixes={q['fixes']} unknown={q['unknown'][:4]}",
               flush=True)
 
+    if a.write:
+        print(f"SAVED {saved} clean cards of {len(waiting)} read (shard {a.shard + 1}/{a.shards})", flush=True)
     os.makedirs(OUT, exist_ok=True)
     json.dump(results, open(os.path.join(OUT, "ocr_test.json"), "w"), indent=1, ensure_ascii=False)
     open(os.path.join(OUT, "ocr_test.md"), "w").write(report(results))
-    print(report(results))
+    if not a.write:
+        print(report(results))
 
 
 def report(results):
