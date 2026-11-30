@@ -75,6 +75,7 @@ def test_a05_display_without_card_skipped():
 def test_a05_japanese_skipped():
     assert m("PSA 10 Naruto Uzumaki #N001 Naruto Shippuden S1 Japanese Gem Mint Card 2007") is None
     assert m("Naruto TCG Uzumaki Naruto N-325 2005 Japanese Naruto CCG TCG") is None
+    assert M.match("Naruto ccg Legacy of the Hero 117 Promo Japanese Text Diamond Foil Nm/Lp", LOT_WORDS, allow_bare=True) is None
     assert m("Naruto Card Game Naruto Shinobi-19 UR N-019 FOIL 1st Set Bandai 2002 JP") is None
     assert m("Naruto Uzumaki PR忍-1 (PR-1) NARUTO Card Game Japan Bandai TCG Promo Vintage") is None
     assert M.match("Naruto CCG Playing Possum Jutsu 術 167 Wavy Foil 1st Edition First LP", LOT_WORDS, allow_bare=True)[0]["id"] == "6:J-167"

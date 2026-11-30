@@ -12,8 +12,9 @@ FOIL_WORDS = [("BLACK & GOLD", "Black & Gold foil"), ("BLACK AND GOLD", "Black &
 NOT_A_CARD = re.compile(r"\bCARDS?\s+(IS\s+|ARE\s+)?NOT\s+INCLUDED\b|\bNO\s+CARDS?\s+INCLUDED\b|\bDOES\s+NOT\s+INCLUDE\s+(THE\s+)?CARD"
                         r"|\b(DISPLAY|STAND|CASE|HOLDER|FRAME|SLEEVE)S?\s+ONLY\b")
 # Japanese/Chinese/Korean cards and Carddass (N001 PSA 10, N-325). Words only: an English card's title can carry a
-# decorative kanji ("Playing Possum Jutsu 術 167"). "Japanese text" is left alone until David says what those are.
-OTHER_LANG = re.compile(r"\b(JAPANESE|JAPAN|JPN?|CHINESE|KOREAN|CARDDASS|NARUTIMATE)\b(?!\s+TEXT\b)")
+# decorative kanji ("Playing Possum Jutsu 術 167"). Jonin is English cards only:
+# "Japanese text" listings are Japanese cards too (David, Nov 30).
+OTHER_LANG = re.compile(r"\b(JAPANESE|JAPAN|JPN?|CHINESE|KOREAN|CARDDASS|NARUTIMATE)\b")
 GAME_PHRASES = re.compile(r"\bNARUTO(?=\s+(CCG|TCG|CARD|CARDS|SHIPPUDEN|COLLECTIBLE|TRADING|BANDAI)\b)")
 STOP = {"THE", "OF", "A", "AN", "AND", "TO", "NO", "JUTSU", "STYLE"}
 
