@@ -21,9 +21,9 @@ const S0=()=>({q:'',set:'',type:'',chars:[],rars:[],sort:'',el:'',tc:'',hc:'',vi
 // Card details read off the scans and approved by David (cards.json el/tc/hc/vil). Each dropdown only shows once some cards have that detail.
 const DETAILS=[['el','Element'],['tc','Turn cost'],['hc','Hand cost'],['vil','Village']];
 const EL_ORDER=['Fire','Water','Wind','Lightning','Earth','Void'];
-// Icons cut from the card scans (public/icons). Values without an icon get a plain number badge.
+// Icons redrawn as vectors (pipeline/icons_build.py -> public/icons). Values without an icon get a plain number badge.
 const VIL_ICON={'Leaf':'leaf','Sand':'sand','Sound':'sound','Mist':'mist','Rain':'rain','Rock':'rock','Cloud':'cloud','Rogue Ninja':'rogue'};
-const ICON_HAVE={tc:[0,1,2,3,4,5,6],hc:[0,1]};
+const ICON_HAVE={tc:[0,1,2,3,4,5,6,7,8,9],hc:[0,1,2,3]};
 function dIcon(k,v,cls){cls=cls||'dic';if(v==null||v==='')return '';
   if(k==='el')return `<img class="${cls}" src="/icons/el-${esc(String(v).toLowerCase())}.png" alt="" width="22" height="22">`;
   if(k==='vil')return VIL_ICON[v]?`<img class="${cls}" src="/icons/vil-${VIL_ICON[v]}.png" alt="" width="22" height="22">`:'';
