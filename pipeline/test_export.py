@@ -1,4 +1,4 @@
-from export_cards import top_sales, version_label
+from export_cards import top_sales, version_label, grade_ranges
 
 
 def sale(i, card, price, **kw):
@@ -83,3 +83,10 @@ def test_sale_photos_come_down_after_the_window(tmp_path):
     assert json.loads(tiles.read_text()) == {"kakashi-pr-071-psa-10-5.jpg": {"status": "ok"}}
     assert ex.photo_in_window({"sold_at": "2026-11-14"}, now) and not ex.photo_in_window({"sold_at": "2026-08-01"}, now)
     assert ex.sale_photo({"id": 6, "sold_at": "2026-08-01", "image_url": "https://i.ebayimg.com/b.jpg"}) == ""
+
+
+def test_grade_ranges_rough_band_per_grade():
+    S = lambda p, g='Raw', gr='': dict(card_id='X', price=p, status='approved', grader=g, grade=gr)
+    out = grade_ranges([S(1800, 'PSA', '9'), S(2500, 'PSA', '9'), S(2100, 'PSA', '9'), S(2029, 'PSA', '9'),
+                                     S(9800, 'PSA', '10'), S(14500, 'PSA', '10'), dict(S(50), status='pending')])
+    assert out == {'X': {'PSA 9': [1500, 2500, 4], 'PSA 10': [9500, 15000, 2]}}

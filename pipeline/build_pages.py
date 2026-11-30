@@ -230,6 +230,19 @@ def sale_date(d):
         return d or ''
 
 
+_GRADE_RANGES = None
+
+
+def grade_ranges_attr(c):
+    """Rough sold band per grade (export_cards.grade_ranges) as a data attribute for card-art.js's grade tiles."""
+    global _GRADE_RANGES
+    if _GRADE_RANGES is None:
+        f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'card_grade_ranges.json')
+        _GRADE_RANGES = json.load(open(f)) if os.path.isfile(f) else {}
+    g = _GRADE_RANGES.get(c['s'] + ':' + c['n'])
+    return f' data-sold="{e(json.dumps(g, separators=(",", ":")))}"' if g else ''
+
+
 _CARD_HISTORY = None
 
 
@@ -1252,7 +1265,7 @@ def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None
 <h1>{e(c["name"])} <span class="h1s">{e(s["name"])} · {e(c["n"])}{(" · " + e(c["r"])) if known_rar(c) else ""}</span></h1>
 <p class="mt slabname">{e(slab_name(c, s))}</p>
 {quick_links(c, s, set_cards, char_lists or {}, chars_by_name or {})}
-{value_line(c)}{activity_line(c)}{mv_badges(c, ranks, pops)}<div class="fsslot" data-fsslot></div><dl>{''.join(f'<dt>{k}</dt><dd>{v}</dd>' for k, v in rows)}</dl>
+{value_line(c)}{activity_line(c)}{mv_badges(c, ranks, pops)}<div class="fsslot" data-fsslot{grade_ranges_attr(c)}></div><dl>{''.join(f'<dt>{k}</dt><dd>{v}</dd>' for k, v in rows)}</dl>
 {about_card(c, s, set_cards, char_lists or {}, chars_by_name or {})}{card_text(c)}{price_story(c)}{foil_note(c, s)}{('<script src="/card-votes.js?v=' + file_version('card-votes.js') + '" defer></script>') if cl else ''}
 <div class="links">
 <a href="{e(sold(card_q(c), 'slab', c))}" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="slab">eBay sold · slabs</a>

@@ -519,6 +519,8 @@ a.mvbadge:hover{border-color:var(--acc);color:var(--ink)}
 .shbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px;font-size:14px}
 .shclr{background:none;border:0;padding:0;color:var(--acc);font:600 14px Inter,sans-serif;cursor:pointer}.shclr:hover{text-decoration:underline}
 .shlist{display:grid;gap:8px}
+.shsold{display:block;color:var(--mut,#8a8a8a);font-size:11px}
+.shgrp{margin:6px 0 0;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mut,#8a8a8a)}.shgrp span{font-weight:500;margin-left:4px}
 .shr{display:flex;gap:14px;align-items:center;padding:10px 12px 10px 10px;border:1px solid var(--line);border-radius:12px;background:var(--deep);color:var(--ink);text-decoration:none}
 .shr:hover{border-color:var(--hov);background:var(--ib)}
 .shi{position:relative;flex:none}.shi img,.shi i{width:72px;height:72px;border-radius:8px;object-fit:cover;display:block;background:var(--line)}
