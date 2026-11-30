@@ -1,0 +1,38 @@
+# READ-ONLY diagnosis for the card text reader (Nov 30): why most waiting cards weren't "clean".
+# Runs on pushes to the ocr-diagnose branch (and on demand). Writes nothing to the database.
+# Report: the run's summary page + the "ocr-diagnose" artifact. Delete this workflow when done.
+name: Card text OCR diagnose
+on:
+  workflow_dispatch:
+  push:
+    branches: [ocr-diagnose]
+permissions: { contents: read }
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: jutsu-mission, args: "--types Jutsu,Mission --waiting-n 300 --typed-n 100" }
+          - { name: ninja,         args: "--types Ninja,Client --waiting-n 100 --typed-n 0" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: sudo apt-get install -y -qq tesseract-ocr > /dev/null
+      - run: pip install -q pillow numpy boto3 requests wordfreq
+      - name: Read (no saving)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: https://f6d20bce1fc2f76725b857ef0fed6d10.r2.cloudflarestorage.com
+          R2_BUCKET: jonin-scans
+        run: |
+          python pipeline/card_text_ocr.py ${{ matrix.args }} > run.log
+          { echo "## ${{ matrix.name }}"; sed -n '1,/^## Waiting/p' out/ocr_test.md; sed -n '/^Why cards/,/^### /p' out/ocr_test.md | grep -v '^### '; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: { name: "ocr-diagnose-${{ matrix.name }}", path: out/ }

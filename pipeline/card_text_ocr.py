@@ -249,6 +249,22 @@ def rules_body(lines, res, vocab, by_len):
     return body, fixes, unknown, confs, min_confs
 
 
+def clean_reasons(card_type, res, q):
+    """Every "clean" rule this card fails (empty list = clean). Used to see what holds cards back."""
+    why = []
+    if card_type not in CLEAN_TYPES: why.append(f"type {card_type} not read yet")
+    if q["underline"][1] < 0.5: why.append("layout not found")
+    if not q["readings_agree"]: why.append("two readings differ")
+    if not q["has_effect"]: why.append("no Effect line")
+    if not res["body"]: why.append("empty text")
+    if q["unknown"]: why.append("unknown words")
+    if not q["starts_with_label"]: why.append("doesn't start with a label")
+    if q["fixes"] > CLEAN_MAX_FIXES: why.append("too many fixes")
+    if q["conf"] < CLEAN_MIN_CONF: why.append("low confidence")
+    if q["min_word_conf"] < CLEAN_MIN_WORD_CONF: why.append("one weak word")
+    return why
+
+
 def is_clean(card_type, res, q):
     return bool(card_type in CLEAN_TYPES and q["underline"][1] >= 0.5 and q["readings_agree"] and q["has_effect"] and bool(res["body"]) and not q["unknown"] and q["starts_with_label"]
             and q["fixes"] <= CLEAN_MAX_FIXES and q["conf"] >= CLEAN_MIN_CONF
@@ -276,6 +292,7 @@ def main():
                     help="SAVE MODE: read every waiting card (this shard) and insert the clean ones into card_text")
     ap.add_argument("--shard", type=int, default=0)
     ap.add_argument("--shards", type=int, default=1)
+    ap.add_argument("--types", help="comma list (e.g. Jutsu,Mission): only sample waiting cards of these types")
     a = ap.parse_args()
     rnd = random.Random(30)
 
@@ -307,6 +324,9 @@ def main():
             test_typed = []
             waiting_ids = [cid for i, cid in enumerate(waiting_ids) if i % a.shards == a.shard]
         else:
+            if a.types:
+                keep = set(a.types.split(","))
+                waiting_ids = [c for c in waiting_ids if meta[c].get("type") in keep]
             waiting_ids = rnd.sample(waiting_ids, min(a.waiting_n, len(waiting_ids)))
         waiting = [(cid, masters[cid]["r2_key"]) for cid in waiting_ids]
         cards_meta = meta
@@ -340,9 +360,10 @@ def main():
         except Exception as ex:
             print(f"skip {cid}: {ex}", flush=True)
             continue
-        clean = is_clean(types.get(cid) or ("Mission" if ":M-" in cid else "Jutsu" if ":J-" in cid else "?"), res, q)
+        ctype = types.get(cid) or ("Mission" if ":M-" in cid else "Jutsu" if ":J-" in cid else "?")
+        clean = is_clean(ctype, res, q)
         results.append({"set": "waiting", "card_id": cid, "type": types.get(cid), "clean": clean, "ocr": res,
-                        "quality": q})
+                        "quality": q, "why_not": clean_reasons(ctype, res, q)})
         if a.write and clean:
             import supa
             # Rules text only. Quotes read badly in the test (37/200 exact), so flavor stays empty (PLACEHOLDER).
@@ -354,6 +375,8 @@ def main():
         print(f"wait  {cid:12} clean={clean!s:5} conf={q['conf']} fixes={q['fixes']} unknown={q['unknown'][:4]}",
               flush=True)
 
+    tally = collections.Counter(w for r in results if r["set"] == "waiting" for w in r.get("why_not", []))
+    print("WHY " + json.dumps(dict(tally.most_common())), flush=True)
     if a.write:
         print(f"SAVED {saved} clean cards of {len(waiting)} read (shard {a.shard + 1}/{a.shards})", flush=True)
     os.makedirs(OUT, exist_ok=True)
@@ -388,6 +411,12 @@ def report(results):
         wc = [r for r in w if r["clean"]]
         out += [f"## Waiting cards ({len(w)})", "", f"- Would go live: **{len(wc)}**",
                 f"- Would go to David's review: **{len(w) - len(wc)}**", ""]
+        tally = collections.Counter(x for r in w for x in r.get("why_not", []))
+        one = collections.Counter(r["why_not"][0] for r in w if len(r.get("why_not", [])) == 1)
+        out += ["Why cards weren't clean (a card can fail several rules):", ""]
+        out += [f"- {k}: {v}" for k, v in tally.most_common()]
+        out += ["", "Cards failing exactly one rule (closest to clean):", ""]
+        out += [f"- {k}: {v}" for k, v in one.most_common()] + [""]
         for r in w:
             out += [f"### {r['card_id']} ({r['type']}) {'clean' if r['clean'] else 'REVIEW'}",
                     f"- body: {r['ocr']['body']!r}", f"- flavor: {r['ocr']['flavor']!r}",
