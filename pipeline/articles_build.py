@@ -13,6 +13,9 @@ Sales: {{sale 123}} on its own line = that exact sale (card scan, price, version
        from the "Add a sale" list on jonin.cards/admin; build reads them from pipeline/article_sales.json (export_cards.py).
 Cards: {{card SET:NUM}} on its own line = a card block (scan, set, top sale, eBay sale link, card page);
        {{cards SET:NUM, SET:NUM}} on its own line = a row of card tiles; [[SET:NUM]] inline = a link to the card page.
+Photos: {{figs SRC | ALT | CAPTION ;; SRC | ALT | CAPTION}} on its own line = a row of captioned photos
+       (site paths like /img/guide/x.webp, or https URLs).
+Guides: {{editions}} on its own line = the live set table of 1st Edition / Unlimited status and stamp position.
 """
 import datetime, html, os, re, shutil
 from urllib.parse import quote
@@ -147,10 +150,54 @@ def card_block(c, s, sale=None):
             f'</figcaption></figure>')
 
 
+# Styles for {{figs}} and {{editions}}, inlined on the articles that use them so pages.css (and every page's
+# ?v= stamp) doesn't change.
+GUIDE_CSS = ('<style>.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:8px 0 22px}'
+             '.figs figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}'
+             '.figs img{width:100%;height:auto;display:block;border-radius:8px}'
+             '.figs figcaption{font-size:14px;color:var(--mute);margin-top:8px;line-height:1.45}'
+             '.edtbl{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0 22px}'
+             '.edtbl th,.edtbl td{text-align:left;padding:7px 8px;border-top:1px solid var(--line)}'
+             '.edtbl th{color:var(--mute);font-weight:600;font-size:13px}.edtbl td.n{color:var(--mute);width:2.5em}</style>')
+
+
+def figs_block(spec, cards_by_key):
+    """{{figs SRC | ALT | CAPTION ;; SRC | ALT | CAPTION}}: a row of photos with captions (site paths or https URLs)."""
+    items = []
+    for part in spec.split(';;'):
+        f = [x.strip() for x in part.split('|')] + ['', '']
+        src, alt, cap = f[0], f[1], f[2]
+        if not (src.startswith('/') or src.startswith('https://')):
+            continue
+        items.append(f'<figure><img loading="lazy" src="{B.e(src)}" alt="{B.e(alt)}">'
+                     + (f'<figcaption>{inline_md(cap, cards_by_key)}</figcaption>' if cap else '') + '</figure>')
+    return f'<div class="figs">{"".join(items)}</div>' if items else ''
+
+
+def editions_table(sets_by_id):
+    """{{editions}}: every main set with its 1st Edition / Unlimited status and stamp position, read from the
+    sets table (sets.first_edition, sets.unlimited, sets.stamp_position) on each build, so it stays current."""
+    rows = []
+    for s in sorted((x for x in sets_by_id.values() if x.get('kind') == 'Main'), key=lambda x: int(x['id']) if str(x['id']).isdigit() else 999):
+        rows.append(f'<tr><td class="n">{B.e(s["id"])}</td><td><a href="/set/{B.set_slug(s)}/">{B.e(s["name"])}</a></td>'
+                    f'<td>{B.e(s.get("first") or "—")}</td><td>{B.e(s.get("unl") or "—")}</td><td>{B.e(s.get("stamp") or "—")}</td></tr>')
+    return ('<table class="edtbl"><tr><th>Set</th><th>Name</th><th>1st Edition</th><th>Unlimited</th><th>Stamp</th></tr>'
+            + ''.join(rows) + '</table>')
+
+
 def article_body(a, cards_by_key, sets_by_id):
     out = []
+    if re.search(r'\{\{(figs|editions)\b', a['body']):
+        out.append(GUIDE_CSS)
     for block in re.split(r'\n\s*\n', a['body'].strip()):
         b = block.strip()
+        if b == '{{editions}}':
+            out.append(editions_table(sets_by_id))
+            continue
+        mf = re.fullmatch(r'\{\{figs\s+(.+)\}\}', b, re.S)
+        if mf:
+            out.append(figs_block(mf.group(1), cards_by_key))
+            continue
         m = re.fullmatch(r'\{\{(cards?|sales?)\s+([^}]+)\}\}', b)
         if m and m.group(1).startswith('sale'):
             for k in m.group(2).split(','):
