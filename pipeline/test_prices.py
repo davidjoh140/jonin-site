@@ -40,6 +40,22 @@ def test_printing():
     assert prices.parse_printing("PR-063 Full Art Foil", {"printings": ["Normal"]}) == (prices.UNKNOWN, False)
 
 
+SR_BG = {"printings": ["Super Rare foil", "Black & Gold foil"], "editions": ["1st Edition", "Unlimited"]}
+
+
+def test_black_and_gold():
+    p = prices.parse_printing
+    assert p("Naruto CCG Tsunade N-843 Black & Gold Super Rare 1st Edition", SR_BG) == ("Black & Gold foil", False)
+    assert p("Naruto Ccg Two Tails 734 1st Edition Black And Gold Foil LP", SR_BG) == ("Black & Gold foil", False)
+    assert p("Naruto CCG 734 Two 2 Tails Gold & Black Foil Holo 1st Edition", SR_BG) == ("Black & Gold foil", False)
+    assert p("Naruto CCG Kakuzu 786 Black/Gold SR", SR_BG) == ("Black & Gold foil", False)
+    assert p("Naruto CCG Sakura N-840 Unlimited Super Rare", SR_BG) == ("Super Rare foil", False)
+    assert p("Naruto CCG Sakura N-840 1st Edition Gold Foil Super Rare", SR_BG) == (prices.UNKNOWN, False)  # could be either
+    assert p("Naruto CCG Sakura N-840 1st Edition BGS 10 Black Label", SR_BG)[0] != "Black & Gold foil"
+    assert prices.parse_edition("Tsunade N-843 Black & Gold", SR_BG, "Black & Gold foil") == ("1st Edition", False)
+    assert prices.parse_edition("Tsunade N-843", SR_BG, "Super Rare foil") == (prices.UNKNOWN, False)
+
+
 def test_edition():
     assert prices.parse_edition("N-001 1st Edition", TWO) == ("1st Edition", False)
     assert prices.parse_edition("N-001 1st ed", TWO) == ("1st Edition", False)

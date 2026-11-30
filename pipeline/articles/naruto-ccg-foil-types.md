@@ -1,6 +1,6 @@
 ---
 title: Naruto CCG foil types explained: diamond, wavy, prism, spiral and flat foil
-description: Every foil finish in the original Bandai Naruto CCG, which sets used which, how to tell them apart, and why the same card can sell for very different prices.
+description: Every foil finish in the original Bandai Naruto CCG, including Black & Gold Super Rares, which sets used which, how to tell them apart, and why the same card can sell for very different prices.
 date: 2026-11-30
 cover: 9:N-333
 draft: false
@@ -18,6 +18,7 @@ Each pack had one foil. When a pack had a Super Rare, the Super Rare took that f
 - **Sets 1 to 8 and set 10** (The Path to Hokage through Battle of Destiny, plus Lineage of the Legends): diamond and wavy.
 - **Set 9** (The Chosen): prism and spiral.
 - **Set 11 on** (Approaching Wind through Ultimate Ninja Storm 3): flat foil.
+- **Sets 16 and 17** (Broken Promises and Will of Fire) also have Black & Gold Super Rares, 1st Edition only.
 
 ## Diamond foil and wavy foil (sets 1 to 8, and set 10)
 
@@ -51,6 +52,16 @@ Super Rares are their own thing. They only come in foil, and they took the pack'
 {{cards 5:N-203, 20:N-1096}}
 
 Full-art Super Rares printed in the US often have a textured surface, but not all of them. The Sage Mode Super Rares, for example, are smooth.
+
+## Black & Gold Super Rares (sets 16 and 17, 1st Edition only)
+
+Broken Promises (set 16) and Will of Fire (set 17) have one extra printing: **Black & Gold**. Every Super Rare in these two sets has a Black & Gold version on top of the regular gold foil Super Rare. The art is printed in black on a gold foil card, with no other colors.
+
+Black & Gold only exists in **1st Edition**. The regular Super Rare comes in both 1st Edition and Unlimited, so each of these cards has three versions: regular 1st Edition, regular Unlimited and Black & Gold 1st Edition. If someone lists an Unlimited Black & Gold, it isn't one.
+
+{{figs /img/guide/super-rare-n-840-sakura-unlimited.webp | Sakura Haruno N-840 regular Super Rare from Will of Fire, Unlimited | **Regular Super Rare:** full color, gold foil. [[17:N-840]], Unlimited. Photo via eBay seller. ;; /img/guide/black-gold-n-840-sakura-1st-edition.webp | Sakura Haruno N-840 Black & Gold Super Rare from Will of Fire, 1st Edition | **Black & Gold:** black art on gold foil. Same card, 1st Edition. Photo via eBay seller.}}
+
+The Fierce Ambitions collector tin also came with 10 Black & Gold Super Rares, reprinting older cards like [[T1:N-453]] and [[T1:N-473]]. Those were only made for the tin.
 
 ## What about the /20 alternate arts?
 
