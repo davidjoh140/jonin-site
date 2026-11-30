@@ -343,6 +343,56 @@ def write_card_sales(sales, n=CARD_PAGE_SALES):
     if not CARD_SALES.exists() or CARD_SALES.read_text() != text:
         CARD_SALES.write_text(text)
     return len(out)
+GRADE_RANGES = Path(__file__).resolve().parent / "card_grade_ranges.json"
+
+
+def _round_rough(v, up):
+    """Rough rounding for the free per-grade bands: 2 figures in steps of 5 ($1,800 -> $1,500 low / $2,000 high)."""
+    import math
+    if v <= 0:
+        return 0
+    if v < 10:
+        return int(math.ceil(v) if up else math.floor(v)) or 1
+    step = 5 * 10 ** (int(math.floor(math.log10(v))) - 1)
+    return int((math.ceil if up else math.floor)(v / step) * step) or step
+
+
+def grade_ranges(sales):
+    """Free rough sold band per grade (David, 2026-11-30, after the Muse buyer audit): {card_id: {"PSA 9": [lo, hi, n]}}.
+    Shown on the card page's For sale now grade tiles; exact prices and every sale stay Jonin Club.
+    PLACEHOLDER rules for David: all versions (edition/foil) pooled per grade; all approved sales, no time window;
+    4+ sales use the middle half (25th-75th percentile); rounded in steps of 5 at the 2nd figure."""
+    by = {}
+    for x in sales:
+        cid, price = x.get("card_id"), float(x.get("price") or 0)
+        if not cid or price <= 0 or x.get("status") != "approved":
+            continue
+        gr = x.get("grader") or "Raw"
+        lab = "Raw" if gr == "Raw" else f"{gr} {x.get('grade') or ''}".strip()
+        by.setdefault(cid, {}).setdefault(lab, []).append(price)
+    out = {}
+    for cid, gs in by.items():
+        for lab, ps in gs.items():
+            ps = sorted(ps)
+            if len(ps) >= 4:
+                lo, hi = ps[(len(ps) - 1) // 4], ps[-1 - (len(ps) - 1) // 4]
+            else:
+                lo, hi = ps[0], ps[-1]
+            a, b = _round_rough(lo, False), _round_rough(hi, True)
+            if lo == hi:
+                a = b = _round_rough(lo, False) if lo - _round_rough(lo, False) <= _round_rough(lo, True) - lo else _round_rough(lo, True)
+            out.setdefault(cid, {})[lab] = [a, max(a, b), len(ps)]
+    return out
+
+
+def write_grade_ranges(sales):
+    out = grade_ranges(sales)
+    text = json.dumps(out, separators=(",", ":"), sort_keys=True) + "\n"
+    if not GRADE_RANGES.exists() or GRADE_RANGES.read_text() != text:
+        GRADE_RANGES.write_text(text)
+    return len(out)
+
+
 VOTES = Path(__file__).resolve().parent / "votes.json"
 
 
@@ -528,6 +578,7 @@ def main():
         write_article_sales(sales)
         write_card_sales(sales)
         write_card_history(sales)
+        write_grade_ranges(sales)
         run.stats["sale_photos_removed"] = prune_sale_photos(sales)
         write_votes(supa.select("card_votes", {"select": "character,card_id,user_id"}))
         try:                                   # sealed products (sealed_export.py) -> pipeline/sealed.json

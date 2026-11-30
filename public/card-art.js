@@ -34,6 +34,7 @@
   var cslug=String(id).toLowerCase().replace(/:/,'-').replace(/[^a-z0-9_-]+/g,'-');
   var EPN=EPNB+'jonin_card-forsale_'+cslug,EPNS=EPNB+'jonin_card-search_'+cslug;
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function kmoney(v){v=+v;return v>=1000?'$'+(v/1000).toFixed(v%1000?1:0).replace(/\.0$/,'')+'k':'$'+Math.round(v)}
   function money(v){v=+v;return '$'+(v>=100?Math.round(v).toLocaleString('en-US'):v.toFixed(2).replace(/\.00$/,''))}
   function left(d){var ms=new Date(d)-Date.now();if(!(ms>0))return 'ending';var h=ms/36e5;return h<1?Math.max(1,Math.round(ms/6e4))+'m left':h<48?Math.round(h)+'h left':Math.round(h/24)+'d left'}
   function gl(x){return x.grader==='Raw'||!x.grader?'Raw':(x.grader+' '+(x.grade||'')).trim()}
@@ -61,6 +62,9 @@
       // A grade with only auctions shows its lowest current bid, labelled "bid".
       var bk={};rows.forEach(function(x){var b=bk[x.g]||(bk[x.g]={label:x.g,gr:x.grader||'Raw',n:0,min:null,bid:null,cls:gcls(x)});b.n++;
         if(x.kind==='AUCTION')b.bid=b.bid==null?+x.price:Math.min(b.bid,+x.price);else b.min=b.min==null?+x.price:Math.min(b.min,+x.price)});
+      // Rough sold band per grade (David, 2026-11-30): free; exact prices and every sale stay Jonin Club.
+      var sold={};try{sold=JSON.parse((slot&&slot.getAttribute('data-sold'))||'{}')}catch(_){}
+      function band(r){return r[0]===r[1]?'~'+kmoney(r[0]):kmoney(r[0])+'–'+kmoney(r[1])}
       var ladder=Object.keys(bk).map(function(k){return bk[k]}).sort(function(a,b){var ga=GORDER.indexOf(a.gr),gb=GORDER.indexOf(b.gr);
         return (ga<0?99:ga)-(gb<0?99:gb)||(parseFloat(a.label.split(' ')[1])||0)-(parseFloat(b.label.split(' ')[1])||0)});
       var nRaw=rows.filter(function(x){return x.g==='Raw'}).length;
@@ -95,7 +99,7 @@
         var filtered=st.kind||st.bucket||st.type||st.ending||st.cond||st.ed||st.pr||st.min!==''||st.max!=='';
         var h='<h3>For sale now <span class="shn">'+rows.length+'</span><span class="fsn">Live from eBay · updates every ~15 min</span></h3>';
         if(ladder.length>1)h+='<div class="shl" role="group" aria-label="Filter by grade">'+ladder.map(function(b){var on=st.bucket===b.label;
-          return '<button type="button" class="sht1'+(on?' on':'')+(/g-gold/.test(b.cls)?' gold':'')+'" data-k="bucket" data-v="'+esc(b.label)+'" aria-pressed="'+on+'"><span class="'+b.cls+'">'+esc(b.label)+'</span><b>'+(b.min!=null?'from '+money(b.min):'bid '+money(b.bid))+'</b><small>'+b.n+' listed</small></button>'}).join('')+'</div>';
+          return '<button type="button" class="sht1'+(on?' on':'')+(/g-gold/.test(b.cls)?' gold':'')+'" data-k="bucket" data-v="'+esc(b.label)+'" aria-pressed="'+on+'"><span class="'+b.cls+'">'+esc(b.label)+'</span><b>'+(b.min!=null?'from '+money(b.min):'bid '+money(b.bid))+'</b><small>'+b.n+' listed</small>'+(sold[b.label]?'<small class="shsold" title="Rough sold range from '+sold[b.label][2]+' sale'+(sold[b.label][2]===1?'':'s')+'">Sold '+band(sold[b.label])+'</small>':'')+'</button>'}).join('')+'</div>';
         h+='<div class="shf">'+chip('kind','','All '+rows.length,!st.kind&&!st.bucket)+chip('kind','raw','Raw '+nRaw,st.kind==='raw')+chip('kind','graded','Graded '+(rows.length-nRaw),st.kind==='graded')+
           '<span class="shsep"></span>'+chip('type','bin','Buy It Now',st.type==='bin')+chip('type','auc','Auction',st.type==='auc')+chip('type','offer','Accepts offers',st.type==='offer')+chip('ending','1','Ending in 24h',st.ending)+'</div>';
         h+='<div class="shf">'+
