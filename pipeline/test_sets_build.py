@@ -33,7 +33,9 @@ def test_path_to_hokage_numbers():
     t, show = SB.set_stats(next(s for s in CARDS['sets'] if s['id'] == '1'), BY_SET['1'])
     assert t['base'] == len(BY_SET['1'])
     assert t['master'] == legacy_prints(BY_SET['1'])
-    assert t['first'] + t['unl'] == t['master']          # every Set 1 printing has an edition
+    # Starter-exclusive cards have one edition (David, Dec 1): their printings count toward master but not 1st/Unl.
+    no_ed = sum(len(SB.combos(c)) for c in BY_SET['1'] if not any(e for e in (c.get('ed') or [])))
+    assert t['first'] + t['unl'] + no_ed == t['master']
     assert 'master' in show and 'foil' in show
 
 

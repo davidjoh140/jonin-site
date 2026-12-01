@@ -1,5 +1,10 @@
 """Card Ladder photo matching: label text, candidate cards, picture comparison (no network)."""
-import numpy as np
+import pytest
+
+# Jobs that run the whole suite (Collect sold prices, Find sealed images) don't install numpy/opencv; the
+# photo-match workflow does and runs these tests (fix 2026-12-01: a missing numpy stopped Collect sold prices).
+np = pytest.importorskip("numpy")
+pytest.importorskip("cv2")
 
 from photo_match_cardladder import big_photo, candidates, good_matches, match_by_label, orb_features, to_pending_sale
 from test_match import CARDS, M
