@@ -386,7 +386,7 @@ def article_page(a, arts, cards_by_key, sets_by_id):
         {'@type': 'Article', 'headline': title, 'description': desc, 'url': url, 'mainEntityOfPage': url, 'inLanguage': 'en',
          'image': {'@type': 'ImageObject', 'url': img, 'width': img_w, 'height': img_h},
          'datePublished': pub, 'dateModified': mod, 'author': {'@type': 'Organization', 'name': 'Jonin', 'url': SITE},
-         'publisher': {'@type': 'Organization', 'name': 'Jonin', 'url': SITE, 'sameAs': [INSTAGRAM]},
+         'publisher': {'@type': 'Organization', 'name': 'Jonin', 'url': SITE, 'sameAs': [INSTAGRAM, B.FB_URL]},
          'mentions': [{'@type': 'Thing', 'name': f"{c['name']} ({c['n']})", 'url': f'{SITE}/card/{B.slug(c)}/'} for c in mentioned]},
         B.crumbs(('Naruto CCG cards', SITE + '/'), ('Guides', SITE + '/articles/'), (title, url))]})
     page = B.HEAD.format(title=e((a.get('seo_title') or title) + ' | Jonin'), desc=e(desc), url=url, img=e(img), tw='summary_large_image', ld=ld) + body + B.FOOT
