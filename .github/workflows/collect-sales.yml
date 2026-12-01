@@ -23,4 +23,5 @@ jobs:
           EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
           EBAY_REFRESH_TOKEN: ${{ secrets.EBAY_REFRESH_TOKEN }}
           EBAY_AUTH_TOKEN: ${{ secrets.EBAY_AUTH_TOKEN }}
+          PSA_TOKEN: ${{ secrets.PSA_TOKEN }}   # A05: PSA label fills 1st Edition on PSA slabs; step skips itself when unset
         run: cd pipeline && python collect_sales.py
