@@ -6,7 +6,7 @@ date: 2026-12-01
 cover: 8:N-259
 draft: false
 ---
-Cards in the original Bandai Naruto CCG (2006 to 2013) have a small rarity mark at the bottom of the card, right after the copyright line. Commons are the exception: they have no mark at all. It tells you how rare the card was in packs, and it's the quickest way to check what a seller is calling a "rare" before you buy.
+Cards in the original Bandai Naruto CCG (2006 to 2013) have a small rarity mark at the bottom of the card, right after the copyright line. It tells you how rare the card was in packs, and it's the quickest way to check what a seller is calling a "rare" before you buy. Commons are the exception: they have no mark at all.
 
 ## The four pack rarities
 
