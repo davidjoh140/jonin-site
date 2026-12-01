@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: pip install requests pillow boto3
+      - run: pip install -c pipeline/requirements.txt requests pillow boto3
       - name: Move Card Index scan uploads into Storage
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -53,7 +53,7 @@ jobs:
           key: rembg-isnet-general-use-v2
       - name: Install photo cleanup (only when a sealed photo is waiting)
         if: steps.sealedphotos.outputs.n != '0' && steps.sealedphotos.outputs.n != ''
-        run: pip install -q "rembg[cpu]" opencv-python-headless || echo "cleanup tools not installed, photos copied as they are"
+        run: pip install -q -c pipeline/requirements.txt "rembg[cpu]" opencv-python-headless || echo "cleanup tools not installed, photos copied as they are"
       - name: Copy sealed photos David picked into R2 (cut out and cleaned)
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -96,7 +96,7 @@ jobs:
         if: steps.slabs.outputs.n != '0'
         run: |
           sudo apt-get install -y -qq tesseract-ocr >/dev/null
-          pip install -q "rembg[cpu]" opencv-python-headless pytesseract
+          pip install -q -c pipeline/requirements.txt "rembg[cpu]" opencv-python-headless pytesseract
           python pipeline/slab_tiles.py
       - name: Build card and set pages
         run: python pipeline/build_pages.py

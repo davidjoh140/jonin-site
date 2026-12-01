@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: pip install requests pillow pytest
+      - run: pip install -c pipeline/requirements.txt requests pillow pytest
       - run: cd pipeline && python -m pytest -q
         env: { SUPABASE_URL: "test", SUPABASE_SERVICE_KEY: "test" }
       - name: Find photos
