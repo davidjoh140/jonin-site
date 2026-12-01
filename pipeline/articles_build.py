@@ -98,8 +98,15 @@ def inline_md(t, cards_by_key):
         c = cards_by_key.get(html.unescape(m.group(1)).strip())
         return f'<a href="/card/{B.slug(c)}/">{B.e(c["name"])} {B.e(c["n"])}</a>' if c else m.group(0)
     t = re.sub(r'\[\[([^\]]+)\]\]', cardlink, t)
-    t = re.sub(r'\[([^\]]+)\]\(([^)\s]+)\)', lambda m: f'<a href="{m.group(2)}"'
-               + (' target="_blank" rel="noopener"' if m.group(2).startswith('http') else '') + f'>{m.group(1)}</a>', t)
+    def mdlink(m):
+        url = m.group(2)
+        if 'ebay.com/' in url and 'customid=' not in url:
+            # eBay links typed into article text get the affiliate tag too (plan v2 step 2, 2026-12-01).
+            url += ('&amp;' if '?' in url else '?') + B.e(B.epn('article-text').lstrip('&'))
+            return f'<a href="{url}" target="_blank" rel="sponsored noopener">{m.group(1)}</a>'
+        return (f'<a href="{url}"' + (' target="_blank" rel="noopener"' if url.startswith('http') else '')
+                + f'>{m.group(1)}</a>')
+    t = re.sub(r'\[([^\]]+)\]\(([^)\s]+)\)', mdlink, t)
     t = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', t)
     return re.sub(r'(?<![*\w])\*(?!\s)(.+?)\*', r'<i>\1</i>', t)
 
