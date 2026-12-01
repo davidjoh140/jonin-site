@@ -1,0 +1,8 @@
+-- 069 Applied to Supabase on 2026-12-01 (migration alerts_site_inbox).
+-- David (Dec 1): members choose where alerts go: on the site (header bell + inbox on /alerts/), Discord DM, email.
+-- New members start with the site only (site_on default true; discord_on/email_on default false).
+-- alert_sends gets channel 'site' and seen_at. jonin_queue_alerts writes site alerts as already sent and does NOT
+-- return them (sleepers-scanner only sends Discord/email rows it gets back).
+-- New RPCs: my_alert_prefs_save(site, discord, email), my_alert_unread() (null = no alerts, no bell),
+-- my_alert_inbox(limit), my_alert_inbox_seen(). my_alert_prefs() now also picks up a Discord login linked later
+-- (Connect Discord on /alerts/). Full definitions: see the live database / nightly schema backup.

@@ -77,7 +77,7 @@
     var p=s.pts,rank=p&&p.rank?p.rank:'',pts=p?(p.xp!=null?p.xp:(p.points||0)):0,lo=p&&p.prev_at||0;
     var pct=p&&p.next_at?Math.min(100,Math.round((pts-lo)/(p.next_at-lo)*100)):100;
     var name=s.handle||'',ld=!name; // no name yet: profile still loading, show a quiet placeholder
-    return '<div class="jac">'+
+    return '<a class="jbell" href="/alerts/#inbox" title="Your alerts"'+(ALERTN==null?' hidden':'')+' aria-label="Your alerts">'+MI.bell+'<b class="jbn"'+(ALERTN?'':' hidden')+'>'+(ALERTN||'')+'</b></a>'+'<div class="jac">'+
       '<a class="jab jpf st-'+st+'" '+mine+' aria-haspopup="menu" title="'+esc((name||'Profile')+' · '+LABEL[st]+(rank?' · '+rank:''))+'">'+
         '<span class="jav">'+avatar(s,30)+(st==='premium'?band(st):st==='free'?'<i class="jbg">'+ICON[st]+'</i>':'')+'<i class="jdot"'+(UNREAD?'':' hidden')+' title="New message"></i></span>'+
         '<span class="jat">'+(ld?'<i class="jld"></i>':'<b>'+esc(name)+'</b>')+(rank?'<small>'+esc(rank)+'</small>':'')+'</span>'+CARET+'</a>'+
@@ -408,8 +408,13 @@
   // David can message members from /admin/ (mostly follow-up questions about their feedback notes). Members see a red dot
   // on their profile button, a count on Messages in the menu, and can reply here. Supabase: my_unread_messages, my_messages,
   // send_message (replies only once David has written; one message per 10 seconds). jonin.cards/#messages opens it.
-  var UNREAD=0;
+  var UNREAD=0,ALERTN=(function(){try{var v=localStorage.getItem('jonin-alertn');return v===null||v==='x'?null:+v}catch(_){return null}})();
+  // Alerts bell (David, Dec 1): shows for members with alerts; red count = new listings in their /alerts/ inbox.
+  function setAlerts(n){ALERTN=n==null?null:(n||0);try{localStorage.setItem('jonin-alertn',ALERTN==null?'x':String(ALERTN))}catch(_){}
+    each('.jbell',function(b){b.hidden=ALERTN==null});each('.jbn',function(b){b.hidden=!ALERTN;b.textContent=ALERTN>99?'99+':ALERTN||''})}
   (function(){var c=document.createElement('style');c.textContent=
+    '.jbell{position:relative;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;margin-right:6px;flex:none;vertical-align:middle}.jbell:hover{background:rgba(255,255,255,.06)}.jbell svg{width:24px;height:24px}.jbell[hidden],.jbn[hidden]{display:none}'+
+    '.jbn{position:absolute;top:1px;right:0;min-width:17px;padding:0 4px;border-radius:99px;background:#E5322D;color:#fff;font:700 11px/17px Inter,system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--bg,#1B1622)}'+
     '.jdot{position:absolute;top:-2px;right:-2px;width:10px;height:10px;border-radius:50%;background:#E5322D;box-shadow:0 0 0 2px var(--bg,#1B1622)}.jdot[hidden],.jmn[hidden]{display:none}'+
     '.jmn{display:inline-block;margin-left:6px;min-width:17px;padding:0 5px;border-radius:99px;background:#E5322D;color:#fff;font:700 11px/17px Inter,system-ui,sans-serif;text-align:center;vertical-align:1px}'+
     '.jrk .jrkb{font-size:44px;text-align:center;line-height:1;margin:4px 0 6px;animation:jrkpop .5s ease-out}@keyframes jrkpop{0%{transform:scale(.3) rotate(-20deg);opacity:0}70%{transform:scale(1.15) rotate(6deg);opacity:1}100%{transform:none}}.jrk h2{text-align:center}'+
@@ -427,9 +432,10 @@
   function setUnread(n){UNREAD=n||0;each('.jdot',function(d){d.hidden=!UNREAD});each('.jmn',function(b){b.hidden=!UNREAD;b.textContent=UNREAD})}
   var lastPoll=0;
   function pollUnread(force){if(document.documentElement.classList.contains('embed'))return;   // card-page collection frame has no header
-    var s=session();if(!s){setUnread(0);return}if(s.expires_at&&s.expires_at*1000<Date.now()+5000)return;
+    var s=session();if(!s){setUnread(0);setAlerts(null);return}if(s.expires_at&&s.expires_at*1000<Date.now()+5000)return;
     if(!force&&Date.now()-lastPoll<55e3){setUnread(UNREAD);return}lastPoll=Date.now();
-    rest('/rest/v1/rpc/my_unread_messages',s.access_token,{}).then(function(n){setUnread(typeof n==='number'?n:0)}).catch(function(){})}
+    rest('/rest/v1/rpc/my_unread_messages',s.access_token,{}).then(function(n){setUnread(typeof n==='number'?n:0)}).catch(function(){});
+    rest('/rest/v1/rpc/my_alert_unread',s.access_token,{}).then(function(n){setAlerts(typeof n==='number'?n:null)}).catch(function(){})}
   function mDate(d){try{return new Date(d).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}catch(_){return ''}}
   var MO=null;
   function openMsgs(){var s=session();if(!s){location.href='/#signin';return}
@@ -465,6 +471,6 @@
   function hashOpen(){if(location.hash==='#messages'){if(session())openMsgs();try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}}}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hashOpen);else setTimeout(hashOpen,0);
 
-  window.JoninAcct={rankCheck:rankCheck,html:html,cache:cache,cached:function(){return ls(CK)},icon:ICON,label:LABEL,refresh:function(){LAST='';load()}};
+  window.JoninAcct={alerts:setAlerts,rankCheck:rankCheck,html:html,cache:cache,cached:function(){return ls(CK)},icon:ICON,label:LABEL,refresh:function(){LAST='';load()}};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',auto);else auto();
 })();
