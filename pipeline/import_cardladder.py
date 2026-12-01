@@ -23,9 +23,20 @@ TYPES = {"Auction": ("auction", "final"), "Fixed Price": ("buy_it_now", "final")
 NUM = re.compile(r"(?<![\w$.])(?:[NJMC]-?(?:US-?)?)?\d{2,4}(?![\w.%])")
 
 
+# Numbers in a title that aren't card numbers: series/set numbers ("SER 11", "SERIES 26", "S20"), grades
+# ("PSA 9", "TAG 10", "CGC 8.5"), pack/release counts ("6/3", "7/3" Ninja/Squad promos).
+NOT_CARD_NUM = re.compile(r"\b(?:SER(?:IES|IRS)?|SET|S|VOL(?:UME)?|TOURNAMENT PACK|TP|UNS)\s?\.?\s?\d{1,2}\b"
+                          r"|\b(?:PSA|BGS|CGC|TAG|SGC|ACE|GMA|PCG|BECKETT|GRADED?|GEM MT|GEM MINT|GEM|MINT|NM-MT|POP(?: OF)?)"
+                          r"\s?:?\s?\d{1,3}(?:\.\d)?\b"
+                          r"|\*\s?\d+|\bCERT\s?#?\s?\d+|\b\d{1,3}\s?CERT\b|\bD\d-\d+\b|\b\d{1,2}-\d\s+OF\b"
+                          r"|\bCCG\s?\d{1,2}\b|\b\d{1,2}\s?:"
+                          r"|\b\d{1,2}\s?/\s?\d{1,2}\b")
+
+
 def card_numbers(title):
-    """Distinct number-like tokens (card numbers), ignoring years and '1st'."""
-    nums = set(NUM.findall(title.upper().replace(" 1ST", "")))
+    """Distinct number-like tokens (card numbers), ignoring years, '1st', series numbers and grades."""
+    t = NOT_CARD_NUM.sub(" ", title.upper().replace(" 1ST", ""))
+    nums = set(NUM.findall(t))
     return {n for n in nums if not re.fullmatch(r"(19|20)\d\d", n)}
 
 
