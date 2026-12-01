@@ -51,6 +51,16 @@
   fetch(SUPA+'/rest/v1/rpc/card_listings',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_card_id:id})})
     .then(function(r){return r.ok?r.json():[]}).catch(function(){return []}).then(function(rows){
       rows=(rows||[]).filter(function(x){return /^\d{9,13}$/.test(x.item_id||'')});
+      // Hero line under Shop on eBay (David, Dec 1): "6 listed on eBay now, from $1,900" for the picked edition.
+      // From = cheapest Buy It Now; auctions only -> lowest current bid. Links down to Available to buy.
+      (function(){var hl=document.querySelector('[data-hlive]');if(!hl)return;
+        function upd(ed){var r=rows.filter(function(x){return !ed||!x.edition||x.edition===ed||x.edition==='?'});
+          if(!r.length){hl.hidden=true;return}
+          var bin=r.filter(function(x){return x.kind!=='AUCTION'}).map(function(x){return +x.price}),auc=r.filter(function(x){return x.kind==='AUCTION'}).map(function(x){return +x.price});
+          var from=bin.length?'from <b>'+money(Math.min.apply(null,bin))+'</b>':'bids from <b>'+money(Math.min.apply(null,auc))+'</b>';
+          hl.innerHTML='<i aria-hidden="true"></i><span><b>'+r.length+'</b> listed on eBay now'+(ed?' ('+esc(ed)+')':'')+', '+from+'</span><span class="hlgo">See them ↓</span>';hl.hidden=false}
+        var multi=!!document.querySelector('.cp3 .vtabs');upd(multi&&window.joninEd?window.joninEd():'');
+        document.addEventListener('jonin:ed',function(e){upd(multi?e.detail:'')})})();
       var q='https://www.ebay.com/sch/i.html?_nkw='+encodeURIComponent(('naruto ccg '+name+' '+id.split(':')[1]).trim())+'&'+EPNS;
       if(!rows.length){sec.classList.add('empty');sec.innerHTML='<h2>Available to buy</h2><p class="none">No copies listed right now. <a href="'+esc(q)+'" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-placement="listings-empty" data-jt-card="'+cslug+'">Search eBay</a> · <a href="/alerts/?add='+encodeURIComponent(id)+'" data-jt="alerts-click">Get an alert when one is listed</a></p>';return}
       var hasCond=rows.some(function(x){return 'condition' in x}),newCut=Date.now()-NEW_DAYS*864e5;
