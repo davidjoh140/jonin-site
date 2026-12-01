@@ -165,3 +165,55 @@ header .fbf:hover{transform:translateY(-1px);border-color:var(--acc)}
 header .fbf svg{width:22px;height:22px;display:block}
 @media (max-width:380px){header .fbf{width:34px;height:34px}}
 @media (max-width:420px){header .fbf{width:32px;height:32px}}
+
+/* ===== Header layout, one set of rules for every page (2026-12-01) =====
+   The top bar had grown to logo + 7 links + Club + Instagram + Facebook + Sell + bell + account, and each page
+   sized it differently, so on mid-width screens the icons slid on top of the Club button. This block wins over
+   the older per-page header rules.
+   Wide (1200px+): one row. Logo, links + Club, then on the right: socials pair, "Sell cards", bell + account.
+   Tablet (601-1199px): two rows. Row 1 logo, socials, "Sell your cards", account. Row 2 the links.
+   Phone (600px and under): row 1 logo, "Sell", account. Row 2 the links (swipe) with the socials at the end.
+   The links row can never sit under the buttons: if it ever runs out of room it scrolls sideways and fades. */
+html body header .hw{display:flex!important;flex-wrap:nowrap!important;align-items:center;column-gap:14px!important;row-gap:10px!important}
+html body header .hw>.logo{order:0;flex:none;margin:0}
+html body header .hw>nav{order:1;display:flex!important;align-items:center;gap:13px;flex:0 1 auto;min-width:0;max-width:none;margin:0 0 0 8px!important;overflow:visible;scrollbar-width:none;white-space:nowrap;font-size:14px}
+html body header .hw>nav>a{font-size:14px}
+html body header .hw>nav::-webkit-scrollbar{display:none}
+html body header .hw>nav>a,html body header .hw>nav>.pn{flex:none}
+html body header .hw>nav>.pn{margin-left:2px}
+/* Socials: one tight pair, same size, pushed right */
+html body header .hw>.igf,html body header .hw>.fbf{order:2;flex:none;box-sizing:border-box;width:34px!important;height:34px!important;padding:0!important;gap:0;justify-content:center;border-radius:999px;border:1px solid var(--edge);background:var(--panel)}
+html body header .hw>.igf{margin-left:auto!important}
+html body header .hw>.fbf{order:3;margin-left:-8px!important}
+html body header .hw>.igf>span{display:none}
+html body header .hw>.igf svg{width:22px;height:22px}
+html body header .hw>.fbf svg{width:21px;height:21px}
+html body header .hw>.sell{order:4;margin-left:2px!important;height:36px}
+html body header .hw>.acct{order:5;flex:none;margin:0!important}
+html body header .hw .jbell{margin-right:2px}
+html body header .hw .jat{max-width:108px}
+html body header .hw .jat b,html body header .hw .jat small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body header .hw .jat small{letter-spacing:0;font-size:10px}
+/* Wide: shorter Sell label so everything fits on one line */
+@media (min-width:1200px){
+  html body header .hw>.sell{font-size:0!important;padding:0 15px!important}
+  html body header .hw>.sell::before{font-size:14px}
+  html body header .hw>.sell::after{content:"Sell cards";font:700 14px Inter,sans-serif}
+}
+/* Tablet + phone: links move to their own row under the logo */
+@media (max-width:1199px){
+  html body header .hw{flex-wrap:wrap!important}
+  html body header .hw>nav{order:9;flex:1 0 100%;margin:0!important;padding:2px 0;overflow-x:auto}
+}
+/* Phone: tighter buttons, socials ride at the end of the links row */
+@media (max-width:600px){
+  html body header .hw{column-gap:8px!important;padding-left:14px;padding-right:14px}
+  html body header .hw>.logo{font-size:24px}
+  html body header .hw>.sell{order:4;margin-left:auto!important;font-size:0!important;padding:0 13px!important}
+  html body header .hw>.sell::before{font-size:14px}
+  html body header .hw>.sell::after{content:"Sell";font:700 14px Inter,sans-serif}
+  html body header .hw>nav{flex:1 1 calc(100% - 92px);order:9;gap:16px;padding-right:22px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent)}
+  html body header .hw>.igf{order:10;margin-left:0!important;width:32px!important;height:32px!important}
+  html body header .hw>.fbf{order:11;margin-left:-2px!important;width:32px!important;height:32px!important}
+  html body header .hw .jbell{width:34px;height:34px;margin-right:0}
+}
