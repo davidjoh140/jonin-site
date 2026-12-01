@@ -3,11 +3,13 @@
 // Deploy with JWT verification OFF (Stripe doesn't send a Supabase token); the Stripe signature is checked instead.
 // Events to send (Stripe Dashboard > Webhooks): checkout.session.completed, customer.subscription.created,
 // customer.subscription.updated, customer.subscription.deleted, invoice.paid, invoice.payment_failed.
+// Failures are logged to pipeline_runs (job "stripe_webhook"), so pipeline-alerts emails David within ~10 minutes
+// (safety check, Dec 1 2026). The daily stripe-reconcile job repairs anything a failed event left behind.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { json, stripe, verifySignature } from "../_shared/stripe.ts";
 
 type Sub = {
-  id: string; customer: string; status: string; cancel_at_period_end: boolean; trial_end: number | null;
+  id: string; customer: string; status: string; cancel_at_period_end: boolean; cancel_at?: number | null; trial_end: number | null;
   current_period_end?: number; metadata?: Record<string, string>;
   items?: { data: { price: { id: string; recurring?: { interval: string } }; current_period_end?: number }[] };
 };
@@ -22,6 +24,9 @@ Deno.serve(async (req) => {
 
   const event = JSON.parse(payload);
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  const alert = (msg: string) =>
+    db.from("pipeline_runs").insert({ job: "stripe_webhook", finished_at: new Date().toISOString(), error: `${event.type} ${event.id}: ${msg}`.slice(0, 1000) })
+      .then(() => {}, () => {});
 
   // handle each event once
   const { error: dup } = await db.from("stripe_events").insert({ id: event.id, type: event.type });
@@ -42,14 +47,20 @@ Deno.serve(async (req) => {
       const { data } = await db.from("stripe_subscriptions").select("user_id").eq("customer_id", sub.customer).maybeSingle();
       user = data?.user_id;
     }
-    if (!user) { console.error("no user for", sub.customer); return json({ ok: false, reason: "unknown customer" }); }
+    if (!user) {
+      console.error("no user for", sub.customer);
+      await alert(`no Jonin account for Stripe customer ${sub.customer} (subscription ${sub.id})`);
+      return json({ ok: false, reason: "unknown customer" });
+    }
 
     const item = sub.items?.data?.[0];
     const periodEnd = sub.current_period_end ?? item?.current_period_end;
     const { data: result, error } = await db.rpc("stripe_apply_subscription", {
       p_user: user, p_customer: sub.customer, p_subscription: sub.id, p_status: sub.status,
       p_plan: item?.price?.recurring?.interval ?? null, p_price: item?.price?.id ?? null,
-      p_period_end: iso(periodEnd), p_trial_end: iso(sub.trial_end), p_cancel_at_period_end: sub.cancel_at_period_end,
+      p_period_end: iso(periodEnd), p_trial_end: iso(sub.trial_end),
+      // the portal's "cancel at period end" now sets cancel_at (a date) instead of cancel_at_period_end
+      p_cancel_at_period_end: sub.cancel_at_period_end || !!sub.cancel_at,
     });
     if (error) throw error;
     // nudge the Discord role sync right away instead of waiting for its next run
@@ -57,6 +68,7 @@ Deno.serve(async (req) => {
     return json({ ok: true, result });
   } catch (e) {
     console.error("webhook", event.type, e);
+    await alert(String((e as Error)?.message ?? e));
     await db.from("stripe_events").delete().eq("id", event.id);   // let Stripe's retry try again
     return json({ error: "failed" }, 500);
   }
