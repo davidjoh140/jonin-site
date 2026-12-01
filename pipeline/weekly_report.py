@@ -8,9 +8,14 @@ Env: SUPABASE_URL, SUPABASE_SERVICE_KEY (always)
      GSC_SERVICE_ACCOUNT_JSON  Google service account key, added as a user on the Search Console property
      GSC_SITE                  default "sc-domain:jonin.cards" (falls back to "https://jonin.cards/")
      UMAMI_API_KEY             Umami Cloud API key;  UMAMI_WEBSITE_ID defaults to the jonin.cards site
+     EPN_ACCOUNT_SID, EPN_AUTH_TOKEN  eBay Partner Network API (read-only token, Reports scope)
+
+Run "python weekly_report.py --epn-test" to check the EPN token: prints this week's earnings, sends no email.
 """
 import json
 import os
+import sys
+from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 
 import requests
@@ -138,6 +143,86 @@ def umami():
     return out
 
 
+# ---------- eBay Partner Network (affiliate earnings) ----------
+EPN = "https://api.partner.ebay.com/Mediapartners/{sid}/Reports/ebay_partner_transaction_detail.json"
+EPN_TOP = 10        # PLACEHOLDER: cards shown
+EPN_CAMPAIGN = "5339262225"   # the "jonin" campaign; other campaigns (e.g. the Sleepers Discord) are left out
+
+
+def epn_rows(rng):
+    """Transaction Detail Report rows updated in rng (dates). One row per transaction: its latest update wins."""
+    sid, tok = os.environ.get("EPN_ACCOUNT_SID"), os.environ.get("EPN_AUTH_TOKEN")
+    if not sid or not tok:
+        raise RuntimeError("EPN_ACCOUNT_SID / EPN_AUTH_TOKEN not set yet")
+    # PLACEHOLDER window: by update date, so late confirms/cancels land in the week they change.
+    r = requests.get(EPN.format(sid=sid), auth=(sid, tok), headers={"Accept": "application/json"}, timeout=90,
+                     params={"STATUS": "ALL", "START_DATE": str(rng[0]), "END_DATE": str(rng[1]),
+                             "CAMPAIGN_EBAY": EPN_CAMPAIGN, "CHECKOUT_SITE": "0", "date_type": "update_date"})
+    r.raise_for_status()
+    js = r.json()
+    rows = js if isinstance(js, list) else next((v for v in js.values() if isinstance(v, list)), []) if isinstance(js, dict) else []
+    # The CAMPAIGN_EBAY filter is ignored by the API, so filter here too.
+    rows = [x for x in rows if str(x.get("CampaignId", "")).split(".")[0] == EPN_CAMPAIGN]
+    latest = {}
+    for x in rows:
+        k = x.get("EpnTransactionId") or x.get("EbayCheckoutTransactionId") or id(x)
+        if k not in latest or str(x.get("UpdateDate", "")) >= str(latest[k].get("UpdateDate", "")):
+            latest[k] = x
+    return list(latest.values())
+
+
+def num(v):
+    try:
+        return float(str(v).replace("$", "").replace(",", ""))
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def split_customid(c):
+    """jonin_<spot>_<card or page> -> (spot, card or page). Older links: jonin-<spot> (before Nov 30) or no tag."""
+    c = str(c or "").strip()
+    if not c:
+        return "no tag", ""
+    p = c.split("_")
+    if p[0] == "jonin" and len(p) >= 2:
+        return p[1], "_".join(p[2:])
+    if c.startswith("jonin-"):
+        return c[6:] + " (old tag)", ""
+    return c, ""
+
+
+def epn():
+    today = datetime.now(timezone.utc).date()
+    cur = (today - timedelta(days=7), today - timedelta(days=1))
+    prev = (today - timedelta(days=14), today - timedelta(days=8))
+    out = {"range": cur}
+    for name, rng in (("cur", cur), ("prev", prev)):
+        rows = epn_rows(rng)
+        spot, card = defaultdict(lambda: [0, 0.0]), defaultdict(lambda: [0, 0.0])
+        for x in rows:
+            e, s = num(x.get("Earnings")), num(x.get("Sales"))
+            sp, cd = split_customid(x.get("CustomId"))
+            spot[sp][0] += 1; spot[sp][1] += e
+            if cd and cd != "site":
+                card[cd][0] += 1; card[cd][1] += e
+        out[name] = {"n": len(rows), "sales": sum(num(x.get("Sales")) for x in rows),
+                     "earn": sum(num(x.get("Earnings")) for x in rows),
+                     "pending": sum(1 for x in rows if str(x.get("Status", "")).lower() == "pending"),
+                     "spot": sorted(spot.items(), key=lambda kv: -kv[1][1]),
+                     "card": sorted(card.items(), key=lambda kv: -kv[1][1])[:EPN_TOP]}
+    return out
+
+
+def epn_lines(o):
+    c, p = o["cur"], o["prev"]
+    L = [f"{o['range'][0]} to {o['range'][1]} (by date eBay last updated the sale):",
+         f"Earnings ${c['earn']:.2f} ({pct(c['earn'], p['earn'])}), sales ${c['sales']:.2f}, {c['n']} transactions "
+         f"({c['pending']} still pending)  ·  last week ${p['earn']:.2f} from {p['n']}"]
+    L.append("By spot on the site: " + (", ".join(f"{k} ${v[1]:.2f} ({v[0]})" for k, v in c["spot"]) or "none yet"))
+    L.append("Top cards/pages: " + (", ".join(f"{k} ${v[1]:.2f} ({v[0]})" for k, v in c["card"]) or "none yet"))
+    return L
+
+
 def price_bands(rows):
     """[(price, clicks)] -> [(band label, clicks)] using PRICE_BANDS."""
     labels = [f"under ${PRICE_BANDS[0]}"] + [f"${a}-{b}" for a, b in zip(PRICE_BANDS, PRICE_BANDS[1:])] + [f"${PRICE_BANDS[-1]}+"]
@@ -182,6 +267,12 @@ def main():
         except Exception as e:
             u = None
             problems.append(f"Umami couldn't be read: {e}")
+
+        try:
+            ep = epn()
+        except Exception as e:
+            ep = None
+            problems.append(f"eBay Partner Network couldn't be read: {e}")
 
         clicks = int(g["tot"].get("clicks", 0)) if g else None
         # Headline (rule based): biggest change, best page, top page to tweak.
@@ -232,6 +323,8 @@ def main():
         sections.append(("Members and sign-ups", L))
         if u:
             sections.append(("What people click through to eBay (this week)", ebay_lines(u.get("ebay"))))
+        if ep:
+            sections.append(("eBay earnings (Partner Network)", epn_lines(ep)))
         sections.append(("Waitlist and founding spots",
                          [f"Club waitlist: {db['waitlist_total']} people ({db['waitlist_week']} joined this week)",
                           f"Founding spots left: {db['founding_left']}"]))
@@ -244,5 +337,18 @@ def main():
         print(subject)
 
 
+def epn_test():
+    """Check the EPN token without sending anything. Prints totals only (no item titles)."""
+    o = epn()
+    print("\n".join(epn_lines(o)))
+    today = datetime.now(timezone.utc).date()
+    rows = epn_rows((today - timedelta(days=7), today - timedelta(days=1)))
+    for f in ("CustomId", "CampaignName", "CampaignId"):
+        c = defaultdict(int)
+        for x in rows:
+            c[str(x.get(f))] += 1
+        print(f"{f}:", dict(sorted(c.items(), key=lambda kv: -kv[1])[:15]))
+
+
 if __name__ == "__main__":
-    main()
+    epn_test() if "--epn-test" in sys.argv else main()

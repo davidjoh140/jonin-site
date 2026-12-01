@@ -6,11 +6,17 @@
 #   GSC_SERVICE_ACCOUNT_JSON             Google Cloud service account key (JSON), added as a user
 #                                        (Restricted is enough) on the jonin.cards Search Console property
 #   UMAMI_API_KEY                        Umami Cloud > Settings > API keys
+#   EPN_ACCOUNT_SID, EPN_AUTH_TOKEN      eBay Partner Network > cloud icon > API (read-only token, Reports scope)
 # Without the last two the report still sends, with members and waitlist only, and says what's missing.
 name: Weekly report
 on:
   schedule: [{ cron: "17 18 * * 1" }]   # PLACEHOLDER: Mondays 1:17pm New York (standard time), same as the old task
   workflow_dispatch:
+    inputs:
+      epn_test:
+        description: "Only check the eBay Partner Network token (no email)"
+        type: boolean
+        default: false
 concurrency: { group: weekly-report, cancel-in-progress: false }
 permissions:
   contents: read
@@ -29,4 +35,6 @@ jobs:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
           UMAMI_API_KEY: ${{ secrets.UMAMI_API_KEY }}
-        run: cd pipeline && python weekly_report.py
+          EPN_ACCOUNT_SID: ${{ secrets.EPN_ACCOUNT_SID }}
+          EPN_AUTH_TOKEN: ${{ secrets.EPN_AUTH_TOKEN }}
+        run: cd pipeline && python weekly_report.py ${{ inputs.epn_test && '--epn-test' || '' }}
