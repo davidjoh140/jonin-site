@@ -1,25 +1,25 @@
 ---
 title: Naruto CCG rarity symbols: how to read the dots on your cards
 seo_title: Naruto CCG Rarity Symbols: Common, Uncommon, Rare, Super Rare
-description: How to read the rarity mark on original Bandai Naruto CCG cards: C, one, two and three dots, red-dot starter deck cards, and how promos are numbered.
+description: How to read the rarity mark on original Bandai Naruto CCG cards: no mark for Commons, one to three dots, red-dot starter cards and promo numbers.
 date: 2026-12-01
 cover: 8:N-259
 draft: false
 ---
-Every card in the original Bandai Naruto CCG (2006 to 2013) has a small rarity mark at the bottom of the card, right after the copyright line. It tells you how rare the card was in packs, and it's the quickest way to check what a seller is calling a "rare" before you buy.
+Cards in the original Bandai Naruto CCG (2006 to 2013) have a small rarity mark at the bottom of the card, right after the copyright line. Commons are the exception: they have no mark at all. It tells you how rare the card was in packs, and it's the quickest way to check what a seller is calling a "rare" before you buy.
 
 ## The four pack rarities
 
 | Mark | Rarity |
 |---|---|
-| C | Common |
+| No mark | Common |
 | One dot | Uncommon |
 | Two dots | Rare |
 | Three dots | Super Rare |
 
 Here's the mark up close on our own cards. Look just after the copyright line.
 
-{{figs /img/guide/rarity-common-n-343.webp | Bottom edge of Naruto Uzumaki N-343, a Common, showing the copyright line | **Common:** [[9:N-343]], The Chosen.}}
+{{figs /img/guide/rarity-common-n-343.webp | Bottom edge of Naruto Uzumaki N-343, a Common, showing the copyright line | **Common:** no mark after the copyright line. [[9:N-343]], The Chosen.}}
 
 {{figs /img/guide/rarity-uncommon-n-224.webp | One dot after the copyright line on Naruto Uzumaki N-224, an Uncommon | **Uncommon:** one dot. [[7:N-224]], Quest for Power.}}
 
