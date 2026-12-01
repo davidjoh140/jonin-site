@@ -394,6 +394,7 @@ def price_block(c, compact=False):
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from settings import MOST_VALUABLE_CHARACTERS, MOST_VALUABLE_TOP, MOST_VALUABLE_MIN_CARDS, CHARACTER_EXTRA_NAMES
+from settings import STRIP_FOIL_CHARACTERS, STRIP_HOME_N, STRIP_PAGE_N, STRIP_HOME_MIN
 import articles_build as AB
 import lists_build as LB
 import value_pages as VP
@@ -402,6 +403,32 @@ featured_in = lambda c: AB.featured_in(c)
 
 NOTES = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'character_notes.json')
 RANK = {'Alt Art /20': -1, 'Super Rare': 0, 'Promo': 1, 'Rare': 2, 'Uncommon': 3, 'Starter': 4, 'Common': 5}
+
+
+# Listing strips (plan v2 "Listings across the site"): build_pages writes the section, public/strips.js fills it from
+# strip_listings() (db/060). STRIP_MV / STRIP_FOIL are filled in main(): cards on any Most valuable list, and cards of
+# the STRIP_FOIL_CHARACTERS (their prism/spiral/diamond/wavy foil copies count as notable).
+STRIP_MV, STRIP_FOIL = set(), set()
+
+
+def card_key(c):
+    return c['s'] + ':' + c['n']
+
+
+def listing_strip(spot, key, cards, order='mixed', n=STRIP_PAGE_N, q='naruto ccg', heading='For sale now', sub='',
+                  rare=False, min_price=0):
+    """A <section> strips.js fills with live eBay listings for these cards. Empty strips remove themselves."""
+    keys = list(dict.fromkeys(card_key(c) for c in cards))
+    if not keys and not rare:
+        return ''
+    mv = ','.join(k for k in keys if k in STRIP_MV) if not rare else ','.join(sorted(STRIP_MV))
+    foil = ','.join(k for k in keys if k in STRIP_FOIL)
+    sub_html = f' <span>{e(sub)}</span>' if sub else ''
+    return (f'<section class="lstrip" hidden data-spot="{e(spot)}" data-key="{e(key)}" data-order="{order}" data-n="{n}"'
+            f' data-q="{e(q)}" data-cards="{e(",".join(keys))}" data-mv="{e(mv)}" data-foil="{e(foil)}"'
+            + (' data-rare="1"' if rare else '') + (f' data-min="{min_price}"' if min_price else '')
+            + f'><h2>{e(heading)}{sub_html}</h2></section>'
+            f'<script src="/strips.js?v={file_version("strips.js")}" defer></script>\n')
 
 
 def base_name(n):
@@ -511,7 +538,7 @@ def char_page(ch, cs, sets_by_id, chars, notes):
 <p class="btns"><a class="primary" href="/#quick={quote('char:' + '|'.join(ch['names']))}">Browse and filter {e(ch['label'])} cards</a>{mvlink}</p></section>
 {newbie('character')}<section class="votetop" id="vote-top" data-character="{ch['slug']}" data-name="{e(ch['label'])}"><h2>Coolest {e(ch['label'])} cards<span>Top 3, voted by collectors</span></h2>
 <p class="mt vxp">Your first vote on {e(ch['label'])} earns scrolls. <a href="/missions/">See all missions</a></p><p class="vbar" id="vote-bar"></p><p class="vnote" id="vote-note"></p><div class="grid" id="vote-grid"></div><p class="vtoast" id="vote-toast" role="status" hidden></p></section>
-{f'<section class="cgroup"><h2>Key cards<span>Super Rares and promos</span></h2><div class="grid">{"".join(tile(c, sets_by_id[c["s"]]) for c in key)}</div></section>' if key else ''}
+{listing_strip('character-strip', ch['slug'], cs, q='naruto ccg ' + ch['name'], heading=ch['label'] + ' cards for sale now')}{f'<section class="cgroup"><h2>Key cards<span>Super Rares and promos</span></h2><div class="grid">{"".join(tile(c, sets_by_id[c["s"]]) for c in key)}</div></section>' if key else ''}
 {groups}
 <section class="others"><h2>More characters</h2><div class="chips">{others}</div></section>
 <script src="/vote.js?v={file_version('vote.js')}" defer></script>
@@ -654,6 +681,7 @@ def mv_page(ch, ranked, sets_by_id, mv_chars):
 <p class="lede">The top {n} {e(ch["name"])} cards in the original Bandai Naruto CCG, ranked by the highest price each card has sold for. Each card gets one spot, counted by its best-selling version (edition, foil or grade).</p>
 <p class="mt">Updates on its own as new sales come in{updated}.</p></section>
 <ol class="mvlist">{"".join(rows)}</ol>
+{listing_strip('list-strip', ch['slug'] + '-most-valuable', ranked, order='rank', q='naruto ccg ' + ch['name'], heading='Cards on this list for sale now', sub='Cheapest copy of each, in list order')}
 <p class="btns" style="margin-top:26px"><a class="primary" href="/character/{ch["slug"]}/">All {e(ch["label"])} cards</a><a class="ghostbtn" href="/most-valuable/">💰 Every most-valuable list</a></p>
 {others_html}
 '''
@@ -699,6 +727,8 @@ def mv_index(mv_chars, ranked, sets_by_id):
             '<p class="lede">The most valuable and most expensive cards in the whole original Bandai Naruto card game (2006–2013), with one list per character, '
             'ranked by the highest price each card has sold for. Lists update on their own as new sales come in.</p></section>\n'
             + ''.join(blocks)
+            + listing_strip('list-strip', 'most-valuable', [c for ch in mv_chars for c in ranked[ch['slug']]], order='rank',
+                            heading='Cards on these lists for sale now', sub='Cheapest copy of each, in list order')
             + '\n<p class="mt" style="margin-top:22px">More characters are coming. <a href="/price-guide/">Naruto CCG price guide</a> · <a href="/characters/">Browse every character</a> · <a href="/most-popular/">Most popular cards</a> · <a href="/lists/">All card lists</a>.</p>\n')
     img = next((sale_photo(c) for ch in mv_chars for c in ranked[ch['slug']] if sale_photo(c)), '') or \
         next((c['img'] for ch in mv_chars for c in ranked[ch['slug']] if re.match(r'^https://', c.get('img') or '')), SITE + '/og.png')
@@ -1636,6 +1666,7 @@ def set_page(s, cards, sets=(), chars=(), char_lists=None):
         f'<section class="setsec" id="breakdown"><div class="sechd"><h2>What’s in {e(s["name"])}</h2>'
         f'<span class="mt0">Tap a row to filter the cards</span></div><div class="bds">{bds}</div></section>\n'
         f'{top_html}\n'
+        f'{listing_strip("set-strip", set_slug(s), cards, q="naruto ccg " + s["name"], heading=s["name"] + " cards for sale now")}'
         f'<section class="setsec" id="cards"><div class="sechd"><h2>All {n} cards</h2>'
         f'<a class="seclink" href="/#set={quote(s["id"])}">Open in the full database →</a></div>\n'
         f'<div class="sbar" id="setfilters"><input type="search" id="sq" placeholder="Search this set: name or number" aria-label="Search this set" autocomplete="off">'
@@ -1839,6 +1870,11 @@ def main():
     for ch in mv_chars:
         for i, c in enumerate(ranked[ch['slug']]):
             mv_ranks.setdefault(c['s'] + ':' + c['n'], []).append((ch, i + 1))
+    STRIP_MV.clear()
+    STRIP_MV.update(mv_ranks)
+    STRIP_FOIL.clear()
+    for sl in STRIP_FOIL_CHARACTERS:
+        STRIP_FOIL.update(card_key(c) for c in char_lists.get(sl, []))
     pop_ranks = {}   # card key -> [(character or None for overall, rank)] from collector votes
     votes = LB.load_votes()
     for ch in chars:
@@ -1941,6 +1977,12 @@ def main():
     hs2 = re.sub(r'<!--setlinks-->.*?<!--/setlinks-->', lambda m: links, hs, flags=re.S)
     if hs2 == hs and '<!--setlinks-->' not in hs:
         hs2 = hs.replace('</main>', links + '\n</main>', 1)
+    # Front page strip of notable listings (plan v2 "Listings across the site"), between <!--strip-home--> markers.
+    home_strip = ('<!--strip-home-->' + listing_strip(
+        'home-notable', '', [cards_by_key[k] for k in sorted(STRIP_MV | STRIP_FOIL) if k in cards_by_key], order='notable',
+        n=STRIP_HOME_N, heading='Notable listings', sub='Slabs, Super Rares, Alt Arts and key foils live on eBay',
+        rare=True, min_price=STRIP_HOME_MIN).strip() + '<!--/strip-home-->')
+    hs2 = re.sub(r'<!--strip-home-->.*?<!--/strip-home-->', lambda m: home_strip, hs2, flags=re.S)
     # Homepage app code lives in /home.js (audit fix 2026-11-27); keep its ?v= in step so browsers never run a stale copy.
     hs2 = re.sub(r'/home\.js\?v=[0-9a-f]+', '/home.js?v=' + file_version('home.js'), hs2)
     changed += write(home, hs2)
