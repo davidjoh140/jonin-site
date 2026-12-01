@@ -874,6 +874,25 @@ def leaderboard_page():
     return HEAD.format(title=e(title), desc=e(desc), url=url, img=e(SITE + '/og.png'), tw='summary_large_image', ld=ld) + body + FOOT
 
 
+def whatnot_page():
+    """/whatnot/: Whatnot sellers list their cards on Jonin card pages (David, 2026-12-01; db/066_whatnot_listings.sql).
+    Static shell; /whatnot.js does sign-in, username, add/renew/sold/remove, and the reminder email's ?renew= link.
+    PLACEHOLDER wording for David."""
+    url = f'{SITE}/whatnot/'
+    title = 'Sell your Naruto CCG cards on Whatnot? List them on Jonin free | Jonin'
+    desc = 'Whatnot sellers: list your Bandai Naruto CCG cards on jonin.cards for free. Your listings show on each card page, next to the eBay listings, where collectors check prices.'
+    body = f'''<nav class="crumb"><a href="/">All cards</a> › Whatnot sellers</nav>
+<section class="sethead"><h1>Sell on Whatnot? List your cards on Jonin</h1>
+<p class="lede">Free for any seller. Your Whatnot listings show on each card's page in <b>For sale now</b>, right where collectors check what a card is worth.</p></section>
+<section id="wnx"><p class="mt">Loading…</p></section>
+<script src="/whatnot.js?v={file_version('whatnot.js')}" defer></script>
+'''
+    ld = ld_json({'@context': 'https://schema.org', '@graph': [
+        {'@type': 'WebPage', 'name': title, 'description': desc, 'url': url},
+        crumbs(('Naruto CCG cards', SITE + '/'), ('Whatnot sellers', url))]})
+    return HEAD.format(title=e(title), desc=e(desc), url=url, img=e(SITE + '/og.png'), tw='summary_large_image', ld=ld) + body + FOOT
+
+
 def not_found_page(chars):
     """404.html (audit fix 2026-11-27). Without it, Cloudflare Pages served the homepage with a 200 for any bad address,
     which Google counts as duplicate pages. Search box sends you to the homepage search; popular characters below.
@@ -1984,6 +2003,7 @@ def main():
     changed += write(os.path.join(ROOT, 'missions', 'index.html'), missions_page(chars))
     changed += write(os.path.join(ROOT, 'giveaway', 'index.html'), giveaway_page())
     changed += write(os.path.join(ROOT, 'leaderboard', 'index.html'), leaderboard_page())
+    changed += write(os.path.join(ROOT, 'whatnot', 'index.html'), whatnot_page())
     changed += write(os.path.join(ROOT, 'battle', 'index.html'), battle_page())
     changed += write(os.path.join(ROOT, '404.html'), not_found_page(chars))
     # Character list for the /welcome/ setup page (same order as the homepage sidebar).
@@ -2043,7 +2063,7 @@ def main():
     # reports indexing per kind. Only built, indexable pages go in (seo_check.py enforces it).
     groups = {
         'pages': [SITE + '/', SITE + '/sets/', SITE + '/characters/', SITE + '/lists/', SITE + '/price-guide/', f'{SITE}/{VP.GUIDE_SLUG}/',
-                  SITE + '/club/', SITE + '/sell/', SITE + '/missions/', SITE + '/leaderboard/', SITE + '/battle/', SITE + '/giveaway/']
+                  SITE + '/club/', SITE + '/sell/', SITE + '/missions/', SITE + '/leaderboard/', SITE + '/whatnot/', SITE + '/battle/', SITE + '/giveaway/']
                  + [f'{SITE}/year/{y}/' for y in years] + [f"{SITE}/{pg['slug']}/" for pg in load_pages()],
         'guides': ([SITE + '/news/'] + [f"{SITE}/news/{a['slug']}/" for a in arts] if arts else []) + [SITE + '/articles/']
                   + [f'{SITE}/articles/{a["slug"]}/' for a in articles if not a['draft']],

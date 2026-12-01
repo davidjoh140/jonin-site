@@ -55,7 +55,7 @@ select{width:100%;min-height:42px;padding:8px 10px;border-radius:8px;border:1px 
 <header><div class="hw"><a class="logo" href="/" aria-label="Jonin home"><span class="jc" aria-hidden="true"><i></i><i><b>J</b></i></span><span aria-hidden="true">JONIN</span></a><span class="tag">Admin</span></div></header>
 <main>
   <h1>Jonin admin</h1>
-  <nav class="jump" id="jump" hidden><a href="#acc">Accounts</a><a href="#founders">Founding members</a><a href="#prem">Jonin Club members</a><a href="#wl">Waitlist</a><a href="#ga">Giveaway</a><a href="#ps">Add a sale</a><a href="#fb">Feedback</a><a href="#msg">Messages<b id="msgn" class="mn" hidden></b></a><a href="/admin/details/">Card details review</a></nav>
+  <nav class="jump" id="jump" hidden><a href="#acc">Accounts</a><a href="#founders">Founding members</a><a href="#prem">Jonin Club members</a><a href="#wl">Waitlist</a><a href="#ga">Giveaway</a><a href="#ps">Add a sale</a><a href="#fb">Feedback</a><a href="#msg">Messages<b id="msgn" class="mn" hidden></b></a><a href="#wn">Whatnot sellers</a><a href="/admin/details/">Card details review</a></nav>
   <section id="acc"></section>
   <h2 id="prem" class="big" hidden>Jonin Club members</h2>
   <p class="mt" id="premnote" hidden>Everyone with Jonin Club, free or paid. Give it to anyone by email; if they don't have an account yet, it turns on when they sign up with that email.</p>
@@ -102,6 +102,20 @@ async function load(){
   loadPs();
   loadFb();
   loadMsg();
+  loadWn();
+}
+// Whatnot sellers (David, 2026-12-01; db/066_whatnot_listings.sql): every opted-in seller and their listings (live + last 30 days).
+// Pull takes a listing off the site for good. Sales they mark sold arrive as pending sales (source Whatnot) for the usual price review.
+const wncu=id=>'/card/'+String(id).toLowerCase().replace(':','-')+'/';
+async function loadWn(){let el=$('#wn');if(!el){app.insertAdjacentHTML('beforeend','<div id="wn"></div>');el=$('#wn')}
+  const r=await sb.rpc('admin_whatnot');if(r.error){el.innerHTML=`<h2>Whatnot sellers</h2><p class="msg err">${esc(r.error.message)}</p>`;return}
+  const S=r.data.sellers||[],L=r.data.listings||[],live=L.filter(x=>x.live);
+  const st=x=>x.live?'Live · off '+day(x.expires_at):x.state==='active'?'Expired':x.state==='pulled'?'Pulled'+(x.pulled_note?': '+esc(x.pulled_note):''):x.state==='sold'?'Sold '+day(x.sold_at):'Removed';
+  const ver=x=>[x.edition,x.printing,x.grader==='Raw'?'Raw'+(x.condition?' '+x.condition:''):x.grader+' '+x.grade].filter(Boolean).join(' · ');
+  el.innerHTML=`<h2>Whatnot sellers</h2><p class="mt" style="margin-bottom:10px">Sellers list their Whatnot cards at <a href="/whatnot/" target="_blank">jonin.cards/whatnot</a>; live ones show in each card page's For sale now. <b style="color:var(--ink)">${S.length}</b> seller${S.length===1?'':'s'} · <b style="color:var(--ink)">${live.length}</b> live listing${live.length===1?'':'s'}.</p>
+  ${S.length?`<div class="tw box" style="padding:0;margin-bottom:12px"><table><thead><tr><th>Seller</th><th>Email</th><th>Live</th><th>Sold</th><th>All</th><th>Since</th></tr></thead><tbody>${S.map(x=>`<tr><td><a href="https://www.whatnot.com/user/${encodeURIComponent(x.username)}" target="_blank" rel="noopener">@${esc(x.username)} ↗</a></td><td>${esc(x.email)}</td><td>${x.active}</td><td>${x.sold}</td><td>${x.total}</td><td>${day(x.created_at)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="tag">No sellers yet.</p>'}
+  ${L.length?`<div class="tw box" style="padding:0;max-height:420px;overflow:auto"><table><thead><tr><th>Card</th><th>Version</th><th>Price</th><th>Seller</th><th>Status</th><th></th></tr></thead><tbody>${L.map(x=>`<tr><td><a href="${esc(wncu(x.card_id))}" target="_blank">${esc(x.card_name)}</a><div class="tag">${esc(x.card_id)}</div></td><td>${esc(ver(x))}</td><td>$${esc(x.price)}</td><td>@${esc(x.username)}</td><td>${st(x)} · <a href="${esc(x.url)}" target="_blank" rel="noopener">Whatnot ↗</a></td><td>${x.state==='active'?`<button class="ghost" data-wnpull="${x.id}">Pull</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:''}`;
+  el.querySelectorAll('[data-wnpull]').forEach(b=>b.onclick=async()=>{const n=prompt('Pull this listing off the site? Optional note for why:','');if(n===null)return;const res=await sb.rpc('admin_whatnot_pull',{p_id:+b.dataset.wnpull,p_note:n||null});if(res.error)alert(res.error.message);loadWn()});
 }
 // Accounts: everyone who made an account, plus the founding members (first 20 non-admin sign-ups get Jonin Club free forever).
 const ago=d=>{if(!d)return '';const m=Math.round((Date.now()-new Date(d))/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
