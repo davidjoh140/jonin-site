@@ -24,3 +24,13 @@
 # Homepage app code (versioned by build_pages.py via ?v=), so a given URL never changes.
 /home.js
   Cache-Control: public, max-age=31536000, immutable
+# Security headers (safety pass #3, David OK 2026-12-01).
+# Content-Security-Policy is REPORT-ONLY: it blocks nothing. Browsers report what it WOULD block to the csp-report
+# Edge Function (table csp_reports). Once the reports are clean, switch the header name to Content-Security-Policy.
+# The other four are standard and safe: nosniff, the browser-default referrer rule, no camera/mic/location, HTTPS only.
+/*
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cloud.umami.is https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://cfzpayanhvvqtkuqfgof.supabase.co wss://cfzpayanhvvqtkuqfgof.supabase.co https://cloud.umami.is https://api-gateway.umami.dev https://cloudflareinsights.com; frame-src 'self'; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; report-uri https://cfzpayanhvvqtkuqfgof.supabase.co/functions/v1/csp-report
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Strict-Transport-Security: max-age=31536000
