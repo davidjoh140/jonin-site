@@ -346,7 +346,7 @@ def rar_word(c):
 
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from settings import MOST_VALUABLE_CHARACTERS, MOST_VALUABLE_TOP, MOST_VALUABLE_MIN_CARDS, CHARACTER_EXTRA_NAMES
+from settings import MOST_VALUABLE_CHARACTERS, MOST_VALUABLE_TOP, MOST_VALUABLE_MIN_CARDS, CHARACTER_EXTRA_NAMES, FEATURED_CHARACTERS
 from settings import STRIP_FOIL_CHARACTERS, STRIP_HOME_N, STRIP_PAGE_N, STRIP_HOME_MIN
 import articles_build as AB
 import lists_build as LB
@@ -355,6 +355,8 @@ import sealed_pages as SP
 featured_in = lambda c: AB.featured_in(c)
 
 NOTES = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'character_notes.json')
+AFFILIATIONS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'character_affiliations.json')
+CHAR_ART = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'char_art.json')
 RANK = {'Alt Art /20': -1, 'Super Rare': 0, 'Promo': 1, 'Rare': 2, 'Uncommon': 3, 'Starter': 4, 'Common': 5}
 
 
@@ -489,12 +491,14 @@ def char_page(ch, cs, sets_by_id, chars, notes):
 {f'<p class="lede">{e(note)}</p>' if note else ''}
 <dl class="inline">{''.join(f'<dt>{k}</dt><dd>{v}</dd>' for k, v in facts)}</dl>
 <p class="btns"><a class="primary" href="/#quick={quote('char:' + '|'.join(ch['names']))}">Browse and filter {e(ch['label'])} cards</a>{mvlink}</p></section>
+<section class="spx" id="set-progress" data-char="{ch['slug']}" data-total="{n}" data-what="{e(ch['label'])} collection" data-add="/#quick={quote('char:' + '|'.join(ch['names']))}" aria-live="polite"></section>
 {newbie('character')}<section class="votetop" id="vote-top" data-character="{ch['slug']}" data-name="{e(ch['label'])}"><h2>Coolest {e(ch['label'])} cards<span>Top 3, voted by collectors</span></h2>
 <p class="mt vxp">Your first vote on {e(ch['label'])} earns scrolls. <a href="/missions/">See all missions</a></p><p class="vbar" id="vote-bar"></p><p class="vnote" id="vote-note"></p><div class="grid" id="vote-grid"></div><p class="vtoast" id="vote-toast" role="status" hidden></p></section>
 {listing_strip('character-strip', ch['slug'], cs, q='naruto ccg ' + ch['name'], heading=ch['label'] + ' cards for sale now')}{f'<section class="cgroup"><h2>Key cards<span>Super Rares and promos</span></h2><div class="grid">{"".join(tile(c, sets_by_id[c["s"]]) for c in key)}</div></section>' if key else ''}
 {groups}
 <section class="others"><h2>More characters</h2><div class="chips">{others}</div></section>
 <script src="/vote.js?v={file_version('vote.js')}" defer></script>
+<script src="/set-progress.js?v={file_version('set-progress.js')}" defer></script>
 '''
     img = next((c['img'] for c in key + cs if re.match(r'^https://', c.get('img') or '')), SITE + '/og.png')
     ld = ld_json({'@context': 'https://schema.org', '@graph': [
@@ -730,27 +734,132 @@ def price_guide(cards, sets, sets_by_id, mv_chars):
     return HEAD.format(title=e(title), desc=e(desc), url=url, img=e(img), tw='summary_large_image', ld=ld) + body + FOOT
 
 
-def chars_index(chars, counts):
+def char_affiliations(chars):
+    """Browse by Affiliation groups (pipeline/character_affiliations.json), kept to characters that have a page.
+    A group needs at least 2 such members, so no tile ever filters down to one or zero characters."""
+    have = {c['slug'] for c in chars}
+    groups = json.load(open(AFFILIATIONS, encoding='utf-8'))['groups'] if os.path.exists(AFFILIATIONS) else []
+    out = []
+    for g in groups:
+        ms = [m for m in g['members'] if m in have]
+        if len(ms) >= 2:
+            out.append(dict(g, members=ms, lead=g['lead'] if g['lead'] in ms else ms[0]))
+    return out
+
+
+def chars_index(chars, counts, char_ids, cards_by_key):
+    """/characters/ (redesign Dec 1 2026, David's brief): compact header, featured characters, the visitor's own
+    character collections (characters.js, private, filled in the browser), Browse by Affiliation, then every character
+    with search, sort and affiliation filters (characters.js). Every character link is plain HTML; the filters only
+    hide tiles and keep their state in the #hash, so they never make new indexable URLs."""
     url = f'{SITE}/characters/'
-    title = 'Naruto CCG cards by character | Jonin'
-    desc = ('Browse every card in the original Bandai Naruto CCG by character: Naruto, Sasuke, Kakashi, Itachi, Gaara '
-            f'and {len(chars) - 5} more, with every printing, foil and 1st Edition.')
-    cells = ''.join(f'<a class="ccell" href="/character/{c["slug"]}/"><img src="/char-art/{c["slug"]}.webp" alt="{e(c["name"])} art from a Naruto CCG card" width="480" height="360" loading="lazy">'
-                    f'<b>{e(c["name"])}</b><span>{counts[c["slug"]]} cards</span></a>' for c in chars)
-    mv = [c for c in chars if c.get('mv')]
-    mvrow = (f'<section class="others" id="most-valuable"><h2><a href="/most-valuable/">Most valuable cards</a><span>Top {MOST_VALUABLE_TOP} by highest sale</span></h2><div class="chips">'
-             + ''.join(f'<a class="chip" href="/character/{c["slug"]}/most-valuable/"><img src="/chars/{c["slug"]}.webp" alt="" width="24" height="24" loading="lazy">Most valuable {e(c["label"])} cards</a>' for c in mv)
-             + '</div></section>') if mv else ''
+    title = 'Naruto CCG cards by character – complete character collections | Jonin'
+    desc = ('Explore Naruto CCG cards by character. Discover Naruto, Sasuke, Itachi, Kakashi and other character cards '
+            'from the original Bandai Naruto card game (2006–2013).')
+    by_slug = {c['slug']: c for c in chars}
+    groups = char_affiliations(chars)
+    aff_of = {}
+    for g in groups:
+        for m in g['members']:
+            aff_of.setdefault(m, []).append(g['slug'])
+    unique = len({k for c in chars for k in char_ids[c['slug']]})
+    art_src = json.load(open(CHAR_ART, encoding='utf-8')) if os.path.exists(CHAR_ART) else {}
+
+    def art_card(sl):
+        """The card a character's art is cut from, e.g. 'Naruto Uzumaki (N-C-009)', for the image description."""
+        k = (art_src.get(sl) or '').replace('/', ':', 1)
+        c = cards_by_key.get(k)
+        return f'{c["name"]} ({c["n"]})' if c else ''
+
+    def alt(c):
+        src = art_card(c['slug'])
+        return f'{c["name"]} on the Naruto CCG card {src}' if src else f'{c["name"]} art from a Naruto CCG card'
+
+    def cards_txt(n):
+        return f'{n} card{"s" if n != 1 else ""}'
+
+    def small_img(sl, alt_text, sizes):
+        return (f'<img src="/char-art/sm/{sl}.webp" srcset="/char-art/sm/{sl}.webp 240w, /char-art/{sl}.webp 480w" sizes="{sizes}" '
+                f'alt="{e(alt_text)}" width="240" height="180" loading="lazy" decoding="async">')
+
+    feat = [by_slug[s] for s in FEATURED_CHARACTERS if s in by_slug]
+    # First tile is the likely LCP image; the first row (4 on desktop) loads eagerly, the rest lazily.
+    LOAD_HINT = (' fetchpriority="high"', '', ' loading="lazy"')
+    fcells = ''.join(
+        f'<li><a class="chx-f" href="/character/{c["slug"]}/">'
+        f'<img src="/char-art/{c["slug"]}.webp" alt="{e(alt(c))}" width="480" height="360" decoding="async"'
+        f'{LOAD_HINT[0 if i == 0 else 1 if i < 4 else 2]}>'
+        f'<span class="chx-fc"><b>{e(c["name"])}</b><span>{cards_txt(counts[c["slug"]])}</span></span>'
+        f'<span class="chx-p" data-prog="{c["slug"]}"></span></a></li>' for i, c in enumerate(feat))
+
+    def faces(ms, n=5):
+        more = len(ms) - n
+        return (''.join(f'<img src="/chars/{m}.webp" alt="" width="28" height="28" loading="lazy" decoding="async">' for m in ms[:n])
+                + (f'<i>+{more}</i>' if more > 0 else ''))
+
+    acells = ''.join(
+        f'<li><button type="button" class="chx-a" data-aff="{g["slug"]}" aria-pressed="false" aria-controls="chx-grid">'
+        f'{small_img(g["lead"], "", "(max-width:560px) 40vw, 140px")}'
+        f'<span class="chx-ab"><b>{e(g["name"])}</b><span class="chx-am">{len(g["members"])} characters · '
+        f'{cards_txt(len({k for m in g["members"] for k in char_ids[m]}))}</span>'
+        f'<span class="chx-ad">{e(g["blurb"])}</span><span class="chx-af" aria-hidden="true">{faces(g["members"])}</span>'
+        f'<span class="vh">Members: {e(", ".join(by_slug[m]["name"] for m in g["members"]))}</span></span></button></li>'
+        for g in groups)
+
+    def subs(c):
+        out = []
+        if c.get('mv'):
+            out.append(f'<a href="/character/{c["slug"]}/most-valuable/">Most valuable<span class="vh"> {e(c["label"])} cards</span></a>')
+        if c.get('pop'):
+            out.append(f'<a href="/character/{c["slug"]}/most-popular/">Most popular<span class="vh"> {e(c["label"])} cards</span></a>')
+        return f'<span class="chx-sub">{"".join(out)}</span>' if out else ''
+
+    def search_words(c):
+        return ' '.join(dict.fromkeys(x.lower() for x in [c['label']] + c['names'] + (c.get('extra') or [])))
+
+    cells = ''.join(
+        f'<li class="chx-t" data-i="{i}" data-n="{counts[c["slug"]]}" data-q="{e(search_words(c))}" data-aff="{" ".join(aff_of.get(c["slug"], []))}" data-ch="{c["slug"]}">'
+        f'<a class="chx-tl" href="/character/{c["slug"]}/">{small_img(c["slug"], c["name"] + " art from a Naruto CCG card", "(max-width:560px) 46vw, 200px")}'
+        f'<b>{e(c["name"])}</b><span class="chx-n">{cards_txt(counts[c["slug"]])}</span></a>'
+        f'<span class="chx-p" data-prog="{c["slug"]}"></span>{subs(c)}</li>' for i, c in enumerate(chars))
+    affopts = ''.join(f'<option value="{g["slug"]}">{e(g["name"])}</option>' for g in groups)
+    mv = any(c.get('mv') for c in chars)
+    pop = any(c.get('pop') for c in chars)
+    res = ''.join(f'<li><a href="{u}"><b>{t}</b><span>{d}</span></a></li>' for u, t, d, on in (
+        ('/most-valuable/', 'Most valuable cards', 'Each character’s top cards by highest recorded sale.', mv),
+        ('/most-popular/', 'Most popular cards', 'The cards collectors voted the coolest.', pop),
+        ('/sets/', 'Sets', 'Track your progress set by set, master sets included.', True),
+        ('/missions/', 'Missions', 'Vote for every character’s coolest cards and earn scrolls.', True),
+        ('/price-guide/', 'Price guide', 'What Naruto CCG cards sell for, from real sales.', True),
+        ('/lists/', 'All card lists', 'Rankings, prices and market lists.', True)) if on)
     body = f'''<nav class="crumb"><a href="/">All cards</a> › Characters</nav>
-<section class="sethead"><h1>Naruto CCG cards by character</h1>
-<p class="lede">Every character card in the original Bandai Naruto CCG (2006–2013), grouped by character. Pick a character to see all of their cards set by set.</p>
-<p class="btns">{'<a class="primary" href="/most-valuable/">💰 Most valuable cards</a>' if mv else ''}<a class="ghostbtn" href="/most-popular/">⭐ Most popular cards</a><a class="ghostbtn" href="/lists/">All card lists</a></p></section>
-<section class="cindex">{cells}</section>
-{mvrow}'''
+<div class="chx">
+<section class="chx-head"><h1>Naruto CCG cards by character</h1>
+<p class="lede">From Team 7 to the Akatsuki, discover every card featuring your favorite characters from the original Bandai Naruto card game, and track how close you are to collecting them all.</p>
+<p class="chx-stats"><span><b>{len(chars)}</b> characters</span><span><b>{unique:,}</b> character cards</span><span><b>2006–2013</b> original Bandai era</span><a href="#all-characters">Explore all {len(chars)} characters ↓</a></p></section>
+<section class="chx-sec" aria-labelledby="chx-feat-h"><h2 id="chx-feat-h">Featured characters</h2>
+<ul class="chx-feat">{fcells}</ul></section>
+<section class="chx-sec chx-mine" id="chx-mine" aria-labelledby="chx-mine-h" aria-live="polite" hidden></section>
+<section class="chx-sec" aria-labelledby="chx-aff-h"><h2 id="chx-aff-h">Browse by affiliation<span>Teams, clans, villages and organizations</span></h2>
+<ul class="chx-affs">{acells}</ul></section>
+<section class="chx-sec" id="all-characters" aria-labelledby="chx-all-h"><h2 id="chx-all-h">Explore all characters<span id="chx-count" aria-live="polite">{len(chars)} characters</span></h2>
+<div class="chx-bar" hidden><input type="search" id="chx-q" placeholder="Search characters" aria-label="Search characters by name" autocomplete="off" spellcheck="false">
+<select id="chx-aff" aria-label="Filter by affiliation"><option value="">All affiliations</option>{affopts}</select>
+<select id="chx-sort" aria-label="Sort characters"><option value="">Featured</option><option value="az">A–Z</option><option value="most">Most cards</option><option value="fewest">Fewest cards</option></select></div>
+<ul class="chx-grid" id="chx-grid">{cells}</ul>
+<p class="chx-empty" id="chx-empty" hidden>No characters match. <button type="button" id="chx-clear">Clear filters</button></p></section>
+<section class="chx-sec" aria-labelledby="chx-res-h"><h2 id="chx-res-h">More for collectors</h2><ul class="chx-res">{res}</ul></section>
+</div>
+<script src="/characters.js?v={file_version('characters.js')}" defer></script>
+'''
     ld = ld_json({'@context': 'https://schema.org', '@graph': [
-        {'@type': 'CollectionPage', 'name': title, 'description': desc, 'url': url},
+        {'@type': 'CollectionPage', 'name': title, 'description': desc, 'url': url,
+         'mainEntity': {'@type': 'ItemList', 'numberOfItems': len(chars), 'itemListElement': [
+             {'@type': 'ListItem', 'position': i + 1, 'name': f'{c["name"]} cards', 'url': f'{SITE}/character/{c["slug"]}/'}
+             for i, c in enumerate(chars)]}},
         crumbs(('Naruto CCG cards', SITE + '/'), ('Characters', url))]})
-    return HEAD.format(title=e(title), desc=e(desc), url=url, img=e(SITE + '/og.png'), tw='summary_large_image', ld=ld) + body + FOOT
+    img = SITE + f'/char-art/{feat[0]["slug"]}.webp' if feat else SITE + '/og.png'
+    return HEAD.format(title=e(title), desc=e(desc), url=url, img=e(img), tw='summary_large_image', ld=ld) + body + FOOT
 
 
 def missions_page(chars):
@@ -2125,7 +2234,11 @@ def main():
         if not ch.get('mv') and os.path.isdir(mvdir):
             shutil.rmtree(mvdir)
     chars = [ch for ch in chars if ch['slug'] in keep_ch]
-    changed += write(os.path.join(ROOT, 'characters', 'index.html'), chars_index(chars, counts))
+    char_ids = {ch['slug']: [c['s'] + ':' + c['n'] for c in char_lists[ch['slug']]] for ch in chars}
+    changed += write(os.path.join(ROOT, 'characters', 'index.html'), chars_index(chars, counts, char_ids, cards_by_key))
+    # Card ids per character for the "Your character collections" progress (public/characters.js, character pages).
+    # Fetched only by visitors who have marked cards, so the public page stays light.
+    changed += write(os.path.join(ROOT, 'char-cards.json'), json.dumps(char_ids, ensure_ascii=False, separators=(',', ':')) + '\n')
     changed += write(os.path.join(ROOT, 'missions', 'index.html'), missions_page(chars))
     changed += write(os.path.join(ROOT, 'giveaway', 'index.html'), giveaway_page())
     changed += write(os.path.join(ROOT, 'leaderboard', 'index.html'), leaderboard_page())

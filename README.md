@@ -65,6 +65,14 @@ Main-set rarities follow the dots after the copyright line: none = Common, one =
 
 Red dots mean a starter/theme deck printing. Those cards are marked `starter_exclusive`; cards with no other rarity get `Starter` (code F), cards that also have a booster rarity keep it (shown as "Starter <rarity>").
 
+## Characters hub
+
+`/characters/` (featured characters, personal character progress, Browse by Affiliation, searchable directory) is built
+by `chars_index()` in `build_pages.py` with `public/characters.js`. Featured list: `FEATURED_CHARACTERS` in
+`pipeline/settings.py`. Affiliations: `pipeline/character_affiliations.json`. Directory art uses the 240px copies in
+`public/char-art/sm/` (`python pipeline/char_art.py --small` remakes them). Details and future ideas:
+`docs/characters-hub.md`.
+
 ## Most valuable pages
 
 - `/character/<slug>/most-valuable/` for the characters in `MOST_VALUABLE_CHARACTERS` (`pipeline/settings.py`; Naruto, Sasuke, Itachi to start). Top `MOST_VALUABLE_TOP` (5) cards.
