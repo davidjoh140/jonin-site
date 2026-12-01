@@ -252,7 +252,7 @@
     rankPopup(pts);
   }
   function rankPopup(p){
-    var free=p.rank==='Jonin'||p.rank==='Kage';
+    var free=p.rank==='Jonin'; // free month at Jonin rank (300 scrolls) only (David, 2026-12-01; db/076)
     var d=document.createElement('div');d.className='jmo jsi jrk';
     d.innerHTML='<div class="jmbox" role="dialog" aria-modal="true" aria-labelledby="jrkh"><button class="jmx" type="button" aria-label="Close">×</button>'+
       '<div class="jrkb" aria-hidden="true">📜</div><h2 id="jrkh">You’re now a '+esc(p.rank)+'!</h2>'+
