@@ -744,7 +744,7 @@ def char_affiliations(chars):
     for g in groups:
         ms = [m for m in g['members'] if m in have]
         if len(ms) >= 2:
-            out.append(dict(g, members=ms, lead=g['lead'] if g['lead'] in ms else ms[0]))
+            out.append(dict(g, members=ms))
     return out
 
 
@@ -793,17 +793,13 @@ def chars_index(chars, counts, char_ids, cards_by_key):
         f'<span class="chx-fc"><b>{e(c["name"])}</b><span>{cards_txt(counts[c["slug"]])}</span></span>'
         f'<span class="chx-p" data-prog="{c["slug"]}"></span></a></li>' for i, c in enumerate(feat))
 
-    def faces(ms, n=5):
-        more = len(ms) - n
-        return (''.join(f'<img src="/chars/{m}.webp" alt="" width="28" height="28" loading="lazy" decoding="async">' for m in ms[:n])
-                + (f'<i>+{more}</i>' if more > 0 else ''))
-
     acells = ''.join(
         f'<li><button type="button" class="chx-a" data-aff="{g["slug"]}" aria-pressed="false" aria-controls="chx-grid">'
-        f'{small_img(g["lead"], "", "(max-width:560px) 40vw, 140px")}'
+        f'<span class="chx-aa"><img src="/affiliation-art/{e(g.get("art", g["slug"]))}.webp" '
+        f'alt="" width="960" height="540" loading="lazy" decoding="async"></span>'
         f'<span class="chx-ab"><b>{e(g["name"])}</b><span class="chx-am">{len(g["members"])} characters · '
         f'{cards_txt(len({k for m in g["members"] for k in char_ids[m]}))}</span>'
-        f'<span class="chx-ad">{e(g["blurb"])}</span><span class="chx-af" aria-hidden="true">{faces(g["members"])}</span>'
+        f'<span class="chx-ad">{e(g["blurb"])}</span>'
         f'<span class="vh">Members: {e(", ".join(by_slug[m]["name"] for m in g["members"]))}</span></span></button></li>'
         for g in groups)
 
