@@ -174,5 +174,9 @@
  "the-fourth-hokage-jiraiya-pr-065-psa-10-147.jpg": {
   "note": "edge20 ratio 0.59 area 0.97 skew 1.4",
   "status": "ok"
+ },
+ "zabuza-momochi-n-1249-psa-9-895.jpg": {
+  "note": "skewed photo (6 degrees off straight-on)",
+  "status": "noslab"
  }
 }
