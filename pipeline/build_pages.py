@@ -856,6 +856,21 @@ def missions_page(chars):
     return HEAD.format(title=e(title), desc=e(desc), url=url, img=e(SITE + '/og.png'), tw='summary_large_image', ld=ld) + body + FOOT
 
 
+def alerts_page():
+    """/alerts/: Jonin Club want-list alerts (David 2026-12-01). Static shell; /alerts.js loads the member's alerts, Wants
+    and delivery settings from Supabase (db/067_want_alerts.sql). Members only, so noindex and not in a sitemap."""
+    title = 'My alerts | Jonin'
+    desc = 'Jonin Club alerts: get a Discord DM or email the moment a Naruto CCG card you want is listed.'
+    body = f'''<nav class="crumb"><a href="/">All cards</a> › My alerts</nav>
+<section class="sethead"><h1>My alerts</h1>
+<p class="lede">Get pinged the moment a card you want is listed. Set the version, edition, grade, condition and price you’re after.</p></section>
+<div id="alerts"><p class="mt">Loading your alerts…</p></div>
+<script src="/alerts.js?v={file_version('alerts.js')}" defer></script>
+'''
+    page = HEAD.format(title=e(title), desc=e(desc), url=SITE + '/alerts/', img=e(SITE + '/og.png'), tw='summary', ld='<meta name="robots" content="noindex">') + body + FOOT
+    return drop_canonical(page)
+
+
 def leaderboard_page():
     """/leaderboard/: members ranked by scrolls. Static shell; /leaderboard.js reads scroll_leaderboard() from Supabase
     (db/029_scroll_leaderboard.sql). Rules (David approved 2026-11-26): top 25, members with 1+ scroll, ties share a place."""
@@ -1376,7 +1391,7 @@ def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None
     # alerts), then For sale now, one Prices section and one Card details section. Removed: the value line and activity
     # line (now the value box), the Votes row, the small "More <character> cards" strip (the full row stays below), and
     # the slab-name line under the title (kept as "Slab label" in Card details, for search).
-    alerts = f'<a class="alertbtn" href="/club/?card={quote(c['s'] + ':' + c['n'])}&amp;name={quote(c['name'])}" data-jt="alerts-click">Get alerts for this card</a>'
+    alerts = f'<a class="alertbtn" href="/alerts/?add={quote(c['s'] + ':' + c['n'])}" data-jt="alerts-click">🔔 Get alerts for this card</a>'
     links = (f'<p class="plinks"><a href="{e(sold(card_q(c), 'slab', c))}" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="slab">eBay sold · slabs ↗</a>'
              f'<a href="{e(sold(card_q(c), 'raw', c))}" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="raw">eBay sold · raw ↗</a>{psa}</p>')
     ps = (c.get('ps') or '').strip()
@@ -1985,6 +2000,7 @@ def main():
     changed += write(os.path.join(ROOT, 'missions', 'index.html'), missions_page(chars))
     changed += write(os.path.join(ROOT, 'giveaway', 'index.html'), giveaway_page())
     changed += write(os.path.join(ROOT, 'leaderboard', 'index.html'), leaderboard_page())
+    changed += write(os.path.join(ROOT, 'alerts', 'index.html'), alerts_page())
     changed += write(os.path.join(ROOT, 'battle', 'index.html'), battle_page())
     changed += write(os.path.join(ROOT, '404.html'), not_found_page(chars))
     # Character list for the /welcome/ setup page (same order as the homepage sidebar).
