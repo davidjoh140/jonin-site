@@ -835,7 +835,7 @@ def product_page(p, ps, sets_by_id):
 {family}
 {about_block(p, s, ps)}
 {others}
-<section class="others"><h2>All sealed</h2><p class="mt"><a href="/sealed/">Every Naruto CCG sealed product and its price →</a></p></section>
+{B.AB.sealed_guides(p)}<section class="others"><h2>All sealed</h2><p class="mt"><a href="/sealed/">Every Naruto CCG sealed product and its price →</a></p></section>
 '''
     cr = [('Naruto CCG cards', B.SITE + '/'), ('Sealed', B.SITE + '/sealed/')]
     if p['kind'] in cats:

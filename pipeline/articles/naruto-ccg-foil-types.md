@@ -4,8 +4,14 @@ seo_title: Naruto CCG Foil Types: Diamond, Wavy, Prism & More
 description: Identify diamond, wavy, prism, spiral, flat and Black & Gold Naruto CCG foils with comparison photos and a set-by-set guide.
 date: 2026-11-30
 updated: 2026-12-01
-group: Identification
 cover: 9:N-333
+short: Foil types
+category: identification
+essential: 3
+tags: Foil, Foil types, Diamond foil, Wavy foil, Prism foil, Spiral foil, Flat foil, Black & Gold, Super Rare
+related: naruto-ccg-1st-edition-vs-unlimited, naruto-ccg-rarity-symbols, naruto-ccg-alt-art-20
+sets: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 16, 17, T1
+tools: cards, price-guide, most-valuable
 draft: false
 ---
 The original Bandai Naruto CCG (2006 to 2013) used five foil patterns: **diamond**, **wavy**, **prism**, **spiral** and **flat foil**. Which ones a card can come in depends on its set. The same card can exist as a normal card plus two different foils, and each version sells for a different price, so knowing your foil type matters.
@@ -113,7 +119,3 @@ For sets 1 to 10, check the photo. Diamond foils show a grid of diamonds, wavy f
 ### Do Black & Gold Super Rares come in Unlimited?
 
 Not in Broken Promises or Will of Fire, where they're 1st Edition only. The Black & Gold Super Rares from the Fierce Ambitions tin come both with and without the 1st Edition stamp.
-
-## See more
-
-[1st Edition vs Unlimited](/articles/naruto-ccg-1st-edition-vs-unlimited/) · [Naruto CCG price guide](/price-guide/) · [Most valuable Naruto cards](/most-valuable/) · [Browse every card](/)

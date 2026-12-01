@@ -1829,6 +1829,9 @@ def set_guides(s):
         out.append(g('naruto-ccg-rarity-symbols', 'How to spot a Naruto CCG promo', '#promos'))
     out.append(g('naruto-ccg-set-list', 'Every set in release order'))
     out = [x for x in out if x]
+    # Any other published article that declares this set (sets: in its front matter), so new guides reach set pages
+    # without code changes here.
+    out += AB.set_extra_links(s, skip={m for x in out for m in re.findall(r'/articles/([^/"#]+)/', x)})
     if not out:
         return ''
     hub = '<a href="/articles/">All collector guides</a>'
@@ -2366,6 +2369,10 @@ def main():
     hs2 = re.sub(r'<!--strip-home-->.*?<!--/strip-home-->', lambda m: home_strip, hs2, flags=re.S)
     # Homepage app code lives in /home.js (audit fix 2026-11-27); keep its ?v= in step so browsers never run a stale copy.
     hs2 = re.sub(r'/home\.js\?v=[0-9a-f]+', '/home.js?v=' + file_version('home.js'), hs2)
+    # Collector-guide hint under the homepage search (public/guide-search.js, reads /articles/search.json).
+    gs = f'<script src="/guide-search.js?v={file_version("guide-search.js")}" defer></script>'
+    hs2 = re.sub(r'<script src="/guide-search\.js\?v=[0-9a-f]+" defer></script>', gs, hs2) if '/guide-search.js' in hs2 \
+        else hs2.replace('</body>', gs + '\n</body>', 1)
     changed += write(home, hs2)
     # Sitemaps (F04, plan v2): one file per kind of page, listed in a sitemap index at /sitemap.xml, so Search Console
     # reports indexing per kind. Only built, indexable pages go in (seo_check.py enforces it).

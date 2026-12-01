@@ -24,4 +24,4 @@ jobs:
       - name: SEO checks
         run: python pipeline/seo_check.py
       - name: Checker tests
-        run: cd pipeline && python -m pytest -q test_seo_check.py
+        run: cd pipeline && python -m pytest -q test_seo_check.py test_articles.py
