@@ -86,13 +86,22 @@
   window.jtrack=function(name,props){var d=base();for(var k in props||{})d[k]=props[k];
     if(window.umami&&umami.track)umami.track(name,d);else q.push([name,d])};
   var tries=0,iv=setInterval(function(){if(window.umami&&umami.track){clearInterval(iv);q.forEach(function(x){umami.track(x[0],x[1])});q=[]}else if(++tries>40)clearInterval(iv)},500);
+  // eBay clicks (Dec 1, David: "see what they click on"): every eBay link sends ebay-click. The link's EPN customid
+  // (jonin_<spot>_<card or page>) gives spot + card; link = listing | sold | search. Listing links add price, grade,
+  // type (auction/bin) and deal (yes/no) through data-jt-* attributes where the page knows them.
+  function ebayInfo(h){var o={},m=/[?&]customid=([^&#]+)/.exec(h||'');
+    o.link=/\/itm\//.test(h)?'listing':/LH_Sold=1|LH_Complete=1/.test(h)?'sold':'search';
+    if(m){var p=decodeURIComponent(m[1]).split('_');if(p[1])o.spot=p[1];if(p.length>2)o.key=p.slice(2).join('_')}
+    return o}
   document.addEventListener('click',function(ev){var l=ev.target.closest&&ev.target.closest('a[href]');
     if(l&&!l.hasAttribute('data-jt')){var h=l.getAttribute('href')||'';
+      if(/(^|\/\/)(www\.)?ebay\.com\//.test(h)){jtrack('ebay-click',ebayInfo(h));return}
       var n=/sell\.jonin\.cards/.test(h)?'sell-click':/^\/club\//.test(h)?'premium-click':/instagram\.com/.test(h)?'instagram-click':'';
       if(n)jtrack(n,{})}},true);
   document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest('[data-jt]');if(!a)return;
-    var p={};for(var i=0;i<a.attributes.length;i++){var n=a.attributes[i].name;if(n.indexOf('data-jt-')===0)p[n.slice(8)]=a.attributes[i].value}
-    jtrack(a.getAttribute('data-jt'),p)},true);
+    var name=a.getAttribute('data-jt'),p=name==='ebay-click'?ebayInfo(a.getAttribute('href')):{};
+    for(var i=0;i<a.attributes.length;i++){var n=a.attributes[i].name;if(n.indexOf('data-jt-')===0)p[n.slice(8)]=a.attributes[i].value}
+    jtrack(name,p)},true);
   function user(){try{var s=JSON.parse(ls(AUTH)||'null');return s&&s.user||null}catch(e){return null}}
   function checkSignup(){var u=user();if(!u||!u.created_at)return;var done=ls('jt_su')||'';
     if(done.indexOf(u.id)>=0)return;

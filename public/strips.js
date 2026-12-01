@@ -88,7 +88,7 @@
           var slab=gl(x)!=='Raw',auc=x.kind==='AUCTION';
           var img=x.image_url?'<img src="'+esc(x.image_url.replace(/s-l\d+\./,'s-l300.'))+'" alt="" loading="lazy" width="300" height="300">':'';
           var ver=[x.edition,x.printing&&x.printing!=='?'&&x.printing!=='Normal'?x.printing:''].filter(Boolean).join(' · ');
-          return '<a class="lsc" href="https://www.ebay.com/itm/'+x.item_id+'?'+tag(spot,key||cslug(x.card_id))+'" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="'+esc(spot)+'" title="'+esc(x.title)+'">'+
+          return '<a class="lsc" href="https://www.ebay.com/itm/'+x.item_id+'?'+tag(spot,key||cslug(x.card_id))+'" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="'+esc(spot)+'" data-jt-card="'+esc(cslug(x.card_id))+'" data-jt-price="'+(+x.price||0)+'" data-jt-grade="'+esc(gl(x))+'" data-jt-type="'+(auc?'auction':'bin')+'" title="'+esc(x.title)+'">'+
             '<span class="lsi">'+img+'<span class="lsb '+(slab?gcls(x):'g-raw')+'">'+esc(gl(x))+'</span>'+(x.first_seen_at&&new Date(x.first_seen_at)>cut?'<span class="lsnew">NEW</span>':'')+'</span>'+
             '<span class="lsm"><span class="lsn">'+esc(x.card_name)+'</span>'+(ver?'<span class="lsv">'+esc(ver)+'</span>':'')+
             '<span class="lsk'+(soon(x)?' soon':'')+'">'+(auc?'Auction'+(x.ends_at?' · '+left(x.ends_at):''):'Buy It Now'+(x.best_offer?' · Offers':''))+(x.n>1?' · '+x.n+' available':'')+'</span>'+
