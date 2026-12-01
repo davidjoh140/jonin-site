@@ -255,7 +255,10 @@ def item_specs(tok, external_id, stats=None):
             stats["specs_failed"] = stats.get("specs_failed", 0) + 1
             stats["specs_last_status"] = f"{r.status_code} {r.text[:120]}"
         return None
-    return {(a.get("name") or "").strip(): a.get("value") or "" for a in r.json().get("localizedAspects") or []}
+    j = r.json()
+    if stats is not None and "specs_sample" not in stats:   # A05 diagnostic: what eBay sends back (names only)
+        stats["specs_sample"] = {"keys": sorted(j)[:30], "aspects": [a.get("name") for a in (j.get("localizedAspects") or [])][:25]}
+    return {(a.get("name") or "").strip(): a.get("value") or "" for a in j.get("localizedAspects") or []}
 
 
 def fill_versions(tok, cards, stats, t):
