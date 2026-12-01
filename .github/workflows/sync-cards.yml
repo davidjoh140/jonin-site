@@ -98,6 +98,8 @@ jobs:
           sudo apt-get install -y -qq tesseract-ocr >/dev/null
           pip install -q -c pipeline/requirements.txt "rembg[cpu]" opencv-python-headless pytesseract
           python pipeline/slab_tiles.py
+      - name: Small copies of each set's picture (box, tin or pack photo) for /sets/
+        run: python pipeline/set_art.py || echo "set art skipped"
       - name: Build card and set pages
         run: python pipeline/build_pages.py
       - name: Check pages before publishing (titles, canonicals, sitemaps, links, alt text, search markup)
@@ -105,7 +107,7 @@ jobs:
       - name: Commit if changed
         # All of public/ (Dec 1 2026): PRs no longer carry built pages, so this commits every page the build wrote.
         run: |
-          OUT="public pipeline/r2_site.json pipeline/lastmod.json pipeline/article_sales.json pipeline/card_recent_sales.json pipeline/card_price_history.json pipeline/card_grade_ranges.json pipeline/votes.json pipeline/slab_tiles.json pipeline/sale_photos_raw pipeline/sealed.json pipeline/set_intel.json"
+          OUT="public pipeline/set_art.json pipeline/r2_site.json pipeline/lastmod.json pipeline/article_sales.json pipeline/card_recent_sales.json pipeline/card_price_history.json pipeline/card_grade_ranges.json pipeline/votes.json pipeline/slab_tiles.json pipeline/sale_photos_raw pipeline/sealed.json pipeline/set_intel.json"
           if [ -z "$(git status --porcelain $OUT)" ]; then echo "No change"; exit 0; fi
           git config user.name "jonin-bot"
           git config user.email "jonin-bot@users.noreply.github.com"

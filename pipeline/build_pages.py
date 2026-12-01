@@ -352,6 +352,7 @@ import articles_build as AB
 import lists_build as LB
 import value_pages as VP
 import sealed_pages as SP
+import sets_build as SB
 featured_in = lambda c: AB.featured_in(c)
 
 NOTES = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'character_notes.json')
@@ -1713,7 +1714,7 @@ def set_tile(c, s, main=True):
     attrs = {'card': c['s'] + ':' + c['n'], 'name': (c['name'] + ' ' + c['n']).lower(), 'n': c['n'], 'r': c.get('src') or '',
              't': c.get('t') or '', 'el': c.get('el') or '', 'vil': c.get('vil') or '',
              'tc': '' if c.get('tc') is None else c['tc'], 'hc': '' if c.get('hc') is None else c['hc'],
-             'px': pr[1] if pr else '', 'foil': '1' if foils else ''}
+             'px': pr[1] if pr else '', 'pl': pr[0] if pr else '', 'foil': '1' if foils else ''}
     if not main:   # the Most valuable row: no data-card, so set-progress.js doesn't count these twice
         attrs = {}
     da = ' '.join(f'data-{k}="{e(v)}"' for k, v in attrs.items())
@@ -1766,10 +1767,8 @@ ONLY_1ST = {'Black & Gold foil'}   # PLACEHOLDER until editions are stored per p
 
 
 def set_prints(cards):
-    def one(c):
-        eds = [x for x in (c.get('ed') or []) if x]
-        return sum((1 if p in ONLY_1ST and '1st Edition' in eds else max(1, len(eds))) for p in (c.get('v') or ['']))
-    return sum(one(c) for c in cards)
+    """Master-set size: every printing x edition of every card (the definition lives in sets_build.combos)."""
+    return sum(len(SB.combos(c)) for c in cards)
 
 
 SET_KIND_NAMES = {'Main': 'Main sets', 'Tournament pack': 'Tournament packs', 'Tin': 'Collector tins', 'Promo': 'Promos'}
@@ -1782,24 +1781,31 @@ def set_neighbors(s, sets):
     return (same[i - 1] if i else None), (same[i + 1] if i + 1 < len(same) else None)
 
 
-def set_links_block(s, cards, sets, chars, char_lists):
-    """F03 (plan v2): plain links from a set page to the characters in it, the sets either side, its year and every set."""
+def set_links_block(s, cards, sets, chars, char_lists, by_set=None):
+    """F03 (plan v2) + Sets redesign: links from a set page to the characters in it (most cards first), its guides,
+    the releases either side (with their pictures), its year and every set. All plain links."""
     keys = {id(c) for c in cards}
     cc = sorted(((ch, sum(1 for c in char_lists.get(ch['slug'], []) if id(c) in keys)) for ch in chars),
                 key=lambda x: -x[1])
     cc = [(ch, n) for ch, n in cc if n]
-    chips = ''.join(f'<a class="chip" href="/character/{ch["slug"]}/"><img src="/chars/{ch["slug"]}.webp" alt="" width="24" height="24" loading="lazy">'
-                    f'{e(ch["label"])} <small>{n}</small></a>' for ch, n in cc)
-    prev, nxt = set_neighbors(s, sets)
+
+    def chip(ch, n):
+        mv = f'<a class="cc-mv" href="/character/{ch["slug"]}/most-valuable/">Most valuable</a>' if ch.get('mv') else ''
+        return (f'<li><a class="cc-a" href="/character/{ch["slug"]}/"><img src="/chars/{ch["slug"]}.webp" alt="" width="44" height="44" loading="lazy">'
+                f'<span><b>{e(ch["label"])}</b><small>{n} card{"s" if n != 1 else ""} in this set</small></span></a>{mv}</li>')
+    TOPN = 12
+    chars_html = ''
+    if cc:
+        more = (f'<details class="cc-more"><summary>All {len(cc)} characters</summary><ul class="ccg">{"".join(chip(*x) for x in cc[TOPN:])}</ul></details>'
+                if len(cc) > TOPN else '')
+        chars_html = (f'<section class="setsec others" id="characters"><div class="sechd"><h2>Characters in {e(s["name"])}</h2>'
+                      f'<a class="seclink" href="/characters/">All characters →</a></div>'
+                      f'<ul class="ccg">{"".join(chip(*x) for x in cc[:TOPN])}</ul>{more}</section>\n')
     y = set_year(s)
-    nav = ''.join([
-        f'<a class="pn" href="/set/{set_slug(prev)}/" rel="prev">‹ {e(set_label(prev))}: {e(prev["name"])}</a>' if prev else '<span></span>',
-        f'<a class="pn" href="/set/{set_slug(nxt)}/" rel="next">{e(set_label(nxt))}: {e(nxt["name"])} ›</a>' if nxt else '<span></span>'])
     more = ' · '.join(x for x in (
         f'<a href="/year/{y}/">Every Naruto CCG set from {y}</a>' if y else '',   # every set year has a /year/ page (value_pages.years_of)
         '<a href="/sets/">All Naruto CCG sets</a>', '<a href="/sealed/">Sealed products</a>', '<a href="/price-guide/">Price guide</a>') if x)
-    return ((f'<section class="others"><h2>Characters in {e(s["name"])}</h2><div class="chips">{chips}</div></section>\n' if chips else '')
-            + set_guides(s) + f'<nav class="prevnext">{nav}</nav>\n<p class="mt">{more}</p>\n')
+    return chars_html + set_guides(s) + SB.neighbors_block(s, sets, by_set or {s['id']: cards}) + f'<p class="mt">{more}</p>\n'
 
 
 def set_guides(s):
@@ -1821,6 +1827,7 @@ def set_guides(s):
             out.append(g('naruto-ccg-alt-art-20', 'The 20 Alt Art /20 cards in this set'))
     elif s.get('kind') == 'Promo':
         out.append(g('naruto-ccg-rarity-symbols', 'How to spot a Naruto CCG promo', '#promos'))
+    out.append(g('naruto-ccg-set-list', 'Every set in release order'))
     out = [x for x in out if x]
     if not out:
         return ''
@@ -1828,64 +1835,13 @@ def set_guides(s):
     return f'<p class="mt guides">Collector guides for {e(s["name"])}: {" · ".join(out)} · {hub}</p>\n'
 
 
-def sets_index(sets, by_set):
-    """/sets/ (F02, plan v2): one crawlable page linking every set, grouped by kind, with its symbol, release and size."""
-    url = f'{SITE}/sets/'
-    n_cards = sum(len(by_set[x['id']]) for x in sets)
-    mains = [x for x in sets if x.get('kind') == 'Main']
-    title = 'Every Naruto CCG set and card list (2006–2013) | Jonin'
-    desc = (f'All {len(sets)} sets of the original Bandai Naruto CCG in one list: {len(mains)} main sets from '
-            f'{mains[0]["name"]} to {mains[-1]["name"]}, plus tournament packs, collector tins and promos. {n_cards:,} cards.' if mains else
-            f'All {len(sets)} sets of the original Bandai Naruto CCG.')
-    groups, order = {}, []
-    for x in sets:
-        k = x.get('kind') or 'Other'
-        if k not in groups:
-            groups[k] = []
-            order.append(k)
-        groups[k].append(x)
-    blocks = ''
-    for k in order:
-        rows = ''
-        for x in groups[k]:
-            cs = by_set[x['id']]
-            rel = f' · {e(x["rel"])}' if x.get('rel') else ''
-            sym = (f'<img class="ssym" src="{e(x["symbol"])}?v={SYMV}" alt="{e(x["name"])} set symbol" width="40" height="40" loading="lazy">'
-                   if x.get('symbol') else '<span class="ssym"></span>')
-            rows += (f'<li><a href="/set/{set_slug(x)}/">{sym}<b>{e(x["name"])}</b>'
-                     f'<span class="mt">{e(set_label(x))}{rel} · {len(cs)} cards</span></a></li>')
-        blocks += (f'<section class="cgroup" id="{e(bkey(k))}"><h2>{e(SET_KIND_NAMES.get(k, k))}<span>{len(groups[k])}</span></h2>'
-                   f'<ul class="setdir">{rows}</ul></section>\n')
-    jump = ''.join(f'<a class="chip" href="#{e(bkey(k))}">{e(SET_KIND_NAMES.get(k, k))}</a>' for k in order)
-    years = sorted({set_year(x) for x in sets if set_year(x)})
-    ylinks = ' · '.join(f'<a href="/year/{y}/">{y}</a>' for y in years)
-    # PLACEHOLDER intro copy for David to edit.
-    body = (f'<nav class="crumb"><a href="/">All cards</a> › Sets</nav>\n'
-            f'<section class="sethead"><h1>Every Naruto CCG set</h1>\n'
-            f'<p class="lede">Bandai released the English Naruto Collectible Card Game from 2006 to 2013. '
-            f'This is every set: {len(mains)} main sets in release order, then the tournament packs, collector tins and promos, '
-            f'{n_cards:,} cards in all. Open a set for its full card list, rarities, foils and sealed products.</p>\n'
-            + (f'<p class="mt">By year: {ylinks}</p>\n' if ylinks else '')
-            + f'<div class="chips">{jump}</div></section>\n{blocks}'
-            '<p class="mt" style="margin-top:22px"><a href="/sealed/">Sealed booster boxes, packs and tins →</a> · '
-            '<a href="/characters/">Cards by character →</a> · <a href="/price-guide/">Price guide →</a></p>\n'
-            '<style>.setdir{list-style:none;padding:0;margin:10px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}'
-            '.setdir a{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:inherit;text-decoration:none}'
-            '.setdir a:hover{border-color:currentColor}.setdir .ssym{width:40px;height:40px;object-fit:contain;flex:none}'
-            '.setdir b{flex:1;min-width:0}.setdir .mt{flex-basis:100%;margin:0;padding-left:50px}</style>\n')
-    ld = ld_json({'@context': 'https://schema.org', '@graph': [
-        {'@type': 'CollectionPage', 'name': title, 'description': desc, 'url': url,
-         'mainEntity': {'@type': 'ItemList', 'numberOfItems': len(sets),
-                        'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': x['name'], 'url': f'{SITE}/set/{set_slug(x)}/'}
-                                            for i, x in enumerate(sets)]}},
-        crumbs(('Naruto CCG cards', SITE + '/'), ('Sets', url))]})
-    return HEAD.format(title=e(title), desc=e(desc), url=url, img=e(SITE + '/og.png'), tw='summary_large_image', ld=ld) + body + FOOT
-
-
-def set_page(s, cards, sets=(), chars=(), char_lists=None):
+def set_page(s, cards, sets=(), chars=(), char_lists=None, by_set=None, votes=None, cards_by_key=None):
     url = f'{SITE}/set/{set_slug(s)}/'
     title = f"{s['name']} card list · Naruto CCG {set_label(s)} | Jonin"
     n = len(cards)
+    by_set = by_set or {s['id']: cards}
+    st = SB.set_stats(s, cards, SP.for_set(s['id']))
+    tot = st[0]
 
     def cnt(key):
         out = {}
@@ -1897,8 +1853,16 @@ def set_page(s, cards, sets=(), chars=(), char_lists=None):
     rc = cnt('src')
     rar_rows = [(k, f'{rs_html(k)} {e(RAR_NAME.get(k, k))}', rc[k]) for k in RAR_ORDER if rc.get(k)]
     rar_txt = ', '.join(f'{c} {RAR_NAME.get(k, k)}' for k, _l, c in rar_rows)
-    desc = (f"Every card in {s['name']} ({set_label(s)}{', ' + s['rel'] if s.get('rel') else ''}) for the Bandai Naruto CCG: "
-            f"{n} cards{', ' + rar_txt if rar_txt else ''}. Sealed products, element and village breakdowns, foils and 1st Editions.")
+    mp = f", {tot['master']:,} printings for the master set" if tot['master'] != n else ''
+    kind_word = {'Main': 'main set', 'Tournament pack': 'tournament pack', 'Tin': 'collector tin', 'Promo': 'promo collection'}.get(s.get('kind'), 'release')
+    if n:
+        desc = (f"{s['name']} ({set_label(s)}{', ' + s['rel'] if s.get('rel') else ''}), a Bandai Naruto CCG {kind_word}: "
+                f"checklist of all {n} cards{' (' + rar_txt + ')' if rar_txt else ''}"
+                f"{mp}"
+                f", sealed products, values and release history.")
+    else:
+        desc = (f"{s['name']} ({set_label(s)}{', ' + s['rel'] if s.get('rel') else ''}), a Bandai Naruto CCG {kind_word}. "
+                "Its card list isn't documented on Jonin yet: what is known, and where to find its sealed product.")
     tcn = cnt('t')
     type_rows = [(k, e(k), tcn[k]) for k in TYPE_ORDER if tcn.get(k)] + \
                 [(k, e(k), v) for k, v in tcn.items() if k and k not in TYPE_ORDER]
@@ -1916,23 +1880,30 @@ def set_page(s, cards, sets=(), chars=(), char_lists=None):
 
     foils = s.get('foils') or []
     foil_html = ''.join(f'<span class="hfoil"><span class="fx f-{FOIL_KEY.get(f, "flat")}"></span>{e(f)}</span>' for f in foils) or '—'
-    eds = [x[0] for x in (('1st Edition', s.get('first')), ('Unlimited', s.get('unl'))) if x[1] and x[1] != 'No']
-    prints = set_prints(cards)
-    facts = [('Released', e(s.get('rel') or '—')), ('Cards', str(n)), ('Editions', ' · '.join(e(x) for x in eds) or '—'),
-             ('Master set', f'{prints:,} printings'), ('Foils', foil_html)]
+    eds = SB.editions_of(s)
+    prints = tot['master']
+    n_sealed = tot['sealed']
+    facts = [('Released', e(s.get('rel') or 'Not confirmed')), ('Unique cards', f'{n:,}' if n else 'Not documented'),
+             ('Editions', ' · '.join(e(x) for x in eds) or '—')]
+    if n and prints != n:
+        facts.append(('Master set', f'{prints:,} printings <span class="spx-why" title="Every printing and edition of every card: each foil, 1st Edition and Unlimited.">ⓘ</span>'))
+    facts.append(('Foils', foil_html))
+    if n_sealed:
+        facts.append(('Sealed', f'<a href="#sealed">{n_sealed} product{"s" if n_sealed != 1 else ""}</a>'))
     priced = [c for c in cards if c.get('pr')]
-    top = sorted([c for c in cards if c.get('top') and c.get('pr')], key=lambda c: c['top'][0])[:5]
-    top_html = ''
-    if top:
-        top_html = ('<section class="setsec" id="top"><div class="sechd"><h2>Most valuable in this set</h2>'
-                    '<a class="seclink" href="#cards" data-sortjump="px">Sort the whole set by price →</a></div>'
-                    f'<div class="grid setgrid topgrid">{"".join(set_tile(c, s, False) for c in top)}</div></section>')
-    sym = f'<img class="hsym" src="{e(s["symbol"])}?v={SYMV}" alt="{e(s["name"])} set symbol">' if s.get('symbol') else ''
-    kicker = f'{e(set_label(s))}{" · " + e(s["code"]) if s.get("code") else ""} · Bandai Naruto CCG'
+    art = SB.set_art(s, cards)
+    sym = f'<img class="hsym" src="{e(s["symbol"])}?v={SYMV}" alt="{e(s["name"])} set symbol" width="80" height="80">' if s.get('symbol') else ''
+    art_html = (f'<div class="hart">{SB.art_img(art, "hart-img", True)}{sym}</div>' if art else f'<div class="hsymw">{sym}</div>')
+    kicker = f'{e(set_label(s))}{" · " + e(s["code"]) if s.get("code") and s["code"] != s["id"] else ""} · Bandai Naruto CCG'
     sealed = SP.set_block(s['id'], s['name'])
     intel = intel_block(s)
-    jumps = [('intel', 'Set intel', bool(intel)), ('sealed', 'Sealed', bool(sealed)), ('breakdown', 'Breakdown', True), ('top', 'Most valuable', bool(top)),
-             ('cards', f'All {n} cards', True)]
+    highlights = SB.highlights_block(s, cards, votes, cards_by_key or {}) if n else ''
+    value = SB.value_block(s, cards) if n else ''
+    panel = SB.coll_panel(s, cards, st)
+    chars_html = set_links_block(s, cards, list(sets) or [s], chars, char_lists or {}, by_set)
+    jumps = [('progress', 'Your progress', bool(panel)), ('highlights', 'Highlights', bool(highlights)),
+             ('cards', f'Checklist ({n})' if n else 'Checklist', bool(n)), ('sealed', 'Sealed', bool(sealed)), ('value', 'Value', bool(value)),
+             ('breakdown', 'Breakdown', bool(bds)), ('intel', 'History', bool(intel)), ('characters', 'Characters', 'id="characters"' in chars_html)]
     jump = ''.join(f'<a href="#{h}">{t}</a>' for h, t, ok in jumps if ok)
     rar_chips = ''.join(f'<button type="button" class="chip fc" data-f="r" data-v="{e(k)}" aria-pressed="false">{rs_html(k)}'
                         f'<span>{e(RAR_NAME.get(k, k))}</span></button>' for k, _l, _c in rar_rows)
@@ -1940,51 +1911,83 @@ def set_page(s, cards, sets=(), chars=(), char_lists=None):
                          for k, _l, _c in type_rows)
     foil_chip = ('<button type="button" class="chip fc" data-f="foil" data-v="1" aria-pressed="false">'
                  '<span class="fx f-diamond"></span><span>Has foils</span></button>') if any(c.get('v') and any(v in FOIL_KEY for v in c['v']) for c in cards) else ''
+    own_chips = ''.join(f'<button type="button" class="chip fc" data-f="own" data-v="{k}" aria-pressed="false"><span>{lab}</span></button>'
+                        for k, lab in (('have', 'Owned'), ('miss', 'Missing'), ('want', 'On my wants')))
     el_opts = ''.join(f'<option value="{e(k)}">{e(k)} ({c})</option>' for k, _l, c in el_rows)
     vil_opts = ''.join(f'<option value="{e(k)}">{e(vil_word(k))} ({c})</option>' for k, _l, c in vil_rows)
     sorts = [('num', 'Set number'), ('name', 'Name A–Z'), ('rar-d', 'Rarity: high to low'), ('rar', 'Rarity: low to high')]
     if priced:
         sorts += [('px', 'Price: high to low'), ('px-a', 'Price: low to high')]
+    fav = SB.favorites(s, cards, votes, cards_by_key or {}, top=10 ** 6, min_votes=1)
+    votes_of = {c['s'] + ':' + c['n']: v for c, v in fav}
+    if votes_of:
+        sorts.append(('pop', 'Most voted'))
     if any(c.get('tc') is not None for c in cards):
         sorts += [('tc', 'Turn cost: low to high'), ('tc-d', 'Turn cost: high to low')]
     if el_rows:
         sorts.append(('el', 'Element'))
     if vil_rows:
         sorts.append(('vil', 'Village'))
-    sort_opts = ''.join(f'<option value="{k}">{v}</option>' for k, v in sorts)
+    sorts.append(('own', 'Copies you own'))
+    sort_opts = ''.join(f'<option value="{k}"{" class=mine-opt hidden disabled" if k == "own" else ""}>{v}</option>' for k, v in sorts)
     el_sel = f'<select id="sel-el" aria-label="Element"><option value="">Any element</option>{el_opts}</select>' if el_rows else ''
     vil_sel = f'<select id="sel-vil" aria-label="Village"><option value="">Any village</option>{vil_opts}</select>' if vil_rows else ''
-    grid = ''.join(set_tile(c, s) for c in cards)
+    grid = ''.join(set_tile(c, s).replace(' data-foil=', f' data-pop="{votes_of.get(c["s"] + ":" + c["n"], "")}" data-foil=', 1) for c in cards)
     note = f'<p class="hnote">{e(s["notes"])}</p>' if s.get('notes') else ''
     fact_html = ''.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in facts)
+    if n:
+        cards_html = (
+            f'<section class="setsec" id="cards"><div class="sechd"><h2>{e(s["name"])} card checklist</h2>'
+            f'<a class="seclink" href="/#set={quote(s["id"])}">Open in the full database →</a></div>\n'
+            f'<div class="sbar" id="setfilters"><input type="search" id="sq" placeholder="Search this set: name or number" aria-label="Search this set" autocomplete="off">'
+            f'{el_sel}{vil_sel}<select id="sel-sort" aria-label="Sort">{sort_opts}</select>'
+            '<span class="cview" role="group" aria-label="Checklist view"><button type="button" data-cview="grid" aria-pressed="true">Cards</button>'
+            '<button type="button" data-cview="list" aria-pressed="false">List</button>'
+            + ('<button type="button" data-cview="prints" aria-pressed="false">Printings</button>' if prints != n else '')
+            + '</span></div>\n'
+            f'<div class="chips fchipsrow" role="group" aria-label="Rarity">{rar_chips}</div>\n'
+            f'<div class="chips fchipsrow" role="group" aria-label="Card type">{type_chips}{foil_chip}</div>\n'
+            f'<div class="chips fchipsrow mine-only" role="group" aria-label="Your collection" hidden>{own_chips}</div>\n'
+            f'<p class="scount" aria-live="polite"><span id="scount">{n} cards</span> <button type="button" class="linkbtn" id="sclear" hidden>Clear filters</button></p>\n'
+            f'<section class="grid setgrid" id="setgrid">{grid}</section>\n'
+            '<div class="prints" id="prints" hidden></div>\n'
+            f'<p class="none" id="snone" hidden>No cards match. <button type="button" class="linkbtn" data-clear>Clear filters</button></p></section>\n')
+    else:
+        sealed_for = SP.for_set(s['id'])
+        cards_html = (
+            '<section class="setsec" id="cards"><div class="sechd"><h2>Card checklist</h2></div>'
+            '<div class="sgap"><p><b>No card list is documented for this release yet.</b> Jonin lists it because the release is '
+            'recorded in the collector sources the catalog is built from, but which cards it contains (and whether they are '
+            'exclusive or reprints from other sets) hasn’t been confirmed, so no checklist or completion is shown.</p>'
+            + ('<p>Its sealed product is tracked in the Sealed section, below.</p>' if sealed_for else
+               '<p>Have one, or a photo of its contents? <button type="button" class="linkbtn" data-fb>Tell us</button> and it will be added.</p>')
+            + '</div></section>\n')
     body = (
+        f'<link rel="stylesheet" href="/sets.css?v={file_version("sets.css")}">\n'
         f'<div class="sx"><nav class="crumb"><a href="/">All cards</a> › <a href="/sets/">Sets</a> › {e(s["name"])}</nav>\n'
-        f'<section class="sethero"><div class="hsymw">{sym}</div><div class="htxt"><p class="kick">{kicker}</p><h1>{e(s["name"])}</h1>'
-        f'{note}<dl class="hfacts">{fact_html}</dl><nav class="jump" aria-label="On this page">{jump}</nav></div></section>\n'
-        f'{newbie("set")}<section class="spx" id="set-progress" data-set="{e(s["id"])}" data-total="{n}" data-prints="{prints}" aria-live="polite"></section>\n'
-        f'{intel}{sealed}\n'
-        f'<section class="setsec" id="breakdown"><div class="sechd"><h2>What’s in {e(s["name"])}</h2>'
-        f'<span class="mt0">Tap a row to filter the cards</span></div><div class="bds">{bds}</div></section>\n'
-        f'{top_html}\n'
-        f'{listing_strip("set-strip", set_slug(s), cards, q="naruto ccg " + s["name"], heading=s["name"] + " cards for sale now")}'
-        f'<section class="setsec" id="cards"><div class="sechd"><h2>All {n} cards</h2>'
-        f'<a class="seclink" href="/#set={quote(s["id"])}">Open in the full database →</a></div>\n'
-        f'<div class="sbar" id="setfilters"><input type="search" id="sq" placeholder="Search this set: name or number" aria-label="Search this set" autocomplete="off">'
-        f'{el_sel}{vil_sel}<select id="sel-sort" aria-label="Sort">{sort_opts}</select></div>\n'
-        f'<div class="chips fchipsrow" role="group" aria-label="Rarity">{rar_chips}</div>\n'
-        f'<div class="chips fchipsrow" role="group" aria-label="Card type">{type_chips}{foil_chip}</div>\n'
-        f'<p class="scount" aria-live="polite"><span id="scount">{n} cards</span> <button type="button" class="linkbtn" id="sclear" hidden>Clear filters</button></p>\n'
-        f'<section class="grid setgrid" id="setgrid">{grid}</section>\n'
-        f'<p class="none" id="snone" hidden>No cards match. <button type="button" class="linkbtn" data-clear>Clear filters</button></p></section>\n'
-        f'{set_links_block(s, cards, list(sets) or [s], chars, char_lists or {})}</div>\n'
-        f'<script src="/set-progress.js?v={file_version("set-progress.js")}" defer></script>\n'
-        f'<script src="/set-page.js?v={file_version("set-page.js")}" defer></script>\n')
+        f'<section class="sethero{" has-art" if art else ""}">{art_html}<div class="htxt"><p class="kick">{kicker}</p><h1>{e(s["name"])}</h1>'
+        f'{note}<dl class="hfacts">{fact_html}</dl></div></section>\n'
+        f'<nav class="jump snav" aria-label="On this page">{jump}</nav>\n'
+        f'{newbie("set")}{panel}'
+        f'{highlights}\n{cards_html}{sealed}\n{value}\n'
+        f'{listing_strip("set-strip", set_slug(s), cards, q="naruto ccg " + s["name"], heading=s["name"] + " cards for sale now") if n else ""}'
+        + (f'<section class="setsec" id="breakdown"><div class="sechd"><h2>What’s in {e(s["name"])}</h2>'
+           f'<span class="mt0">Tap a row to filter the checklist</span></div><div class="bds">{bds}</div></section>\n' if bds else '')
+        + f'{intel}\n{chars_html}</div>\n'
+        + (f'<script src="/set-coll.js?v={file_version("set-coll.js")}" defer></script>\n'
+           f'<script src="/set-page.js?v={file_version("set-page.js")}" defer></script>\n' if n else ''))
+    ld_main = {'@type': 'CollectionPage', 'name': title, 'description': desc, 'url': url, 'numberOfItems': n,
+               **({'image': art['full']} if art and re.match(r'^https://', art['full']) else
+                  {'image': s['symbol']} if re.match(r'^https://', s.get('symbol') or '') else {}),
+               'isPartOf': {'@type': 'CollectionPage', 'name': 'Every Naruto CCG Set', 'url': SITE + '/sets/'}}
+    if n:
+        ld_main['mainEntity'] = {'@type': 'ItemList', 'name': f'{s["name"]} card checklist', 'numberOfItems': n,
+                                 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': f'{c["name"]} {c["n"]}',
+                                                      'url': f'{SITE}/card/{slug(c)}/'} for i, c in enumerate(cards)]}
     ld = ld_json({'@context': 'https://schema.org', '@graph': [
-        {'@type': 'CollectionPage', 'name': title, 'description': desc, 'url': url, 'numberOfItems': n,
-         **({'image': s['symbol']} if re.match(r'^https://', s.get('symbol') or '') else {}),
-         'isPartOf': {'@type': 'CollectionPage', 'name': 'Every Naruto CCG set', 'url': SITE + '/sets/'}},
-        crumbs(('Naruto CCG cards', SITE + '/'), ('Sets', SITE + '/sets/'), (s['name'], url))]})
-    return HEAD.format(title=e(title), desc=e(desc), url=url, img=e(SITE + '/og.png'), tw='summary_large_image', ld=ld) + body + FOOT
+        ld_main, crumbs(('Naruto CCG cards', SITE + '/'), ('Sets', SITE + '/sets/'), (s['name'], url))]})
+    og = art['full'] if art and re.match(r'^https://(jonin\.cards|img\.jonin\.cards)/', art['full']) else SITE + '/og.png'
+    return HEAD.format(title=e(title), desc=e(desc), url=url, img=e(og), tw='summary_large_image', ld=ld) + body + FOOT
 
 
 NEWS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'news')
@@ -2157,6 +2160,7 @@ def main():
     chars_by_name = {nm: ch for ch in chars for nm in ch['names'] + ch['extra']}
     AB.setup(sys.modules[__name__])
     SP.setup(sys.modules[__name__])   # set pages show each set's sealed products
+    SB.setup(sys.modules[__name__], SP)   # Sets section: /sets/, set facts, set art, set-checklist.json
     SEALED_BY_ID.clear()
     SEALED_BY_ID.update({x['id']: x for x in SP.load()})
     AB.load_sales()
@@ -2214,8 +2218,11 @@ def main():
                              card_page(c, s, cs[i - 1] if i else None, cs[i + 1] if i + 1 < len(cs) else None, chars_by_name, cs, char_lists,
                                        mv_ranks.get(c['s'] + ':' + c['n']), pop_ranks.get(c['s'] + ':' + c['n'])))
         keep_s.add(set_slug(s))
-        changed += write(os.path.join(ROOT, 'set', set_slug(s), 'index.html'), set_page(s, cs, sets, chars, char_lists))
-    changed += write(os.path.join(ROOT, 'sets', 'index.html'), sets_index(sets, by_set))
+        changed += write(os.path.join(ROOT, 'set', set_slug(s), 'index.html'), set_page(s, cs, sets, chars, char_lists, by_set, votes, cards_by_key))
+    changed += write(os.path.join(ROOT, 'sets', 'index.html'), SB.index_page(sets, by_set, chars))
+    # Every set's printings for set-coll.js (collection progress on /sets/ and set pages): same numbers as the pages.
+    changed += write(os.path.join(ROOT, 'set-checklist.json'),
+                     json.dumps(SB.checklist_json(sets, by_set, d.get('version')), separators=(',', ':'), ensure_ascii=False) + '\n')
     sets_by_id = {x['id']: x for x in sets}
     notes = json.load(open(NOTES, encoding='utf-8')) if os.path.exists(NOTES) else {}
     keep_ch, counts = set(), {}
