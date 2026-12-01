@@ -93,3 +93,21 @@ def test_grade_ranges_rough_band_per_grade():
     # editions are never pooled; unknown edition left out; no edition recorded -> ""
     assert out == {'X': {'Unlimited': {'PSA 9': [1500, 2500, 4], 'PSA 10': [9500, 15000, 2]},
                          '1st Edition': {'PSA 10': [10000, 10000, 1]}, '': {'Raw': [40, 40, 1]}}}
+
+
+def test_recent_big_sales_one_per_card_in_window():
+    import datetime
+    from export_cards import recent_big_sales
+
+    def s(i, card, price, day, **kw):
+        x = sale(i, card, price, **kw)
+        x["sold_at"] = day + "T12:00:00"
+        return x
+    rows = [s(1, "A", 900, "2026-11-20"), s(2, "A", 1500, "2026-11-10", grader="PSA", grade="10"),
+            s(3, "A", 5000, "2026-10-01"),                                   # outside the window
+            s(4, "B", 700, "2026-11-30"), s(5, "C", 99999, "2026-11-30", status="pending"),
+            s(6, "D", 800, "2026-11-30", printing="?")]
+    out = recent_big_sales(rows, today=datetime.date(2026, 12, 1), days=30, n=5)
+    assert out["from"] == "2026-11-01" and out["to"] == "2026-12-01"
+    assert [r[0] for r in out["sales"]] == ["A", "B"]
+    assert out["sales"][0][1] == 1500 and out["sales"][0][2] == "Unlimited · Normal · PSA 10"

@@ -81,6 +81,9 @@ MOST_VALUABLE_TOP = 5
 MOST_VALUABLE_RECENT_SALES = 3   # PLACEHOLDER (2026-11-26): other recent sales shown under each card on most-valuable pages; David to confirm
 VOTE_MIN_VOTERS = 5   # people who must vote for a character before its Most popular page goes live (David confirmed 5; matches vote.js MIN_VOTERS)
 POPULAR_TOP = 10      # cards on a character's Most popular page (David OK'd 10 for now)
+# /lists/ hub previews (lists_build.py). Recent big sales come from pipeline/lists_recent_sales.json (export_cards.py).
+LISTS_RECENT_DAYS = 30   # PLACEHOLDER (Dec 1): window for "Biggest sales, last 30 days" on /lists/
+LISTS_PREVIEW_N = 5      # rows in each /lists/ preview (record sales, last 30 days, community favorites)
 # Card names that count toward a character on top of their homepage filter names (exact card name, parentheses included).
 CHARACTER_EXTRA_NAMES = {"sasuke": ["Susano'o (Sasuke)"]}   # David, 2026-11-25: Susano'o (Sasuke) counts as Sasuke
 
