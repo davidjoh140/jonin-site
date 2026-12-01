@@ -134,13 +134,18 @@ code. (jonin.cards couldn't be fetched from the build environment to confirm.)
 
 **Data consistency issues found (not changed: these need a decision or a check against real cards):**
 
-1. *Red-dot starter cards and editions.* The rarity and 1st Edition guides say red-dot starter cards exist in one
-   form, with no 1st Edition or Unlimited. But all 32 cards with rarity `Starter` have `ed = [1st Edition, Unlimited]`
-   in the database, so their card pages show both editions and link to the edition guide. One side is wrong.
-2. *Super Rares with only a Normal version.* The guides say Super Rares only come in foil. Five cards with rarity
-   `Super Rare` have versions `['Normal']`: 21:N-1152, 23:N-1298, 23:N-1313, 25:N-1486, 25:N-1487. 23:N-1298 is
-   used in the rarity guide as a red-dot starter example, so these may be starter Super Rares filed under the wrong
-   rarity.
+1. *Red-dot starter cards and editions* (fixed 2026-12-01, David: starter cards come in one edition). The 44
+   starter-only cards that listed both 1st Edition and Unlimited now list none, like the 9 that already did and like
+   promos. All 53 `starter_exclusive` cards are now the same. Undo: set `editions = '{1st Edition,Unlimited}'` for those
+   44 ids (session note in `harness.entries`). Users' saved copies, sales and scans keep the edition they recorded. The
+   Card Index labelled 9 starter scans from sets 23 and 25 as "1st Edition"
+   (23:J-881, 23:M-838, 23:N-1304, 25:N-1427, 25:N-1428, 25:N-1429, 25:N-1453, 25:N-1481, 25:N-1484). Look at those photos
+   once: if any really shows a stamp, those decks are an exception.
+2. *Super Rares and "foil"* (fixed 2026-12-01, David: a Super Rare comes in one printing, and whether it counts as foil
+   depends on who you ask). The guides and the card-page note no longer say "always foil". They say there's one printing
+   and that collectors use both words. The printing *labels* are still mixed (`Super Rare foil` for sets 1–18, `Full art`
+   for 19+, `Normal` on 5 starter Super Rares). Renaming them would touch sales, scans and collections, so they were
+   left as they are.
 3. *Set 20 count.* `sets.count` for Tales of the Gallant Sage is 120, but the checklist has 140 cards (120 + 20
    alt arts). The article uses the checklist count.
 4. *Black & Gold editions.* Black & Gold is 1st Edition only in sets 16 and 17, but `ed` is stored per card, not per
@@ -174,7 +179,7 @@ already has.
 | 7 | Black & Gold Super Rares explained | "naruto black and gold cards" | rare-cards | foil | sets 16, 17, T1 | Photos of N-840 (rights pending) | Own photos, a T1 stamp example |
 | 8 | Tournament pack guide | "naruto tournament pack" | sets-history | set list | TP1–TP4 | Checklists, partial dates | Release dates for TP2 and TP4, how the packs were distributed |
 | 9 | Original booster box collecting guide | "naruto booster box original" | sealed | set list | sealed.json booster boxes | Sealed catalog and sales | Box and case configurations (need packaging photos) |
-| 10 | Theme and starter deck guide | "naruto theme deck" | sealed | rarity (red dots) | sealed decks, Starter cards | Deck lists in the database | First settle data issue 1 (starter editions) |
+| 10 | Theme and starter deck guide | "naruto theme deck" | sealed | rarity (red dots) | sealed decks, Starter cards | Deck lists in the database | Check which starter decks (if any) carried a stamp |
 | 11 | Condition and grading guide (PSA) | "psa naruto cards" | market | 1st Ed (PSA labels), biggest sales | graded sales, PSA pop path | 780 PSA slab sales | Own centering, edge and surface photos |
 | 12 | How Jonin checks sales (pricing methodology) | "naruto card prices" | market | biggest sales | sales table | docs/sales-flow.md | Editorial only. This also gives the price guide a methodology page to link |
 | 13 | History of the original Bandai Naruto CCG | "naruto ccg history" | sets-history | set list, news 2027 | sets | Release dates, ICv2 | Original Bandai press releases and archived pages |
@@ -184,8 +189,7 @@ mass-produced pages.
 
 ## Open items
 
-- Decide on data issues 1–3 above. If starter cards really have no edition, `card_guides()` should stop linking them
-  to the edition guide.
+- Check the 9 starter scans labelled 1st Edition (data issue 1). Decide on the set 20 count (issue 3).
 - Verify image rights (see above).
 - Character pages don't link articles yet. That could be a "Guides featuring this character" line based on FEATURED,
   once there's character-specific research to link.

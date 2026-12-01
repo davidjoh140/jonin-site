@@ -41,11 +41,11 @@ And here's one of each from Battle of Destiny (set 8). Open a card page to see t
 
 {{cards 8:N-256, 8:N-274, 8:N-257, 8:N-259}}
 
-## Super Rares are always foil
+## Super Rares come in one printing
 
-Super Rares only come in foil. In sets 1 to 18 they have gold foil lettering on the name. From set 19 on they're full art. If a listing says "non-foil Super Rare," check the dots in the photo. The [foil types guide](/articles/naruto-ccg-foil-types/) covers every foil pattern by set.
+Super Rares were printed one way only. There's no normal and foil version like there is for other cards. In sets 1 to 18 they have gold foil lettering on the name, and from set 19 on they're full art, so some collectors call them foils and some don't. Either way, a listing that says "foil Super Rare" or "non-foil Super Rare" is describing the same card. The [foil types guide](/articles/naruto-ccg-foil-types/) covers every foil pattern by set.
 
-Commons, Uncommons and Rares can come as foils too, so a shiny card isn't automatically a Super Rare. Count the dots.
+Commons, Uncommons and Rares do come in separate foil versions, so a shiny card isn't automatically a Super Rare. Count the dots.
 
 ## Red dots: starter deck cards
 
