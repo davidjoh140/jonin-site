@@ -188,7 +188,7 @@
     var id=decodeURIComponent(m[1]),tok=s.access_token,box=document.createElement('div');
     box.className='pxreal';box.setAttribute('data-unlocked','');box.innerHTML='<p class="none">Loading prices…</p>';
     a.replaceWith(box);
-    var sec=box.closest('.px'),h=sec&&sec.querySelector('h3');
+    var sec=box.closest('.px'),h=sec&&(sec.querySelector('h3')||sec.querySelector('h2'));
     each('.pxfree',function(x){x.remove()});FREE='';
     if(h)h.innerHTML='Price estimate<span><svg class="jstar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.5l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg> Jonin Club</span>';
     var band=sec&&sec.querySelector('.band');if(band)band.remove();

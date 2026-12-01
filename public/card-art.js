@@ -26,7 +26,7 @@
   var SUPA='https://cfzpayanhvvqtkuqfgof.supabase.co',KEY='sb_publishable_ZR1zggWL9FxxwfwoIASwSg_YDV3Nvfe';
   // customid = jonin_<spot>_<card slug> (plan v2 step 2, 2026-11-30; same format as pipeline/build_pages.py epn()).
   var EPNB='mkevt=1&mkcid=1&mkrid=711-53200-19255-0&campid=5339262225&toolid=10001&customid=';
-  var SHOW=8,NEW_DAYS=2;
+  var SHOW=8,NEW_DAYS=2,COMPACT=4;   // COMPACT (Dec 1 redesign): rows shown before "Browse all listings". PLACEHOLDER
   var COND={NM:'Near Mint',LP:'Lightly Played',MP:'Moderately Played',HP:'Heavily Played',DMG:'Damaged'},CORDER=['NM','LP','MP','HP','DMG'];
   var GORDER=['Raw','PSA','BGS','CGC','SGC','TAG'];
   var art=document.querySelector('.cardpage .art[data-card]'),info=document.querySelector('.market')||document.querySelector('.cardpage .info');if(!art||!info)return;
@@ -43,14 +43,16 @@
   function gcls(x){var g=String(x.grader||'Raw').toLowerCase().replace(/[^a-z]/g,'');return 'g-'+g+((g==='psa'||g==='bgs')&&parseFloat(x.grade)===10?' g-gold':'')}   // PSA 10 / BGS 10 get the gold tag (David, 2026-11-30)
   function soon(x){return x.kind==='AUCTION'&&x.ends_at&&new Date(x.ends_at)-Date.now()<864e5}
   function ver(x){return [x.edition,x.printing&&x.printing!=='?'?x.printing:''].filter(Boolean).join(' · ')}
-  var sec=document.createElement('section');sec.className='fs sh';sec.innerHTML='<h3>For sale now</h3><p class="none">Loading listings…</p>';
+  // Dec 1 redesign: "Available to buy" opens compact (COMPACT rows for the picked edition, no filters); "Browse all
+  // listings" opens the full panel (grade ladder, filters, sort) that was here before, so nothing is lost.
+  var sec=document.createElement('section');sec.className='fs sh cpsec';sec.id='buy';sec.innerHTML='<h2>Available to buy</h2><p class="none">Loading listings…</p>';
   var slot=document.querySelector('[data-fsslot]');
   if(slot)slot.appendChild(sec);else{var px=info.querySelector('section.px');if(px)info.insertBefore(sec,px);else info.appendChild(sec)}
   fetch(SUPA+'/rest/v1/rpc/card_listings',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_card_id:id})})
     .then(function(r){return r.ok?r.json():[]}).catch(function(){return []}).then(function(rows){
       rows=(rows||[]).filter(function(x){return /^\d{9,13}$/.test(x.item_id||'')});
       var q='https://www.ebay.com/sch/i.html?_nkw='+encodeURIComponent(('naruto ccg '+name+' '+id.split(':')[1]).trim())+'&'+EPNS;
-      if(!rows.length){sec.classList.add('empty');sec.innerHTML='<h3>For sale now</h3><p class="none">Nothing listed right now. <a href="'+esc(q)+'" target="_blank" rel="sponsored noopener">Search eBay →</a></p>';return}
+      if(!rows.length){sec.classList.add('empty');sec.innerHTML='<h2>Available to buy</h2><p class="none">No copies listed right now. <a href="'+esc(q)+'" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-placement="listings-empty" data-jt-card="'+cslug+'">Search eBay</a> · <a href="/alerts/?add='+encodeURIComponent(id)+'" data-jt="alerts-click">Get an alert when one is listed</a></p>';return}
       var hasCond=rows.some(function(x){return 'condition' in x}),newCut=Date.now()-NEW_DAYS*864e5;
       // Repeat listings (David, 2026-11-29): same title, price, type, edition, printing and grade = one row, "N available".
       var grp={},all=[];
@@ -58,17 +60,21 @@
         if(grp[k])grp[k].n++;else{grp[k]=x;x.n=1;all.push(x)}});
       var distinct=function(f){var o={};rows.forEach(function(x){var v=x[f];if(v&&v!=='?')o[v]=1});return Object.keys(o)};
       var eds=distinct('edition'),prs=distinct('printing'),multi=eds.length>1||prs.length>1;   // one-version cards: no version label on every row
-      var st={kind:'',bucket:'',type:'',ending:false,cond:'',ed:'',pr:'',min:'',max:'',sort:'high',all:false};
+      var st={kind:'',bucket:'',type:'',ending:false,cond:'',ed:'',pr:'',min:'',max:'',sort:'high',all:false,full:false};
       // Edition tabs in the sidebar (card page redesign part 2) pick the edition shown here.
       var tab=document.querySelector('.vtabs [aria-selected="true"]');if(tab&&eds.indexOf(tab.getAttribute('data-ed'))>-1)st.ed=tab.getAttribute('data-ed');
-      document.addEventListener('jonin:ed',function(e){st.ed=eds.indexOf(e.detail)>-1?e.detail:'';st.all=false;draw()});
+      document.addEventListener('jonin:ed',function(e){st.ed=eds.indexOf(e.detail)>-1?e.detail:'';sold=bandsFor(e.detail);st.all=false;draw()});
       // Grade ladder: one tile per Raw / grader + grade, cheapest price and count.
       // Tile "from" = cheapest Buy It Now copy (Muse audit 2026-11-30: a $1.25 opening bid read as "PSA 9 from $1.25").
       // A grade with only auctions shows its lowest current bid, labelled "bid".
       var bk={};rows.forEach(function(x){var b=bk[x.g]||(bk[x.g]={label:x.g,gr:x.grader||'Raw',n:0,min:null,bid:null,cls:gcls(x)});b.n++;
         if(x.kind==='AUCTION')b.bid=b.bid==null?+x.price:Math.min(b.bid,+x.price);else b.min=b.min==null?+x.price:Math.min(b.min,+x.price)});
       // Rough sold band per grade (David, 2026-11-30): free; exact prices and every sale stay Jonin Club.
-      var sold={};try{sold=JSON.parse((slot&&slot.getAttribute('data-sold'))||'{}')}catch(_){}
+      // Since Dec 1 the bands are split by edition ({edition: {grade: [lo, hi, n]}}); never pooled across editions.
+      var sold0={};try{sold0=JSON.parse((slot&&slot.getAttribute('data-sold'))||'{}')}catch(_){}
+      var nested=Object.keys(sold0).some(function(k){return !Array.isArray(sold0[k])}),edk=Object.keys(sold0);
+      function bandsFor(ed){if(!nested)return sold0;if(edk.length===1)return sold0[edk[0]]||{};return ed&&ed!=='?'?sold0[ed]||{}:{}}
+      var sold=bandsFor(st.ed);
       function band(r){return r[0]===r[1]?'~'+kmoney(r[0]):kmoney(r[0])+'–'+kmoney(r[1])}
       var ladder=Object.keys(bk).map(function(k){return bk[k]}).sort(function(a,b){var ga=GORDER.indexOf(a.gr),gb=GORDER.indexOf(b.gr);
         return (ga<0?99:ga)-(gb<0?99:gb)||(parseFloat(a.label.split(' ')[1])||0)-(parseFloat(b.label.split(' ')[1])||0)});
@@ -89,7 +95,7 @@
       // Typical = middle of the free rough sold band for that grade. PLACEHOLDERS: needs 2+ sales in the band, versions
       // pooled (the band is), auctions never tagged (the bid isn't the final price).
       var DEAL_OFF=0.25,DEAL_MIN_SALES=2;
-      function below(x){var r=sold[x.g];if(x.kind==='AUCTION'||!r||(r[2]||0)<DEAL_MIN_SALES)return false;return +x.price<=(1-DEAL_OFF)*(r[0]+r[1])/2}
+      function below(x){var r=bandsFor(x.edition)[x.g];if(x.kind==='AUCTION'||!r||(r[2]||0)<DEAL_MIN_SALES)return false;return +x.price<=(1-DEAL_OFF)*(r[0]+r[1])/2}
       function row(x){
         var slab=x.g!=='Raw',c=gcls(x);
         var img=x.image_url?'<img src="'+esc(x.image_url.replace(/s-l\d+\./,'s-l225.'))+'" alt="" loading="lazy" width="72" height="72">':'<i></i>';
@@ -100,17 +106,22 @@
           (below(x)?'<span class="shdeal">Below typical</span>':'');
         var auc=x.kind==='AUCTION';
         var type=auc?'Auction · '+(x.ends_at?left(x.ends_at)+' · ':'')+x.bids+' bid'+(x.bids===1?'':'s'):'Buy It Now'+(x.best_offer?' · Accepts offers':'');
-        return '<a class="shr" href="https://www.ebay.com/itm/'+x.item_id+'?'+EPN+'" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="for-sale"'+jtd(x)+(below(x)?' data-jt-deal="yes"':' data-jt-deal="no"')+'>'+
+        return '<a class="shr" href="https://www.ebay.com/itm/'+x.item_id+'?'+EPN+'" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="for-sale" data-jt-placement="'+(st.full?'listings-all':'listings')+'" data-jt-edition="'+esc(x.edition||'')+'"'+jtd(x)+(below(x)?' data-jt-deal="yes"':' data-jt-deal="no"')+'>'+
           '<span class="shi">'+img+(slab?'<span class="shb '+c+'">'+esc(x.g)+'</span>':'')+'</span>'+
           '<span class="shm"><span class="sht">'+tags+'</span><span class="shtt">'+esc(x.title)+'</span><span class="shk'+(soon(x)?' soon':'')+'">'+esc(type)+'</span></span>'+
-          '<span class="shp"><small>'+(auc?'Current bid':'Price')+'</small><b>'+money(x.price)+'</b><span class="shbuy">'+(auc?'Bid':'Buy')+' ↗</span></span></a>'}
+          '<span class="shp"><small>'+(auc?'Current bid':'Price')+'</small><b>'+money(x.price)+'</b><span class="shbuy">View listing ↗</span></span></a>'}
       function chip(k,v,lab,on){return '<button type="button" class="shch'+(on?' on':'')+'" data-k="'+k+'" data-v="'+esc(v)+'">'+esc(lab)+'</button>'}
       function draw(){
         var list=all.filter(pass).sort(SORT[st.sort]);
         var filtered=st.kind||st.bucket||st.type||st.ending||st.cond||st.ed||st.pr||st.min!==''||st.max!=='';
         // Muse audit 2026-11-30: one count. Repeat listings are grouped, so say "18 copies in 14 listings" when they differ.
         var cnt=rows.length===all.length?all.length+' listing'+(all.length===1?'':'s'):rows.length+' copies in '+all.length+' listings';
-        var h='<h3>For sale now <span class="shn">'+all.length+'</span><span class="fsn">'+cnt+' · live from eBay · updates every ~15 min</span></h3>';
+        var h='<h2>Available to buy <span class="fsn">'+cnt+' · live from eBay</span></h2>';
+        if(!st.full){var cl=list.slice(0,COMPACT);
+          h+='<div class="shlist">'+(cl.length?cl.map(row).join(''):'<p class="none">No '+esc(st.ed)+' copies listed right now. <a href="'+esc(q)+'" target="_blank" rel="sponsored noopener">Search eBay</a></p>')+'</div>';
+          h+='<div class="shfoot">'+(all.length>cl.length||all.length>1?'<button class="shmore shall" type="button">Browse all '+all.length+' listings</button>':'')+
+            '<a class="shsrch" href="'+esc(q)+'" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-placement="listings-search" data-jt-card="'+cslug+'">Search eBay ↗</a></div>';
+          sec.innerHTML=h;return}
         if(ladder.length>1)h+='<div class="shl" role="group" aria-label="Filter by grade">'+ladder.map(function(b){var on=st.bucket===b.label;
           return '<button type="button" class="sht1'+(on?' on':'')+(/g-gold/.test(b.cls)?' gold':'')+'" data-k="bucket" data-v="'+esc(b.label)+'" aria-pressed="'+on+'"><span class="'+b.cls+'">'+esc(b.label)+'</span><b>'+(b.min!=null?'from '+money(b.min):'bid '+money(b.bid))+'</b><small>'+b.n+' listed</small>'+(sold[b.label]?'<small class="shsold" title="Rough sold range from '+sold[b.label][2]+' sale'+(sold[b.label][2]===1?'':'s')+'">Sold '+band(sold[b.label])+'</small>':'')+'</button>'}).join('')+'</div>';
         h+='<div class="shf">'+chip('kind','','All '+rows.length,!st.kind&&!st.bucket)+chip('kind','raw','Raw '+nRaw,st.kind==='raw')+chip('kind','graded','Graded '+(rows.length-nRaw),st.kind==='graded')+
@@ -137,6 +148,7 @@
       }
       sec.addEventListener('click',function(e){
         var b=e.target.closest('button');if(!b||!sec.contains(b))return;
+        if(b.classList.contains('shall')){st.full=true;return draw()}
         if(b.classList.contains('shmore')){st.all=true;return draw()}
         if(b.classList.contains('shclr')){st.kind=st.bucket=st.type=st.cond=st.ed=st.pr='';st.ending=false;st.min=st.max='';st.all=false;return draw()}
         var k=b.getAttribute('data-k'),v=b.getAttribute('data-v');if(!k)return;st.all=false;
@@ -146,47 +158,64 @@
       sec.addEventListener('change',function(e){var k=e.target.getAttribute('data-k');if(!k)return;st[k]=e.target.value;if(k!=='sort')st.all=false;draw()});
       var tm;sec.addEventListener('input',function(e){var k=e.target.getAttribute('data-k');if(k!=='min'&&k!=='max')return;st[k]=e.target.value;st.all=false;clearTimeout(tm);tm=setTimeout(draw,350)});
       draw();
-      // Sticky buy bar (Muse audit 2026-11-30): once For sale now scrolls away, a slim bar at the bottom keeps the buy path in reach.
-      // PLACEHOLDERS for David: shows only after scrolling past the listings; "Buy" opens the cheapest Buy It Now copy;
-      // raw/graded prices are cheapest Buy It Now of each; phones drop the "View listings" button to keep "Buy" thumb-sized.
-      var binR=null,binG=null,best=null;
-      rows.forEach(function(x){if(x.kind==='AUCTION')return;var p=+x.price;
-        if(x.g==='Raw'){if(binR==null||p<binR)binR=p}else if(binG==null||p<binG)binG=p;
-        if(!best||p<+best.price)best=x});
-      var bar=document.createElement('div');bar.className='shbarfix';bar.setAttribute('aria-hidden','true');
-      bar.innerHTML='<span class="sbn"><b>'+esc(name)+'</b><small>'+[binR!=null?'Raw from '+money(binR):'',binG!=null?'Graded from '+money(binG):''].filter(Boolean).join(' · ')+
-        (binR==null&&binG==null?all.length+' auction'+(all.length===1?'':'s')+' live':'')+'</small></span>'+
-        '<button type="button" class="sbw" data-jt="bar-want">♡ Want</button><button type="button" class="sbv">View listings</button>'+
-        (best?'<a class="sbb" href="https://www.ebay.com/itm/'+best.item_id+'?'+EPNB+'jonin_card-stickybar_'+cslug+'" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="sticky-bar"'+jtd(best)+'>Buy '+money(best.price)+' on eBay ↗</a>':'');
-      document.body.appendChild(bar);
-      bar.querySelector('.sbv').addEventListener('click',function(){sec.scrollIntoView({behavior:'smooth',block:'start'})});
-      // ♡ Want (card page redesign part 2, David 2026-11-30): adds this card to the want list in one tap, for the edition
-      // picked in the tabs (card-coll.js joninWant, same storage as the collection panel), with Undo.
-      var wb=bar.querySelector('.sbw');
-      wb.onclick=function(){if(!window.joninWant)return;wb.disabled=true;var t=document.querySelector('.vtabs [aria-selected="true"]');
-        window.joninWant(t?t.getAttribute('data-ed'):'',function(on,undo){wb.disabled=false;if(on==null){var c=document.getElementById('coll');if(c)c.scrollIntoView({behavior:'smooth',block:'center'});return}
-          wb.textContent=on?'♥ Wanted':'♡ Want';wtoast(on?'Added to your want list':'Removed from your want list',undo,on)})};
-      function wtoast(msg,undo,on){var o=document.querySelector('.wtoast');if(o)o.remove();var t=document.createElement('p');t.className='vtoast wtoast';t.setAttribute('role','status');
-        t.innerHTML=esc(msg)+' · <button type="button">Undo</button>'+(on?' · <a class="jqa" href="/alerts/?add='+encodeURIComponent(id)+'" data-jt="alerts-click">🔔 Also alert me when one\'s listed</a>':'');
-        t.querySelector('button').onclick=function(){t.remove();undo&&undo();wb.textContent=on?'♡ Want':'♥ Wanted'};document.body.appendChild(t);setTimeout(function(){t.remove()},6000)}
-      if('IntersectionObserver' in window)new IntersectionObserver(function(es){var en=es[0],on=!en.isIntersecting&&en.boundingClientRect.top<0;
-        bar.classList.toggle('on',on);bar.setAttribute('aria-hidden',on?'false':'true');document.body.classList.toggle('sbon',on)}).observe(sec);
     });
 })();
-/* Edition tabs (card page redesign part 2, David 2026-11-30): cards printed in 1st Edition and Unlimited get two tabs
-   under the scan. A tab filters For sale now (via the jonin:ed event) and the recent sales list, and swaps the value box's
-   free typical value (which is for one version) for a Club note on the other edition. */
+/* Edition picker (Dec 1 redesign): cards printed in 1st Edition and Unlimited get two tabs in the first screen. A tab
+   swaps the headline value, the Shop on eBay link and label, the Prices by grade table, filters Available to buy (via the
+   jonin:ed event) and the recent sales rows. Nothing is pooled across editions. */
 (function(){
-  var tabs=document.querySelector('.vtabs');if(!tabs)return;
+  var tabs=document.querySelector('.cp3 .vtabs');
+  var shop=document.querySelector('.shopbtn'),eds=shop?(shop.getAttribute('data-eds')||'').split('|'):[];
   function apply(ed){
-    [].forEach.call(tabs.querySelectorAll('[data-ed]'),function(b){var on=b.getAttribute('data-ed')===ed;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
-    var other=document.querySelector('[data-ved="*other*"]'),mine=document.querySelector('[data-ved]:not([data-ved="*other*"])');
-    if(other&&mine){mine.hidden=mine.getAttribute('data-ved')!==ed;other.hidden=!mine.hidden;var t=document.querySelector('.valbox .vbt');if(t)t.hidden=mine.hidden}
+    if(tabs)[].forEach.call(tabs.querySelectorAll('[data-ed]'),function(b){var on=b.getAttribute('data-ed')===ed;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
+    [].forEach.call(document.querySelectorAll('.hval[data-ved],.gtab[data-ved]'),function(x){x.hidden=x.getAttribute('data-ved')!==ed});
+    var i=eds.indexOf(ed);
+    if(shop&&i>-1&&shop.getAttribute('data-href-'+i)){shop.href=shop.getAttribute('data-href-'+i);shop.firstChild.nodeValue=shop.getAttribute('data-label-'+i);shop.setAttribute('data-jt-edition',ed)}
     var n=0;[].forEach.call(document.querySelectorAll('.pxfree .pvsr'),function(r){var t=(r.querySelector('.pvty')||r).textContent;var ok=t.indexOf(ed)>-1||!/1st Edition|Unlimited/.test(t);r.hidden=!ok;if(ok)n++});
-    var box=document.querySelector('.pxfree .pvsl');if(box){var m=box.querySelector('.vednone');if(!n&&!m){m=document.createElement('p');m.className='none vednone';m.textContent='No recent '+ed+' sales.';box.appendChild(m)}else if(m){m.hidden=!!n;m.textContent='No recent '+ed+' sales.'}}
+    var box=document.querySelector('.pxfree .pvsl');if(box){var m=box.querySelector('.vednone');if(!n&&!m){m=document.createElement('p');m.className='none vednone';box.appendChild(m)}if(m){m.hidden=!!n;m.textContent='No recent '+ed+' sales.'}}
     document.dispatchEvent(new CustomEvent('jonin:ed',{detail:ed}));
   }
+  window.joninEd=function(){var t=tabs&&tabs.querySelector('[aria-selected="true"]');return t?t.getAttribute('data-ed'):''};
+  if(!tabs)return;
   tabs.addEventListener('click',function(e){var b=e.target.closest('[data-ed]');if(b)apply(b.getAttribute('data-ed'))});
   tabs.addEventListener('keydown',function(e){if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;var bs=[].slice.call(tabs.querySelectorAll('[data-ed]')),i=bs.indexOf(document.activeElement);if(i<0)return;var j=(i+(e.key==='ArrowRight'?1:bs.length-1))%bs.length;bs[j].focus();apply(bs[j].getAttribute('data-ed'))});
+  // Recent sales can be swapped in by acct.js after sign-in: filter them again when that happens.
+  var sal=document.getElementById('sales');if(sal&&'MutationObserver' in window)new MutationObserver(function(){var c=window.joninEd();if(c&&!sal._busy){sal._busy=1;apply(c);sal._busy=0}}).observe(sal,{childList:true,subtree:false});
   var cur=tabs.querySelector('[aria-selected="true"]');if(cur)setTimeout(function(){apply(cur.getAttribute('data-ed'))},0);
+})();
+/* Phone sticky shop bar (Dec 1 redesign): the headline value + Shop on eBay, only on phones, only while neither the
+   main Shop button nor the listings are on screen. Same link as the main button (follows the edition picker), tagged
+   jonin_card-stickybar. PLACEHOLDER breakpoint 760px. */
+(function(){
+  var shop=document.querySelector('.shopbtn');if(!shop||!('IntersectionObserver' in window))return;
+  var bar=document.createElement('div');bar.className='shbarfix';bar.setAttribute('aria-hidden','true');
+  bar.innerHTML='<span class="sbn"><small></small><b></b></span><a class="sbb" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="shop" data-jt-placement="sticky" tabindex="-1"></a>';
+  document.body.appendChild(bar);
+  var a=bar.querySelector('.sbb');
+  function fill(){var v=document.querySelector('.hval:not([hidden])');
+    bar.querySelector('small').textContent=v&&v.querySelector('.vlab')?v.querySelector('.vlab').textContent:'';
+    var num=v&&v.querySelector('.vnum:not(.vnone)');bar.querySelector('b').textContent=num?num.textContent:(document.querySelector('.hero h1')||{}).textContent||'';
+    a.href=shop.href.replace(/customid=jonin_card-shop_/,'customid=jonin_card-stickybar_');a.textContent='Shop on eBay ↗';a.setAttribute('data-jt-edition',shop.getAttribute('data-jt-edition')||'')}
+  fill();document.addEventListener('jonin:ed',function(){setTimeout(fill,0)});
+  var seen={},mq=window.matchMedia('(max-width:760px)');
+  function vis(el){if(!el)return false;var r=el.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight}
+  function upd(){var on=mq.matches&&shop.getBoundingClientRect().bottom<0&&!vis(document.getElementById('buy'));bar.classList.toggle('on',on);bar.setAttribute('aria-hidden',on?'false':'true');a.tabIndex=on?0:-1;document.body.classList.toggle('sbon',on)}
+  var io=new IntersectionObserver(function(es){es.forEach(function(en){var k=en.target===shop?'shop':'buy';seen[k]=en.isIntersecting});upd()});
+  io.observe(shop);
+  (function watchBuy(n){var b=document.getElementById('buy');if(b)io.observe(b);else if(n<40)setTimeout(function(){watchBuy(n+1)},250)})(0);
+  var tick=0;window.addEventListener('scroll',function(){if(tick)return;tick=requestAnimationFrame(function(){tick=0;upd()})},{passive:true});
+  if(mq.addEventListener)mq.addEventListener('change',upd);
+})();
+/* ♡ Want under the scan (Dec 1 redesign; moved from the old phone bar): adds this card to the want list in one tap, for
+   the edition picked, through the collection editor (card-coll.js joninWant), with Undo and an alert offer. */
+(function(){
+  var wb=document.querySelector('[data-wantgo]');if(!wb)return;
+  var id=(document.getElementById('coll')||{}).getAttribute?document.getElementById('coll').getAttribute('data-card'):'';
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  wb.addEventListener('click',function(){if(!window.joninWant)return;wb.disabled=true;
+    window.joninWant(window.joninEd?window.joninEd():'',function(on,undo){wb.disabled=false;if(on==null){var c=document.getElementById('coll');if(c)c.scrollIntoView({behavior:'smooth',block:'center'});return}
+      wb.textContent=on?'♥ Wanted':'♡ Want';wb.setAttribute('aria-pressed',on?'true':'false');toast(on?'Added to your want list':'Removed from your want list',undo,on)})});
+  function toast(msg,undo,on){var o=document.querySelector('.wtoast');if(o)o.remove();var t=document.createElement('p');t.className='vtoast wtoast';t.setAttribute('role','status');
+    t.innerHTML=esc(msg)+' · <button type="button">Undo</button>'+(on?' · <a class="jqa" href="/alerts/?add='+encodeURIComponent(id)+'" data-jt="alerts-click">Also alert me when one is listed</a>':'');
+    t.querySelector('button').onclick=function(){t.remove();undo&&undo();wb.textContent=on?'♡ Want':'♥ Wanted'};document.body.appendChild(t);setTimeout(function(){t.remove()},6000)}
 })();
