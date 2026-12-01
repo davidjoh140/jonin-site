@@ -330,6 +330,34 @@ def write_card_history(sales, min_sales=HISTORY_MIN_SALES, keep=HISTORY_MAX_SALE
     return len(out)
 
 
+LISTS_RECENT = Path(__file__).resolve().parent / "lists_recent_sales.json"
+
+
+def recent_big_sales(sales, today=None, days=None, n=None):
+    """/lists/ "Biggest sales, last N days": each card's highest approved sale sold in the window, biggest first.
+    Read from every sale (not card_recent_sales.json, which keeps only each card's newest 5 and so can miss a big one).
+    {"from": date, "to": date, "sales": [[card_id, price, version, date, url, source], ...]}"""
+    import datetime
+    from settings import LISTS_RECENT_DAYS, LISTS_PREVIEW_N
+    days, n = days or LISTS_RECENT_DAYS, n or LISTS_PREVIEW_N
+    today = today or datetime.date.today()
+    since = (today - datetime.timedelta(days=days)).isoformat()
+    best = best_sales([x for x in sales if since <= (x.get("sold_at") or "")[:10] <= today.isoformat()])
+    rows = sorted(best.values(), key=lambda x: (-float(x["price"]), x.get("sold_at") or "", x.get("id") or 0))[:n]
+    out = []
+    for x in rows:
+        url = x.get("url") or ""
+        out.append([x["card_id"], _num(x["price"]), version_label(x), (x.get("sold_at") or "")[:10],
+                    url if url.startswith("https://") else "", x.get("source") or ""])
+    return {"from": since, "to": today.isoformat(), "sales": out}
+
+
+def write_recent_big_sales(sales):
+    text = json.dumps(recent_big_sales(sales), separators=(",", ":"), ensure_ascii=False) + "\n"
+    if not LISTS_RECENT.exists() or LISTS_RECENT.read_text(encoding="utf-8") != text:
+        LISTS_RECENT.write_text(text, encoding="utf-8")
+
+
 def write_card_sales(sales, n=CARD_PAGE_SALES):
     """{card_id: [[price, version, date, url, source], ...]} newest first, for the static card pages.
     Kept out of cards.json so the homepage download stays small."""
@@ -584,6 +612,7 @@ def main():
         revealed = reveal_top_prices(data, sales)
         write_article_sales(sales)
         write_card_sales(sales)
+        write_recent_big_sales(sales)
         write_card_history(sales)
         write_grade_ranges(sales)
         run.stats["sale_photos_removed"] = prune_sale_photos(sales)
