@@ -242,12 +242,18 @@ def settle_sealed(t, full, stats, utok):
 
 
 
-def item_specs(tok, external_id):
-    """A live listing's eBay item details ({name: value}) via Browse getItem (app token, 1 call), or None."""
-    legacy = external_id.split("|")[1] if "|" in external_id else external_id.split(":")[-1]
-    r = requests.get(f"{EBAY}/buy/browse/v1/item/get_item_by_legacy_id", params={"legacy_item_id": legacy},
+def item_specs(tok, external_id, stats=None):
+    """A live listing's eBay item details ({name: value}) via Browse getItem (app token, 1 call), or None.
+    Same call as ebay_psa.ebay_cert, which is known to work with the app token (the legacy-id route returned nothing)."""
+    item_id = external_id.split(":", 1)[1] if external_id.startswith("ebay:") else external_id
+    if not item_id.startswith("v1|"):
+        item_id = f"v1|{item_id}|0"
+    r = requests.get(f"{EBAY}/buy/browse/v1/item/{requests.utils.quote(item_id, safe='')}",
                      headers={"Authorization": f"Bearer {tok}", "X-EBAY-C-MARKETPLACE-ID": "EBAY_US"}, timeout=60)
     if r.status_code != 200:
+        if stats is not None:
+            stats["specs_failed"] = stats.get("specs_failed", 0) + 1
+            stats["specs_last_status"] = f"{r.status_code} {r.text[:120]}"
         return None
     return {(a.get("name") or "").strip(): a.get("value") or "" for a in r.json().get("localizedAspects") or []}
 
@@ -266,12 +272,14 @@ def fill_versions(tok, cards, stats, t):
         if not card:
             continue
         try:
-            specs = item_specs(tok, li["external_id"])
+            specs = item_specs(tok, li["external_id"], stats)
         except Exception as e:
             print("getItem failed for", li["external_id"], e)
             continue
+        if specs is None:
+            continue                                  # lookup failed: leave it in the queue for a later run
         upd = {"specs_checked_at": iso(t)}
-        if specs is not None:
+        if specs:
             ed, pr = prices.version_from_specs(specs, card)
             if ed and li.get("edition") == prices.UNKNOWN:
                 upd["spec_edition"] = upd["edition"] = ed
