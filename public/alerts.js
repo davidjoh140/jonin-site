@@ -160,6 +160,7 @@
     var savePrefs = function () { rpc('my_alert_prefs_save', { p_site_on: stb.checked, p_discord_on: dc.checked, p_email_on: em.checked }).then(function (p) { PREFS = p; reload(); }).catch(fail); };
     em.onchange = savePrefs; dc.onchange = savePrefs; stb.onchange = savePrefs;
     var lk = $('#al-link');
+    if (lk && AUTO_CONNECT) { AUTO_CONNECT = false; setTimeout(function () { lk.click(); }, 0); }
     if (lk) lk.onclick = function () {
       var s = session(); lk.disabled = true; lk.textContent = 'Opening Discord…';
       fetch(SUPA + '/auth/v1/user/identities/authorize?provider=discord&skip_http_redirect=true&redirect_to=' + encodeURIComponent(location.origin + '/alerts/?linked=discord'),
@@ -282,6 +283,9 @@
       window.history.replaceState(null, '', '/alerts/');
     }
   }
+  // "Connect Discord" in the account menu opens /alerts/?connect=discord: start the link flow once the page is drawn.
+  var AUTO_CONNECT = /[?&]connect=discord/.test(location.search);
+  if (AUTO_CONNECT) window.history.replaceState(null, '', '/alerts/' + location.hash);
   takeLinkTokens();
 
   function start() {
