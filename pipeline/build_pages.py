@@ -307,6 +307,9 @@ def price_chart(series, what, sub):
             f'<details class="phn"><summary>See the numbers</summary><table><tr><th>Sold</th><th>Price</th></tr>{rows}</table></details></section>')
 
 
+GRADE_RE = re.compile(r'^(Raw|PSA|BGS|CGC|SGC|TAG)\b')
+
+
 def recent_block(c):
     """Recent sales built into the page (David, 2026-11-27) so Google sees real prices. Same markup acct.js uses:
     signed-in members get it swapped for their 10, Jonin Club for the full breakdown."""
@@ -319,7 +322,11 @@ def recent_block(c):
         href = u + ('&' if '?' in u else '?') + epn('card-sold', slug(c)).lstrip('&') if ebay else u
         tag = (f'a class="pvsr pvfr" href="{e(href)}" target="_blank" rel="{"sponsored " if ebay else ""}noopener"'
                if u.startswith('https://') else 'span class="pvsr pvfr"')
-        rows += (f'<{tag}><span>{e(sale_date(d))}</span><span class="pvty">{e(v) or "Sale"}</span><b>{money(p)}</b>'
+        parts = (v or '').split(' · ')
+        gr = parts.pop() if parts and GRADE_RE.match(parts[-1]) else ''
+        gold = ' gold' if gr in ('PSA 10', 'BGS 10') else ''
+        ty = (e(' · '.join(parts)) or ('' if gr else 'Sale')) + (f' <span class="gb{gold}">{e(gr)}</span>' if gr else '')
+        rows += (f'<{tag}><span>{e(sale_date(d))}</span><span class="pvty">{ty}</span><b>{money(p)}</b>'
                  f'<span class="pvl">{"eBay ↗" if ebay else ""}</span></{tag.split()[0]}>')
     more = ('<a class="pxlock" href="/#signup" data-jt="signup-click" data-jt-from="recent-sales">'
             '<span>See more recent sales</span><b>Sign in free →</b></a>') if len(rs) >= 5 else ''
@@ -1153,14 +1160,14 @@ def about_card(c, s, set_cards, char_lists, chars_by_name):
     art = 'an' if re.match(r'^[AEIOU]', what) else 'a'
     out.append(f'{e(c["name"])} ({e(c["n"])}) is {art} {what} from {set_phrase(s)} in the original Bandai Naruto CCG'
                + (f', released {e(rel)}.' if rel else '.'))
+    chips = []   # card page polish (David, Dec 1): the key counts as chips above the prose
     i = next((k for k, x in enumerate(set_cards) if x is c), None)
     if i is not None and len(set_cards) > 1:
-        line = f'It is number {i + 1} of {len(set_cards)} in the set list'
+        chips.append(f'<b>#{i + 1}</b> of {len(set_cards)} in the set')
         same_r = sum(1 for x in set_cards if x.get('r') == c['r']) if known_rar(c) else 0
         if 0 < same_r < len(set_cards):   # skip "one of 112 Promos" when the whole set is one rarity
-            line += (f', and the only {e(c["r"])} in the set' if same_r == 1 else
-                     f', one of {same_r} {e(c["r"])}{"" if c["r"].endswith("s") or "/" in c["r"] else "s"} in the set')
-        out.append(line + '.')
+            chips.append(f'The only {e(c["r"])} in the set' if same_r == 1 else
+                         f'<b>1</b> of {same_r} {e(c["r"])}{"" if c["r"].endswith("s") or "/" in c["r"] else "s"}')
     stats = []
     if c.get('el'):
         stats.append(f'{e(c["el"])} element')
@@ -1176,6 +1183,7 @@ def about_card(c, s, set_cards, char_lists, chars_by_name):
     eds = [x for x in (c.get('ed') or []) if x]
     if v:
         n_ver = max(1, len(v)) * max(1, len(eds))
+        chips.append(f'<b>{n_ver}</b> version{"" if n_ver == 1 else "s"}')
         out.append(f'Collectors track it as {plural(n_ver, "version")}: {", ".join(e(x) for x in v)}'
                    + (f', each in {" and ".join(e(x) for x in eds)}' if len(eds) > 1 and len(v) > 1 else f', in {" and ".join(e(x) for x in eds)}' if eds else '') + '.')
     keys = {id(x) for x in set_cards}
@@ -1187,8 +1195,8 @@ def about_card(c, s, set_cards, char_lists, chars_by_name):
         seen.add(ch['slug'])
         cl = char_lists[ch['slug']]
         here = sum(1 for x in cl if id(x) in keys)
-        out.append(f'<a href="/character/{ch["slug"]}/">{e(ch["name"])}</a> appears on {plural(len(cl), "card")} in the game'
-                   + (f', {here} of them in this set.' if here > 1 else '.'))
+        chips.append(f'<a href="/character/{ch["slug"]}/">{e(ch["name"])}</a>: <b>{len(cl)}</b> card{"" if len(cl) == 1 else "s"}'
+                     + (f', {here} in this set' if here > 1 else ''))
     others = [x for x in NAME_INDEX.get(c['name'], []) if x is not c]
     if others and len(others) <= SAME_NAME_MAX:
         out.append(f'Other cards named {e(c["name"])}: '
@@ -1197,7 +1205,8 @@ def about_card(c, s, set_cards, char_lists, chars_by_name):
         out.append(f'{plural(len(others), "other card")} {"is" if len(others) == 1 else "are"} also named {e(c["name"])}.')
     if not c.get('pr') and c.get('pb') is None:
         out.append('Jonin has no checked sale of this card yet.')
-    return f'<section class="aboutc"><h3>About this card</h3><p>{" ".join(out)}</p></section>\n'
+    cs = f'<ul class="facts">{"".join(f"<li>{x}</li>" for x in chips)}</ul>' if chips else ''
+    return f'<section class="aboutc"><h3>About this card</h3>{cs}<p>{" ".join(out)}</p></section>\n'
 
 
 def price_story(c):
@@ -1275,20 +1284,22 @@ def ed_value(c, ed):
     if rt and (not multi or ed == free_ed(c)):
         what = f'{"graded" if c.get("prk") == "g" else "raw"} {ver_words(c) or "copy"}'
         bt = basis_text(c)
-        out = (f'<span class="vlab">Typical value</span><b class="vnum">{e(rt)}</b>'
-               f'<span class="vsub">{e(what)}{" · " + e(bt) if bt else ""}</span>')
+        lab = 'Typical value' + (f' · {e(ed)}' if multi and ed else '')
+        out = (f'<div class="vmain"><span class="vlab">{lab}</span><b class="vnum">{e(rt)}</b>'
+               f'<span class="vsub">{e(what)}{"<br>" + e(bt) if bt else ""}</span></div>')
         same = (c.get('prn') or 0) <= 1 and c.get('pr') and abs(last[0] - c['pr'][0]) <= 0.05 * c['pr'][0] if last else False
         if last and not same:   # one sale: the typical value may already be that sale
-            out += (f'<span class="vlast">Last sale <b>{money(last[0])}</b> · {e(grade_of(last[1]) or "sale")} · '
-                    f'{e(sale_date(last[2]).rsplit(",", 1)[0])}</span>')
+            # Card page polish (David, Dec 1): last sale is its own smaller box beside the typical value.
+            out += (f'<div class="vside"><span class="vslab">Last sale</span><b class="vsnum">{money(last[0])}</b>'
+                    f'<span class="vsub">{e(grade_of(last[1]) or "Sale")} · {e(sale_date(last[2]).rsplit(",", 1)[0])}</span></div>')
         return out
     if last:
-        return (f'<span class="vlab">Last sale{" · " + e(ed) if multi and ed else ""}</span><b class="vnum">{money(last[0])}</b>'
-                f'<span class="vsub">{e(last[1] or "Sale")} · {e(sale_date(last[2]))}</span>')
+        return (f'<div class="vmain"><span class="vlab">Last sale{" · " + e(ed) if multi and ed else ""}</span><b class="vnum">{money(last[0])}</b>'
+                f'<span class="vsub">{e(last[1] or "Sale")} · {e(sale_date(last[2]))}</span></div>')
     if pb is not None and 0 <= pb < len(BANDS) and not multi:
-        return f'<span class="vlab">Price range</span><b class="vnum">{e(BANDS[pb])}</b><span class="vsub">across all versions</span>'
-    return (f'<span class="vlab">Value</span><b class="vnum vnone">No {e(ed) + " " if multi and ed else ""}sales yet</b>'
-            '<span class="vsub">We add sales as they happen</span>')
+        return f'<div class="vmain"><span class="vlab">Price range</span><b class="vnum">{e(BANDS[pb])}</b><span class="vsub">across all versions</span></div>'
+    return (f'<div class="vmain"><span class="vlab">Value</span><b class="vnum vnone">No {e(ed) + " " if multi and ed else ""}sales yet</b>'
+            '<span class="vsub">We add sales as they happen</span></div>')
 
 
 def hero_block(c, s):
@@ -1297,7 +1308,7 @@ def hero_block(c, s):
     multi = len(eds) > 1
     ped = free_ed(c) if multi and free_ed(c) else eds[0]
     y = set_year(s)
-    meta = ' · '.join(x for x in (f'<a href="/set/{set_slug(s)}/">{sym_img(s)}{e(s["name"])}</a>', e(c['n']),
+    meta = ' · '.join(x for x in (f'<a href="/set/{set_slug(s)}/">{sym_img(s)}{e(s["name"])}</a>', f'<span class="cnum">{e(c["n"])}</span>',
                                      f'<a href="/year/{y}/">{y}</a>' if y else '', e(c['r']) if known_rar(c) else '') if x)
     tabs = ''
     if multi:
@@ -1311,8 +1322,10 @@ def hero_block(c, s):
             f'{hrefs} data-eds="{e("|".join(eds))}">{e(shop_label(c, ped))}<span aria-hidden="true"> ↗</span></a>')
     alert = (f'<a class="alertlink" href="/alerts/?add={quote(c["s"] + ":" + c["n"])}" data-jt="alerts-click">'
              'Get an alert when one is listed</a>')
+    # "N listed on eBay now, from $X" (David, Dec 1): filled by card-art.js from the same listings as Available to buy.
+    live = '<a class="hlive" href="#buy" data-hlive hidden></a>'
     return (f'<div class="hero"><h1>{e(c["name"])}</h1><p class="hmeta">{meta}</p>{tabs}'
-            f'<div class="hvals">{vals}</div><div class="hcta">{shop}{alert}</div><p class="disc">{DISCLOSURE}</p></div>')
+            f'<div class="hvals">{vals}</div><div class="hcta">{shop}{alert}</div>{live}<p class="disc">{DISCLOSURE}</p></div>')
 
 
 def grade_key(k):
@@ -1462,11 +1475,12 @@ def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None
            if img else f'<div class="noimg"><b>{e(c["n"])}</b><span>{e(c["t"])} · scan coming soon</span></div>')
     cy = set_year(s)
     rows = [*([('Year', f'<a href="/year/{cy}/">{cy}</a>')] if cy else []),
-            ('Set', f'<a class="stag" href="/set/{set_slug(s)}/">{sym_img(s)}{e(s["name"])}</a> · {e(set_label(s))}{" · " + e(s["rel"]) if s.get("rel") else ""}'),
-            ('Number', e(c['n'])), *([('Rarity', e(c['r']))] if known_rar(c) else []), ('Type', e(c['t'])),
+            ('Set', f'<a class="stag" href="/set/{set_slug(s)}/">{sym_img(s)}{e(s["name"])}</a>'
+                    f'<span class="ddsub">{e(set_label(s))}{" · " + e(s["rel"]) if s.get("rel") else ""}</span>'),
+            ('Number', f'<span class="cnum">{e(c["n"])}</span>'), *([('Rarity', e(c['r']))] if known_rar(c) else []), ('Type', e(c['t'])),
             *[(k, detail_html(f, c[f])) for k, f in (('Element', 'el'), ('Turn cost', 'tc'), ('Hand cost', 'hc'), ('Village', 'vil'))
               if c.get(f) not in (None, '')],   # approved scan details (cards.json el/tc/hc/vil), with the scan-cut icon
-            ('Editions', e(', '.join(eds) or '—')),
+            ('Editions', ''.join(f'<span class="pv">{e(x)}</span>' for x in eds) or '—'),
             ('Printings', ''.join(f'<span class="pv">{e(v)}</span>' for v in (c.get('v') or [])))]
     cl = char_links_for(c, chars_by_name or {})
     if cl:
@@ -1519,7 +1533,7 @@ def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None
 {about_card(c, s, set_cards, char_lists or {}, chars_by_name or {})}{foil_note(c, s)}
 <h3 class="resh">Collector resources</h3>{quick_links(c, s, set_cards, char_lists or {}, chars_by_name or {})}{card_guides(c, s)}{links}{card_text(c)}
 <p class="mt sellnote"><a href="/sell/" data-jt="sell-click" data-jt-from="card-page">Have this card? Sell to Jonin or a trusted buyer →</a></p>
-<p class="slabname">Slab label: {e(slab_name(c, s))} · <button type="button" class="fbcard" data-fb data-fbcard>Something wrong or missing? Tell us</button></p></section>
+<p class="slabname"><span>Slab label: {e(slab_name(c, s))}</span><button type="button" class="fbcard" data-fb data-fbcard>Something wrong or missing? Tell us</button></p></section>
 {newbie('card')}
 </div>
 </article>
