@@ -5,6 +5,7 @@ Free for everyone (same as cards, David 2026-11-27): the price range per edition
 listed now (most expensive first, affiliate links).
 """
 import json
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -47,10 +48,24 @@ def decklists(products, deck_cards):
     return by
 
 
-def build(products, sets, ranges, sales, listings, now=None, deck_cards=()):
+def year_of(rel):
+    """First 4-digit year in a set's release text ('Apr 28, 2006' -> '2006', 'Mid 2008 (approx.)' -> '2008')."""
+    m = re.search(r"(19|20)\d\d", rel or "")
+    return m.group(0) if m else ""
+
+
+def photo_kind(img, picked):
+    """'picked' = chosen by hand for this product (products.image_url); 'listing' = borrowed from one of its own
+    sold or current listings because nothing was picked yet (shown with a note, never used as a category photo)."""
+    return "picked" if (img and picked) else "listing" if img else ""
+
+
+def build(products, sets, ranges, sales, listings, now=None, deck_cards=(), image_sources=()):
     now = (now or datetime.now(timezone.utc)).isoformat()
     set_name = {s["id"]: s["name"] for s in sets}
     set_sort = {s["id"]: s.get("sort", 99) for s in sets}
+    set_rel = {s["id"]: s.get("rel") or s.get("released") or "" for s in sets}
+    community = {c.get("r2_url") for c in image_sources if (c.get("source_url") or "").startswith("community:") and c.get("r2_url")}
     rng, sold, live = {}, {}, {}
     for r in ranges:
         rng.setdefault(r["product_id"], []).append(
@@ -68,6 +83,8 @@ def build(products, sets, ranges, sales, listings, now=None, deck_cards=()):
             {"t": li.get("title") or "", "p": float(li["price"]), "ed": li.get("edition") or "",
              "k": li.get("kind"), "b": li.get("bids") or 0, "bo": bool(li.get("best_offer")),
              "end": li.get("ends_at"), "u": li.get("url") or "", "img": li.get("image_url") or ""})
+    own_sold = {k: list(v) for k, v in sold.items()}   # before the roll-up below: sales that name no art
+    by_id = {p["id"]: p for p in products}
     # a set-level entry also shows its arts' / decks' sales (its price counts every sale of the item)
     kids = {}
     for p in products:
@@ -84,7 +101,10 @@ def build(products, sets, ranges, sales, listings, now=None, deck_cards=()):
             continue
         ss, ll = sold.get(p["id"], []), live.get(p["id"], [])
         img = p.get("image_url") or ""
+        picked = bool(img)
         credit = "Seller photo" if ("/site/sealed/" in img or "/img/sealed/" in img) else ""   # picked in the Hub from an eBay listing
+        if img and img in community:
+            credit = "Community photo"                 # a member's contribution, picked in the Hub (db/073)
         if not img:
             img = next((x[5] for x in ss if x[5]), "") or next((x["img"] for x in ll if x["img"]), "")
             credit = "Seller photo" if img else ""
@@ -96,14 +116,36 @@ def build(products, sets, ranges, sales, listings, now=None, deck_cards=()):
                     "ranges": sorted(rng.get(p["id"], []), key=lambda r: r["ed"]),
                     "recent": [x[:5] for x in ss[:RECENT]], "live": ll[:LIVE], "live_n": len(ll), "live_from": min((x["p"] for x in ll), default=None),
                     "hist": [[x[2], x[0], x[1]] for x in reversed(ss[:HIST]) if x[2]],
-                    "stats": stats(ss)})
+                    "stats": stats(ss), "photo": photo_kind(img, picked),
+                    "year": year_of(set_rel.get(p["set_id"])), "set_rel": set_rel.get(p["set_id"], ""),
+                    "set_sort": set_sort.get(p["set_id"], 99),
+                    "family": by_id[p["parent_id"]]["name"] if p.get("parent_id") in by_id else ""})
         if p["id"] in decks:
             out[-1]["inside"] = decks[p["id"]]
-    return {"products": out}
+    return {"products": out, "families": families(products, by_id, out, own_sold, live, rng)}
 
 
-def write(products, sets, ranges, sales, listings, deck_cards=()):
-    data = build(products, sets, ranges, sales, listings, deck_cards=deck_cards)
+def families(products, by_id, out, own_sold, live, rng):
+    """Set-level entries whose arts / decks are on the site but which are hidden themselves (2026-12-01).
+    Their own sales and listings are the ones whose title doesn't say which art or deck it is, so the site shows them
+    with the family instead of dropping them. No page of their own (public stays David's call)."""
+    shown = {p["id"] for p in out}
+    fam = []
+    for parent in sorted({p["parent"] for p in out if p.get("parent")}):
+        if parent in shown or parent not in by_id:
+            continue
+        f = by_id[parent]
+        ss, ll = own_sold.get(parent, []), live.get(parent, [])
+        fam.append({"id": parent, "name": f["name"], "kind": f["kind"], "set": f["set_id"],
+                    "kids": [p["id"] for p in out if p.get("parent") == parent],
+                    "ranges": sorted(rng.get(parent, []), key=lambda r: r["ed"]),
+                    "recent": [x[:5] for x in ss[:RECENT]], "stats": stats(ss),
+                    "live": ll[:LIVE], "live_n": len(ll), "live_from": min((x["p"] for x in ll), default=None)})
+    return fam
+
+
+def write(products, sets, ranges, sales, listings, deck_cards=(), image_sources=()):
+    data = build(products, sets, ranges, sales, listings, deck_cards=deck_cards, image_sources=image_sources)
     text = json.dumps(data, ensure_ascii=False, separators=(",", ":"), sort_keys=True) + "\n"
     if not OUT.exists() or OUT.read_text() != text:
         OUT.write_text(text)

@@ -51,7 +51,7 @@ const SYMV='2';const symUrl=u=>u?u+(u.includes('?')?'&':'?')+'v='+SYMV:'';
 const setTag=id=>{const s=D.byId[id]||{id,name:id};return `<span class="stag">${s.symbol?`<img class="ssym" src="${esc(symUrl(s.symbol))}" alt="" loading="lazy">`:''}<span>${esc(s.name||id)}</span></span>`};
 const baseName=n=>n.replace(/\s*\(.*?\)\s*/g,'').trim();
 function readHash(){const h=location.hash.slice(1);if(h==='sets')return 'sets';if(h==='mine')return 'mine';if(h==='lists'){MTAB='lists';return 'mine'}if(h.startsWith('u='))return 'user';S=S0();h.split('&').forEach(p=>{const i=p.indexOf('=');if(i<0)return;const k=p.slice(0,i),v=decodeURIComponent(p.slice(i+1));if(!v)return;
-  if(k==='chars'||k==='rars')S[k]=v.split(',').filter(Boolean);else if(k==='rar')S.rars=[v];else if(k==='quick'){const[a,b]=v.split(':');if(a==='char')S.chars=[b];if(a==='rar')S.rars=[b]}else if(k in S)S[k]=v});if(S.sort==='px-d')S.sort='';return 'cards'}
+  if(k==='chars'||k==='rars')S[k]=v.split(',').filter(Boolean);else if(k==='rar')S.rars=[v];else if(k==='quick'){const[a,b]=v.split(':');if(a==='char')S.chars=[b];if(a==='rar')S.rars=[b]}else if(k in S)S[k]=v});return 'cards'}
 function writeHash(){const h=Object.entries(S).filter(([k,v])=>Array.isArray(v)?v.length:v).map(([k,v])=>k+'='+encodeURIComponent(Array.isArray(v)?v.join(','):v)).join('&');history.replaceState(null,'',h?'#'+h:location.pathname)}
 const active=()=>Object.values(S).some(v=>Array.isArray(v)?v.length:v);
 const tog=(a,v)=>a.includes(v)?a.filter(x=>x!==v):[...a,v];
@@ -63,7 +63,7 @@ function numHit(w,n){if(!/\d/.test(w))return false;const k=numKey(w),cn=numKey(n
 // Search aliases: squashed or alternate spellings for terms in card notes (add more as they come up).
 const ALIAS={gencon:'gen con',e3expo:'e3',sdcc:'comic con',comiccon:'comic con'};
 // Alt arts: "alt arts", "altart", "alt-art", "alternate/alternative art" all search as "alt art" (the rarity is "Alt Art /20").
-const qNorm=q=>q.replace(/(^|[^a-z0-9])alt(?:ernate|ernative)?[\s-]*arts?(?![a-z0-9])/g,'$1alt art');
+const qNorm=q=>q.replace(/(^|[^a-z0-9])alt(?:ernate|ernative)?[\s-]*art(?:s|works?)?(?![a-z0-9])/g,'$1alt art');
 // Short words (3 letters or less, like "e3") must start a word, so they don't hit inside "the 3rd".
 const wordHit=(w,hay)=>w.length<=3?new RegExp('(^|[^a-z0-9])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).test(hay):hay.includes(w);
 // Multi-word search: if any card holds the whole phrase ("gen con", "dream legacy"), only phrase matches show;
@@ -74,11 +74,45 @@ const flatOf=c=>(c.name+' '+c.n+' '+setName(c.s)+' '+(D.byId[c.s]?.code||'')+' '
 const hayOf=c=>c._hay||(c._hay=(c.name+' '+c.n+' '+setName(c.s)+' '+(D.byId[c.s]?.code||'')+' '+(c.src==='ALT'?c.r:'')+' '+(c.note||'')+' '+(c.deck||'')+' '+(c.t||'')+' '+(c.el||'')+' '+(c.vil||'')).toLowerCase());
 const flatC=c=>c._flat||(c._flat=flatOf(c));
 const namesOf=c=>c._nm||(c._nm=c.name.split(/\s*&\s*/).map(baseName));
-let QP={q:null};
-function qPrep(){if(QP.q===S.q)return QP;const q0=qNorm(S.q.toLowerCase().trim()),ws=(ALIAS[q0.replace(/[\s'’.-]/g,'')]||q0).split(/\s+/).filter(Boolean);
-  QP={q:S.q,ws:ws.map(w=>({w,num:/^#?\d+$/.test(w),re:w.length<=3?new RegExp('(^|[^a-z0-9])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')):null}))};return QP}
+let QP={q:null},QNOF=false,SI=null;
+// Collector words in a search (2026-12-01): rarity, edition, foil and "set N" act as filters, so "itachi super rare",
+// "1st edition kakashi" or "naruto prism" find what collectors mean. Longest phrases first. If a search with these
+// words finds nothing, it is run again as plain text (QNOF), so a card whose name holds the word is never lost.
+const FACETS=[[/\bsuper[\s-]*rares?\b|\bsrs?\b/,'rar','SR'],[/\bultra[\s-]*rares?\b/,'rar','UR'],[/\buncommons?\b/,'rar','U'],[/\bcommons?\b/,'rar','C'],[/\brares?\b/,'rar','R'],
+  [/\b(?:1st|first)[\s-]*ed(?:ition|\.)?s?\b/,'ed','1st Edition'],[/\bunlimited(?:[\s-]*ed(?:ition)?)?\b/,'ed','Unlimited'],
+  [/\bdiamond(?:[\s-]*foils?)?\b/,'foil','Diamond foil'],[/\bwavy(?:[\s-]*foils?)?\b/,'foil','Wavy foil'],[/\bprism(?:atic)?(?:[\s-]*foils?)?\b/,'foil','Prism foil'],[/\bspiral(?:[\s-]*foils?)?\b/,'foil','Spiral foil'],
+  [/\bflat[\s-]*foils?\b/,'foil','Flat foil'],[/\bfull[\s-]*arts?\b/,'foil','Full art'],[/\bblack\s*(?:&|and)\s*gold\b/,'foil','Black & Gold'],[/\bfoils?\b/,'foil','*'],
+  [/\bset\s*#?\s*(\d{1,2}|tp\s*\d|t\d)\b/,'set',null]];
+const FLBL={rar:v=>RNAME[v]||v,ed:v=>v,foil:v=>v==='*'?'Any foil':v,set:v=>D&&D.byId[v]?D.byId[v].name:'Set '+v};
+// Character names and aliases ("minato" also finds The Fourth Hokage cards): from the character list, and from
+// search-index.json once it has loaded (it adds the extra names used on character pages).
+const ckey=t=>t.toLowerCase().replace(/^the\s+/,'').replace(/[^a-z0-9]+/g,'');
+let CHIX=null;function chIndex(){if(CHIX)return CHIX;CHIX=new Map();
+  QUICK.forEach(([l,v])=>{if(!v.startsWith('char:'))return;const ns=v.slice(5).split('|');[l,...ns].forEach(k=>{k=ckey(k);if(k.length>2&&!CHIX.has(k))CHIX.set(k,{label:l,names:ns})})});
+  if(SI)SI.chars.forEach(([sl,l,ns])=>{const e=[...CHIX.values()].find(x=>x.label===l);if(e)ns.forEach(n=>{if(!e.names.includes(n))e.names.push(n)});ns.concat(l).forEach(k=>{k=ckey(k);if(k.length>2&&!CHIX.has(k))CHIX.set(k,e||{label:l,names:ns})})});
+  return CHIX}
+function qPrep(){if(QP.q===S.q&&QP.nof===QNOF)return QP;let q0=qNorm(S.q.toLowerCase().trim().replace(/\s+/g,' '));const f={};
+  if(!QNOF)for(const [re,k,v] of FACETS){const m=q0.match(re);if(!m)continue;let val=v;if(k==='set'){val=m[1].toUpperCase().replace(/\s/g,'');if(!D||!D.byId[val])continue}if(k==='rar'||k==='foil'){(f[k]=f[k]||[]).push(val)}else f[k]=val;q0=q0.replace(re,' ').replace(/\s+/g,' ').trim()}
+  // Card numbers typed with a space or dash after the letters ("n 12", "pr-058", "N-US 101") search as one number.
+  if(/^[a-z]{1,3}(?:[\s-]*us)?[\s-]+\d{1,4}[a-z]?$/.test(q0))q0=q0.replace(/[\s]+/g,'-');
+  const ws=(ALIAS[q0.replace(/[\s'’.-]/g,'')]||q0).split(/\s+/).filter(Boolean),core=q0.trim();
+  const ch=core.length>2?chIndex().get(ckey(core)):null;
+  QP={q:S.q,nof:QNOF,f,fk:Object.keys(f).length,core,wre:core?new RegExp('(^|[^a-z0-9])'+core.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')):null,flat:core.replace(/[\s'’.-]/g,''),one:ws.length===1&&/\d/.test(ws[0])?numKey(ws[0]):'',ch:ch?ch.names:null,chl:ch?ch.label:'',
+    ws:ws.map(w=>({w,num:/^#?\d+$/.test(w),cn:/^(?:n|j|m|c|pr|ex|ps|p)(?:-?us)?-?\d{1,4}[a-z]?$/.test(w),re:w.length<=3?new RegExp('(^|[^a-z0-9])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')):null}))};return QP}
+function facetHit(c,f){if(f.set&&c.s!==f.set)return false;if(f.rar&&!f.rar.includes(c.src))return false;if(f.ed&&!(c.ed||[]).includes(f.ed))return false;
+  if(f.foil&&!f.foil.some(x=>(c.v||[]).some(v=>x==='*'?/foil/i.test(v)&&!/no foil/i.test(v):v.startsWith(x))))return false;return true}
+// Relevance for searches (default sort while searching): exact card number, exact name, name starting with the search,
+// character name or alias, every word in the name, subtitle, set, anything else. Ties go to the more valuable card.
+function relScore(c){const P=qPrep(),cn=numKey(c.n);if(P.one&&cn===P.one)return 1000;
+  const t=P.core;if(!t)return 0;const nm=c.name.toLowerCase(),ns=namesOf(c).map(x=>x.toLowerCase());
+  if(nm===t||ns.includes(t))return 900;if(P.one&&numHit(P.ws[0].w,c.n))return 800;
+  if(nm.startsWith(t)||ns.some(x=>x.startsWith(t)))return 750;
+  if(P.wre.test(nm))return 650;
+  if(P.ch&&namesOf(c).some(n=>P.ch.includes(n)))return 600;
+  if(P.ws.every(o=>nm.includes(o.w)))return 500;if((c.note||'').toLowerCase().includes(t))return 400;
+  const st=(setName(c.s)+' '+(D.byId[c.s]?.code||'')).toLowerCase();if(st.includes(t)||P.ws.every(o=>st.includes(o.w)))return 300;return 100}
 let PH={q:null,k:'',on:false};
-const phraseOn=()=>{if(PH.q!==S.q){const k=qNorm(S.q.toLowerCase()).replace(/[\s'’.-]/g,'');PH={q:S.q,k,on:k.length>2&&D.cards.some(c=>flatC(c).includes(k))}}return PH.on};
+const phraseOn=()=>{const P=qPrep(),id=S.q+'|'+QNOF;if(PH.q!==id){const k=P.flat;PH={q:id,k,on:k.length>2&&D.cards.some(c=>flatC(c).includes(k))}}return PH.on};
 // Typo help (audit fix 2026-11-27): when a search finds nothing, each word of 4+ letters that appears in no card is swapped
 // for the closest word from card, character and set names (1 letter off, or 2 for longer words), e.g. "kakshi" → "kakashi".
 let SUGG=null,VOCAB=null;const tcase=t=>t.replace(/\b[a-z]/g,m=>m.toUpperCase());
@@ -94,7 +128,8 @@ function match(c){
   if(S.type&&c.t!==S.type)return false;
   for(const [k] of DETAILS)if(S[k]&&String(c[k]??'')!==S[k])return false;
   if(S.chars.length){const names=namesOf(c);if(!S.chars.some(v=>v.split('|').some(w=>names.includes(w))))return false}
-  if(S.q){const {ws}=qPrep();if(ws.length>1&&phraseOn()){if(!flatC(c).includes(PH.k))return false}else{const hay=hayOf(c);if(!ws.every(o=>numHit(o.w,c.n)||(!o.num&&(o.re?o.re.test(hay):hay.includes(o.w)))))return false}}
+  if(S.q){const P=qPrep(),ws=P.ws;if(P.fk&&!facetHit(c,P.f))return false;
+    if(ws.length&&!(P.ch&&namesOf(c).some(n=>P.ch.includes(n)))){if(ws.length>1&&phraseOn()){if(!flatC(c).includes(PH.k))return false}else{const hay=hayOf(c);if(!ws.every(o=>numHit(o.w,c.n)||(!o.num&&!o.cn&&(o.re?o.re.test(hay):hay.includes(o.w)))))return false}}}
   return true}
 // Price band on each grid tile (free). Exact prices are Jonin Club only.
 const BANDS0=['Under $10','$10–50','$50–200','$200+'],money0=v=>'$'+(v>=100?Math.round(v).toLocaleString('en-US'):String(v)),band=c=>{if(c.pr&&c.pr.length===2)return c.pr[0]===c.pr[1]?'about '+money0(c.pr[0]):money0(c.pr[0])+'–'+money0(c.pr[1]);const b=(D&&D.bands)||BANDS0;return c.pb==null?null:b[c.pb]??null};
@@ -137,7 +172,8 @@ const TYPE_ORD=['Ninja','Jutsu','Mission','Client','Promo'];
 const NULL_LAST=new Set(['px','tc','hc','el','vil']);
 const RORD={UR:6,SR:5,R:4,U:3,C:2,P:1,F:0,'':-1};
 const pxOf=c=>{if(MEMBER&&EST){const e=tileEst(c);return e?+e.estimate:null}return c.pb==null?null:c.pb};
-function sorted(a){const k=!S.sort||S.sort==='px-d'?'px-d':S.sort;if(k==='num')return a;const ix=new Map(D.cards.map((c,i)=>[c,i])),so=new Map(D.sets.map((s,i)=>[s.id,i]));const d=k.endsWith('-d')?-1:1,b=k.replace(/-d$/,'');
+function sorted(a){if(S.q&&!S.sort){const ix=new Map(D.cards.map((c,i)=>[c,i]));return a.map(c=>[c,relScore(c),pxOf(c)]).sort((x,y)=>y[1]-x[1]||((y[2]??-1)-(x[2]??-1))||ix.get(x[0])-ix.get(y[0])).map(p=>p[0])}
+  const k=!S.sort||S.sort==='px-d'?'px-d':S.sort;if(k==='num')return a;const ix=new Map(D.cards.map((c,i)=>[c,i])),so=new Map(D.sets.map((s,i)=>[s.id,i]));const d=k.endsWith('-d')?-1:1,b=k.replace(/-d$/,'');
   const key={name:c=>c.name.toLowerCase(),rar:c=>RORD[c.src]??-1,px:pxOf,tc:c=>c.tc??null,hc:c=>c.hc??null,el:c=>c.el?EL_ORDER.indexOf(c.el):null,vil:c=>c.vil?(c.vil==='Rogue Ninja'?'~':c.vil):null,type:c=>{const i=TYPE_ORD.indexOf(c.t);return i<0?9:i},set:c=>{const i=so.get(c.s)??0;return (D.byId[c.s]||{}).kind==='Main'?i:i-1000}}[b];
   return a.map(c=>[c,key(c)]).sort(([x,kx],[y,ky])=>{if(NULL_LAST.has(b)&&(kx==null||ky==null)){if(kx==null&&ky==null)return ix.get(x)-ix.get(y);return kx==null?1:-1}
     if(b==='rar'&&d===1){const lo=v=>v<2?99:v;kx=lo(kx);ky=lo(ky)}
@@ -153,7 +189,7 @@ const sddOpts=()=>[...document.querySelectorAll('#sddl .opt')];
 function sddCur(o){sddOpts().forEach(x=>x.classList.toggle('cur',x===o));if(o){$('#sddl').setAttribute('aria-activedescendant',o.id);o.scrollIntoView({block:'nearest'})}}
 function sddOpen(){const l=$('#sddl');l.hidden=false;$('#setsel').setAttribute('aria-expanded','true');sddCur(sddOpts().find(o=>o.dataset.sv===S.set)||sddOpts()[0]);l.focus()}
 function sddClose(focusBtn){$('#sddl').hidden=true;$('#setsel').setAttribute('aria-expanded','false');if(focusBtn)$('#setsel').focus()}
-function sddPick(v){sddClose(true);if(v===S.set)return;S.set=v;writeHash();renderCards(true)}
+function sddPick(v){sddClose(true);if(v===S.set)return;S.set=v;writeHash();renderCards(true);jt('home-filter',{kind:'set'})}
 // Character panel: count of cards per character under every current filter except the character picks
 function paintChars(){const rows=[...document.querySelectorAll('#clist .crow')];if(!rows.length||!D)return;const keep=S.chars;S.chars=[];const base=D.cards.filter(match);S.chars=keep;
   const idx=new Map();rows.forEach((b,i)=>b.dataset.q.split('|').forEach(w=>{if(!idx.has(w))idx.set(w,[]);idx.get(w).push(i)}));
@@ -163,7 +199,7 @@ function paintChars(){const rows=[...document.querySelectorAll('#clist .crow')];
   rows.forEach((b,i)=>{b.setAttribute('aria-pressed',S.chars.includes(b.dataset.q));b.classList.toggle('zero',!n[i]);b.querySelector('.cnum').textContent=n[i];b.querySelector('.cbar i').style.width=(n[i]/mx*100).toFixed(1)+'%';b.title=n[i]+' card'+(n[i]===1?'':'s')})}
 function renderCards(reset){
   {const k=S.rars.length+(S.type?1:0)+DETAILS.filter(([d])=>S[d]).length;$('#fn').textContent=k?'· '+k:''}
-  if(reset){list=sorted(D.cards.filter(match));SUGG=null;if(!list.length&&S.q){const t=typoFix(S.q);if(t){const q0=S.q;S.q=t;const alt=sorted(D.cards.filter(match));S.q=q0;if(alt.length){list=alt;SUGG=t}}}shown=0;const g=$('#grid');if(g.dataset.r)g.classList.add('quick');g.dataset.r='1';g.innerHTML=''}
+  if(reset){QNOF=false;list=sorted(D.cards.filter(match));if(!list.length&&S.q&&qPrep().fk){QNOF=true;list=sorted(D.cards.filter(match))}SUGG=null;if(!list.length&&S.q){const t=typoFix(S.q);if(t){const q0=S.q;S.q=t;const alt=sorted(D.cards.filter(match));S.q=q0;if(alt.length){list=alt;SUGG=t}}}shown=0;const g=$('#grid');if(g.dataset.r)g.classList.add('quick');g.dataset.r='1';g.innerHTML=''}
   const next=list.slice(shown,shown+PAGE);$('#grid').insertAdjacentHTML('beforeend',next.map((c,j)=>tile(c,shown+j)).join(''));shown+=next.length;
   {const ct=$('#count'),txt=list.length.toLocaleString()+' cards';if(ct.textContent!==txt){ct.textContent=txt;if(reset){ct.classList.remove('bump');void ct.offsetWidth;ct.classList.add('bump')}}}$('#more').hidden=shown>=list.length;
   $('#clear').hidden=!active();
@@ -172,7 +208,8 @@ function renderCards(reset){
     $('#grid').innerHTML=`<p class="empty">No cards match${S.q?' “'+esc(S.q)+'”':''}${fk?' with the '+fk+' filter'+(fk===1?'':'s')+' you have on':''}. ${fk&&S.q?'<button class="clear" data-keepq>Clear filters, keep search</button> ':''}<button class="clear" data-clear>↺ Reset</button></p>`}
   if(reset)paintChars();
   document.querySelectorAll('#rars .pill').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r?S.rars.includes(b.dataset.r):!S.rars.length));
-  paintSet();$('#sortsel').value=S.sort;document.querySelectorAll('#types .pill').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ty===S.type));if($('#details .dd'))paintDetails();if(document.activeElement!==$('#q'))$('#q').value=S.q}
+  if(reset)afterRender();
+  paintSet();paintSort();document.querySelectorAll('#types .pill').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ty===S.type));if($('#details .dd'))paintDetails();if(document.activeElement!==$('#q'))$('#q').value=S.q}
 // Set completion (rule confirmed by David): a card counts as owned if you have any printing/edition of it.
 // Master set: every printing x edition of every card; by.p[set] = printings you have, PRINTS[set] = printings that exist.
 let PRINTS=null;function setPrints(){if(PRINTS)return PRINTS;PRINTS={};D.cards.forEach(c=>{const eds=(c.ed||[]).filter(Boolean);PRINTS[c.s]=(PRINTS[c.s]||0)+((c.v&&c.v.length)?c.v:['']).reduce((t,p)=>t+(p==='Black & Gold foil'&&eds.includes('1st Edition')?1:Math.max(1,eds.length)),0)});return PRINTS}
@@ -201,7 +238,7 @@ function close(){$('#ov').hidden=true;sel=-1;if(CARDH){CARDH=0;POPSKIP=location.
 addEventListener('popstate',()=>{if(POPSKIP!=null){const u=POPSKIP;POPSKIP=null;if(u!==location.href)history.replaceState(null,'',u);return}
   if(CARDH){CARDH=0;$('#ov').hidden=true;sel=-1;return}
   if(!D||location.hash==='#feedback')return;const v=readHash();view(v);if(v==='cards')renderCards(true);scrollTo(0,0)});
-$('#q').addEventListener('input',e=>{S.q=e.target.value.trim();clearTimeout(trackT);if(S.q.length>=2){const t=S.q.slice(0,80);trackT=setTimeout(()=>track('search',{term:t}),1500)}clearTimeout(QT);QT=setTimeout(()=>{writeHash();renderCards(true)},90)});let QT=0;   // redraw once typing pauses (90ms)
+$('#q').addEventListener('input',e=>{S.q=e.target.value.trim();$('#qx').hidden=!e.target.value;loadSI();clearTimeout(trackT);if(S.q.length>=2){const t=S.q.slice(0,80);trackT=setTimeout(()=>track('search',{term:t}),1500)}clearTimeout(QT);QT=setTimeout(()=>{writeHash();renderCards(true);sugOpen()},90)});let QT=0;   // redraw once typing pauses (90ms)
 $('#setsel').addEventListener('click',()=>$('#sddl').hidden?sddOpen():sddClose(false));
 $('#setsel').addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp','Enter',' '].includes(e.key)){e.preventDefault();sddOpen()}});
 $('#sddl').addEventListener('click',e=>{const o=e.target.closest('.opt');if(o)sddPick(o.dataset.sv)});
@@ -213,16 +250,16 @@ $('#sddl').addEventListener('keydown',e=>{const os=sddOpts(),i=os.findIndex(o=>o
   else if(/^[a-z0-9]$/i.test(e.key)){const k=e.key.toLowerCase();n=os.find((o,j)=>j>i&&o.textContent.trim().toLowerCase().includes(k))||os.find(o=>o.textContent.toLowerCase().includes(k))}
   if(n){e.preventDefault();sddCur(n)}});
 document.addEventListener('click',e=>{if(!$('#sddl').hidden&&!e.target.closest('#sdd'))sddClose(false)});
-$('#sortsel').addEventListener('change',e=>{S.sort=e.target.value;writeHash();renderCards(true)});
+$('#sortsel').addEventListener('change',e=>{S.sort=e.target.value;writeHash();renderCards(true);jt('home-sort',{sort:S.sort||(S.q?'best':'value')})});
 $('#more').addEventListener('click',()=>renderCards(false));
 document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;
-  if(t.dataset.q!=null){S.chars=tog(S.chars,t.dataset.q);writeHash();renderCards(true);pop(t)}
-  else if(t.dataset.ty!=null){S.type=t.dataset.ty&&S.type!==t.dataset.ty?t.dataset.ty:'';writeHash();renderCards(true);pop(t)}
-  else if(t.dataset.r!=null){S.rars=t.dataset.r?tog(S.rars,t.dataset.r):[];writeHash();renderCards(true);pop(t)}
+  if(t.dataset.q!=null){S.chars=tog(S.chars,t.dataset.q);writeHash();renderCards(true);pop(t);jt('home-filter',{kind:'character'})}
+  else if(t.dataset.ty!=null){S.type=t.dataset.ty&&S.type!==t.dataset.ty?t.dataset.ty:'';writeHash();renderCards(true);pop(t);jt('home-filter',{kind:'type'})}
+  else if(t.dataset.r!=null){S.rars=t.dataset.r?tog(S.rars,t.dataset.r):[];writeHash();renderCards(true);pop(t);jt('home-filter',{kind:'rarity'})}
   else if(t.id==='clear'||t.dataset.clear!=null){S=S0();writeHash();renderCards(true)}
   else if(t.dataset.keepq!=null){S=Object.assign(S0(),{q:S.q});writeHash();renderCards(true)}
   else if(t.dataset.usesugg!=null){S.q=t.dataset.usesugg;writeHash();renderCards(true)}
-  else if(t.dataset.i!=null){if(t.tagName==="A"){saveGrid();return}openCard(+t.dataset.i)}
+  else if(t.dataset.i!=null){if(S.q)jt('search-result',{pos:+t.dataset.i+1,sort:S.sort||'best'});if(t.tagName==="A"){saveGrid();return}openCard(+t.dataset.i)}
   else if(t.dataset.step){openCard((sel+ +t.dataset.step+list.length)%list.length)}
   else if(t.dataset.close!=null||t.id==='ovbg')close();
   else if(t.dataset.set){const ps=VIEW!=='cards';S=Object.assign(S0(),{set:t.dataset.set});view('cards');if(ps)history.pushState(null,'',location.href);writeHash();renderCards(true);scrollTo(0,0)}
@@ -231,7 +268,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t
 document.addEventListener('change',e=>{const t=e.target;if(!t.matches||!t.matches('select[data-cond]'))return;const c=list[sel];if(!c)return;
   const [p,ed]=combos(c)[+t.dataset.cond],k=ck(cid(c),p,ed,'have'),a=condsOf(k);a[+t.dataset.ci]=t.value;setItem(c,p,ed,'have',COLL.get(k)||0,a)});
 document.addEventListener('keydown',e=>{if($('#ov').hidden)return;if(e.key==='Escape')close();if(e.key==='ArrowRight')openCard((sel+1)%list.length);if(e.key==='ArrowLeft')openCard((sel-1+list.length)%list.length)});
-new IntersectionObserver(es=>{if(es[0].isIntersecting&&!$('#more').hidden)renderCards(false)},{rootMargin:'600px'}).observe($('#more'));
+// Endless scroll only once someone is searching, filtering or has asked for more (2026-12-01): the plain homepage shows
+// one batch and a Show more button, so the notable listings and the Explore directory below the grid stay reachable.
+new IntersectionObserver(es=>{if(es[0].isIntersecting&&!$('#more').hidden&&(active()||shown>PAGE))renderCards(false)},{rootMargin:'600px'}).observe($('#more'));
 
 // Live scan images: read straight from the Jonin database (Supabase), so new scans show up without waiting
 // for cards.json to be rebuilt. Public read-only view + publishable key (safe to ship in the page).
@@ -827,12 +866,95 @@ function embedBoot(){const id=new URLSearchParams(location.search).get('card')||
   document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey||!$('#authov').hidden)return;const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;
     const k=e.key==='ArrowLeft'?'prev':e.key==='ArrowRight'?'next':'';const a=k&&top.querySelector('.cnav a[data-key="'+k+'"]');if(a){e.preventDefault();top.defaultView.location.href=a.href}})}
 function applyLive(rows){if(!D||!rows||!rows.length)return false;const m={};rows.forEach(r=>{if(r&&r.url)m[r.card_id]=r.url});let n=0;D.cards.forEach(c=>{const u=m[c.s+':'+c.n];if(u&&/^https:\/\//.test(u)&&!c.img){c.img=u;n++}});return n>0}
+// ---------- Homepage search: suggestions, context links, collection shortcut (2026-12-01) ----------
+// Cards come from cards.json (already in the page); everything else (characters, sets, sealed, rankings, guides, news)
+// from /search-index.json, built by pipeline/build_pages.py and loaded the first time someone uses the search box.
+const jt=(n,p)=>{try{if(window.jtrack)jtrack(n,p||{})}catch(_){}};
+let SIP=null;function loadSI(){if(!SIP)SIP=fetch('/search-index.json').then(r=>r.ok?r.json():null).then(d=>{if(d&&d.v===1){SI=d;CHIX=null;QP={q:null};PH={q:null};if(S.q&&VIEW==='cards'){renderCards(true);if(SUGON)sugOpen()}else paintCtx()}}).catch(()=>{});return SIP}
+const sKey=t=>String(t||'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9&]+/g,' ').trim();
+// 4 exact, 3 starts with, 2 a word starts with, 1 contains (3+ letters). 0 = no match.
+function tScore(text,q){const a=sKey(text),b=sKey(q);if(!b||!a)return 0;if(a===b)return 4;if(a.startsWith(b))return 3;if((' '+a).includes(' '+b))return 2;return b.length>=3&&a.includes(b)?1:0}
+const chFace=sl=>'/chars/'+sl+'.webp';
+function siChars(q,min){if(!SI)return [];return SI.chars.map(x=>[x,Math.max(tScore(x[1],q),...x[2].map(n=>tScore(n,q)))]).filter(x=>x[1]>=min).sort((a,b)=>b[1]-a[1]||b[0][3]-a[0][3]).map(x=>x[0])}
+function siSets(q,min){if(!SI)return [];const k=sKey(q),m=k.match(/^set (\d{1,2}|tp\d|t\d)$/);
+  return SI.sets.map(x=>[x,m?(x[0].toLowerCase()===m[1]?4:0):Math.max(tScore(x[2],q),x[3]&&sKey(x[3])===k?4:0)]).filter(x=>x[1]>=min).sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
+const siSealed=(q,min)=>!SI?[]:SI.sealed.map(x=>[x,tScore(x[1],q)]).filter(x=>x[1]>=Math.max(min,2)).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+const siPages=q=>!SI||sKey(q).length<3?[]:SI.pages.map(x=>[x,tScore(x[1],q)]).filter(x=>x[1]>=2).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+const symOf=id=>{const s=D&&D.byId[id];return s&&s.symbol?symUrl(s.symbol):''};
+const hl=(t,q)=>{const i=t.toLowerCase().indexOf(q.toLowerCase());return q&&i>=0?esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+q.length))+'</mark>'+esc(t.slice(i+q.length)):esc(t)};
+let SUGON=false,SUGI=-1,SUGL=[];
+function sugItems(){const q=S.q,out=[];
+  if(!q){SI&&['naruto','sasuke','itachi','kakashi'].forEach(sl=>{const c=SI.chars.find(x=>x[0]===sl);if(c)out.push({g:'Popular characters',ty:'character',href:'/character/'+sl+'/',ic:`<img class="fc" src="${chFace(sl)}" alt="" width="32" height="32" loading="lazy">`,t1:c[1]+' cards',t2:'Character collection',t3:c[3]+' cards'})});
+    [['/most-valuable/','Most valuable cards','Rankings from verified sales','$'],['/price-guide/','Naruto CCG price guide','Prices by set and rarity','$'],['/sets/','Every set','28 main sets, packs, tins and promos','▦']].forEach(([h,t1,t2,g])=>out.push({g:'Explore',ty:'page',href:h,ic:`<span class="gl" aria-hidden="true">${g}</span>`,t1,t2}));return out}
+  const P=qPrep(),cs=(S.sort?list.map(c=>[c,relScore(c)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]):list).slice(0,5);
+  cs.forEach(c=>out.push({g:'Cards',ty:'card',href:cardUrl(c),card:c,ic:/^https:\/\//.test(c.th||c.img||'')?`<img class="th" src="${esc(c.th||c.img)}" alt="" width="30" height="42" loading="lazy" onerror="this.style.visibility='hidden'">`:'<span class="gl" aria-hidden="true">#</span>',t1:hl(c.name,P.core),raw:1,t2:c.n+' · '+setName(c.s)+' · '+(RNAME[c.src]||c.r),t3:band(c)?band(c)+(c.prn?' · '+c.prn+' sale'+(c.prn===1?'':'s'):''):''}));
+  const ch=siChars(P.core||q,2).slice(0,2);
+  ch.forEach(x=>out.push({g:'Characters',ty:'character',href:'/character/'+x[0]+'/',ic:`<img class="fc" src="${chFace(x[0])}" alt="" width="32" height="32" loading="lazy">`,t1:x[1]+' cards',t2:'Character collection'+(x[4]?' · rankings':''),t3:x[3]+' cards'}));
+  siSets(P.core||q,2).slice(0,2).forEach(x=>out.push({g:'Sets',ty:'set',href:'/set/'+x[1]+'/',ic:symOf(x[0])?`<img class="sy" src="${esc(symOf(x[0]))}" alt="" width="28" height="28" loading="lazy">`:'<span class="gl" aria-hidden="true">▦</span>',t1:x[2],t2:(x[4]==='Main'?'Set '+x[0]:x[4])+(x[6]?' · '+x[6]:'')+' · checklist',t3:x[5]?x[5]+' cards':''}));
+  const rk=[];if(ch[0]&&tScore(ch[0][1],P.core||q)>=3||ch[0]&&ch[0][2].some(n=>tScore(n,P.core||q)>=3)){const c=ch[0];if(c[4])rk.push(['/character/'+c[0]+'/most-valuable/','Most valuable '+c[1]+' cards','From verified sales']);if(c[5])rk.push(['/character/'+c[0]+'/most-popular/','Most popular '+c[1]+' cards','Collector votes'])}
+  siPages(q).forEach(x=>{if(rk.length<3&&!rk.some(r=>r[0]===x[0]))rk.push([x[0],x[1],x[2]])});
+  rk.slice(0,3).forEach(([h,t1,t2])=>out.push({g:'Rankings and guides',ty:'page',href:h,ic:'<span class="gl" aria-hidden="true">'+(/news|articles/.test(h)?'✎':'$')+'</span>',t1,t2}));
+  siSealed(P.core||q,2).slice(0,2).forEach(x=>out.push({g:'Sealed product',ty:'sealed',href:'/sealed/'+x[0]+'/',ic:'<span class="gl" aria-hidden="true">▣</span>',t1:x[1],t2:'Sealed product'}));
+  return out}
+function sugOpen(){const box=$('#qsug'),inp=$('#q');if(!box||document.activeElement!==inp||VIEW!=='cards'){sugClose();return}
+  SUGL=sugItems();SUGI=-1;if(!SUGL.length){sugClose();return}let g='',h='';
+  SUGL.forEach((it,i)=>{if(it.g!==g){g=it.g;h+=`<div class="sg" role="presentation">${esc(g)}${g==='Cards'?`<span>${list.length.toLocaleString()} found</span>`:''}</div>`}
+    h+=`<div class="so" role="option" id="qo${i}" data-si="${i}" aria-selected="false">${it.ic}<span><span class="t1">${it.raw?it.t1:esc(it.t1)}</span><span class="t2">${esc(it.t2||'')}</span></span><span class="t3">${esc(it.t3||'')}</span></div>`});
+  if(S.q&&list.length>5)h+=`<div class="so sall" role="option" id="qoall" data-si="all" aria-selected="false">See all ${list.length.toLocaleString()} cards for “${esc(S.q)}”</div>`;
+  box.innerHTML=h;box.hidden=false;inp.setAttribute('aria-expanded','true');inp.removeAttribute('aria-activedescendant');SUGON=true}
+function sugClose(){const box=$('#qsug');if(box){box.hidden=true;box.innerHTML=''}$('#q').setAttribute('aria-expanded','false');$('#q').removeAttribute('aria-activedescendant');SUGON=false;SUGI=-1}
+function sugMove(d){const os=[...document.querySelectorAll('#qsug .so')],n=os.length;if(!n)return;SUGI=((SUGI+1+d)%(n+1)+n+1)%(n+1)-1;
+  os.forEach((o,i)=>o.setAttribute('aria-selected',i===SUGI));if(SUGI>=0){$('#q').setAttribute('aria-activedescendant',os[SUGI].id);os[SUGI].scrollIntoView({block:'nearest'})}else $('#q').removeAttribute('aria-activedescendant')}
+function sugGo(el){const k=el.dataset.si;if(k==='all'){sugCommit();return}const it=SUGL[+k];if(!it)return;jt('search-pick',{type:it.ty,pos:+k+1,empty:S.q?0:1});if(it.card)saveGrid();sugClose();location.href=it.href}
+// Enter with nothing picked: keep the results, close the list, and on phones put the keyboard away.
+function sugCommit(){sugClose();if(S.q)jt('search-submit',{results:list.length});if(matchMedia('(pointer:coarse)').matches)$('#q').blur();const g=$('#grid');if(g&&g.getBoundingClientRect().top>innerHeight*.8)g.scrollIntoView({block:'start',behavior:'smooth'})}
+// Context links under the filters: the character, set or sealed page behind a search or filter, and how the search was read.
+function paintCtx(){const el=$('#ctx');if(!el||!D)return;const links=[];let ux='';
+  if(S.q){const P=qPrep(),t=P.core||S.q;const ch=siChars(t,3)[0];
+    if(ch){links.push(`<a class="pri" href="/character/${ch[0]}/"><img src="${chFace(ch[0])}" alt="" width="22" height="22">${esc(ch[1])} character page</a>`);if(ch[4])links.push(`<a href="/character/${ch[0]}/most-valuable/">Most valuable ${esc(ch[1])} cards</a>`);if(ch[5])links.push(`<a href="/character/${ch[0]}/most-popular/">Most popular ${esc(ch[1])} cards</a>`)}
+    const st=P.f.set?SI&&SI.sets.find(x=>x[0]===P.f.set):siSets(t,3)[0];if(st)links.push(`<a class="pri" href="/set/${st[1]}/">${symOf(st[0])?`<img class="sy" src="${esc(symOf(st[0]))}" alt="" width="22" height="22">`:''}${esc(st[2])} checklist</a>`);
+    siSealed(t,3).slice(0,1).forEach(x=>links.push(`<a href="/sealed/${x[0]}/">${esc(x[1])}</a>`));
+    if(P.fk&&!QNOF)ux=`<span class="ux">Showing ${Object.entries(P.f).map(([k,v])=>[].concat(v).map(x=>'<b>'+esc(FLBL[k](x))+'</b>').join(' or ')).join(' · ')} cards${P.core?' matching “'+esc(P.core)+'”':''}.</span>`}
+  else{if(S.set&&D.byId[S.set]){const s=D.byId[S.set];links.push(`<a class="pri" href="/set/${esc(s.id.toLowerCase())}/">${s.symbol?`<img class="sy" src="${esc(symUrl(s.symbol))}" alt="" width="22" height="22">`:''}${esc(s.name)} checklist and completion</a>`)}
+    if(S.chars.length===1){const q=QUICK.find(([l,v])=>v==='char:'+S.chars[0]);if(q){const sl=q[0].toLowerCase().replace(/[^a-z0-9]+/g,'-');links.push(`<a class="pri" href="/character/${sl}/"><img src="${chFace(sl)}" alt="" width="22" height="22">${esc(q[0])} character page</a>`)}}}
+  el.innerHTML=links.length?'<span class="ck">Related</span>'+links.join('')+ux:ux;el.hidden=!el.innerHTML}
+function afterRender(){$('#v-cards').classList.toggle('act',active());paintCtx();
+  const st=$('#qstat');if(st)st.textContent=S.q?(list.length?list.length.toLocaleString()+' cards found for '+S.q:'No cards found for '+S.q):'';
+  if(S.q&&!list.length){clearTimeout(afterRender.t);const t=S.q.slice(0,80);afterRender.t=setTimeout(()=>{if(S.q.slice(0,80)===t)jt('search-none',{term:t})},1500)}}
+// Sort: while searching, the default is "Best match" and market value becomes its own choice.
+function paintSort(){const el=$('#sortsel');if(!el)return;if(!S.q&&S.sort==='px-d')S.sort='';const m=S.q?'q':'n';
+  if(el.dataset.m!==m){el.dataset.m=m;el.innerHTML=SORTS.map(([k,l])=>k===''&&S.q?`<option value="">Best match</option><option value="px-d">${l}</option>`:`<option value="${k}">${l}</option>`).join('')}el.value=S.sort}
+// Your collection: a one-line shortcut for anyone who has marked cards (signed in or on this device). Read from the
+// collection already in this page, never written into the page HTML, so nothing private is cached or shared.
+function paintYC(){const el=$('#yc');if(!el||!D||EMBED)return;const have=new Set(),want=new Set();
+  for(const [k,v] of COLL){const a=k.split('|');if(v>0)(a[3]==='have'?have:want).add(a[0])}SLABS.forEach(x=>{if(slabsHave())have.add(x.card_id)});
+  if(!have.size&&!want.size){el.hidden=true;el.innerHTML='';return}
+  let best=null;const by={};D.cards.forEach(c=>{if(have.has(cid(c)))by[c.s]=(by[c.s]||0)+1});
+  D.sets.forEach(s=>{const h=by[s.id]||0,n=s.count||0;if(!h||!n||h>=n)return;const p=h/n;if(!best||p>best.p||(p===best.p&&n-h<best.left))best={s,p,left:n-h}});
+  el.innerHTML=`<span class="yk">Your collection</span><span><b>${have.size.toLocaleString()}</b> card${have.size===1?'':'s'}${want.size?` · <b>${want.size.toLocaleString()}</b> wanted`:''}</span>`
+    +(best?`<span>Closest set: <a href="/set/${esc(best.s.id.toLowerCase())}/#missing" data-jt="home-continue">${esc(best.s.name)}</a><span class="ybar" aria-hidden="true"><i style="width:${Math.floor(best.p*100)}%"></i></span>${best.left} to go</span>`:'')
+    +`<a href="#mine" data-v="mine">My collection →</a>`;el.hidden=false}
+function searchBoot(){const q=$('#q'),wrap=$('#qwrap');if(!q)return;paintSort();$('#qx').hidden=!q.value;if(S.q)loadSI();paintYC();
+  q.addEventListener('focus',()=>{loadSI().then(()=>{if(document.activeElement===q)sugOpen()});sugOpen()});
+  q.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();if(!SUGON)sugOpen();else sugMove(1)}else if(e.key==='ArrowUp'){if(SUGON){e.preventDefault();sugMove(-1)}}
+    else if(e.key==='Enter'){e.preventDefault();const o=SUGI>=0&&document.querySelectorAll('#qsug .so')[SUGI];if(o)sugGo(o);else sugCommit()}
+    else if(e.key==='Escape'){if(SUGON){e.preventDefault();sugClose()}else if(q.value){e.preventDefault();clearQ()}}
+    else if(e.key==='Tab')sugClose()});
+  $('#qsug').addEventListener('mousedown',e=>e.preventDefault());
+  $('#qsug').addEventListener('click',e=>{const o=e.target.closest('.so');if(o)sugGo(o)});
+  wrap.addEventListener('focusout',e=>{if(!wrap.contains(e.relatedTarget))setTimeout(()=>{if(!wrap.contains(document.activeElement))sugClose()},120)});
+  $('#qx').addEventListener('click',()=>{clearQ();q.focus()});
+  $('#explore')&&$('#explore').addEventListener('click',e=>{const a=e.target.closest('a');if(a)jt('home-explore',{to:a.getAttribute('href')})});
+  $('#ctx').addEventListener('click',e=>{const a=e.target.closest('a');if(a)jt('search-context',{to:a.getAttribute('href')})});
+  // keep the shortcut current as cards are marked, and once the collection loads after sign-in
+  const rm=refreshMarks;refreshMarks=function(){rm.apply(this,arguments);paintYC()}}
+function clearQ(){const q=$('#q');q.value='';S.q='';$('#qx').hidden=true;writeHash();renderCards(true);if(document.activeElement===q)sugOpen();else sugClose()}
 fetch('cards.json').then(r=>r.json()).then(async d=>{D=d;setTimeout(liveFill,1500);D.byId={};D.sets.forEach(s=>{D.byId[s.id]=s;if(s.id==='21')s.symbol='symbols/21.png'});
   $('#qn').textContent='('+QUICK.length+')';favFirst();
   $('#ftog').addEventListener('click',e=>{e.stopPropagation();const o=$('#fbar').classList.toggle('fopen');$('#ftog').setAttribute('aria-expanded',String(o))});
   {const d=$('#quick');d.addEventListener('toggle',()=>{try{localStorage.setItem('jq',d.open?'0':'1')}catch(_){}})}
   $('#rars').innerHTML=RARS.map(([k,l])=>`<button class="pill" data-r="${k}" aria-pressed="false">${k?rsym(k)+' ':''}${l}</button>`).join('');$('#types').innerHTML=TYPES.map(k=>`<button class="pill" data-ty="${k}" aria-pressed="false">${k||'All types'}</button>`).join('');
-  $('#sortsel').innerHTML=SORTS.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');buildSetList();buildDetails();
-  if(EMBED){embedBoot();return}renderSets();const v=readHash();view(v);renderCards(true);restoreGrid(v);let rf='';try{rf=document.referrer?new URL(document.referrer).hostname:''}catch(_){}track('view',{page:v,ref:rf.slice(0,80)||null})}).catch(()=>{$('#count').textContent='Could not load cards'});
+  buildSetList();buildDetails();
+  if(EMBED){embedBoot();return}renderSets();searchBoot();const v=readHash();view(v);renderCards(true);restoreGrid(v);let rf='';try{rf=document.referrer?new URL(document.referrer).hostname:''}catch(_){}track('view',{page:v,ref:rf.slice(0,80)||null})}).catch(()=>{$('#count').textContent='Could not load cards'});
 }
 

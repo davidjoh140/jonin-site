@@ -1,16 +1,30 @@
-"""Articles for jonin.cards, built by build_pages.py.
+"""Articles (the Naruto CCG collector's guide) for jonin.cards, built by build_pages.py.
+
+Full editorial guide: docs/articles.md. Quick reference:
 
 Articles live in pipeline/articles/<slug>.md: a front-matter block, then the body in simple Markdown.
   ---
-  title: ...            (required; the on-page heading)
+  title: ...            (required; the on-page H1)
   seo_title: ...        (optional; shorter Google/tab title, ~60 chars. Defaults to title)
-  description: ...      (search/social snippet)
+  description: ...      (search/social snippet, also the summary on the articles directory)
+  short: ...            (optional; short name for the essentials list, breadcrumbs and related links)
   date: 2026-11-25      (publish date)
+  updated: 2026-12-01   (last real content change; shown on the page and used as dateModified. Defaults to date.
+                         Only move it for a meaningful edit, never to look fresh.)
+  category: identification   (one key of TAXONOMY below; old "group:" values still map)
+  tags: Diamond foil, Wavy foil   (comma list: search, related articles and homepage-search hints. Not pages.)
+  essential: 1          (optional; position in "Essential collector guides" on the directory)
+  related: slug, slug   (optional; hand-picked related articles, shown first)
+  sets: 1, 2, main, tp  (optional; set ids the article is about. "main" = every main set, "tp" = every tournament
+                         pack. Set pages link to it, and it counts toward related articles)
+  sealed: product-id    (optional; sealed product ids or kind:booster_box. Those product pages link to it)
+  tools: rarity, sets   (optional; "Put this guide to use" links, keys of TOOLS below or "Label | /path")
+  sources: Label | https://... ;; Label | https://...   (optional; real sources only, listed under "Sources")
+  corrections: ...      (optional; article-specific line for the "Spot something wrong?" box)
+  author: Jonin         (optional; defaults to Jonin. Only ever a real person or Jonin itself)
   cover: P:PR088        (card whose scan is the cover image; defaults to the first card mentioned)
-  tag: Top sales        (label on the articles list tile; defaults to Guide)
-  group: Identification (section on the guides hub: Identification, Collecting or Market values; defaults to Guides)
-  updated: 2026-12-01   (last real content change; shown on the page and used as dateModified. Defaults to date)
-  draft: true           (built at its URL but hidden: noindex, not listed, not in the sitemap, no "Featured in")
+  draft: true           (built at its URL but hidden: noindex, not listed, not in the sitemap, search, related
+                         articles or any link from the rest of the site)
   ---
 Body: blank-line paragraphs, ## / ### headings, "- " lists, **bold**, *italic*, [text](url).
 Sales: {{sale 123}} on its own line = that exact sale (card scan, price, version, where/when, link). Sale IDs come
@@ -18,11 +32,16 @@ Sales: {{sale 123}} on its own line = that exact sale (card scan, price, version
 Cards: {{card SET:NUM}} on its own line = a card block (scan, set, top sale, eBay sale link, card page);
        {{cards SET:NUM, SET:NUM}} on its own line = a row of card tiles; [[SET:NUM]] inline = a link to the card page.
 Photos: {{figs SRC | ALT | CAPTION ;; SRC | ALT | CAPTION}} on its own line = a row of captioned photos
-       (site paths like /img/guide/x.webp, or https URLs).
+       (site paths like /img/guide/x.webp, or https URLs). Two or more side by side = a printing comparison.
 Tables: rows of "| a | b |" lines; the first row is the header (a "|---|" separator row is optional).
-Guides: {{editions}} on its own line = the live set table of 1st Edition / Unlimited status and stamp position.
+Live data (read from the database on every build, labelled as such on the page):
+       {{editions}}   every main set's 1st Edition / Unlimited status and stamp position
+       {{sets main}} / {{sets tp}}   release table of the main sets / tournament packs
+       {{topsales SET:NUM, ...}}     the recorded top sale of each listed card that has one
+       {{sealed ID, ID}}             sealed product tiles (pipeline/sealed.json)
+Notes: {{tip TEXT}} = a collector tip; {{note TEXT}} = something unconfirmed or still being researched.
 """
-import datetime, html, os, re, shutil
+import datetime, html, json, os, re, shutil
 from urllib.parse import quote
 
 ARTICLES = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'articles')
@@ -30,19 +49,50 @@ INSTAGRAM = 'https://www.instagram.com/jonin.cards/'
 FEATURED = {}   # "SET:NUM" -> [(slug, title)] of published articles that mention the card
 SALES_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'article_sales.json')
 SALES = {}      # sale id (str) -> {c, p, d, v, src, url}
+SET_COUNTS = {}  # set id -> number of cards in the checklist, filled by set_featured()
+
+# Topics for the directory. Only topics with a published article are shown, so planned ones stay invisible until
+# there's something in them (no empty sections, no thin pages: topics are sections of /articles/, not URLs).
+TAXONOMY = {
+    'getting-started': ('Getting started', 'The basics of collecting the original Bandai Naruto CCG.'),
+    'identification': ('Card identification', 'Read the marks on a card: rarity dots, edition stamp and foil pattern.'),
+    'sets-history': ('Sets & history', 'Every set, tournament pack, tin and promo, in the order Bandai released them.'),
+    'rare-cards': ('Rare cards & variants', 'The rarest printings in the game and how to recognize one.'),
+    'sealed': ('Sealed collecting', 'Booster boxes, packs, theme decks and tins.'),
+    'market': ('Prices & market', 'What cards actually sell for, from hand-checked sales.'),
+}
+GROUP_TO_CATEGORY = {'Identification': 'identification', 'Market values': 'market', 'Collecting': 'rare-cards'}
+
+# "Put this guide to use" links: real routes only (seo_check fails the build on a link to a page that doesn't exist).
+TOOLS = {
+    'cards': ('/', 'Search every card', 'Filter the full checklist by set, rarity, character and more.'),
+    'rarity': ('/#rar=Super%20Rare', 'Browse cards by rarity', 'Every Super Rare in the game, with filters for the other rarities.'),
+    'sets': ('/sets/', 'Explore every set', 'Checklists, editions, foils and your completion for each set.'),
+    'promos': ('/set/p/', 'Every promo card', 'The full promo checklist with what each one sells for.'),
+    'price-guide': ('/price-guide/', 'Naruto CCG price guide', 'Every card with a recorded sale, grouped by value.'),
+    'worth': ('/what-are-my-naruto-cards-worth/', 'What are my cards worth?', 'A step-by-step way to value your own cards.'),
+    'most-valuable': ('/most-valuable/', 'Most valuable cards', 'The top cards for each character, from real sales.'),
+    'lists': ('/lists/', 'Collector lists', 'Rankings, record sales and community favourites.'),
+    'sealed': ('/sealed/', 'Sealed product catalog', 'Booster boxes, packs, decks and tins with their sales.'),
+    'gallant-sage': ('/set/20/', 'Tales of the Gallant Sage checklist', 'Every card in set 20, alt arts included.'),
+}
+ARTICLE_SEARCH_MIN = 8   # the directory's filter box only shows once there are this many published articles
+B = None        # build_pages module, set by setup()
 
 
 def load_sales():
-    import json
     SALES.clear()
     if os.path.exists(SALES_FILE):
         SALES.update(json.load(open(SALES_FILE, encoding='utf-8')))
-B = None        # build_pages module, set by setup()
 
 
 def setup(build_pages):
     global B
     B = build_pages
+
+
+def _list(v):
+    return [x.strip() for x in (v or '').split(',') if x.strip()]
 
 
 def parse_article(path):
@@ -57,6 +107,17 @@ def parse_article(path):
     meta['slug'] = os.path.splitext(os.path.basename(path))[0]
     meta['draft'] = meta.get('draft', '').lower() in ('true', 'yes', '1')
     meta['body'] = body
+    cat = meta.get('category') or GROUP_TO_CATEGORY.get(meta.get('group', ''), '')
+    meta['category'] = cat if cat in TAXONOMY else 'getting-started'
+    meta['tags'] = _list(meta.get('tags'))
+    meta['related'] = _list(meta.get('related'))
+    meta['sets'] = _list(meta.get('sets'))
+    meta['sealed'] = _list(meta.get('sealed'))
+    # tools: keys separated by commas; a custom link is "Label | /path", separated from the rest by ;;
+    meta['tools'] = [t.strip() for part in meta.get('tools', '').split(';;')
+                     for t in ([part] if '|' in part else part.split(',')) if t.strip()]
+    meta['essential'] = int(meta['essential']) if str(meta.get('essential', '')).isdigit() else 0
+    meta['author'] = meta.get('author') or 'Jonin'
     keys = []
     for kind, grp, inl in re.findall(r'\{\{(cards?|sales?)\s+([^}]+)\}\}|\[\[([^\]]+)\]\]', body):
         for k in (grp or inl).split(','):
@@ -66,6 +127,10 @@ def parse_article(path):
             if k:
                 keys.append(k)
     meta['refs'] = list(dict.fromkeys(keys))
+    meta['sealed_refs'] = [x.strip() for g in re.findall(r'\{\{sealed\s+([^}]+)\}\}', body) for x in g.split(',') if x.strip()]
+    meta['headings'] = [re.sub(r'\[([^\]]+)\]\([^)]*\)', r'\1', h).strip() for h in re.findall(r'(?m)^#{2,3} (.+)$', body)]
+    words = len(re.findall(r'\w+', re.sub(r'\{\{.*?\}\}|\[\[.*?\]\]', '', body)))  # card/sale blocks not counted
+    meta['minutes'] = max(1, round(words / 220))
     return meta
 
 
@@ -80,6 +145,11 @@ def set_featured(arts, cards_by_key):
     FEATURED.clear()
     LIVE.clear()
     LIVE.update(a['slug'] for a in arts if not a['draft'])
+    LIVE_ARTS.clear()
+    LIVE_ARTS.extend(a for a in arts if not a['draft'])
+    SET_COUNTS.clear()
+    for c in cards_by_key.values():
+        SET_COUNTS[c['s']] = SET_COUNTS.get(c['s'], 0) + 1
     for a in arts:
         if not a['draft']:
             for k in a['refs']:
@@ -88,11 +158,40 @@ def set_featured(arts, cards_by_key):
 
 
 LIVE = set()    # slugs of published (non-draft) articles, filled by set_featured(): other pages link only these
+LIVE_ARTS = []  # the published articles themselves
 
 
 def guide_link(slug, text, anchor=''):
     """<a> to a published guide, or '' while it's a draft (a hidden page gets no links from the rest of the site)."""
     return f'<a href="/articles/{slug}/{anchor}">{text}</a>' if slug in LIVE else ''
+
+
+def set_ids(a):
+    """Set ids an article declares in sets:, with main / tp expanded from the sets table."""
+    out = []
+    for x in a.get('sets') or []:
+        kind = {'main': 'Main', 'tp': 'Tournament pack'}.get(x.lower())
+        if kind and B is not None:
+            out += [s['id'] for s in (B.SETS_BY_ID or {}).values() if s.get('kind') == kind]
+        else:
+            out.append(x.upper() if not x.isdigit() else x)
+    return list(dict.fromkeys(out))
+
+
+def set_extra_links(s, skip=()):
+    """Links to published articles that declare this set in sets: and aren't already linked (set pages)."""
+    sid = str(s.get('id'))
+    return [f'<a href="/articles/{a["slug"]}/">{B.e(a.get("short") or a["title"])}</a>'
+            for a in LIVE_ARTS if a['slug'] not in skip and sid in set_ids(a)]
+
+
+def sealed_guides(p):
+    """'Collector guides' line for a sealed product page: published articles that declare this product (or its kind,
+    as kind:booster_box) in sealed:, or show it with {{sealed}}. Empty when none do."""
+    keys = {p.get('id'), 'kind:' + (p.get('kind') or '')} | ({p.get('parent')} if p.get('parent') else set())
+    links = [f'<a href="/articles/{a["slug"]}/">{B.e(a.get("short") or a["title"])}</a>'
+             for a in LIVE_ARTS if keys & (set(a['sealed']) | set(a['sealed_refs']))]
+    return f'<p class="mt guides">Collector guides: {" · ".join(links)} · <a href="/articles/">All articles</a></p>\n' if links else ''
 
 
 def featured_in(c):
@@ -172,23 +271,6 @@ def card_block(c, s, sale=None):
             f'</figcaption></figure>')
 
 
-# Styles for {{figs}} and {{editions}}, inlined on the articles that use them so pages.css (and every page's
-# ?v= stamp) doesn't change.
-GUIDE_CSS = ('<style>.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:8px 0 22px}'
-             '.figs figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}'
-             '.figs img{width:100%;height:auto;display:block;border-radius:8px}'
-             '.figs figcaption{font-size:14px;color:var(--mute);margin-top:8px;line-height:1.45}'
-             '.edtbl{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0 22px}'
-             '.edtbl th,.edtbl td{text-align:left;padding:7px 8px;border-top:1px solid var(--line)}'
-             '.edtbl th{color:var(--mute);font-weight:600;font-size:13px}.edtbl td.n{color:var(--mute);width:2.5em}</style>')
-
-
-# Articles look (David, 2026-11-30): list tiles with a Read button, roomier article text, a sticky
-# "In this article" box (dropdown on phones), bolder links and solid buttons. Inlined on article pages and
-# the articles list so pages.css (and every page's ?v= stamp) doesn't change.
-ARTICLE_CSS = '<style>.sethead .btns{display:none}.alist.big{max-width:none;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px;margin-top:8px}.alist.big li{display:flex}.alist.big a{flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;border-radius:16px;width:100%;transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease}.alist.big a:hover{transform:translateY(-3px);border-color:var(--acc);box-shadow:0 10px 28px rgba(0,0,0,.35)}.alist.big .cov{position:relative;display:block;height:250px;overflow:hidden;background:var(--panel);border-bottom:1px solid var(--line)}.alist.big .cov::before{content:"";position:absolute;inset:-30px;background:var(--bg) center/cover;filter:blur(22px) brightness(.45) saturate(1.2)}.alist.big .cov img{position:relative;display:block;height:100%;width:auto;max-width:none;aspect-ratio:750/1050;margin:0 auto;padding:16px 0;box-sizing:border-box;object-fit:contain;border-radius:0;filter:drop-shadow(0 8px 18px rgba(0,0,0,.5));transition:transform .2s ease}.alist.big a:hover .cov img{transform:scale(1.04) rotate(-1.5deg)}.alist.big a>div{display:flex;flex-direction:column;flex:1;padding:16px 18px 18px}.alist.big .tag{align-self:flex-start;font:700 11px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent);border-radius:999px;padding:5px 9px;margin-bottom:10px}.alist.big b{font-size:23px;line-height:1.2;color:var(--ink)}.alist.big span.d{margin-top:6px}.alist.big p{font-size:15px;line-height:1.55;color:color-mix(in srgb,var(--ink) 78%,var(--mute));margin:10px 0 16px;flex:1}.alist .read{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;background:var(--acc);color:#1A0F02;font:700 14px/1 Inter,sans-serif;padding:10px 16px;border-radius:10px}.alist a:hover .read{background:var(--acc2)}.postwrap{display:grid;grid-template-columns:minmax(0,720px) 240px;gap:56px;align-items:start}.toc{position:sticky;top:20px;margin-top:8px;padding:16px 18px;background:var(--panel);border:1px solid var(--line);border-radius:14px}.toc h4{margin:0 0 10px;font:700 12px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}.toc a{display:block;padding:7px 10px;margin:0 -10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px;line-height:1.35}.toc a:hover{background:var(--line);color:var(--acc)}.toc a.on{color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}@media (max-width:1000px){.postwrap{grid-template-columns:1fr}.toc{position:static;order:-1;margin:0 0 6px}}.post{max-width:720px}.post>.mt{color:var(--mute);margin:0 0 26px;padding-bottom:20px;border-bottom:1px solid var(--line2)}.post>p,.post>ul{font-size:18px;line-height:1.75;margin:0 0 20px;color:color-mix(in srgb,var(--ink) 92%,var(--mute))}.post>ul li{margin-bottom:6px}.post>h2{font:700 28px/1.2 "Baloo 2",sans-serif;margin:52px 0 14px;padding-left:14px;border-left:4px solid var(--acc);scroll-margin-top:20px}.post>h3{margin:32px 0 10px}.post>p a,.post>ul li a,.figs figcaption a{color:var(--acc);font-weight:600;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--acc) 55%,transparent)}.post>p a:hover,.post>ul li a:hover,.figs figcaption a:hover{text-decoration-color:var(--acc);color:var(--acc2)}.post .acard dd a{text-decoration:none}.figs figcaption{font-size:15px!important;color:color-mix(in srgb,var(--ink) 80%,var(--mute))!important}.figs figure{border-radius:14px!important}.acard{padding:20px;gap:22px;border-radius:16px}.acard dl{border-radius:12px;border:1px solid var(--line)}.acard .band{font-size:26px}.acard .btns{display:flex;flex-wrap:wrap;gap:10px}.post a.ghostbtn{font-weight:700;padding:11px 18px;border-radius:10px;font-size:15px}.post .acard .btns a.ghostbtn:first-child{background:var(--acc);border-color:var(--acc);color:#1A0F02}.post .acard .btns a.ghostbtn:first-child:hover{background:var(--acc2);border-color:var(--acc2)}.post .acard .btns a.ghostbtn:first-child::after{content:" →"}.acard h3 a:hover{color:var(--acc);text-decoration:underline;text-underline-offset:3px}.post .acard dd a[href*="ebay"]{display:inline-flex;align-items:center;margin-left:4px;padding:3px 10px;border-radius:999px;border:1px solid var(--acc);color:var(--acc);font-weight:600;font-size:13px}.post .acard dd a[href*="ebay"]:hover{background:var(--acc);color:#1A0F02}.post .others h2,.others h2{font-size:24px}.chip{padding:7px 14px 7px 7px;font-size:14px;font-weight:500}.chip:hover{border-color:var(--acc);color:var(--acc)}.others .alist{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));max-width:none}.others .alist a{padding:16px 18px;border-radius:14px;flex-direction:column;align-items:flex-start;gap:6px}.others .alist a::after{content:"Read article →";color:var(--acc);font-weight:700;font-size:14px;margin-top:6px}.others .alist a:hover{border-color:var(--acc);transform:translateY(-2px)}.tocm{display:none}@media (max-width:1000px){.postwrap>.toc{display:none}.tocm{display:block;margin:0 0 26px;background:var(--panel);border:1px solid var(--line);border-radius:12px}.tocm summary{cursor:pointer;padding:12px 16px;font:700 14px Inter,sans-serif;color:var(--ink);list-style:none;display:flex;justify-content:space-between}.tocm summary::after{content:"▾";color:var(--acc)}.tocm[open] summary::after{content:"▴"}.tocm .toc{position:static;border:0;background:none;margin:0;padding:0 16px 12px}.tocm .toc h4{display:none}.post>.mt{margin-bottom:16px;border:0;padding:0}}</style>'
-
-
 def h2_id(text, used):
     base = re.sub(r'[^a-z0-9]+', '-', re.sub(r'<[^>]+>', '', html.unescape(text)).lower()).strip('-')[:60] or 'section'
     i, k = 1, base
@@ -200,13 +282,15 @@ def h2_id(text, used):
 
 
 def toc_html(body):
-    """(desktop box, phone dropdown) linking to the article's ## headings; empty below 3 headings."""
+    """One "In this article" box linking the ## headings (empty below 3). A <details>: a sticky side panel on wide
+    screens (opened by the inline script right after it, before first paint), a tap-to-open box on phones. One copy in
+    the HTML, so screen readers and crawlers see it once."""
     hs = re.findall(r'<h2 id="([^"]+)">(.*?)</h2>', body)
     if len(hs) < 3:
-        return '', ''
-    links = ''.join(f'<a href="#{i}">{B.e(re.sub(r":\s*\$[\d,.]+$", "", html.unescape(re.sub(r"<[^>]+>", "", t))))}</a>' for i, t in hs)
-    box = f'<nav class="toc" aria-label="In this article"><h4>In this article</h4>{links}</nav>'
-    return box, f'<details class="tocm"><summary>In this article</summary>{box}</details>'
+        return ''
+    links = ''.join(f'<li><a href="#{i}">{B.e(re.sub(r":\s*\$[\d,.]+$", "", html.unescape(re.sub(r"<[^>]+>", "", t))))}</a></li>' for i, t in hs)
+    return (f'<details class="toc" id="toc"><summary>In this article</summary><nav aria-label="In this article"><ol>{links}</ol></nav></details>'
+            "<script>if(matchMedia('(min-width:1001px)').matches)document.getElementById('toc').open=true</script>")
 
 
 def img_size(src):
@@ -241,7 +325,8 @@ FIGS_SEEN = [0]   # photos already placed on the current article: the first one 
 
 
 def figs_block(spec, cards_by_key):
-    """{{figs SRC | ALT | CAPTION ;; SRC | ALT | CAPTION}}: a row of photos with captions (site paths or https URLs)."""
+    """{{figs SRC | ALT | CAPTION ;; SRC | ALT | CAPTION}}: a row of photos with captions (site paths or https URLs).
+    Each photo links to its full-size file, so a reader can zoom into an edition stamp or a foil pattern."""
     items = []
     for part in spec.split(';;'):
         f = [x.strip() for x in part.split('|')] + ['', '']
@@ -250,11 +335,23 @@ def figs_block(spec, cards_by_key):
             continue
         wh = img_size(src)
         dims = f' width="{wh[0]}" height="{wh[1]}"' if wh else ''
-        lazy = ' loading="lazy"' if FIGS_SEEN[0] else ''
+        lazy = ' loading="lazy"' if FIGS_SEEN[0] else ' fetchpriority="high"'
         FIGS_SEEN[0] += 1
-        items.append(f'<figure><img{lazy} decoding="async" src="{B.e(src)}" alt="{B.e(alt)}"{dims}>'
+        items.append(f'<figure><a class="zoom" href="{B.e(src)}" title="Open the full-size photo">'
+                     f'<img{lazy} decoding="async" src="{B.e(src)}" alt="{B.e(alt)}"{dims}></a>'
                      + (f'<figcaption>{inline_md(cap, cards_by_key)}</figcaption>' if cap else '') + '</figure>')
-    return f'<div class="figs">{"".join(items)}</div>' if items else ''
+    cls = 'figs cmp' if len(items) > 1 else 'figs'
+    return f'<div class="{cls}">{"".join(items)}</div>' if items else ''
+
+
+LIVE_NOTE = '<span class="livetag">Live from the Jonin card database</span>'
+
+
+def table_wrap(label, inner, live=False):
+    """A table in a labelled, keyboard-scrollable box (wide tables scroll inside it on phones, not the page)."""
+    cap = f'<caption>{LIVE_NOTE if live else B.e(label)}</caption>' if (live or label) else ''
+    return (f'<div class="tscroll" role="region" aria-label="{B.e(label)}" tabindex="0">'
+            f'<table class="edtbl">{cap}{inner}</table></div>')
 
 
 def editions_table(sets_by_id):
@@ -264,8 +361,51 @@ def editions_table(sets_by_id):
     for s in sorted((x for x in sets_by_id.values() if x.get('kind') == 'Main'), key=lambda x: int(x['id']) if str(x['id']).isdigit() else 999):
         rows.append(f'<tr><td class="n">{B.e(s["id"])}</td><td><a href="/set/{B.set_slug(s)}/">{B.e(s["name"])}</a></td>'
                     f'<td>{B.e(s.get("first") or "—")}</td><td>{B.e(s.get("unl") or "—")}</td><td>{B.e(s.get("stamp") or "—")}</td></tr>')
-    return ('<table class="edtbl"><tr><th>Set</th><th>Name</th><th>1st Edition</th><th>Unlimited</th><th>Stamp</th></tr>'
-            + ''.join(rows) + '</table>')
+    return table_wrap('1st Edition and Unlimited by set',
+                      '<thead><tr><th scope="col">Set</th><th scope="col">Name</th><th scope="col">1st Edition</th>'
+                      '<th scope="col">Unlimited</th><th scope="col">Stamp</th></tr></thead><tbody>' + ''.join(rows) + '</tbody>', live=True)
+
+
+def sets_table(which, sets_by_id):
+    """{{sets main}} / {{sets tp}}: release table read from the sets table and the card checklist on each build, so
+    dates, card counts and foils always match the set pages."""
+    kind = {'main': 'Main', 'tp': 'Tournament pack'}.get(which.strip().lower())
+    if not kind:
+        return ''
+    order = [x for x in sets_by_id.values() if x.get('kind') == kind]   # sets_by_id keeps cards.json release order
+    rows = []
+    for s in order:
+        foils = ', '.join(re.sub(r'\s*\(.*\)$', '', f) for f in (s.get('foils') or [])) or '—'
+        eds = ' and '.join(x for x, ok in (('1st Edition', s.get('first')), ('Unlimited', s.get('unl'))) if ok == 'Yes') or '—'
+        num = f'<td class="n">{B.e(s["id"])}</td>' if kind == 'Main' else ''
+        rows.append(f'<tr>{num}<td><a href="/set/{B.set_slug(s)}/">{B.sym_img(s)}{B.e(s["name"])}</a></td>'
+                    f'<td>{B.e(s.get("rel") or "Not confirmed")}</td><td>{SET_COUNTS.get(s["id"], 0)}</td>'
+                    + (f'<td>{B.e(foils)}</td>' if kind == 'Main' else f'<td>{B.e(eds)}</td>') + '</tr>')
+    head = (('<th scope="col">#</th><th scope="col">Set</th>' if kind == 'Main' else '<th scope="col">Pack</th>')
+            + '<th scope="col">Released</th><th scope="col">Cards</th>'
+            + ('<th scope="col">Foils</th>' if kind == 'Main' else '<th scope="col">Editions</th>'))
+    return table_wrap('Main sets' if kind == 'Main' else 'Tournament packs',
+                      f'<thead><tr>{head}</tr></thead><tbody>{"".join(rows)}</tbody>', live=True)
+
+
+def topsales_block(keys, cards_by_key, sets_by_id):
+    """{{topsales SET:NUM, ...}}: each listed card's recorded top sale, highest first. Says so plainly when none of
+    them has a checked sale yet, so the article never claims a number the database doesn't have."""
+    cs = [cards_by_key[k.strip()] for k in keys.split(',') if k.strip() in cards_by_key]
+    sold = sorted((c for c in cs if len(c.get('top') or []) > 4 and c['top'][4]), key=lambda c: -c['top'][4])
+    if not sold:
+        return (f'<div class="livebox"><p>{LIVE_NOTE}</p><p>Jonin doesn\'t have a checked sale for any of these '
+                f'{len(cs)} cards yet. This list fills in on its own as soon as one is.</p></div>')
+    li = ''.join(f'<li><a href="/card/{B.slug(c)}/">{B.e(c["name"])} {B.e(c["n"])}</a> <b>{B.e(B.money(c["top"][4]))}</b>'
+                 f'<span class="mt"> {B.e(c["top"][2] if len(c["top"]) > 2 else "")}'
+                 f'{" · " + B.e(c["top"][3]) if len(c["top"]) > 3 and c["top"][3] else ""}</span></li>' for c in sold)
+    return (f'<div class="livebox"><p>{LIVE_NOTE}</p><p>Top recorded sale for {len(sold)} of these {len(cs)} cards:</p>'
+            f'<ol>{li}</ol></div>')
+
+
+def sealed_block(ids):
+    ps = [B.SEALED_BY_ID[x.strip()] for x in ids.split(',') if x.strip() in B.SEALED_BY_ID]
+    return f'<div class="grid sgrid">{"".join(B.SP.tile(p) for p in ps)}</div>' if ps else ''
 
 
 def md_table(block, cards_by_key):
@@ -274,20 +414,39 @@ def md_table(block, cards_by_key):
             if not re.fullmatch(r'\|[\s:|-]+\|', l.strip())]
     if not rows:
         return ''
-    head = ''.join(f'<th>{inline_md(c, cards_by_key)}</th>' for c in rows[0])
+    head = ''.join(f'<th scope="col">{inline_md(c, cards_by_key)}</th>' for c in rows[0])
     body = ''.join('<tr>' + ''.join(f'<td>{inline_md(c, cards_by_key)}</td>' for c in r) + '</tr>' for r in rows[1:])
-    return f'<table class="edtbl"><tr>{head}</tr>{body}</table>'
+    label = ' / '.join(re.sub(r'<[^>]+>', '', html.unescape(c)) for c in rows[0])[:80]
+    return table_wrap(label, f'<thead><tr>{head}</tr></thead><tbody>{body}</tbody>')
 
 
-def article_body(a, cards_by_key, sets_by_id):
+def article_body(a, cards_by_key, sets_by_id, faq=None):
+    """Body HTML. faq (a list) collects (question, answer text) from ### questions under a "... FAQ" ## heading."""
     out, used = [], set()
     FIGS_SEEN[0] = 0
-    if re.search(r'\{\{(figs|editions)\b', a['body']) or re.search(r'(?m)^\s*\|.*\|\s*$', a['body']):
-        out.append(GUIDE_CSS)
+    in_faq, q = False, None
     for block in re.split(r'\n\s*\n', a['body'].strip()):
         b = block.strip()
         if b == '{{editions}}':
             out.append(editions_table(sets_by_id))
+            continue
+        ms = re.fullmatch(r'\{\{sets\s+(\w+)\}\}', b)
+        if ms:
+            out.append(sets_table(ms.group(1), sets_by_id))
+            continue
+        mt = re.fullmatch(r'\{\{topsales\s+([^}]+)\}\}', b)
+        if mt:
+            out.append(topsales_block(mt.group(1), cards_by_key, sets_by_id))
+            continue
+        mse = re.fullmatch(r'\{\{sealed\s+([^}]+)\}\}', b)
+        if mse:
+            out.append(sealed_block(mse.group(1)))
+            continue
+        mn = re.fullmatch(r'\{\{(tip|note)\s+(.+)\}\}', b, re.S)
+        if mn:
+            label = 'Collector tip' if mn.group(1) == 'tip' else 'Still being researched'
+            out.append(f'<aside class="callout {mn.group(1)}" aria-label="{label}"><b>{label}</b>'
+                       f'<p>{inline_md(" ".join(mn.group(2).split()), cards_by_key)}</p></aside>')
             continue
         mf = re.fullmatch(r'\{\{figs\s+(.+)\}\}', b, re.S)
         if mf:
@@ -310,12 +469,19 @@ def article_body(a, cards_by_key, sets_by_id):
             out.append(md_table(b, cards_by_key))
         elif b.startswith('### '):
             out.append(f'<h3>{inline_md(b[4:], cards_by_key)}</h3>')
+            q = b[4:].strip() if in_faq and b.rstrip().endswith('?') else None
+            if q and faq is not None:
+                faq.append([q, ''])
         elif b.startswith('## '):
             out.append(f'<h2 id="{h2_id(b[3:], used)}">{inline_md(b[3:], cards_by_key)}</h2>')
+            in_faq, q = bool(re.search(r'\bFAQ\b', b)), None
         elif all(l.strip().startswith('- ') for l in b.splitlines()):
             out.append('<ul>' + ''.join(f'<li>{inline_md(l.strip()[2:], cards_by_key)}</li>' for l in b.splitlines()) + '</ul>')
         else:
-            out.append(f'<p>{inline_md(" ".join(b.splitlines()), cards_by_key)}</p>')
+            p = inline_md(" ".join(b.splitlines()), cards_by_key)
+            out.append(f'<p>{p}</p>')
+            if q and faq is not None:
+                faq[-1][1] = (faq[-1][1] + ' ' + html.unescape(re.sub(r'<[^>]+>', '', p))).strip()
     return '\n'.join(out)
 
 
@@ -353,6 +519,87 @@ def og_extra(w, h, alt, pub='', mod=''):
     return out
 
 
+def related(a, arts, n=3):
+    """The n most related published articles: hand-picked related: first, then by shared topic, tags, sets and cards.
+    Recency never counts, and an unrelated article is never shown just to fill the row."""
+    sets_a, tags_a, refs_a = set(set_ids(a)), {t.lower() for t in a['tags']}, set(a['refs'])
+    scored = []
+    for x in arts:
+        if x is a or x['draft']:
+            continue
+        sc = 0.0
+        if x['slug'] in a['related']:
+            sc += 100 - a['related'].index(x['slug'])
+        if a['slug'] in x['related']:
+            sc += 5
+        sc += 3 * (x['category'] == a['category'])
+        sc += 2 * len(tags_a & {t.lower() for t in x['tags']})
+        sc += min(3, len(refs_a & set(x['refs'])))
+        sc += min(2, len(sets_a & set(set_ids(x))) / 4)
+        if sc >= 2:
+            scored.append((-sc, x.get('essential') or 99, x['title'], x))
+    return [x for *_, x in sorted(scored, key=lambda t: t[:3])][:n]
+
+
+def thumb(c, cls='', lazy=True):
+    src = (c or {}).get('th') or (c or {}).get('img') or ''
+    if not re.match(r'^https://', src):
+        return f'<span class="{cls} noth" aria-hidden="true"></span>'
+    alt = B.card_alt(c, B.SETS_BY_ID[c['s']]) if c.get('s') in B.SETS_BY_ID else f"{c.get('name', '')} Naruto CCG card"
+    return (f'<img class="{cls}" src="{B.e(src)}" alt="{B.e(alt)}" width="150" height="210"'
+            f'{" loading=\"lazy\"" if lazy else ""} decoding="async">')
+
+
+def article_row(a, cards_by_key, lazy=True, show_cat=False):
+    """One article in the directory or a related list: card thumbnail, title, summary, read time, date."""
+    e = B.e
+    mod = a.get('updated') or a.get('date', '')
+    cat = f'<span class="acat">{e(TAXONOMY[a["category"]][0])}</span>' if show_cat else ''
+    hay = ' '.join([a['title'], a.get('short', ''), a.get('description', ''), TAXONOMY[a['category']][0]] + a['tags'] + a['headings']
+                   + [cards_by_key[k]['name'] for k in a['refs'][:40] if k in cards_by_key]).lower()
+    return (f'<li class="arow" data-s="{e(hay)}">{thumb(cover_of(a, cards_by_key), "ath", lazy)}<div>{cat}'
+            f'<h3><a href="/articles/{a["slug"]}/">{e(a["title"])}</a></h3>'
+            f'<p>{e(a.get("description", ""))}</p>'
+            f'<p class="ameta">{a["minutes"]} min read · <time datetime="{e(mod)}">{"Updated " if mod != a.get("date") else ""}{e(nice_date(mod))}</time></p>'
+            f'</div></li>')
+
+
+def tools_block(a):
+    items = []
+    for t in a['tools']:
+        if '|' in t:
+            label, href = [x.strip() for x in t.split('|', 1)]
+            sub = ''
+        elif t in TOOLS:
+            href, label, sub = TOOLS[t]
+        else:
+            continue
+        items.append(f'<li><a href="{B.e(href)}"><b>{B.e(label)} →</b>{f"<span>{B.e(sub)}</span>" if sub else ""}</a></li>')
+    return (f'<section class="atools" data-az="tools" aria-labelledby="atools-h"><h2 id="atools-h">Put this guide to use</h2>'
+            f'<ul>{"".join(items)}</ul></section>') if items else ''
+
+
+def sources_block(a):
+    items = []
+    for part in (a.get('sources') or '').split(';;'):
+        if '|' in part:
+            label, href = [x.strip() for x in part.split('|', 1)]
+            if href.startswith('https://'):
+                items.append(f'<li><a href="{B.e(href)}" target="_blank" rel="noopener">{B.e(label)}</a></li>')
+    return (f'<section class="asources" aria-labelledby="asrc-h"><h2 id="asrc-h">Sources</h2><ul>{"".join(items)}</ul></section>'
+            if items else '')
+
+
+CORRECTIONS_DEFAULT = ('These guides get corrected when collectors send better evidence. If something here doesn\'t match a card '
+                       'in your hands, tell us. A clear photo helps most, and nothing changes until we\'ve checked it.')
+
+
+def corrections_block(a):
+    return (f'<aside class="acorr" id="corrections" data-fbname="Correction: {B.e(a["title"])}"><h2>Spot something wrong?</h2>'
+            f'<p>{B.e(a.get("corrections") or CORRECTIONS_DEFAULT)}</p>'
+            '<p class="btns"><button type="button" class="ghostbtn" data-fb>Report a correction or send a photo</button></p></aside>')
+
+
 def article_page(a, arts, cards_by_key, sets_by_id):
     e, SITE = B.e, B.SITE
     url = f'{SITE}/articles/{a["slug"]}/'
@@ -365,95 +612,133 @@ def article_page(a, arts, cards_by_key, sets_by_id):
     img_alt = B.card_alt(cover, sets_by_id[cover['s']]) if has_cover else 'Jonin: the Naruto CCG card database'
     pub = a.get('date', '')
     mod = a.get('updated') or pub
-    words = len(re.findall(r'\w+', re.sub(r'\{\{.*?\}\}|\[\[.*?\]\]', '', a['body'])))  # card/sale blocks not counted
+    cat_key = a['category']
+    cat_name = TAXONOMY[cat_key][0]
     mentioned = [cards_by_key[k] for k in a['refs'] if k in cards_by_key]
-    more = [x for x in arts if x is not a and not x['draft']][:4]
-    more_html = ('<section class="others"><h2>More articles</h2><ul class="alist">'
-                 + ''.join(f'<li><a href="/articles/{x["slug"]}/"><div><b>{e(x["title"])}</b><span>{e(nice_date(x.get("date", "")))}</span></div></a></li>' for x in more)
-                 + '</ul></section>') if more else ''
+    rel = related(a, arts)
+    more_html = ('<section class="others arel" data-az="related" aria-labelledby="arel-h"><h2 id="arel-h">Keep reading</h2>'
+                 f'<ul class="alib">{"".join(article_row(x, cards_by_key, show_cat=True) for x in rel)}</ul>'
+                 '<p class="mt"><a href="/articles/">All Naruto CCG articles and guides →</a></p></section>')
     chips = ''.join(f'<a class="chip" href="/card/{B.slug(c)}/">{e(c["name"])} {e(c["n"])}</a>' for c in mentioned)
-    chips_html = f'<section class="others"><h2>Cards in this article</h2><div class="chips">{chips}</div></section>' if chips else ''
-    body_html = article_body(a, cards_by_key, sets_by_id)
-    toc_box, toc_drop = toc_html(body_html)
+    chips_html = (f'<section class="others" data-az="cards"><h2>Cards in this article</h2><div class="chips">{chips}</div></section>'
+                  if chips else '')
+    faq = []
+    body_html = article_body(a, cards_by_key, sets_by_id, faq)
+    toc = toc_html(body_html)
     draft = '<p class="draftnote">Draft: only people with this link can see it. Not listed or indexed yet.</p>' if a['draft'] else ''
     upd = f' · Updated <time datetime="{e(mod)}">{e(nice_date(mod))}</time>' if mod and mod != pub else ''
-    body = (f'<nav class="crumb"><a href="/">All cards</a> › <a href="/articles/">Guides</a> › {e(title)}</nav>\n'
-            f'{ARTICLE_CSS}<div class="postwrap"><article class="post">\n{draft}<h1>{e(title)}</h1>\n'
-            f'<p class="mt"><time datetime="{e(pub)}">{e(nice_date(pub))}</time>{upd} · {max(1, round(words / 220))} min read</p>\n'
-            f'{toc_drop}{body_html}\n'
-            f'{share_row(url, title)}\n{chips_html}\n</article>{toc_box}</div>\n{more_html}\n')
-    ld = B.ld_json({'@context': 'https://schema.org', '@graph': [
-        {'@type': 'Article', 'headline': title, 'description': desc, 'url': url, 'mainEntityOfPage': url, 'inLanguage': 'en',
-         'image': {'@type': 'ImageObject', 'url': img, 'width': img_w, 'height': img_h},
-         'datePublished': pub, 'dateModified': mod, 'author': {'@type': 'Organization', 'name': 'Jonin', 'url': SITE},
-         'publisher': {'@type': 'Organization', 'name': 'Jonin', 'url': SITE, 'sameAs': [INSTAGRAM, B.FB_URL]},
-         'mentions': [{'@type': 'Thing', 'name': f"{c['name']} ({c['n']})", 'url': f'{SITE}/card/{B.slug(c)}/'} for c in mentioned]},
-        B.crumbs(('Naruto CCG cards', SITE + '/'), ('Guides', SITE + '/articles/'), (title, url))]})
+    by = e(a['author'])
+    body = (f'<nav class="crumb"><a href="/">All cards</a> › <a href="/articles/">Articles</a> › {e(a.get("short") or title)}</nav>\n'
+            f'<div class="apage" data-article="{e(a["slug"])}">\n<header class="ahead">{draft}'
+            f'<p class="akicker"><a href="/articles/#{cat_key}">{e(cat_name)}</a></p>\n<h1>{e(title)}</h1>\n'
+            f'<p class="ameta">By {by} · <time datetime="{e(pub)}">{e(nice_date(pub))}</time>{upd} · {a["minutes"]} min read</p></header>\n'
+            f'<div class="postwrap">{f"<aside class=\"aside\">{toc}</aside>" if toc else ""}<article class="post">\n{body_html}\n'
+            f'{tools_block(a)}{sources_block(a)}{corrections_block(a)}\n{share_row(url, title)}\n{chips_html}\n</article></div>\n'
+            f'{more_html if rel else ""}</div>\n'
+            f'<script src="/articles.js?v={B.file_version("articles.js")}" defer></script>\n')
+    art = {'@type': 'Article', 'headline': title, 'description': desc, 'url': url, 'mainEntityOfPage': url, 'inLanguage': 'en',
+           'image': {'@type': 'ImageObject', 'url': img, 'width': img_w, 'height': img_h},
+           'datePublished': pub, 'dateModified': mod, 'articleSection': cat_name,
+           'author': ({'@type': 'Organization', 'name': 'Jonin', 'url': SITE} if a['author'] == 'Jonin'
+                      else {'@type': 'Person', 'name': a['author']}),
+           'publisher': {'@type': 'Organization', 'name': 'Jonin', 'url': SITE, 'sameAs': [INSTAGRAM, B.FB_URL]},
+           'mentions': [{'@type': 'Thing', 'name': f"{c['name']} ({c['n']})", 'url': f'{SITE}/card/{B.slug(c)}/'} for c in mentioned]}
+    if a['tags']:
+        art['keywords'] = ', '.join(a['tags'])
+    cites = [p.split('|', 1)[1].strip() for p in (a.get('sources') or '').split(';;') if '|' in p]
+    if cites:
+        art['citation'] = cites
+    graph = [art, B.crumbs(('Naruto CCG cards', SITE + '/'), ('Articles', SITE + '/articles/'), (title, url))]
+    faq = [x for x in faq if x[1]]
+    if faq:   # describes the FAQ that's on the page; not expected to earn a rich result
+        graph.append({'@type': 'FAQPage', 'url': url + '#faq', 'mainEntity': [
+            {'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': ans}} for q, ans in faq]})
+    ld = B.ld_json({'@context': 'https://schema.org', '@graph': graph})
     page = B.HEAD.format(title=e((a.get('seo_title') or title) + ' | Jonin'), desc=e(desc), url=url, img=e(img), tw='summary_large_image', ld=ld) + body + B.FOOT
     page = page.replace('<meta property="og:type" content="website">', '<meta property="og:type" content="article">', 1)
     page = page.replace('<meta name="twitter:card"', og_extra(img_w, img_h, img_alt, pub, mod) + '\n<meta name="twitter:card"', 1)
+    page = page.replace('</head>', f'<link rel="stylesheet" href="/articles.css?v={B.file_version("articles.css")}">\n</head>', 1)
     if a['draft']:
         page = page.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex">', 1)
         page = B.drop_canonical(page)   # F05: noindex and a canonical send Google two signals; drafts get noindex only
     return page
 
 
-HUB_GROUPS = ('Identification', 'Collecting', 'Market values')   # guides hub sections, in order (brief, 2026-12-01)
-HUB_CSS = ('<style>.hubgrp h2{font:700 26px/1.2 "Baloo 2",sans-serif;margin:34px 0 4px}'
-           '.hubgrp>p.mt{margin:0 0 12px}.hubmore a{color:var(--acc);font-weight:600}</style>')
-HUB_BLURB = {'Identification': 'Read the marks on your cards: rarity, edition stamp and foil pattern.',
-             'Collecting': 'The rarest printings and what to look for when you hunt them.',
-             'Market values': 'What Naruto CCG cards actually sell for, from checked sales.'}
+DIR_TOOLS = ('cards', 'sets', 'price-guide', 'worth', 'sealed', 'lists')
 
 
 def articles_index(arts, cards_by_key):
     e, SITE = B.e, B.SITE
     url = f'{SITE}/articles/'
-    title = 'Naruto CCG Guides, Rarities & Card Values | Jonin'
-    desc = ('Learn to identify original Bandai Naruto cards, rarity symbols, foil patterns, 1st Edition stamps and rare '
-            'alternate arts. Explore card prices and collector guides.')
+    h1 = "Naruto CCG Collector's Guide"
+    title = 'Naruto CCG Collector Guides & Card Identification | Jonin'
+    desc = ('Learn to collect and identify original Bandai Naruto CCG cards: rarity symbols, foil types, 1st Edition '
+            'stamps, printing variations, set history and record sales.')
     live = [a for a in arts if not a['draft']]
+    by_cat = {k: sorted((a for a in live if a['category'] == k), key=lambda a: (a['essential'] or 99, a['title']))
+              for k in TAXONOMY}
+    cats = [k for k in TAXONOMY if by_cat[k]]
+    ess = sorted((a for a in live if a['essential']), key=lambda a: a['essential'])
+    n_seen = [0]
 
-    seen = [0]
+    def lazy():
+        n_seen[0] += 1
+        return n_seen[0] > 4    # the first few thumbnails are above the fold
 
-    def row(a):
-        cover = cover_of(a, cards_by_key)
-        lazy = ' loading="lazy"' if seen[0] >= 2 else ''   # the first two covers are above the fold on most screens
-        seen[0] += 1
-        img = (f'<span class="cov" style="--bg:url(\'{e(cover["img"])}\')"><img{lazy} src="{e(cover["img"])}" '
-               f'alt="{e(B.card_alt(cover, B.SETS_BY_ID[cover["s"]]))}" width="750" height="1050"></span>'
-               if cover and re.match(r'^https://', cover.get('img') or '') else '')
-        d = a.get('date', '')
-        return (f'<li><a href="/articles/{a["slug"]}/">{img}<div><span class="tag">{e(a.get("tag") or "Guide")}</span>'
-                f'<b>{e(a["title"])}</b><span class="d"><time datetime="{e(d)}">{e(nice_date(d))}</time></span>'
-                f'<p>{e(a.get("description", ""))}</p><span class="read">Read article →</span></div></a></li>')
-
-    groups = list(HUB_GROUPS) + sorted({a.get('group') or 'Guides' for a in live} - set(HUB_GROUPS))
-    secs = []
-    for g in groups:
-        ga = [a for a in live if (a.get('group') or 'Guides') == g]
-        if ga:
-            secs.append(f'<section class="hubgrp"><h2>{e(g)}</h2>'
-                        + (f'<p class="mt">{e(HUB_BLURB[g])}</p>' if g in HUB_BLURB else '')
-                        + f'<ul class="alist big">{"".join(row(a) for a in ga)}</ul></section>')
-    items = ''.join(secs) or '<ul class="alist big"><li class="empty">First article coming soon.</li></ul>'
-    body = (f'<nav class="crumb"><a href="/">All cards</a> › Guides</nav>\n'
-            f'<section class="sethead"><h1>Naruto CCG Guides &amp; Collector Resources</h1>\n'
-            f'<p class="lede">Guides to the original Bandai Naruto Collectible Card Game (2006–2013): how to read the '
-            f'rarity, edition and foil of a card, which printings are rarest, and what cards sell for. Every guide links '
-            f'straight to the cards in the Jonin database.</p>\n'
-            f'<p class="mt hubmore">Looking for prices? <a href="/price-guide/">Naruto CCG price guide</a> · '
-            f'<a href="/what-are-my-naruto-cards-worth/">What are my Naruto cards worth?</a> · '
-            f'<a href="/most-valuable/">Most valuable Naruto cards</a> · <a href="/sets/">Every set</a></p>\n'
-            f'</section>\n{ARTICLE_CSS}{HUB_CSS}{items}\n')
+    start = ''
+    if ess:
+        items = ''.join(
+            f'<li><a href="/articles/{a["slug"]}/">{thumb(cover_of(a, cards_by_key), "eth", lazy())}'
+            f'<span class="enum">{i + 1}</span><b>{e(a.get("short") or a["title"])}</b>'
+            f'<span>{a["minutes"]} min read</span></a></li>' for i, a in enumerate(ess))
+        start = ('<section class="ahub-start" aria-labelledby="start-h"><h2 id="start-h">Essential collector guides</h2>'
+                 '<p class="mt">New to the original Naruto CCG? Start here, in this order. Together they cover how to read any card.</p>'
+                 f'<ol class="essentials">{items}</ol></section>\n')
+    topics = ('<nav class="ahub-topics" aria-label="Browse by topic"><span>Browse by topic</span>'
+              + ''.join(f'<a class="chip" href="#{k}">{e(TAXONOMY[k][0])} <small>{len(by_cat[k])}</small></a>' for k in cats)
+              + '</nav>\n') if len(cats) > 1 else ''
+    search = ('<div class="afilter" role="search"><label for="afilter">Search the articles</label>'
+              '<input id="afilter" type="search" placeholder="Try diamond foil, PSA or Gallant Sage" autocomplete="off">'
+              '<p class="mt" id="afilter-n" aria-live="polite"></p></div>\n') if len(live) >= ARTICLE_SEARCH_MIN else ''
+    secs = ''.join(f'<section class="ahub-cat" id="{k}" aria-labelledby="{k}-h"><h2 id="{k}-h">{e(TAXONOMY[k][0])}</h2>'
+                   f'<p class="mt">{e(TAXONOMY[k][1])}</p>'
+                   f'<ul class="alib">{"".join(article_row(a, cards_by_key, lazy()) for a in by_cat[k])}</ul></section>\n'
+                   for k in cats) or '<p class="empty">First guide coming soon.</p>'
+    tools = ''.join(f'<li><a href="{TOOLS[t][0]}"><b>{e(TOOLS[t][1])} →</b><span>{e(TOOLS[t][2])}</span></a></li>' for t in DIR_TOOLS)
+    newest = max((a.get('updated') or a.get('date', '') for a in live), default='')
+    body = (f'<nav class="crumb"><a href="/">All cards</a> › Articles</nav>\n'
+            f'<header class="ahub-head"><h1>{h1}</h1>\n'
+            f'<p class="lede">Everything you need to identify, research, value and collect the original Bandai Naruto CCG '
+            f'(2006–2013). Collector guides, printing variations, release history and card research, each one linked '
+            f'to the real cards in the Jonin database.</p>\n'
+            + (f'<p class="mt">{len(live)} guide{"s" if len(live) != 1 else ""} · last updated <time datetime="{e(newest)}">{e(nice_date(newest))}</time></p>\n' if live else '')
+            + f'</header>\n<div class="apage ahub">{start}{topics}{search}{secs}'
+            f'<section class="atools" aria-labelledby="dtools-h"><h2 id="dtools-h">Research in the database</h2><ul>{tools}</ul></section>\n'
+            f'<section class="acontrib" aria-labelledby="contrib-h"><h2 id="contrib-h">Help build the archive</h2>'
+            "<p>Much of what's known about this game lives in collectors' binders. If you can document a printing, a stamp, "
+            "a packaging variant or a release date we're missing, or you spot a mistake, send it, with a photo if you can. "
+            'Every note is checked before anything changes.</p>'
+            f'<p class="btns"><button type="button" class="ghostbtn" data-fb>Send a correction or discovery</button></p>'
+            f'<p class="mt">Looking for what\'s new rather than how-to? <a href="/news/">Naruto card game news</a>.</p></section>\n'
+            f'</div>\n<script src="/articles.js?v={B.file_version("articles.js")}" defer></script>\n')
     ld = B.ld_json({'@context': 'https://schema.org', '@graph': [
-        {'@type': 'CollectionPage', 'name': title, 'description': desc, 'url': url,
-         'mainEntity': {'@type': 'ItemList', 'itemListElement': [
+        {'@type': 'CollectionPage', 'name': h1, 'headline': h1, 'description': desc, 'url': url, 'inLanguage': 'en',
+         'publisher': {'@type': 'Organization', 'name': 'Jonin', 'url': SITE},
+         'mainEntity': {'@type': 'ItemList', 'numberOfItems': len(live), 'itemListElement': [
              {'@type': 'ListItem', 'position': i + 1, 'url': f'{SITE}/articles/{a["slug"]}/', 'name': a['title']}
-             for i, a in enumerate(live)]}},
-        B.crumbs(('Naruto CCG cards', SITE + '/'), ('Guides', url))]})
+             for i, a in enumerate(a for k in cats for a in by_cat[k])]}},
+        B.crumbs(('Naruto CCG cards', SITE + '/'), ('Articles', url))]})
     page = B.HEAD.format(title=e(title), desc=e(desc), url=url, img=e(SITE + '/og.png'), tw='summary_large_image', ld=ld) + body + B.FOOT
+    page = page.replace('</head>', f'<link rel="stylesheet" href="/articles.css?v={B.file_version("articles.css")}">\n</head>', 1)
     return page.replace('<meta name="twitter:card"', og_extra(1200, 630, 'Jonin: the Naruto CCG card database') + '\n<meta name="twitter:card"', 1)
+
+
+def search_index(arts):
+    """/articles/search.json: published articles for the homepage search hint (public/guide-search.js). Keys are the
+    article's tags and short name only, so a card search like "kakashi" doesn't pull up guides."""
+    out = [{'u': f'/articles/{a["slug"]}/', 't': a.get('short') or a['title'], 'k': [x.lower() for x in [a.get('short', '')] + a['tags'] if x]}
+           for a in sorted((a for a in arts if not a['draft']), key=lambda a: (a['essential'] or 99, a['title']))]
+    return json.dumps(out, ensure_ascii=False, separators=(',', ':')) + '\n'
 
 
 def build_articles(arts, cards_by_key, sets_by_id):
@@ -462,6 +747,7 @@ def build_articles(arts, cards_by_key, sets_by_id):
     for a in arts:
         changed += B.write(os.path.join(base, a['slug'], 'index.html'), article_page(a, arts, cards_by_key, sets_by_id))
     changed += B.write(os.path.join(base, 'index.html'), articles_index(arts, cards_by_key))
+    changed += B.write(os.path.join(base, 'search.json'), search_index(arts))
     keep = {a['slug'] for a in arts}
     for name in sorted(os.listdir(base)):
         if os.path.isdir(os.path.join(base, name)) and name not in keep:

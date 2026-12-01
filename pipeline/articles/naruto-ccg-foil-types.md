@@ -4,8 +4,14 @@ seo_title: Naruto CCG Foil Types: Diamond, Wavy, Prism & More
 description: Identify diamond, wavy, prism, spiral, flat and Black & Gold Naruto CCG foils with comparison photos and a set-by-set guide.
 date: 2026-11-30
 updated: 2026-12-01
-group: Identification
 cover: 9:N-333
+short: Foil types
+category: identification
+essential: 3
+tags: Foil, Foil types, Diamond foil, Wavy foil, Prism foil, Spiral foil, Flat foil, Black & Gold, Super Rare
+related: naruto-ccg-1st-edition-vs-unlimited, naruto-ccg-rarity-symbols, naruto-ccg-alt-art-20
+sets: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 16, 17, T1
+tools: cards, price-guide, most-valuable
 draft: false
 ---
 The original Bandai Naruto CCG (2006 to 2013) used five foil patterns: **diamond**, **wavy**, **prism**, **spiral** and **flat foil**. Which ones a card can come in depends on its set. The same card can exist as a normal card plus two different foils, and each version sells for a different price, so knowing your foil type matters.
@@ -22,13 +28,13 @@ The original Bandai Naruto CCG (2006 to 2013) used five foil patterns: **diamond
 | 11 to 28 | [Approaching Wind](/set/11/) to [Ultimate Ninja Storm 3](/set/28/) | Flat foil |
 | 16 and 17 | [Broken Promises](/set/16/), [Will of Fire](/set/17/) | Also Black & Gold Super Rares (1st Edition only) |
 
-Super Rares are always foil: gold lettering on the name in sets 1 to 18, full art from set 19 on.
+Super Rares come in one printing only: gold foil lettering on the name in sets 1 to 18, full art from set 19 on.
 
 ## How to tell if your Naruto card is a foil
 
 Every pack had one foil. Commons, Uncommons and Rares can all come as foils, and on these the card's name stays non-foil, so the whole card shines except the name. Tilt the card under a light to see the pattern.
 
-When a pack had a Super Rare, the Super Rare took the foil slot. Super Rares only come in foil, and you can spot one by the three dots after the copyright line.
+When a pack had a Super Rare, the Super Rare took the foil slot. Super Rares were printed one way only, so there's no normal and foil version to tell apart. You can spot one by the three dots after the copyright line.
 
 ## Diamond foil vs wavy foil (sets 1 to 8 and set 10)
 
@@ -56,9 +62,9 @@ Sellers mix these two up a lot, so check the pattern in the photo, not just the 
 
 From Approaching Wind on, the game used a single flat foil finish. A card from these sets usually has just two versions: normal and flat foil. That makes late sets simpler to collect, but their top foils are some of the most expensive cards in the game.
 
-## Super Rare foils: gold name vs full art
+## Super Rares: gold name vs full art
 
-Super Rares only come in foil and always took the pack's foil slot. How they look depends on the set:
+Super Rares come in a single printing and always took the pack's foil slot. Some collectors call them foils and some don't, but either way it's the same card. How they look depends on the set:
 
 - **Sets 1 to 18** (The Path to Hokage through Fangs of the Snake): gold foil lettering on the name.
 - **Set 19 on** (Path of Pain through Ultimate Ninja Storm 3): full art.
@@ -102,9 +108,9 @@ Sets 1 to 8 (The Path to Hokage through Battle of Destiny) and set 10 (Lineage o
 
 Prism foils have sharp triangle facets like cut glass. Spiral foils have smaller square sparkles. Both only exist in The Chosen (set 9).
 
-### Are Naruto CCG Super Rares always foil?
+### Are Naruto CCG Super Rares foil?
 
-Yes. Super Rares only come in foil: gold lettering on the name in sets 1 to 18, full art from set 19 on.
+They come in one printing only, so there's no separate foil version to look for. Sets 1 to 18 have gold foil lettering on the name and set 19 on is full art. Some collectors call that foil and some don't, so a listing may say either.
 
 ### A listing just says "foil". Which one is it?
 
@@ -113,7 +119,3 @@ For sets 1 to 10, check the photo. Diamond foils show a grid of diamonds, wavy f
 ### Do Black & Gold Super Rares come in Unlimited?
 
 Not in Broken Promises or Will of Fire, where they're 1st Edition only. The Black & Gold Super Rares from the Fierce Ambitions tin come both with and without the 1st Edition stamp.
-
-## See more
-
-[1st Edition vs Unlimited](/articles/naruto-ccg-1st-edition-vs-unlimited/) · [Naruto CCG price guide](/price-guide/) · [Most valuable Naruto cards](/most-valuable/) · [Browse every card](/)

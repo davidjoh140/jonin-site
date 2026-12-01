@@ -11,6 +11,7 @@ Source image: the 1400x1960 enhanced master in R2 when R2 credentials are set (s
 web scan, else the card's current main image. Run from the repo root:
     python pipeline/char_art.py            # all
     python pipeline/char_art.py naruto     # just some
+    python pipeline/char_art.py --small    # only remake public/char-art/sm/ (240x180) from the current art
 Writes pipeline/char_art_report.json (source, crop, how far off centre the face ended up).
 """
 import io
@@ -24,6 +25,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "public" / "char-art"
+SMALL = OUT / "sm"
 MAP = json.loads((ROOT / "pipeline" / "char_art.json").read_text())
 FACES = json.loads((ROOT / "pipeline" / "char_faces.json").read_text())
 CARDS = {(c["s"], c["n"]): c for c in json.loads((ROOT / "public" / "cards.json").read_text())["cards"]}
@@ -81,6 +83,12 @@ def window(fx, fy, aspect):
     return best
 
 
+def small(art, slug):
+    """Half-size copy (240x180) for the /characters/ directory tiles, so the 40-tile grid stays light."""
+    SMALL.mkdir(parents=True, exist_ok=True)
+    art.resize((W // 2, H // 2), Image.LANCZOS).save(SMALL / f"{slug}.webp", "WEBP", quality=82, method=6)
+
+
 def main(only):
     report = {}
     for slug, ref in MAP.items():
@@ -91,11 +99,17 @@ def main(only):
         fx, fy = FACES[slug]
         x, y, w, h, off = window(fx, fy, img.height / img.width)
         box = (round(x * img.width), round(y * img.height), round((x + w) * img.width), round((y + h) * img.height))
-        img.crop(box).resize((W, H), Image.LANCZOS).save(OUT / f"{slug}.webp", "WEBP", quality=85, method=6)
+        art = img.crop(box).resize((W, H), Image.LANCZOS)
+        art.save(OUT / f"{slug}.webp", "WEBP", quality=85, method=6)
+        small(art, slug)
         report[slug] = {"card": ref, "source": src, "size": img.size, "crop": box, "face_off_centre": round(off, 3)}
         print(f"{slug:14} {ref:14} {box[2]-box[0]}px wide from {img.width}  off {off:.3f}  {src}")
     (ROOT / "pipeline" / "char_art_report.json").write_text(json.dumps(report, indent=1))
 
 
 if __name__ == "__main__":
-    main(set(sys.argv[1:]))
+    if sys.argv[1:] == ["--small"]:   # only rebuild the 240x180 copies from the existing 480x360 art (no download)
+        for f in sorted(OUT.glob("*.webp")):
+            small(Image.open(f).convert("RGB"), f.stem)
+    else:
+        main(set(sys.argv[1:]))

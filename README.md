@@ -65,6 +65,39 @@ Main-set rarities follow the dots after the copyright line: none = Common, one =
 
 Red dots mean a starter/theme deck printing. Those cards are marked `starter_exclusive`; cards with no other rarity get `Starter` (code F), cards that also have a booster rarity keep it (shown as "Starter <rarity>").
 
+## Homepage search (2026-12-01)
+
+The homepage stays the card database: title, search, set/sort, filters, then results. Code in `public/home.js`.
+
+- **One card search.** Cards are searched in the page from `cards.json`. While searching, the default sort is **Best match**
+  (exact card number, exact name, name starts with, character name or alias, all words in the name, subtitle, set, then
+  anything else; ties go to the more valuable card). Market value is still a sort option.
+- **Collector words act as filters:** rarity (`super rare`, `uncommon`…), edition (`1st edition`, `unlimited`), foil
+  (`prism`, `diamond foil`, `foil`…) and `set 12`. If that finds nothing the search runs again as plain text.
+  Card numbers work with or without dashes/spaces/zeros (`N-001`, `n1`, `n 1`, `pr-058`, `n-us 101`).
+  Character aliases come from the `QUICK` list (e.g. `minato` also finds The Fourth Hokage).
+- **Suggestions** (combobox under the search box) group Cards, Characters, Sets, Rankings and guides, and Sealed. Everything
+  that isn't a card comes from `public/search-index.json`, built by `search_index()` in `build_pages.py` and loaded the first
+  time someone focuses the search box (~17 KB). Add new kinds of destinations there, not in a second search.
+- **Related links** under the filters point at the character, set or sealed page behind a search or filter.
+- **Your collection** line shows for anyone with marked cards (signed in or on this device). Painted in the browser from
+  the collection already loaded; never in the page HTML.
+- The plain homepage shows one batch of cards and **Show more cards**; endless scroll starts once you search, filter or ask
+  for more, so the notable listings strip and the **Explore the Naruto CCG database** directory (`set_links()`,
+  between `<!--setlinks-->` markers) below the grid can be reached. The strip and sign-up band hide while searching.
+- Header line (`<!--homestats-->`) is counted from `cards.json` at build time.
+- Umami events: `search-pick`, `search-submit`, `search-result`, `search-none`, `search-context`, `home-filter`,
+  `home-sort`, `home-explore`, `home-continue`. Search terms still go to `site_events` as before. No collection data is sent.
+- Tests: `pipeline/test_homepage.py`.
+
+## Characters hub
+
+`/characters/` (featured characters, personal character progress, Browse by Affiliation, searchable directory) is built
+by `chars_index()` in `build_pages.py` with `public/characters.js`. Featured list: `FEATURED_CHARACTERS` in
+`pipeline/settings.py`. Affiliations: `pipeline/character_affiliations.json`. Directory art uses the 240px copies in
+`public/char-art/sm/` (`python pipeline/char_art.py --small` remakes them). Details and future ideas:
+`docs/characters-hub.md`.
+
 ## Most valuable pages
 
 - `/character/<slug>/most-valuable/` for the characters in `MOST_VALUABLE_CHARACTERS` (`pipeline/settings.py`; Naruto, Sasuke, Itachi to start). Top `MOST_VALUABLE_TOP` (5) cards.
@@ -170,3 +203,12 @@ Red dots mean a starter/theme deck printing. Those cards are marked `starter_exc
 - Collecting: `collection_sealed` (private per member, like `collection_items`); `public/sealed-coll.js` puts a Have (count) / Want box on every sealed page. PLACEHOLDER: no edition picker yet, and sealed isn't in My collection or collection value yet.
 - Per-set template (David 2026-11-27, `db/044_sealed_set_slots.sql`): every main set gets a booster box, two booster pack art slots, a set-level blister + two blister art slots, theme decks as the set has them, and set extras (3-pack blisters: kind `blister_3pack`) as David names them. Unnamed slots and unconfirmed blisters are hidden (`public = false`) until David names them and ticks On site in Jonin Hub → Cards → Sealed catalog. Hidden entries still collect sales, so a sale shows an item exists.
 - 3-pack blisters (`db/045`): a hidden `blister_3pack` slot per set. The Find sealed photos run's broad searches look for 3-pack blister photos and queue them; picking one in the Hub turns that slot on (`public = true`).
+
+## Sealed catalog redesign (2026-12-01)
+- `/sealed/` is now a catalog: compact header with live counts, **Browse by Product Type** (hand-picked photos only), **Your Sealed Collection** (signed-in only, filled client-side), **Sealed Product Catalog** (search, type / set / year / photo / listed-now filters, sort, group by set / type / none, grid or list, shareable `?q=&type=&set=…` URLs; canonical stays `/sealed/`), **Explore the Sealed Product Archive** (jump links by release year), **Sealed Market**, **Help Preserve Naruto CCG History**. Every product is still in the server-rendered HTML, grouped by set in release order, with the old `#set-<id>` anchors set pages link to.
+- Product-type pages `/sealed/<type>/` (`CATEGORY` in `sealed_pages.py`) only for types with `CATEGORY_MIN` (8) or more products: booster boxes, booster packs, blister packs, theme decks, starter decks today. Tins and tournament packs (4 each) are a filter (`/sealed/?type=tin`).
+- Variant families (presentation only, no DB change): arts / deck versions with the same `parent_id` sit together in one box. Their set-level parents are hidden (`public = false`), but 9 of 11 approved sealed sales and ~97 live listings sit on hidden entries (titles that don't name the art); 7 of those sales belong to a family with variants on the site. `22-blister-pack` and `5-blister-pack` have sales but no public variant, so they still don't show (David's call). `sealed_export.families()` now exports each hidden parent that has public variants, with only its own sales / listings, so they show as "Version not stated" on the family and on each variant page, never added to a variant's own numbers.
+- Export adds `photo` (`picked` = products.image_url, `listing` = borrowed from one of its own listings, shown with a "Listing photo" label and never used as a category photo), `year`, `family`, and "Community photo" credit for photos that came from member submissions.
+- Market rules: asking prices never count as values; sale sorts / filters and the "price guide" title switch on only past `SOLD_SORT_MIN` / `SOLD_FILTER_MIN` / `SALE_TITLE_MIN` products with verified sales. No Offer / price in JSON-LD (seo_check enforces it).
+- Collection: `public/sealed-catalog.js` reads `collection_sealed` with the member's own session (RLS: own rows) and adds Have / Want buttons, owned / missing / wishlist filters, completion by type and by set. Same rows as `sealed-coll.js` on product pages (edition ''). Nothing personal is in the built HTML.
+- Contributions: `public/sealed-contrib.js` + `db/073_sealed_submissions.sql` (applied 2026-12-01). Reviewed in `/admin/` → Sealed submissions; "Send to photo review" queues a photo in `sealed_image_candidates`, so the usual Hub pick → clean → R2 path decides what goes live. Tests: `pipeline/test_sealed_catalog.py`.

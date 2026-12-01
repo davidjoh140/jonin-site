@@ -86,6 +86,8 @@ LISTS_RECENT_DAYS = 30   # PLACEHOLDER (Dec 1): window for "Biggest sales, last 
 LISTS_PREVIEW_N = 5      # rows in each /lists/ preview (record sales, last 30 days, community favorites)
 # Card names that count toward a character on top of their homepage filter names (exact card name, parentheses included).
 CHARACTER_EXTRA_NAMES = {"sasuke": ["Susano'o (Sasuke)"]}   # David, 2026-11-25: Susano'o (Sasuke) counts as Sasuke
+# /characters/ "Featured characters" row, in this order (editorial pick, Dec 1 2026: the most-collected main characters).
+FEATURED_CHARACTERS = ["naruto", "sasuke", "itachi", "kakashi", "sakura", "gaara", "minato", "hinata"]
 
 # ---------------------------------------------------------------- listing strips (build_pages.py + public/strips.js)
 # Live eBay listings on the front page, list pages, character pages and set pages (plan v2, David 2026-11-30, confirmed 2026-12-01).

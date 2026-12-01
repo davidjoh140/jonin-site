@@ -346,15 +346,18 @@ def rar_word(c):
 
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from settings import MOST_VALUABLE_CHARACTERS, MOST_VALUABLE_TOP, MOST_VALUABLE_MIN_CARDS, CHARACTER_EXTRA_NAMES
+from settings import MOST_VALUABLE_CHARACTERS, MOST_VALUABLE_TOP, MOST_VALUABLE_MIN_CARDS, CHARACTER_EXTRA_NAMES, FEATURED_CHARACTERS
 from settings import STRIP_FOIL_CHARACTERS, STRIP_HOME_N, STRIP_PAGE_N, STRIP_HOME_MIN
 import articles_build as AB
 import lists_build as LB
 import value_pages as VP
 import sealed_pages as SP
+import sets_build as SB
 featured_in = lambda c: AB.featured_in(c)
 
 NOTES = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'character_notes.json')
+AFFILIATIONS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'character_affiliations.json')
+CHAR_ART = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'char_art.json')
 RANK = {'Alt Art /20': -1, 'Super Rare': 0, 'Promo': 1, 'Rare': 2, 'Uncommon': 3, 'Starter': 4, 'Common': 5}
 
 
@@ -489,12 +492,14 @@ def char_page(ch, cs, sets_by_id, chars, notes):
 {f'<p class="lede">{e(note)}</p>' if note else ''}
 <dl class="inline">{''.join(f'<dt>{k}</dt><dd>{v}</dd>' for k, v in facts)}</dl>
 <p class="btns"><a class="primary" href="/#quick={quote('char:' + '|'.join(ch['names']))}">Browse and filter {e(ch['label'])} cards</a>{mvlink}</p></section>
+<section class="spx" id="set-progress" data-char="{ch['slug']}" data-total="{n}" data-what="{e(ch['label'])} collection" data-add="/#quick={quote('char:' + '|'.join(ch['names']))}" aria-live="polite"></section>
 {newbie('character')}<section class="votetop" id="vote-top" data-character="{ch['slug']}" data-name="{e(ch['label'])}"><h2>Coolest {e(ch['label'])} cards<span>Top 3, voted by collectors</span></h2>
 <p class="mt vxp">Your first vote on {e(ch['label'])} earns scrolls. <a href="/missions/">See all missions</a></p><p class="vbar" id="vote-bar"></p><p class="vnote" id="vote-note"></p><div class="grid" id="vote-grid"></div><p class="vtoast" id="vote-toast" role="status" hidden></p></section>
 {listing_strip('character-strip', ch['slug'], cs, q='naruto ccg ' + ch['name'], heading=ch['label'] + ' cards for sale now')}{f'<section class="cgroup"><h2>Key cards<span>Super Rares and promos</span></h2><div class="grid">{"".join(tile(c, sets_by_id[c["s"]]) for c in key)}</div></section>' if key else ''}
 {groups}
 <section class="others"><h2>More characters</h2><div class="chips">{others}</div></section>
 <script src="/vote.js?v={file_version('vote.js')}" defer></script>
+<script src="/set-progress.js?v={file_version('set-progress.js')}" defer></script>
 '''
     img = next((c['img'] for c in key + cs if re.match(r'^https://', c.get('img') or '')), SITE + '/og.png')
     ld = ld_json({'@context': 'https://schema.org', '@graph': [
@@ -730,27 +735,128 @@ def price_guide(cards, sets, sets_by_id, mv_chars):
     return HEAD.format(title=e(title), desc=e(desc), url=url, img=e(img), tw='summary_large_image', ld=ld) + body + FOOT
 
 
-def chars_index(chars, counts):
+def char_affiliations(chars):
+    """Browse by Affiliation groups (pipeline/character_affiliations.json), kept to characters that have a page.
+    A group needs at least 2 such members, so no tile ever filters down to one or zero characters."""
+    have = {c['slug'] for c in chars}
+    groups = json.load(open(AFFILIATIONS, encoding='utf-8'))['groups'] if os.path.exists(AFFILIATIONS) else []
+    out = []
+    for g in groups:
+        ms = [m for m in g['members'] if m in have]
+        if len(ms) >= 2:
+            out.append(dict(g, members=ms))
+    return out
+
+
+def chars_index(chars, counts, char_ids, cards_by_key):
+    """/characters/ (redesign Dec 1 2026, David's brief): compact header, featured characters, the visitor's own
+    character collections (characters.js, private, filled in the browser), Browse by Affiliation, then every character
+    with search, sort and affiliation filters (characters.js). Every character link is plain HTML; the filters only
+    hide tiles and keep their state in the #hash, so they never make new indexable URLs."""
     url = f'{SITE}/characters/'
-    title = 'Naruto CCG cards by character | Jonin'
-    desc = ('Browse every card in the original Bandai Naruto CCG by character: Naruto, Sasuke, Kakashi, Itachi, Gaara '
-            f'and {len(chars) - 5} more, with every printing, foil and 1st Edition.')
-    cells = ''.join(f'<a class="ccell" href="/character/{c["slug"]}/"><img src="/char-art/{c["slug"]}.webp" alt="{e(c["name"])} art from a Naruto CCG card" width="480" height="360" loading="lazy">'
-                    f'<b>{e(c["name"])}</b><span>{counts[c["slug"]]} cards</span></a>' for c in chars)
-    mv = [c for c in chars if c.get('mv')]
-    mvrow = (f'<section class="others" id="most-valuable"><h2><a href="/most-valuable/">Most valuable cards</a><span>Top {MOST_VALUABLE_TOP} by highest sale</span></h2><div class="chips">'
-             + ''.join(f'<a class="chip" href="/character/{c["slug"]}/most-valuable/"><img src="/chars/{c["slug"]}.webp" alt="" width="24" height="24" loading="lazy">Most valuable {e(c["label"])} cards</a>' for c in mv)
-             + '</div></section>') if mv else ''
+    title = 'Naruto CCG cards by character – complete character collections | Jonin'
+    desc = ('Explore Naruto CCG cards by character. Discover Naruto, Sasuke, Itachi, Kakashi and other character cards '
+            'from the original Bandai Naruto card game (2006–2013).')
+    by_slug = {c['slug']: c for c in chars}
+    groups = char_affiliations(chars)
+    aff_of = {}
+    for g in groups:
+        for m in g['members']:
+            aff_of.setdefault(m, []).append(g['slug'])
+    unique = len({k for c in chars for k in char_ids[c['slug']]})
+    art_src = json.load(open(CHAR_ART, encoding='utf-8')) if os.path.exists(CHAR_ART) else {}
+
+    def art_card(sl):
+        """The card a character's art is cut from, e.g. 'Naruto Uzumaki (N-C-009)', for the image description."""
+        k = (art_src.get(sl) or '').replace('/', ':', 1)
+        c = cards_by_key.get(k)
+        return f'{c["name"]} ({c["n"]})' if c else ''
+
+    def alt(c):
+        src = art_card(c['slug'])
+        return f'{c["name"]} on the Naruto CCG card {src}' if src else f'{c["name"]} art from a Naruto CCG card'
+
+    def cards_txt(n):
+        return f'{n} card{"s" if n != 1 else ""}'
+
+    def small_img(sl, alt_text, sizes):
+        return (f'<img src="/char-art/sm/{sl}.webp" srcset="/char-art/sm/{sl}.webp 240w, /char-art/{sl}.webp 480w" sizes="{sizes}" '
+                f'alt="{e(alt_text)}" width="240" height="180" loading="lazy" decoding="async">')
+
+    feat = [by_slug[s] for s in FEATURED_CHARACTERS if s in by_slug]
+    # First tile is the likely LCP image; the first row (4 on desktop) loads eagerly, the rest lazily.
+    LOAD_HINT = (' fetchpriority="high"', '', ' loading="lazy"')
+    fcells = ''.join(
+        f'<li><a class="chx-f" href="/character/{c["slug"]}/">'
+        f'<img src="/char-art/{c["slug"]}.webp" alt="{e(alt(c))}" width="480" height="360" decoding="async"'
+        f'{LOAD_HINT[0 if i == 0 else 1 if i < 4 else 2]}>'
+        f'<span class="chx-fc"><b>{e(c["name"])}</b><span>{cards_txt(counts[c["slug"]])}</span></span>'
+        f'<span class="chx-p" data-prog="{c["slug"]}"></span></a></li>' for i, c in enumerate(feat))
+
+    acells = ''.join(
+        f'<li><button type="button" class="chx-a" data-aff="{g["slug"]}" aria-pressed="false" aria-controls="chx-grid">'
+        f'<span class="chx-aa"><img src="/affiliation-art/{e(g.get("art", g["slug"]))}.webp" '
+        f'alt="" width="960" height="540" loading="lazy" decoding="async"></span>'
+        f'<span class="chx-ab"><b>{e(g["name"])}</b><span class="chx-am">{len(g["members"])} characters · '
+        f'{cards_txt(len({k for m in g["members"] for k in char_ids[m]}))}</span>'
+        f'<span class="chx-ad">{e(g["blurb"])}</span>'
+        f'<span class="vh">Members: {e(", ".join(by_slug[m]["name"] for m in g["members"]))}</span></span></button></li>'
+        for g in groups)
+
+    def subs(c):
+        out = []
+        if c.get('mv'):
+            out.append(f'<a href="/character/{c["slug"]}/most-valuable/">Most valuable<span class="vh"> {e(c["label"])} cards</span></a>')
+        if c.get('pop'):
+            out.append(f'<a href="/character/{c["slug"]}/most-popular/">Most popular<span class="vh"> {e(c["label"])} cards</span></a>')
+        return f'<span class="chx-sub">{"".join(out)}</span>' if out else ''
+
+    def search_words(c):
+        return ' '.join(dict.fromkeys(x.lower() for x in [c['label']] + c['names'] + (c.get('extra') or [])))
+
+    cells = ''.join(
+        f'<li class="chx-t" data-i="{i}" data-n="{counts[c["slug"]]}" data-q="{e(search_words(c))}" data-aff="{" ".join(aff_of.get(c["slug"], []))}" data-ch="{c["slug"]}">'
+        f'<a class="chx-tl" href="/character/{c["slug"]}/">{small_img(c["slug"], c["name"] + " art from a Naruto CCG card", "(max-width:560px) 46vw, 200px")}'
+        f'<b>{e(c["name"])}</b><span class="chx-n">{cards_txt(counts[c["slug"]])}</span></a>'
+        f'<span class="chx-p" data-prog="{c["slug"]}"></span>{subs(c)}</li>' for i, c in enumerate(chars))
+    affopts = ''.join(f'<option value="{g["slug"]}">{e(g["name"])}</option>' for g in groups)
+    mv = any(c.get('mv') for c in chars)
+    pop = any(c.get('pop') for c in chars)
+    res = ''.join(f'<li><a href="{u}"><b>{t}</b><span>{d}</span></a></li>' for u, t, d, on in (
+        ('/most-valuable/', 'Most valuable cards', 'Each character’s top cards by highest recorded sale.', mv),
+        ('/most-popular/', 'Most popular cards', 'The cards collectors voted the coolest.', pop),
+        ('/sets/', 'Sets', 'Track your progress set by set, master sets included.', True),
+        ('/missions/', 'Missions', 'Vote for every character’s coolest cards and earn scrolls.', True),
+        ('/price-guide/', 'Price guide', 'What Naruto CCG cards sell for, from real sales.', True),
+        ('/lists/', 'All card lists', 'Rankings, prices and market lists.', True)) if on)
     body = f'''<nav class="crumb"><a href="/">All cards</a> › Characters</nav>
-<section class="sethead"><h1>Naruto CCG cards by character</h1>
-<p class="lede">Every character card in the original Bandai Naruto CCG (2006–2013), grouped by character. Pick a character to see all of their cards set by set.</p>
-<p class="btns">{'<a class="primary" href="/most-valuable/">💰 Most valuable cards</a>' if mv else ''}<a class="ghostbtn" href="/most-popular/">⭐ Most popular cards</a><a class="ghostbtn" href="/lists/">All card lists</a></p></section>
-<section class="cindex">{cells}</section>
-{mvrow}'''
+<div class="chx">
+<section class="chx-head"><h1>Naruto CCG cards by character</h1>
+<p class="lede">From Team 7 to the Akatsuki, discover every card featuring your favorite characters from the original Bandai Naruto card game, and track how close you are to collecting them all.</p>
+<p class="chx-stats"><span><b>{len(chars)}</b> characters</span><span><b>{unique:,}</b> character cards</span><span><b>2006–2013</b> original Bandai era</span><a href="#all-characters">Explore all {len(chars)} characters ↓</a></p></section>
+<section class="chx-sec" aria-labelledby="chx-feat-h"><h2 id="chx-feat-h">Featured characters</h2>
+<ul class="chx-feat">{fcells}</ul></section>
+<section class="chx-sec chx-mine" id="chx-mine" aria-labelledby="chx-mine-h" aria-live="polite" hidden></section>
+<section class="chx-sec" aria-labelledby="chx-aff-h"><h2 id="chx-aff-h">Browse by affiliation<span>Teams, clans, villages and organizations</span></h2>
+<ul class="chx-affs">{acells}</ul></section>
+<section class="chx-sec" id="all-characters" aria-labelledby="chx-all-h"><h2 id="chx-all-h">Explore all characters<span id="chx-count" aria-live="polite">{len(chars)} characters</span></h2>
+<div class="chx-bar" hidden><input type="search" id="chx-q" placeholder="Search characters" aria-label="Search characters by name" autocomplete="off" spellcheck="false">
+<select id="chx-aff" aria-label="Filter by affiliation"><option value="">All affiliations</option>{affopts}</select>
+<select id="chx-sort" aria-label="Sort characters"><option value="">Featured</option><option value="az">A–Z</option><option value="most">Most cards</option><option value="fewest">Fewest cards</option></select></div>
+<ul class="chx-grid" id="chx-grid">{cells}</ul>
+<p class="chx-empty" id="chx-empty" hidden>No characters match. <button type="button" id="chx-clear">Clear filters</button></p></section>
+<section class="chx-sec" aria-labelledby="chx-res-h"><h2 id="chx-res-h">More for collectors</h2><ul class="chx-res">{res}</ul></section>
+</div>
+<script src="/characters.js?v={file_version('characters.js')}" defer></script>
+'''
     ld = ld_json({'@context': 'https://schema.org', '@graph': [
-        {'@type': 'CollectionPage', 'name': title, 'description': desc, 'url': url},
+        {'@type': 'CollectionPage', 'name': title, 'description': desc, 'url': url,
+         'mainEntity': {'@type': 'ItemList', 'numberOfItems': len(chars), 'itemListElement': [
+             {'@type': 'ListItem', 'position': i + 1, 'name': f'{c["name"]} cards', 'url': f'{SITE}/character/{c["slug"]}/'}
+             for i, c in enumerate(chars)]}},
         crumbs(('Naruto CCG cards', SITE + '/'), ('Characters', url))]})
-    return HEAD.format(title=e(title), desc=e(desc), url=url, img=e(SITE + '/og.png'), tw='summary_large_image', ld=ld) + body + FOOT
+    img = SITE + f'/char-art/{feat[0]["slug"]}.webp' if feat else SITE + '/og.png'
+    return HEAD.format(title=e(title), desc=e(desc), url=url, img=e(img), tw='summary_large_image', ld=ld) + body + FOOT
 
 
 def missions_page(chars):
@@ -1069,7 +1175,8 @@ def foil_note(c, s):
         out.append(f'This {e(rw)} comes in two finishes: a normal card and a flat foil (sometimes called full foil). '
                    'From Approaching Wind on, flat foil was the only foil finish.')
     elif 'Super Rare foil' in vs:
-        out.append('Super Rares only come as foils, with gold lettering on the name and three dots after the copyright line. There is no non-foil copy.'
+        out.append('Super Rares were printed one way only, with gold foil lettering on the name and three dots after the copyright line. '
+                   'There is no separate normal and foil version, so "foil" and "non-foil" listings of this card are the same card.'
                    + (' This one also has a Black &amp; Gold foil version, printed only in 1st Edition.' if any('Black & Gold' in x for x in v) else ''))
     elif vs == {'Full art'}:
         out.append('A full-art Super Rare. US full-art Super Rares often have a textured surface, but not all of them do, so compare photos when buying.')
@@ -1604,7 +1711,7 @@ def set_tile(c, s, main=True):
     attrs = {'card': c['s'] + ':' + c['n'], 'name': (c['name'] + ' ' + c['n']).lower(), 'n': c['n'], 'r': c.get('src') or '',
              't': c.get('t') or '', 'el': c.get('el') or '', 'vil': c.get('vil') or '',
              'tc': '' if c.get('tc') is None else c['tc'], 'hc': '' if c.get('hc') is None else c['hc'],
-             'px': pr[1] if pr else '', 'foil': '1' if foils else ''}
+             'px': pr[1] if pr else '', 'pl': pr[0] if pr else '', 'foil': '1' if foils else ''}
     if not main:   # the Most valuable row: no data-card, so set-progress.js doesn't count these twice
         attrs = {}
     da = ' '.join(f'data-{k}="{e(v)}"' for k, v in attrs.items())
@@ -1657,10 +1764,8 @@ ONLY_1ST = {'Black & Gold foil'}   # PLACEHOLDER until editions are stored per p
 
 
 def set_prints(cards):
-    def one(c):
-        eds = [x for x in (c.get('ed') or []) if x]
-        return sum((1 if p in ONLY_1ST and '1st Edition' in eds else max(1, len(eds))) for p in (c.get('v') or ['']))
-    return sum(one(c) for c in cards)
+    """Master-set size: every printing x edition of every card (the definition lives in sets_build.combos)."""
+    return sum(len(SB.combos(c)) for c in cards)
 
 
 SET_KIND_NAMES = {'Main': 'Main sets', 'Tournament pack': 'Tournament packs', 'Tin': 'Collector tins', 'Promo': 'Promos'}
@@ -1673,24 +1778,31 @@ def set_neighbors(s, sets):
     return (same[i - 1] if i else None), (same[i + 1] if i + 1 < len(same) else None)
 
 
-def set_links_block(s, cards, sets, chars, char_lists):
-    """F03 (plan v2): plain links from a set page to the characters in it, the sets either side, its year and every set."""
+def set_links_block(s, cards, sets, chars, char_lists, by_set=None):
+    """F03 (plan v2) + Sets redesign: links from a set page to the characters in it (most cards first), its guides,
+    the releases either side (with their pictures), its year and every set. All plain links."""
     keys = {id(c) for c in cards}
     cc = sorted(((ch, sum(1 for c in char_lists.get(ch['slug'], []) if id(c) in keys)) for ch in chars),
                 key=lambda x: -x[1])
     cc = [(ch, n) for ch, n in cc if n]
-    chips = ''.join(f'<a class="chip" href="/character/{ch["slug"]}/"><img src="/chars/{ch["slug"]}.webp" alt="" width="24" height="24" loading="lazy">'
-                    f'{e(ch["label"])} <small>{n}</small></a>' for ch, n in cc)
-    prev, nxt = set_neighbors(s, sets)
+
+    def chip(ch, n):
+        mv = f'<a class="cc-mv" href="/character/{ch["slug"]}/most-valuable/">Most valuable</a>' if ch.get('mv') else ''
+        return (f'<li><a class="cc-a" href="/character/{ch["slug"]}/"><img src="/chars/{ch["slug"]}.webp" alt="" width="44" height="44" loading="lazy">'
+                f'<span><b>{e(ch["label"])}</b><small>{n} card{"s" if n != 1 else ""} in this set</small></span></a>{mv}</li>')
+    TOPN = 12
+    chars_html = ''
+    if cc:
+        more = (f'<details class="cc-more"><summary>All {len(cc)} characters</summary><ul class="ccg">{"".join(chip(*x) for x in cc[TOPN:])}</ul></details>'
+                if len(cc) > TOPN else '')
+        chars_html = (f'<section class="setsec others" id="characters"><div class="sechd"><h2>Characters in {e(s["name"])}</h2>'
+                      f'<a class="seclink" href="/characters/">All characters →</a></div>'
+                      f'<ul class="ccg">{"".join(chip(*x) for x in cc[:TOPN])}</ul>{more}</section>\n')
     y = set_year(s)
-    nav = ''.join([
-        f'<a class="pn" href="/set/{set_slug(prev)}/" rel="prev">‹ {e(set_label(prev))}: {e(prev["name"])}</a>' if prev else '<span></span>',
-        f'<a class="pn" href="/set/{set_slug(nxt)}/" rel="next">{e(set_label(nxt))}: {e(nxt["name"])} ›</a>' if nxt else '<span></span>'])
     more = ' · '.join(x for x in (
         f'<a href="/year/{y}/">Every Naruto CCG set from {y}</a>' if y else '',   # every set year has a /year/ page (value_pages.years_of)
         '<a href="/sets/">All Naruto CCG sets</a>', '<a href="/sealed/">Sealed products</a>', '<a href="/price-guide/">Price guide</a>') if x)
-    return ((f'<section class="others"><h2>Characters in {e(s["name"])}</h2><div class="chips">{chips}</div></section>\n' if chips else '')
-            + set_guides(s) + f'<nav class="prevnext">{nav}</nav>\n<p class="mt">{more}</p>\n')
+    return chars_html + set_guides(s) + SB.neighbors_block(s, sets, by_set or {s['id']: cards}) + f'<p class="mt">{more}</p>\n'
 
 
 def set_guides(s):
@@ -1712,71 +1824,24 @@ def set_guides(s):
             out.append(g('naruto-ccg-alt-art-20', 'The 20 Alt Art /20 cards in this set'))
     elif s.get('kind') == 'Promo':
         out.append(g('naruto-ccg-rarity-symbols', 'How to spot a Naruto CCG promo', '#promos'))
+    out.append(g('naruto-ccg-set-list', 'Every set in release order'))
     out = [x for x in out if x]
+    # Any other published article that declares this set (sets: in its front matter), so new guides reach set pages
+    # without code changes here.
+    out += AB.set_extra_links(s, skip={m for x in out for m in re.findall(r'/articles/([^/"#]+)/', x)})
     if not out:
         return ''
     hub = '<a href="/articles/">All collector guides</a>'
     return f'<p class="mt guides">Collector guides for {e(s["name"])}: {" · ".join(out)} · {hub}</p>\n'
 
 
-def sets_index(sets, by_set):
-    """/sets/ (F02, plan v2): one crawlable page linking every set, grouped by kind, with its symbol, release and size."""
-    url = f'{SITE}/sets/'
-    n_cards = sum(len(by_set[x['id']]) for x in sets)
-    mains = [x for x in sets if x.get('kind') == 'Main']
-    title = 'Every Naruto CCG set and card list (2006–2013) | Jonin'
-    desc = (f'All {len(sets)} sets of the original Bandai Naruto CCG in one list: {len(mains)} main sets from '
-            f'{mains[0]["name"]} to {mains[-1]["name"]}, plus tournament packs, collector tins and promos. {n_cards:,} cards.' if mains else
-            f'All {len(sets)} sets of the original Bandai Naruto CCG.')
-    groups, order = {}, []
-    for x in sets:
-        k = x.get('kind') or 'Other'
-        if k not in groups:
-            groups[k] = []
-            order.append(k)
-        groups[k].append(x)
-    blocks = ''
-    for k in order:
-        rows = ''
-        for x in groups[k]:
-            cs = by_set[x['id']]
-            rel = f' · {e(x["rel"])}' if x.get('rel') else ''
-            sym = (f'<img class="ssym" src="{e(x["symbol"])}?v={SYMV}" alt="{e(x["name"])} set symbol" width="40" height="40" loading="lazy">'
-                   if x.get('symbol') else '<span class="ssym"></span>')
-            rows += (f'<li><a href="/set/{set_slug(x)}/">{sym}<b>{e(x["name"])}</b>'
-                     f'<span class="mt">{e(set_label(x))}{rel} · {len(cs)} cards</span></a></li>')
-        blocks += (f'<section class="cgroup" id="{e(bkey(k))}"><h2>{e(SET_KIND_NAMES.get(k, k))}<span>{len(groups[k])}</span></h2>'
-                   f'<ul class="setdir">{rows}</ul></section>\n')
-    jump = ''.join(f'<a class="chip" href="#{e(bkey(k))}">{e(SET_KIND_NAMES.get(k, k))}</a>' for k in order)
-    years = sorted({set_year(x) for x in sets if set_year(x)})
-    ylinks = ' · '.join(f'<a href="/year/{y}/">{y}</a>' for y in years)
-    # PLACEHOLDER intro copy for David to edit.
-    body = (f'<nav class="crumb"><a href="/">All cards</a> › Sets</nav>\n'
-            f'<section class="sethead"><h1>Every Naruto CCG set</h1>\n'
-            f'<p class="lede">Bandai released the English Naruto Collectible Card Game from 2006 to 2013. '
-            f'This is every set: {len(mains)} main sets in release order, then the tournament packs, collector tins and promos, '
-            f'{n_cards:,} cards in all. Open a set for its full card list, rarities, foils and sealed products.</p>\n'
-            + (f'<p class="mt">By year: {ylinks}</p>\n' if ylinks else '')
-            + f'<div class="chips">{jump}</div></section>\n{blocks}'
-            '<p class="mt" style="margin-top:22px"><a href="/sealed/">Sealed booster boxes, packs and tins →</a> · '
-            '<a href="/characters/">Cards by character →</a> · <a href="/price-guide/">Price guide →</a></p>\n'
-            '<style>.setdir{list-style:none;padding:0;margin:10px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}'
-            '.setdir a{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:inherit;text-decoration:none}'
-            '.setdir a:hover{border-color:currentColor}.setdir .ssym{width:40px;height:40px;object-fit:contain;flex:none}'
-            '.setdir b{flex:1;min-width:0}.setdir .mt{flex-basis:100%;margin:0;padding-left:50px}</style>\n')
-    ld = ld_json({'@context': 'https://schema.org', '@graph': [
-        {'@type': 'CollectionPage', 'name': title, 'description': desc, 'url': url,
-         'mainEntity': {'@type': 'ItemList', 'numberOfItems': len(sets),
-                        'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': x['name'], 'url': f'{SITE}/set/{set_slug(x)}/'}
-                                            for i, x in enumerate(sets)]}},
-        crumbs(('Naruto CCG cards', SITE + '/'), ('Sets', url))]})
-    return HEAD.format(title=e(title), desc=e(desc), url=url, img=e(SITE + '/og.png'), tw='summary_large_image', ld=ld) + body + FOOT
-
-
-def set_page(s, cards, sets=(), chars=(), char_lists=None):
+def set_page(s, cards, sets=(), chars=(), char_lists=None, by_set=None, votes=None, cards_by_key=None):
     url = f'{SITE}/set/{set_slug(s)}/'
     title = f"{s['name']} card list · Naruto CCG {set_label(s)} | Jonin"
     n = len(cards)
+    by_set = by_set or {s['id']: cards}
+    st = SB.set_stats(s, cards, SP.for_set(s['id']))
+    tot = st[0]
 
     def cnt(key):
         out = {}
@@ -1788,8 +1853,16 @@ def set_page(s, cards, sets=(), chars=(), char_lists=None):
     rc = cnt('src')
     rar_rows = [(k, f'{rs_html(k)} {e(RAR_NAME.get(k, k))}', rc[k]) for k in RAR_ORDER if rc.get(k)]
     rar_txt = ', '.join(f'{c} {RAR_NAME.get(k, k)}' for k, _l, c in rar_rows)
-    desc = (f"Every card in {s['name']} ({set_label(s)}{', ' + s['rel'] if s.get('rel') else ''}) for the Bandai Naruto CCG: "
-            f"{n} cards{', ' + rar_txt if rar_txt else ''}. Sealed products, element and village breakdowns, foils and 1st Editions.")
+    mp = f", {tot['master']:,} printings for the master set" if tot['master'] != n else ''
+    kind_word = {'Main': 'main set', 'Tournament pack': 'tournament pack', 'Tin': 'collector tin', 'Promo': 'promo collection'}.get(s.get('kind'), 'release')
+    if n:
+        desc = (f"{s['name']} ({set_label(s)}{', ' + s['rel'] if s.get('rel') else ''}), a Bandai Naruto CCG {kind_word}: "
+                f"checklist of all {n} cards{' (' + rar_txt + ')' if rar_txt else ''}"
+                f"{mp}"
+                f", sealed products, values and release history.")
+    else:
+        desc = (f"{s['name']} ({set_label(s)}{', ' + s['rel'] if s.get('rel') else ''}), a Bandai Naruto CCG {kind_word}. "
+                "Its card list isn't documented on Jonin yet: what is known, and where to find its sealed product.")
     tcn = cnt('t')
     type_rows = [(k, e(k), tcn[k]) for k in TYPE_ORDER if tcn.get(k)] + \
                 [(k, e(k), v) for k, v in tcn.items() if k and k not in TYPE_ORDER]
@@ -1807,23 +1880,30 @@ def set_page(s, cards, sets=(), chars=(), char_lists=None):
 
     foils = s.get('foils') or []
     foil_html = ''.join(f'<span class="hfoil"><span class="fx f-{FOIL_KEY.get(f, "flat")}"></span>{e(f)}</span>' for f in foils) or '—'
-    eds = [x[0] for x in (('1st Edition', s.get('first')), ('Unlimited', s.get('unl'))) if x[1] and x[1] != 'No']
-    prints = set_prints(cards)
-    facts = [('Released', e(s.get('rel') or '—')), ('Cards', str(n)), ('Editions', ' · '.join(e(x) for x in eds) or '—'),
-             ('Master set', f'{prints:,} printings'), ('Foils', foil_html)]
+    eds = SB.editions_of(s)
+    prints = tot['master']
+    n_sealed = tot['sealed']
+    facts = [('Released', e(s.get('rel') or 'Not confirmed')), ('Unique cards', f'{n:,}' if n else 'Not documented'),
+             ('Editions', ' · '.join(e(x) for x in eds) or '—')]
+    if n and prints != n:
+        facts.append(('Master set', f'{prints:,} printings <span class="spx-why" title="Every printing and edition of every card: each foil, 1st Edition and Unlimited.">ⓘ</span>'))
+    facts.append(('Foils', foil_html))
+    if n_sealed:
+        facts.append(('Sealed', f'<a href="#sealed">{n_sealed} product{"s" if n_sealed != 1 else ""}</a>'))
     priced = [c for c in cards if c.get('pr')]
-    top = sorted([c for c in cards if c.get('top') and c.get('pr')], key=lambda c: c['top'][0])[:5]
-    top_html = ''
-    if top:
-        top_html = ('<section class="setsec" id="top"><div class="sechd"><h2>Most valuable in this set</h2>'
-                    '<a class="seclink" href="#cards" data-sortjump="px">Sort the whole set by price →</a></div>'
-                    f'<div class="grid setgrid topgrid">{"".join(set_tile(c, s, False) for c in top)}</div></section>')
-    sym = f'<img class="hsym" src="{e(s["symbol"])}?v={SYMV}" alt="{e(s["name"])} set symbol">' if s.get('symbol') else ''
-    kicker = f'{e(set_label(s))}{" · " + e(s["code"]) if s.get("code") else ""} · Bandai Naruto CCG'
+    art = SB.set_art(s, cards)
+    sym = f'<img class="hsym" src="{e(s["symbol"])}?v={SYMV}" alt="{e(s["name"])} set symbol" width="80" height="80">' if s.get('symbol') else ''
+    art_html = (f'<div class="hart">{SB.art_img(art, "hart-img", True)}{sym}</div>' if art else f'<div class="hsymw">{sym}</div>')
+    kicker = f'{e(set_label(s))}{" · " + e(s["code"]) if s.get("code") and s["code"] != s["id"] else ""} · Bandai Naruto CCG'
     sealed = SP.set_block(s['id'], s['name'])
     intel = intel_block(s)
-    jumps = [('intel', 'Set intel', bool(intel)), ('sealed', 'Sealed', bool(sealed)), ('breakdown', 'Breakdown', True), ('top', 'Most valuable', bool(top)),
-             ('cards', f'All {n} cards', True)]
+    highlights = SB.highlights_block(s, cards, votes, cards_by_key or {}) if n else ''
+    value = SB.value_block(s, cards) if n else ''
+    panel = SB.coll_panel(s, cards, st)
+    chars_html = set_links_block(s, cards, list(sets) or [s], chars, char_lists or {}, by_set)
+    jumps = [('progress', 'Your progress', bool(panel)), ('highlights', 'Highlights', bool(highlights)),
+             ('cards', f'Checklist ({n})' if n else 'Checklist', bool(n)), ('sealed', 'Sealed', bool(sealed)), ('value', 'Value', bool(value)),
+             ('breakdown', 'Breakdown', bool(bds)), ('intel', 'History', bool(intel)), ('characters', 'Characters', 'id="characters"' in chars_html)]
     jump = ''.join(f'<a href="#{h}">{t}</a>' for h, t, ok in jumps if ok)
     rar_chips = ''.join(f'<button type="button" class="chip fc" data-f="r" data-v="{e(k)}" aria-pressed="false">{rs_html(k)}'
                         f'<span>{e(RAR_NAME.get(k, k))}</span></button>' for k, _l, _c in rar_rows)
@@ -1831,51 +1911,83 @@ def set_page(s, cards, sets=(), chars=(), char_lists=None):
                          for k, _l, _c in type_rows)
     foil_chip = ('<button type="button" class="chip fc" data-f="foil" data-v="1" aria-pressed="false">'
                  '<span class="fx f-diamond"></span><span>Has foils</span></button>') if any(c.get('v') and any(v in FOIL_KEY for v in c['v']) for c in cards) else ''
+    own_chips = ''.join(f'<button type="button" class="chip fc" data-f="own" data-v="{k}" aria-pressed="false"><span>{lab}</span></button>'
+                        for k, lab in (('have', 'Owned'), ('miss', 'Missing'), ('want', 'On my wants')))
     el_opts = ''.join(f'<option value="{e(k)}">{e(k)} ({c})</option>' for k, _l, c in el_rows)
     vil_opts = ''.join(f'<option value="{e(k)}">{e(vil_word(k))} ({c})</option>' for k, _l, c in vil_rows)
     sorts = [('num', 'Set number'), ('name', 'Name A–Z'), ('rar-d', 'Rarity: high to low'), ('rar', 'Rarity: low to high')]
     if priced:
         sorts += [('px', 'Price: high to low'), ('px-a', 'Price: low to high')]
+    fav = SB.favorites(s, cards, votes, cards_by_key or {}, top=10 ** 6, min_votes=1)
+    votes_of = {c['s'] + ':' + c['n']: v for c, v in fav}
+    if votes_of:
+        sorts.append(('pop', 'Most voted'))
     if any(c.get('tc') is not None for c in cards):
         sorts += [('tc', 'Turn cost: low to high'), ('tc-d', 'Turn cost: high to low')]
     if el_rows:
         sorts.append(('el', 'Element'))
     if vil_rows:
         sorts.append(('vil', 'Village'))
-    sort_opts = ''.join(f'<option value="{k}">{v}</option>' for k, v in sorts)
+    sorts.append(('own', 'Copies you own'))
+    sort_opts = ''.join(f'<option value="{k}"{" class=mine-opt hidden disabled" if k == "own" else ""}>{v}</option>' for k, v in sorts)
     el_sel = f'<select id="sel-el" aria-label="Element"><option value="">Any element</option>{el_opts}</select>' if el_rows else ''
     vil_sel = f'<select id="sel-vil" aria-label="Village"><option value="">Any village</option>{vil_opts}</select>' if vil_rows else ''
-    grid = ''.join(set_tile(c, s) for c in cards)
+    grid = ''.join(set_tile(c, s).replace(' data-foil=', f' data-pop="{votes_of.get(c["s"] + ":" + c["n"], "")}" data-foil=', 1) for c in cards)
     note = f'<p class="hnote">{e(s["notes"])}</p>' if s.get('notes') else ''
     fact_html = ''.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in facts)
+    if n:
+        cards_html = (
+            f'<section class="setsec" id="cards"><div class="sechd"><h2>{e(s["name"])} card checklist</h2>'
+            f'<a class="seclink" href="/#set={quote(s["id"])}">Open in the full database →</a></div>\n'
+            f'<div class="sbar" id="setfilters"><input type="search" id="sq" placeholder="Search this set: name or number" aria-label="Search this set" autocomplete="off">'
+            f'{el_sel}{vil_sel}<select id="sel-sort" aria-label="Sort">{sort_opts}</select>'
+            '<span class="cview" role="group" aria-label="Checklist view"><button type="button" data-cview="grid" aria-pressed="true">Cards</button>'
+            '<button type="button" data-cview="list" aria-pressed="false">List</button>'
+            + ('<button type="button" data-cview="prints" aria-pressed="false">Printings</button>' if prints != n else '')
+            + '</span></div>\n'
+            f'<div class="chips fchipsrow" role="group" aria-label="Rarity">{rar_chips}</div>\n'
+            f'<div class="chips fchipsrow" role="group" aria-label="Card type">{type_chips}{foil_chip}</div>\n'
+            f'<div class="chips fchipsrow mine-only" role="group" aria-label="Your collection" hidden>{own_chips}</div>\n'
+            f'<p class="scount" aria-live="polite"><span id="scount">{n} cards</span> <button type="button" class="linkbtn" id="sclear" hidden>Clear filters</button></p>\n'
+            f'<section class="grid setgrid" id="setgrid">{grid}</section>\n'
+            '<div class="prints" id="prints" hidden></div>\n'
+            f'<p class="none" id="snone" hidden>No cards match. <button type="button" class="linkbtn" data-clear>Clear filters</button></p></section>\n')
+    else:
+        sealed_for = SP.for_set(s['id'])
+        cards_html = (
+            '<section class="setsec" id="cards"><div class="sechd"><h2>Card checklist</h2></div>'
+            '<div class="sgap"><p><b>No card list is documented for this release yet.</b> Jonin lists it because the release is '
+            'recorded in the collector sources the catalog is built from, but which cards it contains (and whether they are '
+            'exclusive or reprints from other sets) hasn’t been confirmed, so no checklist or completion is shown.</p>'
+            + ('<p>Its sealed product is tracked in the Sealed section, below.</p>' if sealed_for else
+               '<p>Have one, or a photo of its contents? <button type="button" class="linkbtn" data-fb>Tell us</button> and it will be added.</p>')
+            + '</div></section>\n')
     body = (
+        f'<link rel="stylesheet" href="/sets.css?v={file_version("sets.css")}">\n'
         f'<div class="sx"><nav class="crumb"><a href="/">All cards</a> › <a href="/sets/">Sets</a> › {e(s["name"])}</nav>\n'
-        f'<section class="sethero"><div class="hsymw">{sym}</div><div class="htxt"><p class="kick">{kicker}</p><h1>{e(s["name"])}</h1>'
-        f'{note}<dl class="hfacts">{fact_html}</dl><nav class="jump" aria-label="On this page">{jump}</nav></div></section>\n'
-        f'{newbie("set")}<section class="spx" id="set-progress" data-set="{e(s["id"])}" data-total="{n}" data-prints="{prints}" aria-live="polite"></section>\n'
-        f'{intel}{sealed}\n'
-        f'<section class="setsec" id="breakdown"><div class="sechd"><h2>What’s in {e(s["name"])}</h2>'
-        f'<span class="mt0">Tap a row to filter the cards</span></div><div class="bds">{bds}</div></section>\n'
-        f'{top_html}\n'
-        f'{listing_strip("set-strip", set_slug(s), cards, q="naruto ccg " + s["name"], heading=s["name"] + " cards for sale now")}'
-        f'<section class="setsec" id="cards"><div class="sechd"><h2>All {n} cards</h2>'
-        f'<a class="seclink" href="/#set={quote(s["id"])}">Open in the full database →</a></div>\n'
-        f'<div class="sbar" id="setfilters"><input type="search" id="sq" placeholder="Search this set: name or number" aria-label="Search this set" autocomplete="off">'
-        f'{el_sel}{vil_sel}<select id="sel-sort" aria-label="Sort">{sort_opts}</select></div>\n'
-        f'<div class="chips fchipsrow" role="group" aria-label="Rarity">{rar_chips}</div>\n'
-        f'<div class="chips fchipsrow" role="group" aria-label="Card type">{type_chips}{foil_chip}</div>\n'
-        f'<p class="scount" aria-live="polite"><span id="scount">{n} cards</span> <button type="button" class="linkbtn" id="sclear" hidden>Clear filters</button></p>\n'
-        f'<section class="grid setgrid" id="setgrid">{grid}</section>\n'
-        f'<p class="none" id="snone" hidden>No cards match. <button type="button" class="linkbtn" data-clear>Clear filters</button></p></section>\n'
-        f'{set_links_block(s, cards, list(sets) or [s], chars, char_lists or {})}</div>\n'
-        f'<script src="/set-progress.js?v={file_version("set-progress.js")}" defer></script>\n'
-        f'<script src="/set-page.js?v={file_version("set-page.js")}" defer></script>\n')
+        f'<section class="sethero{" has-art" if art else ""}">{art_html}<div class="htxt"><p class="kick">{kicker}</p><h1>{e(s["name"])}</h1>'
+        f'{note}<dl class="hfacts">{fact_html}</dl></div></section>\n'
+        f'<nav class="jump snav" aria-label="On this page">{jump}</nav>\n'
+        f'{newbie("set")}{panel}'
+        f'{highlights}\n{cards_html}{sealed}\n{value}\n'
+        f'{listing_strip("set-strip", set_slug(s), cards, q="naruto ccg " + s["name"], heading=s["name"] + " cards for sale now") if n else ""}'
+        + (f'<section class="setsec" id="breakdown"><div class="sechd"><h2>What’s in {e(s["name"])}</h2>'
+           f'<span class="mt0">Tap a row to filter the checklist</span></div><div class="bds">{bds}</div></section>\n' if bds else '')
+        + f'{intel}\n{chars_html}</div>\n'
+        + (f'<script src="/set-coll.js?v={file_version("set-coll.js")}" defer></script>\n'
+           f'<script src="/set-page.js?v={file_version("set-page.js")}" defer></script>\n' if n else ''))
+    ld_main = {'@type': 'CollectionPage', 'name': title, 'description': desc, 'url': url, 'numberOfItems': n,
+               **({'image': art['full']} if art and re.match(r'^https://', art['full']) else
+                  {'image': s['symbol']} if re.match(r'^https://', s.get('symbol') or '') else {}),
+               'isPartOf': {'@type': 'CollectionPage', 'name': 'Every Naruto CCG Set', 'url': SITE + '/sets/'}}
+    if n:
+        ld_main['mainEntity'] = {'@type': 'ItemList', 'name': f'{s["name"]} card checklist', 'numberOfItems': n,
+                                 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': f'{c["name"]} {c["n"]}',
+                                                      'url': f'{SITE}/card/{slug(c)}/'} for i, c in enumerate(cards)]}
     ld = ld_json({'@context': 'https://schema.org', '@graph': [
-        {'@type': 'CollectionPage', 'name': title, 'description': desc, 'url': url, 'numberOfItems': n,
-         **({'image': s['symbol']} if re.match(r'^https://', s.get('symbol') or '') else {}),
-         'isPartOf': {'@type': 'CollectionPage', 'name': 'Every Naruto CCG set', 'url': SITE + '/sets/'}},
-        crumbs(('Naruto CCG cards', SITE + '/'), ('Sets', SITE + '/sets/'), (s['name'], url))]})
-    return HEAD.format(title=e(title), desc=e(desc), url=url, img=e(SITE + '/og.png'), tw='summary_large_image', ld=ld) + body + FOOT
+        ld_main, crumbs(('Naruto CCG cards', SITE + '/'), ('Sets', SITE + '/sets/'), (s['name'], url))]})
+    og = art['full'] if art and re.match(r'^https://(jonin\.cards|img\.jonin\.cards)/', art['full']) else SITE + '/og.png'
+    return HEAD.format(title=e(title), desc=e(desc), url=url, img=e(og), tw='summary_large_image', ld=ld) + body + FOOT
 
 
 NEWS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'news')
@@ -2005,9 +2117,10 @@ def lastmods(urls):
 HOME_TOP_CARDS = 24   # PLACEHOLDER: how many of the most valuable cards get a plain link on the homepage
 
 
-def set_links(sets, chars=(), top_cards=()):
-    """Plain links for the homepage (sets, characters, most valuable cards), so search engines reach
-    them in one click without running JavaScript."""
+def set_links(sets, chars=(), top_cards=(), articles=(), news=(), years=(), mv_chars=(), has_pop=False):
+    """'Explore the Naruto CCG database' directory at the foot of the homepage: plain links to sets, characters,
+    rankings and guides, so visitors (and search engines, without running JavaScript) reach every section in one click.
+    Kept between <!--setlinks--> markers (the old name) so older copies of index.html still get replaced."""
     groups, order = {}, []
     for s in sets:
         k = s.get('kind') or 'Other'
@@ -2016,13 +2129,69 @@ def set_links(sets, chars=(), top_cards=()):
             order.append(k)
         groups[k].append(f'<a href="/set/{set_slug(s)}/">{e(s["name"])}</a>')
     names = {'Main': 'Main sets', 'Promo': 'Promos', 'Tournament pack': 'Tournament packs', 'Tin': 'Collector tins'}
-    return ('<!--setlinks--><nav class="setlinks" aria-label="All sets"><h2><a href="/sets/">All Naruto CCG sets</a></h2>'
-            + ''.join(f'<p><b>{e(names.get(k, k))}</b> {" · ".join(groups[k])}</p>' for k in order)
-            + '<p><b>Sealed product</b> <a href="/sealed/">Booster boxes, packs, theme decks and tins, with prices</a></p>'
-            + (f'<p><b>Characters</b> {" · ".join(f"<a href=\"/character/{ch["slug"]}/\">{e(ch["label"])} cards</a>" for ch in chars)}</p>' if chars else '')
-            + (f'<p><b>Most valuable cards</b> {" · ".join(f"<a href=\"/card/{slug(c)}/\">{e(c["name"])} {e(c["n"])}</a>" for c in top_cards)}'
-               ' · <a href="/price-guide/">Full price guide</a></p>' if top_cards else '')
-            + '</nav><!--/setlinks-->')
+    row = lambda label, links: f'<p><b>{e(label)}</b> {" · ".join(x for x in links if x)}</p>' if any(links) else ''
+    sets_col = (''.join(row(names.get(k, k), groups[k]) for k in order)
+                + (row('Release years', [f'<a href="/year/{y}/">{y}</a>' for y in years]) if years else ''))
+    chars_col = row('Character collections', [f'<a href="/character/{ch["slug"]}/">{e(ch["label"])} cards</a>' for ch in chars]) if chars else ''
+    market = row('Rankings and prices', [
+        '<a href="/price-guide/">Naruto CCG price guide</a>',
+        '<a href="/most-valuable/">Most valuable cards</a>' if mv_chars else '',
+        '<a href="/most-popular/">Most popular cards</a>' if has_pop else '',
+        '<a href="/lists/">All card lists</a>',
+        '<a href="/what-are-my-naruto-cards-worth/">What are my Naruto cards worth?</a>',
+        '<a href="/sealed/">Sealed product prices</a>'])
+    market += row('Most valuable by character', [f'<a href="/character/{ch["slug"]}/most-valuable/">{e(ch["label"])}</a>' for ch in mv_chars]) if mv_chars else ''
+    market += (row('Most valuable cards', [f'<a href="/card/{slug(c)}/">{e(c["name"])} {e(c["n"])}</a>' for c in top_cards]) if top_cards else '')
+    guides = row('Collector guides', [f'<a href="/articles/{a["slug"]}/">{e(a["title"])}</a>' for a in articles if not a.get('draft')]
+                 + ['<a href="/articles/">All articles</a>'])
+    guides += row('News', [f'<a href="/news/{a["slug"]}/">{e(a["title"])}</a>' for a in list(news)[:3]] + ['<a href="/news/">All news</a>']) if news else ''
+    guides += row('Collector tools', ['<a href="/#mine" data-v="mine">My collection</a>', '<a href="/alerts/">Listing alerts</a>',
+                                      '<a href="/club/">Jonin Club</a>', '<a href="/sell/">Sell your cards</a>'])
+    col = lambda h, href, body: f'<section><h3><a href="{href}">{e(h)}</a></h3>{body}</section>' if body else ''
+    return ('<!--setlinks--><nav class="setlinks" id="explore" aria-labelledby="explore-h"><h2 id="explore-h">Explore the Naruto CCG database</h2>'
+            '<div class="excols">'
+            + col('Sets', '/sets/', sets_col + row('Sealed product', ['<a href="/sealed/">Booster boxes, packs, theme decks and tins, with prices</a>']))
+            + col('Characters', '/characters/', chars_col)
+            + col('Market intelligence', '/lists/', market)
+            + col('Collector resources', '/articles/', guides)
+            + '</div></nav><!--/setlinks-->')
+
+
+def home_stats(sets, cards):
+    """Short line under the homepage title, counted from cards.json at build time (no layout jump, no made-up numbers)."""
+    mains = sum(1 for s in sets if s.get('kind') == 'Main')
+    return (f'<!--homestats--><p class="hsub"><span class="hs1">Search, research, price and collect the original Naruto trading cards. </span>'
+            f'<span class="hst">Bandai · 2006–2013 · {len(cards):,} cards · {mains} main sets</span></p><!--/homestats-->')
+
+
+def search_index(sets, chars, char_lists, mv_chars, list_urls, sealed, articles, news, years):
+    """public/search-index.json: the small list of non-card destinations (characters, sets, sealed products, rankings,
+    guides, news) the homepage search suggests next to cards. Cards themselves stay in cards.json, so there is one
+    card search and one index of everything else. Short keys keep it small; the homepage loads it on first focus."""
+    mv = {ch['slug'] for ch in mv_chars}
+    pop = {u.split('/character/')[1].split('/')[0] for u in list_urls if '/most-popular/' in u and '/character/' in u}
+    return {
+        'v': 1,
+        # [slug, label, [names on cards], card count, has most-valuable page, has most-popular page]
+        'chars': [[ch['slug'], ch['label'], ch['names'] + list(ch.get('extra') or []), len(char_lists.get(ch['slug']) or []),
+                   int(ch['slug'] in mv), int(ch['slug'] in pop)] for ch in chars if char_lists.get(ch['slug'])],
+        # [id, url slug, name, code, kind, cards, year]
+        'sets': [[s['id'], set_slug(s), s['name'], s.get('code') or '', s.get('kind') or '', s.get('count') or 0, set_year(s) or '']
+                 for s in sets],
+        # [url slug, name, set id]
+        'sealed': [[p['slug'], p['name'], p.get('set') or ''] for p in sealed if p.get('slug')],
+        # [url, title, kind]
+        'pages': ([['/price-guide/', 'Naruto CCG price guide', 'Rankings'],
+                   ['/what-are-my-naruto-cards-worth/', 'What are my Naruto cards worth?', 'Rankings'],
+                   ['/lists/', 'All card lists and rankings', 'Rankings']]
+                  + ([['/most-valuable/', 'Most valuable Naruto CCG cards', 'Rankings']] if mv else [])
+                  + ([['/most-popular/', 'Most popular Naruto CCG cards', 'Rankings']] if any(u.rstrip('/').endswith('/most-popular') and '/character/' not in u for u in list_urls) else [])
+                  + [['/sealed/', 'Sealed product: boxes, packs, decks and tins', 'Sealed'], ['/sets/', 'Every Naruto CCG set', 'Sets'],
+                     ['/characters/', 'Every Naruto CCG character', 'Characters']]
+                  + [[f'/year/{y}/', f'Naruto CCG cards released in {y}', 'Sets'] for y in years]
+                  + [[f'/articles/{a["slug"]}/', a['title'], 'Articles'] for a in articles if not a.get('draft')]
+                  + [[f'/news/{a["slug"]}/', a['title'], 'News'] for a in news]),
+    }
 
 
 def main():
@@ -2048,6 +2217,7 @@ def main():
     chars_by_name = {nm: ch for ch in chars for nm in ch['names'] + ch['extra']}
     AB.setup(sys.modules[__name__])
     SP.setup(sys.modules[__name__])   # set pages show each set's sealed products
+    SB.setup(sys.modules[__name__], SP)   # Sets section: /sets/, set facts, set art, set-checklist.json
     SEALED_BY_ID.clear()
     SEALED_BY_ID.update({x['id']: x for x in SP.load()})
     AB.load_sales()
@@ -2105,8 +2275,11 @@ def main():
                              card_page(c, s, cs[i - 1] if i else None, cs[i + 1] if i + 1 < len(cs) else None, chars_by_name, cs, char_lists,
                                        mv_ranks.get(c['s'] + ':' + c['n']), pop_ranks.get(c['s'] + ':' + c['n'])))
         keep_s.add(set_slug(s))
-        changed += write(os.path.join(ROOT, 'set', set_slug(s), 'index.html'), set_page(s, cs, sets, chars, char_lists))
-    changed += write(os.path.join(ROOT, 'sets', 'index.html'), sets_index(sets, by_set))
+        changed += write(os.path.join(ROOT, 'set', set_slug(s), 'index.html'), set_page(s, cs, sets, chars, char_lists, by_set, votes, cards_by_key))
+    changed += write(os.path.join(ROOT, 'sets', 'index.html'), SB.index_page(sets, by_set, chars))
+    # Every set's printings for set-coll.js (collection progress on /sets/ and set pages): same numbers as the pages.
+    changed += write(os.path.join(ROOT, 'set-checklist.json'),
+                     json.dumps(SB.checklist_json(sets, by_set, d.get('version')), separators=(',', ':'), ensure_ascii=False) + '\n')
     sets_by_id = {x['id']: x for x in sets}
     notes = json.load(open(NOTES, encoding='utf-8')) if os.path.exists(NOTES) else {}
     keep_ch, counts = set(), {}
@@ -2125,7 +2298,11 @@ def main():
         if not ch.get('mv') and os.path.isdir(mvdir):
             shutil.rmtree(mvdir)
     chars = [ch for ch in chars if ch['slug'] in keep_ch]
-    changed += write(os.path.join(ROOT, 'characters', 'index.html'), chars_index(chars, counts))
+    char_ids = {ch['slug']: [c['s'] + ':' + c['n'] for c in char_lists[ch['slug']]] for ch in chars}
+    changed += write(os.path.join(ROOT, 'characters', 'index.html'), chars_index(chars, counts, char_ids, cards_by_key))
+    # Card ids per character for the "Your character collections" progress (public/characters.js, character pages).
+    # Fetched only by visitors who have marked cards, so the public page stays light.
+    changed += write(os.path.join(ROOT, 'char-cards.json'), json.dumps(char_ids, ensure_ascii=False, separators=(',', ':')) + '\n')
     changed += write(os.path.join(ROOT, 'missions', 'index.html'), missions_page(chars))
     changed += write(os.path.join(ROOT, 'giveaway', 'index.html'), giveaway_page())
     changed += write(os.path.join(ROOT, 'leaderboard', 'index.html'), leaderboard_page())
@@ -2172,10 +2349,15 @@ def main():
     home = os.path.join(ROOT, 'index.html')
     hs = open(home, encoding='utf-8').read()
     top_cards = sorted([c for c in d['cards'] if c.get('top') and slug(c) in keep_c], key=lambda c: c['top'][0])[:HOME_TOP_CARDS]
-    links = set_links(sets, chars, top_cards)
+    has_pop = any(u.rstrip('/').endswith('/most-popular') and '/character/' not in u for u in list_urls)
+    links = set_links(sets, [ch for ch in chars if char_lists.get(ch['slug'])], top_cards, articles, arts, list(years), mv_chars, has_pop)
     hs2 = re.sub(r'<!--setlinks-->.*?<!--/setlinks-->', lambda m: links, hs, flags=re.S)
     if hs2 == hs and '<!--setlinks-->' not in hs:
         hs2 = hs.replace('</main>', links + '\n</main>', 1)
+    hs2 = re.sub(r'<!--homestats-->.*?<!--/homestats-->', lambda m: home_stats(sets, d['cards']), hs2, flags=re.S)
+    changed += write(os.path.join(ROOT, 'search-index.json'), json.dumps(
+        search_index(sets, chars, char_lists, mv_chars, list_urls, SP.load(), articles, arts, list(years)),
+        separators=(',', ':'), ensure_ascii=False) + '\n')
     # Front page strip of notable listings (plan v2 "Listings across the site"), between <!--strip-home--> markers.
     home_strip = ('<!--strip-home-->' + listing_strip(
         'home-notable', '', [cards_by_key[k] for k in sorted(STRIP_MV | STRIP_FOIL) if k in cards_by_key], order='notable',
@@ -2184,6 +2366,10 @@ def main():
     hs2 = re.sub(r'<!--strip-home-->.*?<!--/strip-home-->', lambda m: home_strip, hs2, flags=re.S)
     # Homepage app code lives in /home.js (audit fix 2026-11-27); keep its ?v= in step so browsers never run a stale copy.
     hs2 = re.sub(r'/home\.js\?v=[0-9a-f]+', '/home.js?v=' + file_version('home.js'), hs2)
+    # Collector-guide hint under the homepage search (public/guide-search.js, reads /articles/search.json).
+    gs = f'<script src="/guide-search.js?v={file_version("guide-search.js")}" defer></script>'
+    hs2 = re.sub(r'<script src="/guide-search\.js\?v=[0-9a-f]+" defer></script>', gs, hs2) if '/guide-search.js' in hs2 \
+        else hs2.replace('</body>', gs + '\n</body>', 1)
     changed += write(home, hs2)
     # Sitemaps (F04, plan v2): one file per kind of page, listed in a sitemap index at /sitemap.xml, so Search Console
     # reports indexing per kind. Only built, indexable pages go in (seo_check.py enforces it).

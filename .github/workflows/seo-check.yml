@@ -1,6 +1,9 @@
 # Plan v2 F01: every pull request rebuilds the pages from the committed card list and runs the SEO checks,
 # so a change that breaks URLs, canonicals, titles, sitemaps, links or search markup shows up before it is merged.
 # No secrets needed: it only reads files in the repo.
+# Since Dec 1 2026 (David): PRs carry code only. The built pages are NOT required in the PR; the Sync workflow
+# rebuilds and commits them after the merge (it runs on every push to main that touches source files). This stops
+# every card-page PR from conflicting with the 15-minute Sync commits.
 name: SEO check
 on:
   pull_request:
@@ -18,9 +21,7 @@ jobs:
       - run: pip install -q -c pipeline/requirements.txt pytest
       - name: Rebuild pages
         run: python pipeline/build_pages.py
-      - name: Pages match what's committed (run build_pages.py and commit if this fails)
-        run: git diff --stat --exit-code -- public pipeline/lastmod.json
       - name: SEO checks
         run: python pipeline/seo_check.py
       - name: Checker tests
-        run: cd pipeline && python -m pytest -q test_seo_check.py
+        run: cd pipeline && python -m pytest -q test_seo_check.py test_articles.py

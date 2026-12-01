@@ -625,7 +625,8 @@ def main():
                                              "status": "eq.approved"}),
                 supa.select("sealed_listings", {"select": "product_id,title,price,edition,kind,bids,best_offer,ends_at,url,image_url",
                                                 "state": "eq.active"}),
-                decks)
+                decks,
+                supa.select("sealed_image_candidates", {"select": "r2_url,source_url", "status": "eq.approved"}))
         except Exception as e:                 # sealed must never stop the card export
             print("sealed export failed:", e)
         # Collector activity (card pages, 2026-11-27): counts only, never who. "act": [collectors, haves, wants, slabs, votes]
