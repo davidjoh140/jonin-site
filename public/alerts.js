@@ -2,7 +2,9 @@
    A member turns an alert on for any card (?add=<card id> opens it) or for any of their collection Wants, sets any
    filters, and gets a Discord DM and/or email the moment a matching NEW listing is seen (sleepers-scanner's 1-minute
    Naruto search calls jonin_queue_alerts in Supabase). Supabase RPCs (db/067_want_alerts.sql): my_alert_prefs,
-   my_alert_prefs_save, my_alerts, my_alert_save, my_alert_delete, my_alert_history. Club only. */
+   my_alert_prefs_save, my_alerts, my_alert_save, my_alert_delete, my_alert_history, my_alert_inbox, my_alert_inbox_seen. Club only.
+   Members choose where alerts go (David, Dec 1): on the site (header bell + inbox here), Discord DM, email. New members start
+   with the site only. Connect Discord links a Discord login to their account (Supabase manual identity linking). */
 (function () {
   var SUPA = 'https://cfzpayanhvvqtkuqfgof.supabase.co', KEY = 'sb_publishable_ZR1zggWL9FxxwfwoIASwSg_YDV3Nvfe';
   var TK = 'sb-cfzpayanhvvqtkuqfgof-auth-token';
@@ -43,7 +45,7 @@
   function ago(t) { if (!t) return ''; var m = (Date.now() - new Date(t)) / 6e4; return m < 60 ? Math.max(1, Math.round(m)) + 'm ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + 'd ago'; }
   function slug(id) { return id.toLowerCase().replace(':', '-'); }
 
-  var CARDS = {}, SETS = {}, LIST = [], PREFS = null, DATA = null, EDIT = null;
+  var CARDS = {}, SETS = {}, LIST = [], PREFS = null, DATA = null, EDIT = null, INBOX = [];
   var app = $('#alerts');
   function card(id) { return CARDS[id] || { name: id, n: '', s: '', v: [], ed: [] }; }
   function cardLine(id) { var c = card(id), st = SETS[c.s]; return esc(c.name) + (c.n ? ' <span class="al-off">' + esc(c.n) + '</span>' : '') + (st ? '<small>' + esc(st.name) + '</small>' : ''); }
@@ -75,13 +77,27 @@
 
   function delivery() {
     var p = PREFS;
-    return '<section class="al-box" id="al-del"><h2>Where alerts go</h2>' +
-      '<label class="al-tog"><input type="checkbox" id="al-em"' + (p.email_on ? ' checked' : '') + '> Email' + (p.email ? ' <span class="al-off">(' + esc(p.email) + ')</span>' : '') + '</label>' +
+    var on = p.site_on || p.discord_on || p.email_on;
+    return '<section class="al-box" id="al-del"><h2>Where alerts go</h2><p class="al-note" style="margin:0 0 6px">Pick as many as you like.</p>' +
+      '<label class="al-tog"><input type="checkbox" id="al-st"' + (p.site_on ? ' checked' : '') + '> 🔔 On jonin.cards <span class="al-off">(the bell at the top of the site)</span></label><br>' +
       '<label class="al-tog"><input type="checkbox" id="al-dc"' + (p.discord_on ? ' checked' : '') + (p.discord_linked ? '' : ' disabled') + '> Discord DM</label>' +
+      (p.discord_linked ? '' : '<button type="button" class="al-btn" id="al-link">Connect Discord</button>') + '<br>' +
+      '<label class="al-tog"><input type="checkbox" id="al-em"' + (p.email_on ? ' checked' : '') + '> Email' + (p.email ? ' <span class="al-off">(' + esc(p.email) + ')</span>' : '') + '</label>' +
       (p.discord_linked ? '<p class="al-note">Discord DMs come from the Jonin bot, so you need to be in the <a href="/club/#discord">Jonin Club Discord</a> for them to reach you.</p>'
-        : '<p class="al-note">Discord DMs work when you sign in to Jonin with Discord. You signed in another way, so alerts come by email for now.</p>') +
-      (!p.email_on && !p.discord_on ? '<p class="al-msg al-err">Both are off, so your alerts won’t reach you. Turn one on.</p>' : '') +
-      '</section>';
+        : '<p class="al-note">To get Discord DMs, connect your Discord account first.</p>') +
+      (!on ? '<p class="al-msg al-err">Everything is off, so your alerts won’t reach you. Turn one on.</p>' : '') +
+      '<p class="al-msg al-err" id="al-lerr"></p></section>';
+  }
+
+  function inbox(I) {
+    var n = I.filter(function (x) { return x.new; }).length;
+    return '<section class="al-box" id="inbox"><h2>🔔 New listings for you' + (n ? ' · <span style="color:#F2C14E">' + n + ' new</span>' : '') + '</h2>' +
+      (I.length ? I.map(function (h) {
+        var v = [h.printing && h.printing !== '?' ? h.printing : '', h.edition && h.edition !== '?' ? h.edition : '', h.grader && h.grader !== 'Raw' ? h.grader + ' ' + (h.grade || '') : 'Raw', h.kind === 'AUCTION' ? 'Auction' : 'Buy It Now'].filter(Boolean).join(' · ');
+        return '<div class="al-row"' + (h.new ? ' style="background:rgba(242,193,78,.07);border-radius:10px;padding-left:8px"' : '') + '>' + (h.image_url ? '<img src="' + esc(h.image_url) + '" alt="" loading="lazy">' : thumb(h.card_id)) +
+          '<div class="al-main"><b>' + (h.new ? '<span style="color:#F2C14E">● </span>' : '') + cardLine(h.card_id) + '</b><small>' + esc(v) + '</small><small><b style="display:inline">' + money(h.price) + '</b> · ' + ago(h.sent_at) + (h.state !== 'active' ? ' · <span class="al-off">ended or sold</span>' : '') + '</small></div>' +
+          '<div class="al-act">' + (h.state === 'active' && /^https:\/\//.test(h.url || '') ? '<a class="al-btn pri" href="' + esc(h.url) + '" target="_blank" rel="noopener sponsored" data-jt="alert-inbox-click">View on eBay</a>' : '') + '</div></div>';
+      }).join('') : '<p class="mt">Nothing yet. New listings that match your alerts show up here the minute they’re listed.</p>') + '</section>';
   }
 
   function alertRows() {
@@ -116,11 +132,11 @@
     });
     WLIST = w.filter(function (x) { return !on[wantKey(x.card_id, x.printing, x.edition)] && !on[x.card_id + '|any']; });
     DATA._w = WLIST;
-    app.innerHTML = '<div id="al-editor"></div>' + delivery() +
+    app.innerHTML = (PREFS.site_on ? inbox(INBOX) : '') + '<div id="al-editor"></div>' + delivery() +
       '<section class="al-box"><h2>My alerts · ' + DATA.alerts.filter(function (a) { return a.active; }).length + ' on</h2>' + alertRows() +
       '<span class="al-lbl" style="margin-top:14px">Add an alert for any card</span><input class="al-q" id="al-q" type="search" placeholder="Card name or number, e.g. Itachi or PR-073" autocomplete="off"><div class="al-res" id="al-res"></div></section>' +
       '<section class="al-box"><h2>My Wants</h2><p class="al-note" style="margin:0 0 8px">Cards you marked as Wants in your collection. Turn an alert on for any of them.</p>' + wantRows2() + '</section>' +
-      '<section class="al-box"><h2>Recent alerts</h2>' + history(H) + '</section>' +
+      (PREFS.site_on ? '' : '<section class="al-box"><h2>Recent alerts</h2>' + history(H) + '</section>') +
       '<p class="al-note">Alerts are for new listings on eBay, checked every minute. Listings that don’t say the version, edition or condition still alert unless you turn that off in an alert’s filters.</p>';
     wire();
   }
@@ -138,9 +154,18 @@
   function fromWant(x) { return { card_id: x.card_id, from_want: true, active: true, printings: x.printing ? [x.printing] : [], editions: x.edition ? [x.edition] : [] }; }
 
   function wire() {
-    var em = $('#al-em'), dc = $('#al-dc');
-    var savePrefs = function () { rpc('my_alert_prefs_save', { p_discord_on: dc.checked, p_email_on: em.checked }).then(function (p) { PREFS = p; reload(); }).catch(fail); };
-    em.onchange = savePrefs; dc.onchange = savePrefs;
+    var em = $('#al-em'), dc = $('#al-dc'), stb = $('#al-st');
+    var savePrefs = function () { rpc('my_alert_prefs_save', { p_site_on: stb.checked, p_discord_on: dc.checked, p_email_on: em.checked }).then(function (p) { PREFS = p; reload(); }).catch(fail); };
+    em.onchange = savePrefs; dc.onchange = savePrefs; stb.onchange = savePrefs;
+    var lk = $('#al-link');
+    if (lk) lk.onclick = function () {
+      var s = session(); lk.disabled = true; lk.textContent = 'Opening Discord…';
+      fetch(SUPA + '/auth/v1/user/identities/authorize?provider=discord&skip_http_redirect=true&redirect_to=' + encodeURIComponent(location.origin + '/alerts/?linked=discord'),
+        { headers: { apikey: KEY, Authorization: 'Bearer ' + s.access_token } })
+        .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.url) throw new Error(j.msg || j.message || ('error ' + r.status)); return j.url; }); })
+        .then(function (u) { if (window.jtrack) jtrack('alert-connect-discord', {}); location.href = u; })
+        .catch(function (e) { lk.disabled = false; lk.textContent = 'Connect Discord'; $('#al-lerr').textContent = 'Couldn’t connect Discord: ' + e.message; });
+    };
     app.querySelectorAll('[data-edit]').forEach(function (b) { b.onclick = function () { openEditor(DATA.alerts.filter(function (a) { return a.id === +b.dataset.edit; })[0]); }; });
     app.querySelectorAll('[data-tog]').forEach(function (b) { b.onclick = function () { var a = DATA.alerts.filter(function (x) { return x.id === +b.dataset.tog; })[0]; b.disabled = true; save(Object.assign({}, a, { active: !a.active })); }; });
     app.querySelectorAll('[data-del]').forEach(function (b) { b.onclick = function () { if (!confirm('Delete this alert?')) return; rpc('my_alert_delete', { p_id: +b.dataset.del }).then(reload).catch(fail); }; });
@@ -230,8 +255,10 @@
   function fail(e) { alert(e && e.message ? e.message : 'Something went wrong. Try again.'); reload(); }
 
   function reload() {
-    return Promise.all([rpc('my_alerts'), rpc('my_alert_history', { p_limit: 20 })]).then(function (r) {
-      DATA = r[0] || { alerts: [], wants: [] }; paint(r[1] || []);
+    return Promise.all([rpc('my_alerts'), rpc('my_alert_history', { p_limit: 20 }), rpc('my_alert_inbox', { p_limit: 50 })]).then(function (r) {
+      DATA = r[0] || { alerts: [], wants: [] }; INBOX = r[2] || []; paint(r[1] || []);
+      if (INBOX.some(function (x) { return x.new; })) rpc('my_alert_inbox_seen').then(function () { if (window.JoninAcct && JoninAcct.alerts) JoninAcct.alerts(0); }).catch(function () {});
+      if (location.hash === '#inbox' && !reload.jumped) { reload.jumped = true; var ib = $('#inbox'); if (ib) ib.scrollIntoView(); }
       var add = new URLSearchParams(location.search).get('add');
       if (add && CARDS[add] && !reload.done) {
         reload.done = true;
@@ -240,6 +267,20 @@
       }
     });
   }
+
+  function takeLinkTokens() {
+    var h = new URLSearchParams(location.hash.slice(1));
+    if (h.get('access_token')) {
+      try { var cur = JSON.parse(localStorage.getItem(TK) || 'null') || {}; var tgt = cur.currentSession || cur;
+        tgt.access_token = h.get('access_token'); if (h.get('refresh_token')) tgt.refresh_token = h.get('refresh_token');
+        if (h.get('expires_at')) tgt.expires_at = +h.get('expires_at'); localStorage.setItem(TK, JSON.stringify(cur)); } catch (_) {}
+    }
+    if (h.get('access_token') || h.get('error') || /linked=/.test(location.search)) {
+      if (h.get('error_description')) setTimeout(function () { var e = $('#al-lerr'); if (e) e.textContent = 'Discord didn’t connect: ' + h.get('error_description'); }, 1500);
+      window.history.replaceState(null, '', '/alerts/');
+    }
+  }
+  takeLinkTokens();
 
   function start() {
     if (!session()) { loadCards().then(signedOut); return; }
