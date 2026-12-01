@@ -1,7 +1,7 @@
 // PSA cert lookup for jonin.cards (2026-11-26). Deployed to Supabase as Edge Function 'psa-lookup' (verify_jwt off; checks the JWT itself).
 // Member call: POST {cert, card_id} with their Supabase JWT -> grade, PSA label, slab photos, and whether it matches card_id.
 //   Results are cached per cert in psa_certs, so each cert costs PSA calls once. Members come first on PSA's
-//   100 calls/day (psa_take with no reserve); over the limit the cert is queued and looked up later.
+//   50 calls/day (psa_take with no reserve); over the limit the cert is queued and looked up later.
 // Queue call: POST {drain:true} with x-drain-token (pg_cron job 'psa-queue', hourly) works through pending slabs.
 // PSA token: Edge Function secret PSA_TOKEN (Supabase dashboard → Edge Functions → Secrets), same value as the GitHub secret.
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -117,12 +117,20 @@ Deno.serve(async (req) => {
   }
   if (!(await psaToken())) return json({ status: "queued", reason: "no_token" });
 
-  const since = new Date(Date.now() - 864e5).toISOString();
-  const { count } = await sb.from("psa_requests").select("id", { count: "exact", head: true }).eq("user_id", u.user.id).gte("at", since);
-  const { data: cap } = await sb.rpc("psa_member_cap");
-  if ((count || 0) >= (cap || 10)) return json({ status: "queued", reason: "daily_cap" });
-  const { data: ok } = await sb.rpc("psa_take", { p_calls: 2, p_reserve: 0 });
-  if (!ok) return json({ status: "queued", reason: "psa_limit" });
-  await sb.from("psa_requests").insert({ user_id: u.user.id, cert });
-  return json(out(await lookup(cert, card_id), card_id));
+  // One locked database call (db/064): member cap, cert claim, PSA call budget and request log all at once,
+  // so requests sent at the same moment can't slip past the cap or pay twice for the same cert.
+  const { data: claim, error: claimErr } = await sb.rpc("psa_member_claim", { p_user: u.user.id, p_cert: cert });
+  if (claimErr || claim !== "go") {
+    if (claim === "busy") {
+      // someone else may have just finished this cert: reuse it if so
+      const { data: now } = await sb.from("psa_certs").select("*").eq("cert", cert).maybeSingle();
+      if (now && now.status !== "error") return json(out(now, card_id));
+    }
+    return json({ status: "queued", reason: claimErr ? "error" : claim });
+  }
+  try {
+    return json(out(await lookup(cert, card_id), card_id));
+  } finally {
+    await sb.from("psa_inflight").delete().eq("cert", cert);
+  }
 });
