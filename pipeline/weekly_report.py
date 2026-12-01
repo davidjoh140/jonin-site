@@ -161,6 +161,8 @@ def epn_rows(rng):
     r.raise_for_status()
     js = r.json()
     rows = js if isinstance(js, list) else next((v for v in js.values() if isinstance(v, list)), []) if isinstance(js, dict) else []
+    # The CAMPAIGN_EBAY filter is ignored by the API, so filter here too.
+    rows = [x for x in rows if str(x.get("CampaignId", "")).split(".")[0] == EPN_CAMPAIGN]
     latest = {}
     for x in rows:
         k = x.get("EpnTransactionId") or x.get("EbayCheckoutTransactionId") or id(x)
@@ -341,7 +343,7 @@ def epn_test():
     print("\n".join(epn_lines(o)))
     today = datetime.now(timezone.utc).date()
     rows = epn_rows((today - timedelta(days=7), today - timedelta(days=1)))
-    for f in ("CustomId", "CampaignName"):
+    for f in ("CustomId", "CampaignName", "CampaignId"):
         c = defaultdict(int)
         for x in rows:
             c[str(x.get(f))] += 1
