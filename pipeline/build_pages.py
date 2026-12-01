@@ -167,7 +167,7 @@ HEAD = '''<!DOCTYPE html>
 </head>
 <body>
 <header><div class="hw"><a class="logo" href="/" aria-label="Jonin home"><span class="jc" aria-hidden="true"><i></i><i><b>J</b></i></span><span aria-hidden="true">JONIN</span></a>
-<nav><a href="/">Cards</a><a href="/sets/">Sets</a><a href="/characters/">Characters</a><a href="/lists/">Lists</a><a href="/sealed/">Sealed</a><a href="/news/">News</a><a href="/articles/">Articles</a><div class="pn"><a class="pnb" href="/club/"><svg class="lk" viewBox="0 0 14 17" aria-hidden="true"><defs><linearGradient id="lkn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE99A"/><stop offset=".45" stop-color="#F2C14E"/><stop offset="1" stop-color="#B07A1C"/></linearGradient></defs><g class="lift"><path class="sh" d="M4 8.5V5.5a3 3 0 0 1 6 0v3" fill="none" stroke="#E0B045" stroke-width="2.1" stroke-linecap="round"/></g><g class="bd"><rect x="1" y="8" width="12" height="9" rx="2.2" fill="url(#lkn)" stroke="#8C5F14" stroke-width=".6"/><circle cx="7" cy="11.7" r="1.35" fill="#5C3D0A"/><rect x="6.4" y="12" width="1.2" height="2.6" rx=".55" fill="#5C3D0A"/></g></svg>Jonin Club</a><div class="pdd"><div class="scr"><i class="rod"></i><div class="paper"><div class="in"><div class="pad"><h4>What Jonin Club unlocks</h4><ul><li>Alerts for the cards you&#39;re hunting, by Discord DM or email</li><li>Alt Art /20 sniper: a ping the moment a limited alt art is listed</li><li>Buy and sell posts from the Naruto CCG marketplaces</li><li>Average sold price and an estimate for every version</li><li>Every sale, by edition, foil and grade</li><li>Collection spreadsheet export and a Jonin Club badge</li></ul><a class="go" href="/club/">See Jonin Club →</a></div></div></div><i class="rod"></i></div></div></div></nav>{igh}</div></header>
+<nav><a href="/">Cards</a><a href="/sets/">Sets</a><a href="/characters/">Characters</a><a href="/lists/">Lists</a><a href="/sealed/">Sealed</a><a href="/news/">News</a><a href="/articles/">Articles</a><div class="pn"><a class="pnb" href="/club/"><svg class="lk" viewBox="0 0 14 17" aria-hidden="true"><defs><linearGradient id="lkn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE99A"/><stop offset=".45" stop-color="#F2C14E"/><stop offset="1" stop-color="#B07A1C"/></linearGradient></defs><g class="lift"><path class="sh" d="M4 8.5V5.5a3 3 0 0 1 6 0v3" fill="none" stroke="#E0B045" stroke-width="2.1" stroke-linecap="round"/></g><g class="bd"><rect x="1" y="8" width="12" height="9" rx="2.2" fill="url(#lkn)" stroke="#8C5F14" stroke-width=".6"/><circle cx="7" cy="11.7" r="1.35" fill="#5C3D0A"/><rect x="6.4" y="12" width="1.2" height="2.6" rx=".55" fill="#5C3D0A"/></g></svg>Jonin Club</a><div class="pdd"><div class="scr"><i class="rod"></i><div class="paper"><div class="in"><div class="pad"><h4>What Jonin Club unlocks</h4><ul><li>Alerts for the cards you&#39;re hunting, on the site, by Discord DM or by email</li><li>Alt Art /20 sniper: a ping the moment a limited alt art is listed</li><li>Buy and sell posts from the Naruto CCG marketplaces</li><li>Average sold price and an estimate for every version</li><li>Every sale, by edition, foil and grade</li><li>Collection spreadsheet export and a Jonin Club badge</li></ul><a class="go" href="/club/">See Jonin Club →</a></div></div></div><i class="rod"></i></div></div></div></nav>{igh}</div></header>
 <main>
 '''
 FOOT = '''</main>
@@ -860,7 +860,7 @@ def alerts_page():
     """/alerts/: Jonin Club want-list alerts (David 2026-12-01). Static shell; /alerts.js loads the member's alerts, Wants
     and delivery settings from Supabase (db/067_want_alerts.sql). Members only, so noindex and not in a sitemap."""
     title = 'My alerts | Jonin'
-    desc = 'Jonin Club alerts: get a Discord DM or email the moment a Naruto CCG card you want is listed.'
+    desc = 'Jonin Club alerts: get pinged on the site, by Discord DM or by email the moment a Naruto CCG card you want is listed.'
     body = f'''<nav class="crumb"><a href="/">All cards</a> › My alerts</nav>
 <section class="sethead"><h1>My alerts</h1>
 <p class="lede">Get pinged the moment a card you want is listed. Set the version, edition, grade, condition and price you’re after.</p></section>
@@ -1908,6 +1908,13 @@ def main():
     FOOT = FOOT.replace('{fbv}', file_version('feedback.js'))
     HEAD = HEAD.replace('{igh}', IG_HEADER).replace('{cssv}', css_version()).replace('{premv}', file_version('prem.css')).replace('{fbv}', file_version('feedback.js')).replace('{acctv}', file_version('acct.js'))
     d = json.load(open(os.path.join(ROOT, 'cards.json'), encoding='utf-8'))
+    # Small card list for /alerts/ (David, Dec 1 alerts cleanup): set names + [set, number, name, versions, editions, thumb],
+    # thumbs shortened to their file name under TH_BASE. ~100 KB gzipped instead of the 250 KB cards.json.
+    TH_BASE = 'https://img.jonin.cards/site/t/'
+    lite = {'th': TH_BASE, 'sets': [[st['id'], st['name']] for st in d['sets']],
+            'cards': [[c['s'], c['n'], c['name'], c.get('v', []), c.get('ed', []),
+                       (c.get('th') or c.get('img') or '').replace(TH_BASE, '')] for c in d['cards']]}
+    changed_lite = write(os.path.join(ROOT, 'alerts-cards.json'), json.dumps(lite, separators=(',', ':'), ensure_ascii=False) + '\n')
     global BANDS
     BANDS = d.get('bands') or BANDS
     sets = d['sets']
