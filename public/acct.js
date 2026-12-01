@@ -257,7 +257,7 @@
     d.innerHTML='<div class="jmbox" role="dialog" aria-modal="true" aria-labelledby="jrkh"><button class="jmx" type="button" aria-label="Close">×</button>'+
       '<div class="jrkb" aria-hidden="true">📜</div><h2 id="jrkh">You’re now a '+esc(p.rank)+'!</h2>'+
       '<p class="jsr">You’ve earned '+(+p.xp||0).toLocaleString('en-US')+' scrolls.'+(p.next?' Next up: <b>'+esc(p.next)+'</b> at '+p.next_at+' scrolls.':' That’s the top rank.')+'</p>'+
-      (free?'<p class="jsr">Reaching '+esc(p.rank)+' earns a free month of Jonin Club. <a href="/club/">See what’s included →</a></p>':'')+
+      (free?'<p class="jsr">Reaching '+esc(p.rank)+' earns a free month of Jonin Club (one per account). <a href="/club/">See what’s included →</a></p>':'')+
       '<div class="jsb"><a class="jmgo" href="/missions/">Keep earning scrolls</a><button type="button" class="jsl">Nice!</button></div></div>';
     var go=function(){if(!document.body)return setTimeout(go,50);document.body.appendChild(d);if(window.jtrack)jtrack('rank-up',{rank:p.rank})};go();
     d.addEventListener('click',function(e){if(e.target===d||e.target.closest('.jmx,.jsl'))d.remove()});
