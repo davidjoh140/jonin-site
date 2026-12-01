@@ -55,7 +55,7 @@ select{width:100%;min-height:42px;padding:8px 10px;border-radius:8px;border:1px 
 <header><div class="hw"><a class="logo" href="/" aria-label="Jonin home"><span class="jc" aria-hidden="true"><i></i><i><b>J</b></i></span><span aria-hidden="true">JONIN</span></a><span class="tag">Admin</span></div></header>
 <main>
   <h1>Jonin admin</h1>
-  <nav class="jump" id="jump" hidden><a href="#acc">Accounts</a><a href="#founders">Founding members</a><a href="#prem">Jonin Club members</a><a href="#wl">Waitlist</a><a href="#ga">Giveaway</a><a href="#ps">Add a sale</a><a href="#fb">Feedback</a><a href="#msg">Messages<b id="msgn" class="mn" hidden></b></a><a href="/admin/details/">Card details review</a></nav>
+  <nav class="jump" id="jump" hidden><a href="#acc">Accounts</a><a href="#founders">Founding members</a><a href="#prem">Jonin Club members</a><a href="#wl">Waitlist</a><a href="#ga">Giveaway</a><a href="#ps">Add a sale</a><a href="#fb">Feedback</a><a href="#ss">Sealed submissions<b id="ssn" class="mn" hidden></b></a><a href="#msg">Messages<b id="msgn" class="mn" hidden></b></a><a href="/admin/details/">Card details review</a></nav>
   <section id="acc"></section>
   <h2 id="prem" class="big" hidden>Jonin Club members</h2>
   <p class="mt" id="premnote" hidden>Everyone with Jonin Club, free or paid. Give it to anyone by email; if they don't have an account yet, it turns on when they sign up with that email.</p>
@@ -102,7 +102,48 @@ async function load(){
   loadPs();
   loadFb();
   loadMsg();
+  loadSs();
 }
+// Sealed archive contributions (2026-12-01, db/073_sealed_submissions.sql). Members send photos / corrections from
+// /sealed/. Nothing is published from here: "Send to photo review" queues a photo in Jonin Hub → Review → Sealed → Photos
+// (the normal pick → clean → R2 path); catalog fixes are made by hand in the Sealed catalog. Every status change is logged.
+let SS={show:'pending',rows:[],prods:null,urls:{}};
+const SSK={photo:'Product photo',packaging_photo:'Packaging photos',variant:'Undocumented art / version',edition:'Edition info',correction:'Correction',missing_release:'Missing release',history:'History',sale_evidence:'Sale evidence'};
+async function loadSs(){let el=$('#ss');if(!el){app.insertAdjacentHTML('beforeend','<section id="ss"></section>');el=$('#ss')}
+  const r=await sb.rpc('admin_sealed_submissions',{p_status:SS.show});
+  if(r.error){el.innerHTML=`<h2>Sealed submissions</h2><p class="msg err">${esc(/admin_sealed_submissions/.test(r.error.message)?'Not set up yet: apply db/073_sealed_submissions.sql in Supabase.':r.error.message)}</p>`;return}
+  SS.rows=r.data||[];
+  if(!SS.prods){const q=await sb.rpc('admin_sealed_products');SS.prods=q.data||[]}
+  const paths=SS.rows.flatMap(x=>x.files||[]).filter(p=>!SS.urls[p]);
+  if(paths.length){const u=await sb.storage.from('sealed-contributions').createSignedUrls(paths,3600);(u.data||[]).forEach(x=>{if(x.signedUrl)SS.urls[x.path]=x.signedUrl})}
+  if(SS.show==='pending'){const n=$('#ssn');if(n){n.hidden=!SS.rows.length;n.textContent=SS.rows.length}}
+  renderSs()}
+function renderSs(){const el=$('#ss');if(!el)return;
+  const opts=id=>'<option value="">— none —</option>'+SS.prods.map(p=>`<option value="${esc(p.id)}"${p.id===id?' selected':''}>${esc(p.name)}${p.public?'':' (hidden)'}</option>`).join('');
+  el.innerHTML=`<h2>Sealed submissions</h2><p class="mt" style="margin-bottom:10px">Photos and fixes members sent from the sealed pages. Approving only records your decision: send a photo to the photo review to put it on the site, and make catalog fixes in the Sealed catalog. ${['pending','approved','rejected','duplicate','all'].map(k=>`<button class="ghost" data-sss="${k}" style="${SS.show===k?'color:var(--ink);border-color:var(--acc)':''}">${k[0].toUpperCase()+k.slice(1)}</button>`).join(' ')}</p>
+  ${SS.rows.length?SS.rows.map(x=>`<div class="box" style="margin-bottom:10px" data-sid="${x.id}">
+    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>#${x.id} · ${esc(SSK[x.kind]||x.kind)}</b> <span class="st">${esc(x.status)}</span>
+    <div class="tag">${esc(x.who?'@'+x.who:(x.email||'deleted account'))} · ${when(x.created_at)}${x.credit_ok?' · <b style="color:var(--ok)">OK to credit</b>':' · no credit'}${x.page?` · from <a href="${esc(x.page)}" target="_blank">${esc(x.page)}</a>`:''}</div></div>
+    ${x.product_id?`<a href="/sealed/" target="_blank" class="tag">${esc(x.product_name||x.product_id)}</a>`:'<span class="tag">No product picked</span>'}</div>
+    <p style="white-space:pre-wrap;margin:10px 0">${esc(x.message)}</p>
+    ${(x.files||[]).length?`<div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px">${x.files.map(p=>`<div style="width:160px"><a href="${esc(SS.urls[p]||'#')}" target="_blank" rel="noopener"><img src="${esc(SS.urls[p]||'')}" alt="Submitted photo" style="width:160px;height:160px;object-fit:contain;background:var(--bg);border:1px solid var(--line);border-radius:8px"></a>
+      <button class="ghost" data-ssrev="${esc(p)}" style="width:100%;margin-top:4px"${x.license_ok?'':' disabled title="Member did not give permission to show it"'}>Send to photo review</button></div>`).join('')}</div>`:''}
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;align-items:end"><label><span>Product</span><select data-ssprod>${opts(x.product_id)}</select></label><label><span>Duplicate of #</span><input data-ssdup inputmode="numeric" value="${x.duplicate_of||''}"></label></div>
+    <label style="display:block;margin-top:8px"><span>Review note (private)</span><textarea data-ssnote rows="2">${esc(x.review_note||'')}</textarea></label>
+    <p style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0"><button data-ssset="approved">Approve</button><button class="ghost" data-ssset="rejected">Reject</button><button class="ghost" data-ssset="duplicate">Duplicate</button><button class="ghost" data-ssset="pending">Back to pending</button><button class="ghost" data-sssave>Save product / note</button></p></div>`).join(''):'<p class="tag">Nothing here.</p>'}`;
+  el.onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.sss){SS.show=b.dataset.sss;loadSs();return}
+    const card=b.closest('[data-sid]');if(!card)return;const id=+card.dataset.sid,x=SS.rows.find(r=>r.id===id);
+    const v={product_id:card.querySelector('[data-ssprod]').value||null,review_note:card.querySelector('[data-ssnote]').value.trim()||null};
+    if(b.dataset.ssrev!=null){if(!v.product_id){alert('Pick the product first, then Save.');return}
+      if(v.product_id!==x.product_id){const u=await sb.from('sealed_submissions').update({product_id:v.product_id}).eq('id',id);if(u.error){alert(u.error.message);return}}
+      b.disabled=true;const su=await sb.storage.from('sealed-contributions').createSignedUrl(b.dataset.ssrev,60*60*24*30);
+      if(su.error){alert(su.error.message);b.disabled=false;return}
+      const r=await sb.rpc('admin_sealed_photo_to_review',{p_submission:id,p_path:b.dataset.ssrev,p_url:su.data.signedUrl});
+      if(r.error){alert(r.error.message);b.disabled=false;return}b.textContent=r.data?'Queued in photo review ✓':'Already queued';return}
+    if(b.dataset.ssset){v.status=b.dataset.ssset;if(v.status==='duplicate'){const d=+card.querySelector('[data-ssdup]').value;if(!d){alert('Type the number of the submission it duplicates.');return}v.duplicate_of=d}}
+    else if(b.dataset.sssave==null)return;
+    b.disabled=true;const r=await sb.from('sealed_submissions').update(v).eq('id',id);if(r.error){alert(r.error.message);b.disabled=false;return}loadSs()}}
 // Accounts: everyone who made an account, plus the founding members (first 20 non-admin sign-ups get Jonin Club free forever).
 const ago=d=>{if(!d)return '';const m=Math.round((Date.now()-new Date(d))/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
 const when=d=>d?new Date(d).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';

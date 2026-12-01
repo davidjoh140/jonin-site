@@ -1,5 +1,6 @@
-"""/sealed/ (every sealed product, by set) and /sealed/<slug>/ (one product: price by edition, last five sold,
-what's listed now). Data: pipeline/sealed.json from sealed_export.py. Free for everyone (David, 2026-11-27).
+"""/sealed/ (the sealed catalog: product types, collection progress, search / filters, market, contributions),
+/sealed/<type>/ (product-type pages, CATEGORY) and /sealed/<slug>/ (one product: price by edition, last five sold,
+what's listed now). Redesigned 2026-12-01; client side in public/sealed-catalog.js and public/sealed-contrib.js. Data: pipeline/sealed.json from sealed_export.py. Free for everyone (David, 2026-11-27).
 PLACEHOLDER copy throughout for David to edit."""
 import html
 import json
@@ -144,50 +145,475 @@ def set_number(sid):
     return {'TP': 'Tournament Pack', 'T': 'Tin', None: 'Set'}[m.group(1)] + ' ' + m.group(2)
 
 
-def index_page(ps, sets_by_id):
-    url = f'{B.SITE}/sealed/'
-    priced = [p for p in ps if p.get('ranges')]
-    title = 'Naruto CCG sealed prices: booster boxes, packs, theme decks and tins | Jonin'
-    desc = ('What sealed Bandai Naruto CCG product is worth (2006–2013): booster boxes, booster packs, theme and '
-            'starter decks, tins and tournament packs, priced from real sold listings and checked by hand.')
+# Product-type landing pages (2026-12-01). Only types with enough products to stand on their own get a page; the rest
+# are a filter on /sealed/ (?type=tin). PLACEHOLDER threshold and intro copy for David.
+CATEGORY_MIN = 8
+CATEGORY = {
+    'booster_box': ('booster-boxes', 'Naruto CCG Booster Boxes',
+                    'Sealed booster boxes from the main sets of the original Bandai Naruto CCG, in release order. '
+                    'A booster box is the display box of packs that stores received from Bandai.'),
+    'booster_pack': ('booster-packs', 'Naruto CCG Booster Packs',
+                     'Loose sealed booster packs from the original Bandai Naruto CCG. Most sets were printed with more than one '
+                     'pack art, and each documented art is listed on its own so you can collect and price them separately.'),
+    'blister_pack': ('blister-packs', 'Naruto CCG Blister Packs',
+                     'Single booster packs sold in a retail blister (a plastic shell on a card backing). Like loose packs, '
+                     'each documented pack art is its own entry.'),
+    'theme': ('theme-decks', 'Naruto CCG Theme Decks',
+              'Ready-to-play theme decks released alongside the main sets. Where Jonin has the deck list, the product page shows every card inside.'),
+    'starter': ('starter-decks', 'Naruto CCG Starter Decks',
+                'Starter decks made to get new players into the game, including the different versions some sets came in.'),
+    'tin': ('tins', 'Naruto CCG Collector Tins', 'Collector tins with packs and exclusive cards.'),
+    'tournament_pack': ('tournament-packs', 'Naruto CCG Tournament Packs', 'Packs given out at official tournaments.'),
+    'blister_box': ('blister-boxes', 'Naruto CCG Blister Boxes', 'Display boxes of blister packs, as shipped to stores.'),
+}
+SOLD_SORT_MIN = 10      # verified-sale sorts only once this many products have a sale (PLACEHOLDER)
+SOLD_FILTER_MIN = 3     # "Has verified sales" filter only once this many products have a sale
+SALE_TITLE_MIN = 20     # the index title says "price guide" only once this many products have a verified sale
+
+
+def category_pages(ps):
+    """{kind: (slug, h1, intro)} for types with a page of their own."""
+    n = {}
+    for p in ps:
+        n[p['kind']] = n.get(p['kind'], 0) + 1
+    return {k: v for k, v in CATEGORY.items() if n.get(k, 0) >= CATEGORY_MIN}
+
+
+_FAMS = None
+
+
+def load_families():
+    """Hidden set-level entries whose variants are on the site (sealed_export.families). Read once per build."""
+    global _FAMS
+    if _FAMS is None:
+        _FAMS = json.load(open(DATA, encoding='utf-8')).get('families', []) if os.path.isfile(DATA) else []
+    return _FAMS
+
+
+def variant_label(p):
+    """What sets one entry apart inside its family: 'Gold Naruto art', 'Sasuke', 'A-1'."""
+    if p.get('art'):
+        return p['art'] + (' art' if p['kind'] in ('booster_pack', 'blister_pack', 'blister_3pack') else '')
+    if ':' in p['name']:
+        return p['name'].split(':', 1)[1].strip()
+    fam = (p.get('family') or '').rstrip('s')
+    if fam and p['name'].lower().startswith(fam.lower()):
+        rest = p['name'][len(fam):].strip(' :')
+        if rest:
+            return rest
+    return short(p)
+
+
+def last_sale(p):
+    s = p.get('stats')
+    return s['last'] if s else None
+
+
+def market_line(p):
+    """Secondary line on a tile: verified sale first, then live listings. Never an asking price as a value."""
+    bits = []
+    ls = last_sale(p)
+    if ls:
+        bits.append(f'<span class="sxv" title="Last verified sale">Sold {B.money(ls[0])}</span>')
+    if p.get('live_n'):
+        bits.append(f'<span class="sxl">{p["live_n"]} listed now</span>')
+    if not ls:
+        bits.append('<span class="sxnone">Market value not yet established</span>')
+    return f'<p class="sxm">{"".join(bits)}</p>'
+
+
+def sx_pic(p, eager=False):
+    if p.get('img'):
+        src = re.sub(r's-l\d+\.', 's-l500.', p['img']) if 'ebayimg.com' in p['img'] else p['img']
+        alt = f'{p["name"]} sealed, Naruto CCG (Bandai)'
+        note = ('<i class="sxlst" title="Photo from a listing matched to this product; no photo has been picked yet">Listing photo</i>'
+                if p.get('photo') == 'listing' else '')
+        pri = ' fetchpriority="high"' if eager else ''
+        return (f'<img src="{e(src)}" alt="{e(alt)}" width="300" height="300" loading="{"eager" if eager else "lazy"}"{pri} decoding="async">'
+                f'{note}')
+    return '<span class="sxno"><b aria-hidden="true">📷</b><small>Photo needed</small></span>'
+
+
+def search_text(p, s):
+    words = [p['name'], p.get('set_name', ''), KIND.get(p['kind'], ''), KIND_PLURAL.get(p['kind'], ''), p.get('art', ''),
+             p.get('family', ''), set_number(p['set']), p.get('year', ''), p.get('contents', '')]
+    if s:
+        words += [s.get('code', ''), ('series ' + s['id']) if s.get('kind') == 'Main' else '']
+    return ' '.join(w for w in words if w).lower()
+
+
+def sx_tile(p, sets_by_id, i, in_family=False, eager=False):
+    s = sets_by_id.get(p['set'])
+    ls = last_sale(p)
+    data = {'id': p['id'], 'kind': p['kind'], 'set': p['set'], 'year': p.get('year', ''), 'i': str(i),
+            'live': str(p.get('live_n') or 0), 'photo': '1' if p.get('img') and p.get('photo') != 'listing' else '0',
+            'sold': f'{ls[0]:.2f}' if ls else '', 'soldat': ls[1] if ls else '', 'q': search_text(p, s),
+            'name': ((p.get('family') or '') + ' ' + p['name']).strip().lower()}
+    attrs = ' '.join(f'data-{k}="{e(v)}"' for k, v in data.items())
+    title = variant_label(p) if in_family else short(p)
+    setline = p['set_name'] + (' · ' + p['year'] if p.get('year') else '')
+    return (f'<article class="sxt" {attrs}><a class="sxa" href="/sealed/{e(p["slug"])}/" aria-label="{e(p["name"])}">'
+            f'<span class="sxim">{sx_pic(p, eager)}</span>'
+            f'<span class="sxk">{e(KIND.get(p["kind"], "Sealed"))}</span><b class="sxn">{e(title)}</b><span class="sxs">{e(setline)}</span></a>'
+            f'{market_line(p)}<div class="sxact" data-p="{e(p["id"])}"></div></article>')
+
+
+def fam_line(f):
+    """Any-version market line for a family: sales and listings whose title doesn't say which art or deck."""
+    if not f:
+        return ''
+    bits = []
+    st = f.get('stats')
+    if st:
+        bits.append(f'last verified sale {B.money(st["last"][0])} ({e(B.sale_date(st["last"][1]))})')
+    if f.get('live_n'):
+        bits.append(f'{f["live_n"]} listed')
+    if not bits:
+        return ''
+    return ('<span class="sxfm" title="Sales and listings whose title doesn\'t say which version">'
+            f'Version not stated: {", ".join(bits)}</span>')
+
+
+def units(items, fams, sets_by_id, counter, eager_n=0):
+    """Tiles for a list of products, with the art / deck variants of one family kept together (2+ on the site).
+    Presentation only: every variant keeps its own tile, page, sales and collection entry."""
+    out, seen, by_parent = [], set(), {}
+    for p in items:
+        if p.get('parent'):
+            by_parent.setdefault(p['parent'], []).append(p)
+    for p in items:
+        if p['id'] in seen:
+            continue
+        kids = by_parent.get(p.get('parent') or '', [])
+        if p.get('parent') and len(kids) >= 2:
+            fam = fams.get(p['parent'])
+            name = fam['name'] if fam else (p.get('family') or short(p))
+            word = 'arts' if p['kind'] in ('booster_pack', 'blister_pack', 'blister_3pack') else 'versions'
+            tiles = ''
+            for k in kids:
+                seen.add(k['id'])
+                counter[0] += 1
+                tiles += sx_tile(k, sets_by_id, counter[0], True, counter[0] <= eager_n)
+            out.append(f'<div class="sxfam" data-fam="{e(p["parent"])}" data-n="{len(kids)}" role="group" aria-label="{e(name)}, {len(kids)} {word}">'
+                       f'<div class="sxfh"><b>{e(name)}</b><span class="sxfc">{len(kids)} {word}</span>{fam_line(fam)}</div>'
+                       f'<div class="sxfk">{tiles}</div></div>')
+        else:
+            seen.add(p['id'])
+            counter[0] += 1
+            out.append(sx_tile(p, sets_by_id, counter[0], False, counter[0] <= eager_n))
+    return ''.join(out)
+
+
+def kind_sort(p):
+    return KIND_ORDER.index(p['kind']) if p['kind'] in KIND_ORDER else 99
+
+
+def group_by_set(ps):
     groups, order = {}, []
     for p in ps:
         if p['set'] not in groups:
             groups[p['set']] = []
             order.append(p['set'])
         groups[p['set']].append(p)
-    blocks = ''
+    return groups, order
+
+
+def set_head(sid, sets_by_id, fallback):
+    s = sets_by_id.get(sid)
+    num = f'<span class="snum">{e(set_number(sid))}</span>'
+    rel = f'<span class="sxrel">{e(s["rel"])}</span>' if s and s.get('rel') else ''
+    if s:
+        return f'<h3><a href="/set/{e(B.set_slug(s))}/">{num}{B.sym_img(s)}<b class="sname">{e(s["name"])}</b></a>{rel}</h3>'
+    return f'<h3>{num}<b class="sname">{e(fallback)}</b></h3>'
+
+
+def catalog_html(ps, fams, sets_by_id, eager_n=6):
+    """Every product, grouped by set in release order: the crawlable default that the filters rearrange."""
+    groups, order = group_by_set(ps)
+    counter, out = [0], ''
     for sid in order:
-        s = sets_by_id.get(sid) or {'id': sid, 'name': groups[sid][0]['set_name']}
-        num = f'<span class="snum">{e(set_number(sid))}</span>'
-        head = (f'<a href="/set/{e(B.set_slug(s))}/">{num}{B.sym_img(s)}<b class="sname">{e(s["name"])}</b></a>' if sid in sets_by_id
-                else f'{num}<b class="sname">{e(s["name"])}</b>')
-        # Boosters first (box, then packs), then blisters, decks, tins (KIND_ORDER). David, 2026-11-30.
-        items = sorted(groups[sid], key=lambda p: KIND_ORDER.index(p['kind']) if p['kind'] in KIND_ORDER else 99)
-        blocks += (f'<section class="cgroup sgroup" id="set-{e(sid.lower())}"><h2>{head}<span class="scount">{len(items)} item{"s" if len(items) != 1 else ""}</span></h2>'
-                   f'<div class="grid sgrid">{"".join(tile(p) for p in items)}</div></section>')
+        items = sorted(groups[sid], key=kind_sort)
+        n = len(items)
+        out += (f'<section class="sxgrp" id="set-{e(sid.lower())}" data-set="{e(sid)}">{set_head(sid, sets_by_id, items[0]["set_name"])}'
+                f'<p class="sxgn">{n} product{"s" if n != 1 else ""}</p>'
+                f'<div class="sxgrid">{units(items, fams, sets_by_id, counter, eager_n)}</div></section>')
+    return out
+
+
+def set_short(sid):
+    return set_number(sid).replace('Tournament Pack ', 'TP').replace('Set ', '').replace('Tin ', 'Tin ')
+
+
+def archive_nav(ps, sets_by_id):
+    """'Explore the Sealed Product Archive': every release with sealed products, by year (jump links into the catalog)."""
+    groups, order = group_by_set(ps)
+    years = {}
+    for sid in order:
+        years.setdefault(groups[sid][0].get('year') or '', []).append(sid)
+    years = dict(sorted(years.items(), key=lambda kv: kv[0] or '9999'))   # release dates not confirmed yet go last
+    rows = ''
+    for y, sids in years.items():
+        chips = ''.join(f'<a class="sxj" href="#set-{e(sid.lower())}" data-jump="{e(sid)}"><b>{e(set_short(sid))}</b>'
+                        f'<span>{e((sets_by_id.get(sid) or {}).get("name") or groups[sid][0]["set_name"])}</span></a>' for sid in sids)
+        rows += f'<li><span class="sxy"{"" if y else " title=\"Release date not confirmed yet\""}>{e(y or "Undated")}</span><div class="sxjs">{chips}</div></li>'
+    return (f'<details class="sxarch" data-open-wide><summary><h3>Explore the Sealed Product Archive</h3>'
+            f'<span class="mt">Every release with documented sealed product, by year</span></summary><ol>{rows}</ol></details>')
+
+
+def toolbar(ps, sets_by_id, kinds, scope=''):
+    """Search, filters, sort, group and view. Options are only offered when they can match something."""
+    groups, order = group_by_set(ps)
+    years = sorted({p.get('year') for p in ps if p.get('year')})
+    sold_n = sum(1 for p in ps if last_sale(p))
+    live_n = sum(1 for p in ps if p.get('live_n'))
+    nophoto = sum(1 for p in ps if not p.get('img') or p.get('photo') == 'listing')
+
+    def opt(v, t):
+        return f'<option value="{e(v)}">{e(t)}</option>'
+
+    type_sel = ('' if scope or len(kinds) < 2 else
+                '<label class="sxf"><span>Product type</span><select name="type"><option value="">All types</option>'
+                + ''.join(opt(k, KIND_PLURAL[k]) for k in kinds) + '</select></label>')
+    set_sel = ('<label class="sxf"><span>Set or series</span><select name="set"><option value="">All sets</option>'
+               + ''.join(opt(sid, f'{set_number(sid)}: {(sets_by_id.get(sid) or {}).get("name") or groups[sid][0]["set_name"]}') for sid in order)
+               + '</select></label>')
+    year_sel = ('<label class="sxf"><span>Release year</span><select name="year"><option value="">Any year</option>'
+                + ''.join(opt(y, y) for y in years) + '</select></label>') if len(years) > 1 else ''
+    photo_sel = ('<label class="sxf"><span>Photos</span><select name="photo"><option value="">Any</option>'
+                 '<option value="has">Has a product photo</option><option value="needs">Needs a photo</option></select></label>') if nophoto else ''
+    mine_sel = ('<label class="sxf sxonly-in" hidden><span>My collection</span><select name="mine"><option value="">Everything</option>'
+                '<option value="have">Owned</option><option value="missing">Missing from my collection</option>'
+                '<option value="want">Wishlist</option></select></label>')
+    checks = ''
+    if live_n:
+        checks += f'<label class="sxc"><input type="checkbox" name="live" value="1"> Listed for sale now <small>({live_n})</small></label>'
+    if sold_n >= SOLD_FILTER_MIN:
+        checks += f'<label class="sxc"><input type="checkbox" name="sold" value="1"> Has verified sales <small>({sold_n})</small></label>'
+    sorts = [('', 'Oldest first'), ('new', 'Newest first'), ('az', 'Name A–Z'), ('za', 'Name Z–A')]
+    if live_n:
+        sorts.append(('live', 'Most listings now'))
+    if sold_n >= SOLD_SORT_MIN:
+        sorts += [('hi', 'Highest verified sale'), ('lo', 'Lowest verified sale'), ('recent', 'Recently sold')]
+    sort_sel = ('<label class="sxf"><span>Sort</span><select name="sort">' + ''.join(opt(v, t) for v, t in sorts)
+                + '<option value="owned" disabled hidden>Owned first</option></select></label>')
+    grp = [('', 'By set or series')] + ([] if scope else [('type', 'By product type')]) + [('none', 'All products, ungrouped')]
+    group_sel = '<label class="sxf"><span>Group</span><select name="group">' + ''.join(opt(v, t) for v, t in grp) + '</select></label>'
+    return (f'<form class="sxbar" role="search" aria-label="Search and filter sealed products" data-scope="{e(scope)}">'
+            '<div class="sxtop"><label class="sxq"><span class="vh">Search sealed products</span><input type="search" name="q" '
+            'placeholder="Search name, set, series, art, character…" autocomplete="off" enterkeyhint="search"></label>'
+            '<button type="button" class="sxmore" aria-expanded="false" aria-controls="sxfilters">Filters<b class="sxfn" hidden></b></button>'
+            '<div class="sxview" role="group" aria-label="View"><button type="button" data-view="grid" aria-pressed="true">'
+            '<span aria-hidden="true">▦</span><span class="vh">Grid view</span></button>'
+            '<button type="button" data-view="list" aria-pressed="false"><span aria-hidden="true">☰</span><span class="vh">List view</span></button></div></div>'
+            f'<div class="sxfilters" id="sxfilters">{type_sel}{set_sel}{year_sel}{photo_sel}{mine_sel}{sort_sel}{group_sel}'
+            f'<div class="sxchecks">{checks}</div></div></form>'
+            '<div class="sxstatus"><p class="sxcount" aria-live="polite" role="status"></p><div class="sxchips"></div></div>')
+
+
+def picker_json(ps):
+    """Product list for the contribution form (id, name), embedded once."""
+    return ('<script type="application/json" id="sxprod">'
+            + json.dumps([[p['id'], p['name']] for p in ps], ensure_ascii=False).replace('</', '<\\/') + '</script>')
+
+
+def market_block(ps, fams):
+    """'Sealed Market': verified sales first, then what's listed now. Coverage is stated plainly; no rankings or
+    charts until there is enough data for them to mean something."""
+    by_id = {p['id']: p for p in ps}
+    sales = []
+    for p in ps:
+        for price, ed, d, u, src in p.get('recent') or []:
+            sales.append((d, price, ed, u, src, p['name'], f'/sealed/{p["slug"]}/', ''))
+    for f in fams.values():
+        kid = next((by_id[k] for k in f.get('kids', []) if k in by_id), None)
+        for price, ed, d, u, src in f.get('recent') or []:
+            sales.append((d, price, ed, u, src, f['name'], f'/sealed/{kid["slug"]}/' if kid else '', 'version not stated'))
+    uniq, seen = [], set()
+    for x in sorted(sales, key=lambda x: x[0], reverse=True):
+        k = (x[0], x[1], x[3])
+        if k not in seen:            # a sale shows once even if it rolls up to a listed parent
+            seen.add(k)
+            uniq.append(x)
+    n_sales, n_items = len(uniq), len({x[5] for x in uniq})
+    first = min((x[0] for x in uniq), default='')
+
+    def link(x):
+        return f'<a href="{e(x[6])}">{e(x[5])}</a>' if x[6] else e(x[5])
+    rows = ''.join(
+        f'<tr><td>{link(x)}{f" <small>{e(x[7])}</small>" if x[7] else ""}</td>'
+        f'<td>{e(x[2] or "Not stated")}</td><td>{e(B.sale_date(x[0]))}</td>'
+        f'<td class="sxpr">{B.money(x[1])}</td><td>{e(x[4] or "eBay")}</td></tr>' for x in uniq[:8])
+    sold = (f'<div class="sxmk"><h3>Recent verified sales</h3><div class="sxtw"><table><thead><tr><th scope="col">Product</th>'
+            f'<th scope="col">Edition</th><th scope="col">Sold</th><th scope="col" class="sxpr">Price</th><th scope="col">Where</th></tr></thead>'
+            f'<tbody>{rows}</tbody></table></div></div>') if uniq else ''
+    live = sorted([p for p in ps if p.get('live_n')], key=lambda p: (-p['live_n'], p['name']))
+    live_total = sum(p['live_n'] for p in live) + sum(f.get('live_n') or 0 for f in fams.values())
+    lrows = ''.join(f'<li><a href="/sealed/{e(p["slug"])}/"><span>{e(p["name"])}</span><b>{p["live_n"]} listed</b></a></li>' for p in live[:8])
+    listed = (f'<div class="sxmk"><h3>Available now <span>{live_total} live listings</span></h3><ol class="sxlive">{lrows}</ol>'
+              '<p class="mt sxsmall">Current eBay listings matched to each product, updated about every hour. Asking prices are not '
+              'sale prices, so they never count toward a value. Use the <b>Listed for sale now</b> filter to see them all. '
+              'Jonin may earn a commission.</p></div>') if live else ''
+    if not (sold or listed):
+        return ''
+    cover = (f'{n_sales} verified sale{"s" if n_sales != 1 else ""} across {n_items} sealed product{"s" if n_items != 1 else ""} '
+             f'since {e(B.sale_date(first))}. ' if n_sales else 'No verified sealed sales yet. ')
+    return (f'<section class="sxmarket" id="market" aria-labelledby="sxmarket-h"><div class="sxsh"><h2 id="sxmarket-h">Sealed Market</h2>'
+            f'<p class="mt">{cover}A sale counts only once a completed listing is checked by hand; opened, resealed and multi-item lots are left out. '
+            'Highest-sale rankings and price charts appear here once there are enough verified sales to mean something.</p></div>'
+            f'<div class="sxmkrow">{sold}{listed}</div></section>')
+
+
+def mine_block():
+    """Filled in by sealed-catalog.js for signed-in members only (read with their own session; never in the cached HTML)."""
+    return ('<section class="sxmine" id="smine" hidden aria-labelledby="smine-h"><div class="sxsh"><h2 id="smine-h">Your Sealed Collection</h2></div>'
+            '<div class="sxmbody"></div></section>')
+
+
+def help_block(ps):
+    need = [p for p in ps if not p.get('img') or p.get('photo') == 'listing']
+    lst = ''
+    if need:
+        lst = (f'<details class="sxneed"><summary>{len(need)} products still need a product photo</summary><ul>'
+               + ''.join(f'<li><a href="/sealed/{e(p["slug"])}/">{e(p["name"])}</a></li>' for p in need) + '</ul></details>')
+    return ('<section class="sxhelp" id="contribute" aria-labelledby="sxhelp-h"><h2 id="sxhelp-h">Help Preserve Naruto CCG History</h2>'
+            '<p class="lede">Own a sealed product that we\'re missing a photograph of? Help build the most complete archive of original Naruto CCG sealed products.</p>'
+            '<p class="mt">Send front and back photos, an undocumented pack art, edition details, a correction, a release we\'re missing, '
+            'or proof of a sale. Every contribution is checked by hand before anything changes on the site.</p>'
+            '<p class="btns"><button type="button" class="sxbtn" data-scontrib>Contribute to the archive</button>'
+            '<a class="ghostbtn" href="/sealed/?photo=needs#catalog" data-needphoto>Show products that need a photo</a></p>'
+            f'{lst}</section>')
+
+
+def resources_block(cats, current=''):
+    links = [f'<a href="/sealed/{e(cats[k][0])}/">{e(KIND_PLURAL[k])}</a>' for k in KIND_ORDER if k in cats and k != current]
+    if current:
+        links.insert(0, '<a href="/sealed/">All sealed products</a>')
+    links += ['<a href="/sets/">Every Naruto CCG set</a>', '<a href="/price-guide/">Card price guide</a>',
+              '<a href="/articles/">Collector articles</a>',
+              '<a href="/sell/" data-jt="sell-click" data-jt-from="sealed-index">Sell your sealed product</a>']
+    return f'<section class="others sxreslinks"><h2>Collector resources</h2><p class="sxlinks">{"".join(links)}</p></section>'
+
+
+def category_nav(ps, cats, active=''):
+    """'Browse by Product Type': one tile per type, with a hand-picked photo of a product of that type."""
+    tiles = ''
+    for k in KIND_ORDER:
+        items = [p for p in ps if p['kind'] == k]
+        if not items:
+            continue
+        rep = next((p for p in items if p.get('img') and p.get('photo') == 'picked'), None)
+        img = (f'<img src="{e(rep["img"])}" alt="" width="96" height="96" decoding="async">' if rep
+               else '<span class="sxno sm" aria-hidden="true"><b>📷</b></span>')
+        href = f'/sealed/{cats[k][0]}/' if k in cats else f'/sealed/?type={k}#catalog'
+        cur = ' aria-current="page"' if k == active else ''
+        tiles += (f'<a class="sxcat" href="{e(href)}" data-kind="{e(k)}"{cur}><span class="sxci">{img}</span>'
+                  f'<span class="sxct"><b>{e(KIND_PLURAL[k])}</b><span>{len(items)} product{"s" if len(items) != 1 else ""}</span></span></a>')
+    return f'<nav class="sxcats" aria-labelledby="sxcats-h"><h2 id="sxcats-h">Browse by Product Type</h2><div class="sxcatrow">{tiles}</div></nav>'
+
+
+def head_stats(ps):
+    sets = {p['set'] for p in ps}
+    kinds = {p['kind'] for p in ps}
+    variants = sum(1 for p in ps if p.get('parent'))
+    fam_n = len({p['parent'] for p in ps if p.get('parent')})
+    cells = [(f'{len(ps)}', 'sealed products'), (f'{len(kinds)}', 'product types'), (f'{len(sets)}', 'sets & series'),
+             ('2006–2013', 'original release era')]
+    if variants:
+        cells.append((f'{variants}', 'art & deck variants'))
+    return '<dl class="sxstats">' + ''.join(f'<div><dt>{t}</dt><dd>{v}</dd></div>' for v, t in cells) + '</dl>'
+
+
+def item_list_ld(ps, name):
+    return {'@type': 'ItemList', 'name': name, 'numberOfItems': len(ps),
+            'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'url': f'{B.SITE}/sealed/{p["slug"]}/', 'name': p['name']}
+                                for i, p in enumerate(ps)]}
+
+
+def catalog_scripts():
+    return (f'<script src="/sealed-catalog.js?v={B.file_version("sealed-catalog.js")}" defer></script>\n'
+            f'<script src="/sealed-contrib.js?v={B.file_version("sealed-contrib.js")}" defer></script>\n')
+
+
+def index_page(ps, sets_by_id):
+    url = f'{B.SITE}/sealed/'
+    fams = {f['id']: f for f in load_families()}
+    cats = category_pages(ps)
+    priced = [p for p in ps if p.get('ranges')]
+    if len(priced) >= SALE_TITLE_MIN:
+        title = 'Naruto CCG Sealed Products, Booster Boxes & Price Guide | Jonin'
+    else:   # not enough verified sales to call it a price guide yet
+        title = 'Naruto CCG Sealed Products: Booster Boxes, Packs, Decks & Tins | Jonin'
+    desc = ('Explore the original Bandai Naruto CCG sealed product catalog. Browse booster boxes, packs, starter decks, tins, '
+            'packaging variants, and historical market data from 2006–2013.')
     kinds = [k for k in KIND_ORDER if any(p['kind'] == k for p in ps)]
-    chips = ('<div class="chips sfilt" role="group" aria-label="Show only"><button class="chip on" type="button" data-sk="">All</button>'
-             + ''.join(f'<button class="chip" type="button" data-sk="{k}">{ICON[k]} {e(KIND_PLURAL[k])}</button>' for k in kinds) + '</div>')
-    top = sorted(priced, key=lambda p: -span(p)[1])[:8]
-    toprow = (f'<section class="others"><h2>Highest sealed sales<span>top of each range</span></h2><div class="grid sgrid">{"".join(tile(p) for p in top)}</div></section>'
-              if len(top) >= 3 else '')
-    body = f'''<nav class="crumb"><a href="/">All cards</a> › Sealed</nav>
-<section class="sethead"><h1>Naruto CCG sealed product</h1>
-<p class="lede">Every sealed item from the original Bandai Naruto CCG (2006–2013): booster boxes, booster packs, theme and starter decks, tins and tournament packs. Prices come from real sold listings, and every sale is checked by hand before it counts. {len(priced)} of {len(ps)} items have a recorded sale so far.</p>
-<p class="mt">1st Edition and Unlimited sell for different prices, so each one gets its own range. Opened, resealed and multi-item lots are left out.</p>
-{chips}</section>
-{toprow}{blocks}
-<section class="others"><h2>Have sealed Naruto CCG?</h2><p class="mt">Sell to Jonin or a trusted buyer. <a href="/sell/" data-jt="sell-click" data-jt-from="sealed-index">Get an offer →</a></p></section>
-<script>(function(){{var bs=document.querySelectorAll('.sfilt [data-sk]');[].forEach.call(bs,function(b){{b.onclick=function(){{var k=b.getAttribute('data-sk');[].forEach.call(bs,function(x){{x.classList.toggle('on',x===b)}});
-[].forEach.call(document.querySelectorAll('.stile'),function(t){{t.hidden=!!k&&t.getAttribute('data-kind')!==k}});
-[].forEach.call(document.querySelectorAll('.cgroup'),function(g){{g.hidden=!g.querySelector('.stile:not([hidden])')}})}}}})}})();</script>
-'''
-    img = next((p['img'] for p in top if p.get('img')), B.SITE + '/og.png')
+    body = (
+        '<nav class="crumb"><a href="/">All cards</a> › Sealed</nav>\n'
+        '<div class="sxpage" data-sx="index">\n'
+        '<div class="sxhead"><div><h1>Naruto CCG Sealed Products</h1>'
+        '<p class="lede">Explore original booster boxes, packs, starter decks, tins, and rare sealed releases. Discover packaging '
+        'variants, track market prices, and complete your sealed collection.</p></div>'
+        f'{head_stats(ps)}</div>\n'
+        f'{category_nav(ps, cats)}\n{mine_block()}\n'
+        '<section class="sxcatalog" id="catalog" aria-labelledby="sxcat-h"><div class="sxsh"><h2 id="sxcat-h">Sealed Product Catalog</h2>'
+        '<p class="mt sxguest" hidden><a href="/#signin" data-jt="signup-click" data-jt-from="sealed-index">Sign in</a> or '
+        '<a href="/#signup" data-jt="signup-click" data-jt-from="sealed-index">make a free account</a> to mark what you own and want, and see how complete your sealed collection is.</p></div>\n'
+        f'{toolbar(ps, sets_by_id, kinds)}\n{archive_nav(ps, sets_by_id)}\n'
+        f'<div class="sxresults" id="sxres">{catalog_html(ps, fams, sets_by_id)}</div>\n'
+        '<div class="sxempty" hidden><p><b>No sealed products match these filters.</b> Try fewer filters, or search for a set name.</p>'
+        '<button type="button" class="ghostbtn" data-reset>Reset all filters</button></div>\n</section>\n'
+        f'{market_block(ps, fams)}\n{help_block(ps)}\n{resources_block(cats)}\n</div>\n{picker_json(ps)}\n')
+    img = next((p['img'] for p in ps if p['kind'] == 'booster_box' and p.get('photo') == 'picked'), B.SITE + '/og.png')
     ld = B.ld_json({'@context': 'https://schema.org', '@graph': [
-        {'@type': 'CollectionPage', 'name': title, 'description': desc, 'url': url},
+        {'@type': 'CollectionPage', 'name': 'Naruto CCG Sealed Products', 'description': desc, 'url': url,
+         'mainEntity': item_list_ld(ps, 'Naruto CCG sealed products')},
         B.crumbs(('Naruto CCG cards', B.SITE + '/'), ('Sealed', url))]})
-    return B.HEAD.format(title=e(title), desc=e(desc), url=url, img=e(img), tw='summary_large_image', ld=ld) + body + B.FOOT
+    return (B.HEAD.format(title=e(title), desc=e(desc), url=url, img=e(img), tw='summary_large_image', ld=ld)
+            + body + catalog_scripts() + B.FOOT)
+
+
+def category_page(kind, ps_all, sets_by_id, cats):
+    slug, h1, intro = cats[kind]
+    ps = [p for p in ps_all if p['kind'] == kind]
+    url = f'{B.SITE}/sealed/{slug}/'
+    fams = {f['id']: f for f in load_families() if f['kind'] == kind}
+    sets = {p['set'] for p in ps}
+    years = sorted({p['year'] for p in ps if p.get('year')})
+    photos = sum(1 for p in ps if p.get('img') and p.get('photo') == 'picked')
+    live = sum(p.get('live_n') or 0 for p in ps)
+    variants = sum(1 for p in ps if p.get('parent'))
+    span_y = f'{years[0]}–{years[-1]}' if len(years) > 1 else (years[0] if years else '')
+    plural = KIND_PLURAL[kind].lower()
+    one = KIND[kind].lower()
+    title = f'{h1}: Every Sealed Release{" (" + span_y + ")" if span_y else ""} | Jonin'
+    desc = (f'All {len(ps)} documented sealed {plural} from the original Bandai Naruto CCG'
+            + (f' ({span_y})' if span_y else '') + ', in release order: photos, pack arts, what\'s listed now and verified sales.')
+    facts = [(str(len(ps)), f'{plural} documented'), (str(len(sets)), 'sets covered')]
+    if span_y:
+        facts.append((span_y, 'released'))
+    if variants:
+        facts.append((str(variants), 'art or deck variants'))
+    facts.append((f'{photos} of {len(ps)}', 'with a product photo'))
+    if live:
+        facts.append((str(live), 'listed for sale now'))
+    stats = '<dl class="sxstats">' + ''.join(f'<div><dt>{t}</dt><dd>{v}</dd></div>' for v, t in facts) + '</dl>'
+    body = (
+        f'<nav class="crumb"><a href="/">All cards</a> › <a href="/sealed/">Sealed</a> › {e(KIND_PLURAL[kind])}</nav>\n'
+        f'<div class="sxpage" data-sx="category" data-kind="{e(kind)}">\n'
+        f'<div class="sxhead"><div><h1>{e(h1)}</h1><p class="lede">{e(intro)}</p></div>{stats}</div>\n'
+        f'{category_nav(ps_all, cats, active=kind)}\n{mine_block()}\n'
+        f'<section class="sxcatalog" id="catalog" aria-labelledby="sxcat-h"><div class="sxsh"><h2 id="sxcat-h">Every sealed {e(one)}, in release order</h2>'
+        f'<p class="mt sxguest" hidden><a href="/#signin" data-jt="signup-click" data-jt-from="sealed-{e(slug)}">Sign in</a> to mark what you own and want.</p></div>\n'
+        f'{toolbar(ps, sets_by_id, [kind], scope=kind)}\n'
+        f'<div class="sxresults" id="sxres">{catalog_html(ps, fams, sets_by_id)}</div>\n'
+        '<div class="sxempty" hidden><p><b>Nothing matches these filters.</b></p><button type="button" class="ghostbtn" data-reset>Reset all filters</button></div>\n'
+        '</section>\n'
+        f'{market_block(ps, fams)}\n{help_block(ps)}\n{resources_block(cats, current=kind)}\n</div>\n{picker_json(ps)}\n')
+    img = next((p['img'] for p in ps if p.get('photo') == 'picked'), B.SITE + '/og.png')
+    ld = B.ld_json({'@context': 'https://schema.org', '@graph': [
+        {'@type': 'CollectionPage', 'name': h1, 'description': desc, 'url': url, 'mainEntity': item_list_ld(ps, h1)},
+        B.crumbs(('Naruto CCG cards', B.SITE + '/'), ('Sealed', B.SITE + '/sealed/'), (KIND_PLURAL[kind], url))]})
+    return (B.HEAD.format(title=e(title), desc=e(desc), url=url, img=e(img), tw='summary_large_image', ld=ld)
+            + body + catalog_scripts() + B.FOOT)
 
 
 def live_block(p):
@@ -319,6 +745,23 @@ def inside_block(p, ps):
             f'<div class="decklists">{"".join(parts)}</div>{note}</section>')
 
 
+def fam_market(fam, word):
+    """Sales and listings for the family that don't say which art / deck (set-level entry, hidden). '' if none."""
+    if not fam or not (fam.get('recent') or fam.get('live_n')):
+        return ''
+    rows = ''
+    for price, ed, d, u, src in fam.get('recent') or []:
+        eb = u.startswith('https://') and 'ebay.com' in u
+        rows += (f'<li><span>{e(B.sale_date(d))}</span><span>{e(ed_word(ed))}</span><b>{B.money(price)}</b>'
+                 + (f'<a href="{e(ebay(u, "sealed-sold", fam["id"]))}" target="_blank" rel="sponsored noopener">eBay ↗</a>' if eb else '') + '</li>')
+    sold = f'<h3>Verified sales</h3><ul class="sxfsales">{rows}</ul>' if rows else ''
+    live = (f'<p class="mt">{fam["live_n"]} more listing{"s" if fam["live_n"] != 1 else ""} on eBay right now don\'t say which {word}.</p>'
+            if fam.get('live_n') else '')
+    return (f'<section class="others sxfammk"><h2>{e(fam["name"])}<span>any {word}</span></h2>'
+            f'<p class="mt">Sales and listings whose title doesn\'t name the {word}. They count for the product family, '
+            f'not for this {word}, so this page\'s own numbers stay exact.</p>{sold}{live}</section>')
+
+
 def product_page(p, ps, sets_by_id):
     url = f'{B.SITE}/sealed/{p["slug"]}/'
     s = sets_by_id.get(p['set'])
@@ -348,6 +791,16 @@ def product_page(p, ps, sets_by_id):
                   f'<p class="mt">The price above counts every sale of this {e(KIND.get(p["kind"], "item").lower())}, including listings that don\'t say which {word} it is. '
                   f'Each {word} also has its own page with only the sales that name it.</p>'
                   f'<div class="grid sgrid">{"".join(tile(x) for x in kids)}</div></section>')
+    elif p.get('parent') and not up:
+        # set-level entry is hidden (2026-12-01): still show the other arts / decks of the same family
+        sib = [x for x in ps if x.get('parent') == p['parent'] and x['id'] != p['id']]
+        fam = next((f for f in load_families() if f['id'] == p['parent']), None)
+        fname = (fam or {}).get('name') or p.get('family') or ''
+        if sib:
+            family = (f'<section class="others"><h2>Other {word}s<span>{e(fname)}</span></h2>'
+                      f'<p class="mt">Each {word} is tracked on its own: its own page, sales and collection entry.</p>'
+                      f'<div class="grid sgrid">{"".join(tile(x) for x in sib)}</div></section>')
+        family += fam_market(fam, word)
     elif up:
         sib = [x for x in ps if x.get('parent') == up['id'] and x['id'] != p['id']]
         family = (f'<section class="others"><h2>Other {word}s<span>{e(up["name"])}</span></h2>'
@@ -356,9 +809,20 @@ def product_page(p, ps, sets_by_id):
     fam_ids = {x['id'] for x in kids} | ({up['id']} | {x['id'] for x in ps if x.get('parent') == up['id']} if up else set())
     same = [x for x in ps if x['set'] == p['set'] and x['id'] != p['id'] and x['id'] not in fam_ids and not x.get('parent')]
     others = (f'<section class="others"><h2>More sealed from {e(p["set_name"])}</h2><div class="grid sgrid">{"".join(tile(x) for x in same)}</div></section>' if same else '')
-    credit = f'<p class="mt scred">{e(p["credit"])} from an eBay listing</p>' if p.get('credit') else ''
-    body = f'''<nav class="crumb"><a href="/">All cards</a> › <a href="/sealed/">Sealed</a> › {e(p["name"])}</nav>
-<section class="cardpage sealpage"><div class="art">{pic(p, "sbig", eager=True)}{credit}</div>
+    if p.get('photo') == 'listing':
+        credit = '<p class="mt scred">Photo from a listing matched to this product. No product photo has been picked yet.</p>'
+    elif p.get('credit') == 'Community photo':
+        credit = '<p class="mt scred">Photo contributed by a Jonin collector</p>'
+    else:
+        credit = f'<p class="mt scred">{e(p["credit"])} from an eBay listing</p>' if p.get('credit') else ''
+    need = not p.get('img') or p.get('photo') == 'listing'
+    contrib = (f'<p class="scontrib"><button type="button" class="linkbtn" data-scontrib data-product="{e(p["id"])}" data-kind="photo">'
+               f'{"Contribute a product photo" if need else "Add more packaging photos (front, back)"}</button> · '
+               f'<button type="button" class="linkbtn" data-scontrib data-product="{e(p["id"])}" data-kind="correction">Suggest a correction</button></p>')
+    cats = category_pages(ps)
+    kcrumb = f'<a href="/sealed/{cats[p["kind"]][0]}/">{e(KIND_PLURAL[p["kind"]])}</a> › ' if p['kind'] in cats else ''
+    body = f'''<nav class="crumb"><a href="/">All cards</a> › <a href="/sealed/">Sealed</a> › {kcrumb}{e(p["name"])}</nav>
+<section class="cardpage sealpage"><div class="art">{pic(p, "sbig", eager=True)}{credit}{contrib}</div>
 <div class="info"><h1>{e(p["name"])}</h1>
 <p class="mt">Sealed {e(KIND.get(p["kind"], "product").lower())} · Bandai Naruto CCG{" · " + e(yr) if yr else ""}</p>
 {val}<dl class="sfacts">{facts_html}</dl>{note}
@@ -373,7 +837,10 @@ def product_page(p, ps, sets_by_id):
 {others}
 <section class="others"><h2>All sealed</h2><p class="mt"><a href="/sealed/">Every Naruto CCG sealed product and its price →</a></p></section>
 '''
-    graph = [B.crumbs(('Naruto CCG cards', B.SITE + '/'), ('Sealed', B.SITE + '/sealed/'), (p['name'], url))]
+    cr = [('Naruto CCG cards', B.SITE + '/'), ('Sealed', B.SITE + '/sealed/')]
+    if p['kind'] in cats:
+        cr.append((KIND_PLURAL[p['kind']], f'{B.SITE}/sealed/{cats[p["kind"]][0]}/'))
+    graph = [B.crumbs(*cr, (p['name'], url))]
     # F07 (plan v2): no offers or prices in search markup. The old Product + AggregateOffer was built from other people's
     # eBay listings, which Google reads as Jonin selling the item. Describe the item itself instead, on every page.
     item = {'@type': 'Thing', 'name': f'{p["name"]} (sealed)', 'description': desc, 'url': url}
@@ -384,6 +851,7 @@ def product_page(p, ps, sets_by_id):
     graph.append({'@type': 'WebPage', '@id': url, 'url': url, 'name': title, 'about': item})
     ld = B.ld_json({'@context': 'https://schema.org', '@graph': graph})
     body += f'<script src="/sealed-coll.js?v={B.file_version("sealed-coll.js")}" defer></script>\n'
+    body += f'<script src="/sealed-contrib.js?v={B.file_version("sealed-contrib.js")}" defer></script>\n'
     return B.HEAD.format(title=e(title), desc=e(desc), url=url, img=e(p.get('img') or B.SITE + '/og.png'),
                          tw='summary_large_image', ld=ld) + body + B.FOOT
 
@@ -396,10 +864,18 @@ def build(sets_by_id):
         return 0, []
     changed, keep = 0, set()
     changed += B.write(os.path.join(root, 'index.html'), index_page(ps, sets_by_id))
+    cats = category_pages(ps)
+    slugs = {p['slug'] for p in ps}
+    cat_urls = []
+    for k, (slug, _, _) in cats.items():
+        assert slug not in slugs, f'sealed category slug {slug} is also a product slug'
+        keep.add(slug)
+        changed += B.write(os.path.join(root, slug, 'index.html'), category_page(k, ps, sets_by_id, cats))
+        cat_urls.append(f'{B.SITE}/sealed/{slug}/')
     for p in ps:
         keep.add(p['slug'])
         changed += B.write(os.path.join(root, p['slug'], 'index.html'), product_page(p, ps, sets_by_id))
     for name in sorted(os.listdir(root)):
         if os.path.isdir(os.path.join(root, name)) and name not in keep:
             shutil.rmtree(os.path.join(root, name))
-    return changed, [f'{B.SITE}/sealed/'] + [f'{B.SITE}/sealed/{p["slug"]}/' for p in ps]
+    return changed, [f'{B.SITE}/sealed/'] + cat_urls + [f'{B.SITE}/sealed/{p["slug"]}/' for p in ps]
