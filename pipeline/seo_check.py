@@ -22,7 +22,7 @@ from urllib.parse import urlsplit, unquote
 ROOT = os.environ.get('SEO_ROOT') or os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public'))
 SITE = 'https://jonin.cards'
 # Pages that are app shells for signed-in members (noindex on purpose) or tools: not expected in a sitemap.
-NOT_IN_SITEMAP = ('/admin/', '/u/', '/join/', '/welcome/', '/email/')
+NOT_IN_SITEMAP = ('/admin/', '/alerts/', '/u/', '/join/', '/welcome/', '/email/')
 # Folders of static files, not pages.
 ASSET_DIRS = ('/img/', '/scans/', '/symbols/', '/icons/', '/chars/', '/char-art/', '/theme-faces/')
 

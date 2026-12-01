@@ -1,0 +1,10 @@
+-- 068 Applied to Supabase on 2026-12-01 (migration alerts_overview_internal).
+-- Jonin Hub reads Supabase through the connector (no signed-in user, so is_admin() is false there). The overview body
+-- moves to alerts_overview_internal() (no grants to anon/authenticated: server and connector only), and
+-- admin_alerts_overview() becomes a thin is_admin() wrapper for the site. Adds wants_not_alerting (collection Wants
+-- with no alert on that card). The Hub's Members → Alerts tab calls alerts_overview_internal() and flips
+-- jonin_switches.alerts_paused directly.
+-- Body: same as admin_alerts_overview() in 067, plus:
+--   'wants_not_alerting', (select count(*) from collection_items c where c.kind = 'want' and c.qty > 0
+--       and not exists (select 1 from alert_wants w where w.user_id = c.user_id and w.card_id = c.card_id)),
+-- and by_member sorted by alert count as a number. Live definition: see the nightly schema backup.
