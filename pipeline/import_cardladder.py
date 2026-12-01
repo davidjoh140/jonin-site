@@ -27,6 +27,12 @@ def card_numbers(title):
     return {n for n in nums if not re.fullmatch(r"(19|20)\d\d", n)}
 
 
+def same_day_key(s):
+    """Same card + version + price + sold date: David treats a second one as a duplicate (Dec 1)."""
+    return (s.get("card_id"), s.get("printing") or "", s.get("edition") or "", s.get("grader") or "Raw",
+            s.get("grade") or "", round(float(s.get("price") or 0), 2), str(s.get("sold_at") or "")[:10])
+
+
 def to_sale(raw, matcher, cards_by_id):
     """A cardladder_raw row -> (sales row, None) or (None, why skipped)."""
     item, title = raw["item_id"], raw["title"]
@@ -67,7 +73,10 @@ def main():
         cards = supa.select("cards")
         matcher = Matcher(cards, supa.select("sets"))
         by_id = {c["id"]: c for c in cards}
-        known = {prices.sale_key(r.get("external_id")) for r in supa.select("sales", {"select": "external_id"})}
+        existing = supa.select("sales", {"select": "external_id,card_id,printing,edition,grader,grade,price,sold_at,status",
+                                         "status": "neq.rejected"})
+        known = {prices.sale_key(r.get("external_id")) for r in existing}
+        same_day = {same_day_key(r) for r in existing}
         cutoff = (datetime.now(timezone.utc) - timedelta(days=MAX_AGE_DAYS)).date().isoformat()
         now = datetime.now(timezone.utc).isoformat()
         for raw in todo:
@@ -79,11 +88,14 @@ def main():
                 stats["duplicate"] += 1
             else:
                 sale, why = to_sale(raw, matcher, by_id)
+                if sale and same_day_key(sale) in same_day:  # David (Dec 1): remove pairs
+                    sale, why = None, "duplicate (same card, version, price and day as a sale already in Jonin)"
                 if sale:
                     got = supa.insert("sales", [sale], ignore_duplicates=True)
                     result = f"added #{got[0]['id']}" if got else "duplicate"
                     stats["added" if got else "duplicate"] += 1
                     known.add(prices.sale_key(sale["external_id"]))
+                    same_day.add(same_day_key(sale))
                 else:
                     result = why
                     stats["skipped"] += 1

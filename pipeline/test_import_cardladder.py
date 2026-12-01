@@ -38,3 +38,12 @@ def test_years_are_not_card_numbers():
 def test_non_ebay_skipped():
     s, why = to_sale(raw("other:fanatics:abc", "Naruto CCG Shukaku NUS103 PSA 8"), M, BY_ID)
     assert s is None and "not an eBay" in why
+
+
+def test_same_card_price_day_is_a_duplicate():
+    from import_cardladder import same_day_key
+    a = {"card_id": "23:N-1173", "printing": "Flat foil", "edition": "1st Edition", "grader": "Raw", "grade": "",
+         "price": "30.0", "sold_at": "2026-11-25T18:03:00+00:00"}
+    b = dict(a, price=30, sold_at="2026-11-25T12:00:00+00:00")
+    assert same_day_key(a) == same_day_key(b)
+    assert same_day_key(a) != same_day_key(dict(b, grade="9", grader="PSA"))
