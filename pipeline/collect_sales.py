@@ -256,9 +256,14 @@ def item_specs(tok, external_id, stats=None):
             stats["specs_last_status"] = f"{r.status_code} {r.text[:120]}"
         return None
     j = r.json()
-    if stats is not None and "specs_sample" not in stats:   # A05 diagnostic: what eBay sends back (names only)
-        stats["specs_sample"] = {"keys": sorted(j)[:30], "aspects": [a.get("name") for a in (j.get("localizedAspects") or [])][:25]}
-    return {(a.get("name") or "").strip(): a.get("value") or "" for a in j.get("localizedAspects") or []}
+    specs = {(a.get("name") or "").strip(): a.get("value") or "" for a in j.get("localizedAspects") or []}
+    # Graded cards: eBay puts grader, grade and cert number in conditionDescriptors, not the item details
+    # (found 2026-12-01: slab listings came back with no cert at all until this was read).
+    for d in j.get("conditionDescriptors") or []:
+        vals = " ".join(v.get("content") or "" for v in d.get("values") or [])
+        if d.get("name") and vals:
+            specs.setdefault(d["name"].strip(), vals)
+    return specs
 
 
 def fill_versions(tok, cards, stats, t):
