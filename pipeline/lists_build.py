@@ -193,11 +193,12 @@ def lists_index(chars, cards, sets_by_id, mv_chars, pop_chars, overall, all_vote
     latest = max((c['top'][3] for c in sold if c['top'][3]), default='')
     mv_set, pop_set = {c['slug'] for c in mv_chars}, {c['slug'] for c in pop_chars}
     n_sold = len(sold)
+    n_sale_cards = rec.get('sale_cards') or n_sold   # same count as the homepage (cards_tracked); the ranked count before the first export
 
     # ---- header
     rec_px = top_price(records[0]) if records else ('', False)
     stats = ''.join(f'<li>{x}</li>' for x in (
-        f'<b>{n_sold:,}</b> cards with a recorded sale' if n_sold else '',
+        f'<b>{n_sale_cards:,}</b> cards with a recorded sale' if n_sale_cards else '',
         f'<b>{e(rec_px[0])}</b> record sale' if rec_px[1] else '',
         f'<b>{all_voters}</b> collectors voting' if popular_live and all_voters else '',
         f'Latest sale {e(B.sale_date(latest))}' if latest else '') if x)
