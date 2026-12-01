@@ -13,6 +13,10 @@ on:
         description: "Max scans per runner (blank = all; use 2 for a quick test)"
         required: false
         default: ""
+      from_printing:
+        description: "Only enhance scans with this printing that live in Supabase Storage, e.g. Alt Art /20 (blank = the scan-originals branch)"
+        required: false
+        default: ""
 permissions:
   contents: read
 jobs:
@@ -61,4 +65,12 @@ jobs:
           R2_BUCKET: jonin-scans
           ENHANCE_LIMIT: ${{ github.event.inputs.limit }}
           OMP_NUM_THREADS: "4"
-        run: cd pipeline/enhance && python run.py ../../orig/originals ${{ matrix.shard }} ${{ strategy.job-total }}
+          FROM_PRINTING: ${{ github.event.inputs.from_printing }}
+        run: |
+          cd pipeline/enhance
+          src=../../orig/originals
+          if [ -n "$FROM_PRINTING" ]; then
+            src=../../fromstore
+            python fetch_storage.py "$src" "$FROM_PRINTING"
+          fi
+          python run.py "$src" ${{ matrix.shard }} ${{ strategy.job-total }}
