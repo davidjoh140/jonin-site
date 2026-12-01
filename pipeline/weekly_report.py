@@ -252,6 +252,28 @@ def ebay_lines(e):
     return L
 
 
+SCORE_WEEKS = 4   # PLACEHOLDER: weeks shown in the collector scorecard
+
+
+def scorecard_lines(rows):
+    """Growth week 1 (2026-12-01): growth_scorecard() rows as a small table, counts with rates.
+    Definitions are PLACEHOLDERS (see db/075_collector_activity.sql). "open" = the window hasn't closed yet."""
+    def rate(a, b):
+        return f"{a}/{b} ({a / b * 100:.0f}%)" if b else f"{a}/0"
+    out = ["Week of     Regs  Saved in 7d       Returned next week  Weekly active  (sources)"]
+    total = 0
+    for r in rows or []:
+        total += r["registrations"]
+        act = rate(r["activated_7d"], r["registrations"]) + ("" if r["activation_complete"] else " open")
+        ret = rate(r["returned_next_week"], r["activated_in_week"]) + ("" if r["return_complete"] else " open")
+        src = ", ".join(f"{k} {v}" for k, v in sorted((r["regs_by_source"] or {}).items(), key=lambda x: -x[1]))
+        approx = " ~" if r["approx_rows"] else ""
+        out.append(f"{r['week_start']}  {r['registrations']:>4}  {act:<17} {ret:<19} {r['weekly_active']:>5}{approx:<9} {src}")
+    out += ["", f"Registrations in these {len(rows or [])} weeks: {total}. Weekly active collectors: 150 is the 90-day target.",
+            "~ = includes backfilled rows (times before Dec 2026 tracking are upper bounds)."]
+    return out
+
+
 def main():
     with supa.Run("weekly_report") as run:
         sections, problems, head = [], [], []
@@ -325,6 +347,11 @@ def main():
             sections.append(("What people click through to eBay (this week)", ebay_lines(u.get("ebay"))))
         if ep:
             sections.append(("eBay earnings (Partner Network)", epn_lines(ep)))
+        try:
+            sections.append(("Collector scorecard (targets: 500 registrations, 150 weekly active collectors)",
+                             scorecard_lines(supa.rpc("growth_scorecard", {"p_weeks": SCORE_WEEKS}))))
+        except Exception as e:
+            problems.append(f"Collector scorecard couldn't be read (db/075 applied?): {e}")
         sections.append(("Waitlist and founding spots",
                          [f"Club waitlist: {db['waitlist_total']} people ({db['waitlist_week']} joined this week)",
                           f"Founding spots left: {db['founding_left']}"]))

@@ -78,10 +78,19 @@
     if(!r||/(^|\.)jonin\.cards$/.test(r))return r?'internal':'direct';
     var m=r.match(/google|bing|duckduckgo|yahoo|instagram|facebook|reddit|discord|youtube|tiktok|twitter|x\.com/);return m?m[0].replace('.com',''):r}
   var path=location.pathname;
-  if(!ss('jt_land')){ss('jt_land',path);ss('jt_src',src())}
+  // Tagged links (growth week 1): utm_source / utm_medium / utm_campaign / utm_content from the address. Umami is told to
+  // drop everything after "?" (privacy, D04), so they are read here: kept for this visit, as the last tagged visit
+  // (30 days) and on the first-visit record, and sent with every event. The homepage saves them on new profiles.
+  function utm(){var o={},q;try{q=new URLSearchParams(location.search)}catch(e){return null}
+    ['source','medium','campaign','content'].forEach(function(k){var v=q.get('utm_'+k);if(v)o[k]=v.replace(/[^\w.\-]/g,'').slice(0,80)});return o.source?o:null}
+  var tag=utm();
+  if(tag){ss('jt_utm',JSON.stringify(tag));ls('jt_last',JSON.stringify({u:tag,p:path,t:Date.now()}))}
+  if(!ss('jt_land')){ss('jt_land',path);ss('jt_src',tag?tag.source:src())}
   var first=null;try{first=JSON.parse(ls('jt_first')||'null')}catch(e){}
-  if(!first||Date.now()-first.t>30*864e5){first={p:path,s:ss('jt_src')||src(),t:Date.now()};ls('jt_first',JSON.stringify(first))}
-  function base(){return {page:path,landing:ss('jt_land')||path,source:ss('jt_src')||'',first_landing:first.p,first_source:first.s}}
+  if(!first||Date.now()-first.t>30*864e5){first={p:path,s:ss('jt_src')||src(),t:Date.now()};if(tag)first.u=tag;ls('jt_first',JSON.stringify(first))}
+  var cur=null;try{cur=JSON.parse(ss('jt_utm')||'null')}catch(e){}
+  function base(){var d={page:path,landing:ss('jt_land')||path,source:ss('jt_src')||'',first_landing:first.p,first_source:first.s};
+    if(cur){d.utm_source=cur.source;if(cur.medium)d.utm_medium=cur.medium;if(cur.campaign)d.utm_campaign=cur.campaign}return d}
   var q=[];
   window.jtrack=function(name,props){var d=base();for(var k in props||{})d[k]=props[k];
     if(window.umami&&umami.track)umami.track(name,d);else q.push([name,d])};
