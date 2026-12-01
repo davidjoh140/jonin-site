@@ -4,8 +4,14 @@ seo_title: Naruto CCG Rarity Symbols: Complete Visual Guide
 description: Identify common, uncommon, rare and super rare Naruto cards using rarity marks, red dots and promo numbers. See examples from the original Bandai CCG.
 date: 2026-12-01
 updated: 2026-12-01
-group: Identification
 cover: 8:N-259
+short: Rarity symbols
+category: identification
+essential: 1
+tags: Rarity, Rarity symbols, Rarity dots, Red dots, Starter cards, Promos, Super Rare, Common, Uncommon, Rare
+related: naruto-ccg-foil-types, naruto-ccg-1st-edition-vs-unlimited
+tools: rarity, promos, price-guide
+corrections: We're still checking rarity marks card by card. If you have a card whose dots don't match its Jonin page, send a clear photo of the bottom edge.
 draft: false
 ---
 Cards in the original Bandai Naruto CCG (2006 to 2013) have a small rarity mark at the bottom of the card, right after the copyright line. It tells you how rare the card was in packs, and it's the quickest way to check what a seller is calling a "rare" before you buy. Commons are the exception: they have no mark at all.
@@ -35,11 +41,11 @@ And here's one of each from Battle of Destiny (set 8). Open a card page to see t
 
 {{cards 8:N-256, 8:N-274, 8:N-257, 8:N-259}}
 
-## Super Rares are always foil
+## Super Rares come in one printing
 
-Super Rares only come in foil. In sets 1 to 18 they have gold foil lettering on the name. From set 19 on they're full art. If a listing says "non-foil Super Rare," check the dots in the photo. The [foil types guide](/articles/naruto-ccg-foil-types/) covers every foil pattern by set.
+Super Rares were printed one way only. There's no normal and foil version like there is for other cards. In sets 1 to 18 they have gold foil lettering on the name, and from set 19 on they're full art, so some collectors call them foils and some don't. Either way, a listing that says "foil Super Rare" or "non-foil Super Rare" is describing the same card. The [foil types guide](/articles/naruto-ccg-foil-types/) covers every foil pattern by set.
 
-Commons, Uncommons and Rares can come as foils too, so a shiny card isn't automatically a Super Rare. Count the dots.
+Commons, Uncommons and Rares do come in separate foil versions, so a shiny card isn't automatically a Super Rare. Count the dots.
 
 ## Red dots: starter deck cards
 
@@ -82,7 +88,3 @@ Most promos have a **P** in the card number, like PR001. A few use regular-looki
 ### Does rarity decide what a card is worth?
 
 Not on its own. Edition, foil, condition, grading and which character is on the card all move the price, so two Super Rares can sell for very different amounts. The [price guide](/price-guide/) groups every card by its recorded sales.
-
-## Help us get it right
-
-We're still checking rarity marks card by card. If you have a card whose dots don't match its Jonin page, send a clear photo through the feedback button on that card's page.

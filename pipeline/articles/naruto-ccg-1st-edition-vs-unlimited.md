@@ -4,8 +4,15 @@ seo_title: 1st Edition vs Unlimited Naruto Cards: How to Tell
 description: Find the 1st Edition stamp on original Bandai Naruto cards with photos, set-by-set stamp locations and tips for checking graded cards.
 date: 2026-11-30
 updated: 2026-12-01
-group: Identification
 cover: 13:N-548
+short: 1st Edition vs Unlimited
+category: identification
+essential: 2
+tags: 1st Edition, First Edition, Unlimited, Edition stamp, PSA label, Graded cards
+related: naruto-ccg-rarity-symbols, naruto-ccg-foil-types
+sets: main
+tools: sets, price-guide
+corrections: We're still checking edition details card by card, and a few cards may not follow the pattern. If you have a card that doesn't match this guide, or a clear photo of a stamp we're missing, send it.
 draft: false
 ---
 Every main set of the original Bandai Naruto CCG, from The Path to Hokage (2006) to Ultimate Ninja Storm 3 (2013), was printed as both 1st Edition and Unlimited. The two look the same except for one thing: a small "1st Edition" stamp. If the stamp is there, the card is 1st Edition. If it isn't, the card is Unlimited.
@@ -47,7 +54,9 @@ The side-by-side pair at the top of this guide shows the same spot on two Common
 
 ## Why it's easy to miss
 
-The stamp is small and printed in dark ink on a dark border. On foils it can almost vanish. Tilt the card under a light, or take a close-up photo with your phone and zoom in. When you're buying online, ask the seller for a close-up of the bottom edge or the top left corner, depending on the set.
+The stamp is small and printed in dark ink on a dark border. On foils it can almost vanish. Tilt the card under a light, or take a close-up photo with your phone and zoom in.
+
+{{tip Buying online? Ask the seller for a close-up of the bottom edge (sets 1 to 11) or the top left corner (sets 12 to 28) before you pay a 1st Edition price.}}
 
 ## Exceptions: cards with no edition
 
@@ -70,7 +79,3 @@ On the slabs we've checked, PSA prints the edition on the label: a 1st Edition c
 This table comes straight from the Jonin card database, so it updates as we confirm more.
 
 {{editions}}
-
-## Help us get it right
-
-We're still checking edition details card by card, and a few cards may not follow the pattern. If you have a card that doesn't match this guide, or a clear photo of a stamp we're missing, send it through the feedback button on that card's page.
