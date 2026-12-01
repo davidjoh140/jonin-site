@@ -35,9 +35,12 @@ def test_years_are_not_card_numbers():
     assert s and s["grader"] == "PSA"
 
 
-def test_non_ebay_skipped():
-    s, why = to_sale(raw("other:fanatics:abc", "Naruto CCG Shukaku NUS103 PSA 8"), M, BY_ID)
-    assert s is None and "not an eBay" in why
+def test_non_ebay_sales_go_in_with_their_site():
+    r = dict(raw("other:fanatics buy now:abc", "2009 Naruto CCG Series 12 A New Chronicle 1st Edition Zetsu #N482 PSA 9 MINT"),
+             source="FANATICS BUY NOW")
+    s, why = to_sale(r, M, BY_ID)
+    assert why is None and s["source"] == "Fanatics" and s["url"] is None
+    assert s["external_id"] == "cardladder:other:fanatics buy now:abc" and s["grader"] == "PSA"
 
 
 def test_same_card_price_day_is_a_duplicate():
