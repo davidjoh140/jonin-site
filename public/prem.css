@@ -165,3 +165,6 @@ header .fbf:hover{transform:translateY(-1px);border-color:var(--acc)}
 header .fbf svg{width:22px;height:22px;display:block}
 @media (max-width:380px){header .fbf{width:34px;height:34px}}
 @media (max-width:420px){header .fbf{width:32px;height:32px}}
+/* Phones up to 480px: "Sell your cards" becomes "Sell" so logo, Instagram, Facebook, Sell and the account button fit on one row */
+header .sell .sx{margin-left:.27em}
+@media (max-width:480px){header .sell .sx{display:none}}
