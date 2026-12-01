@@ -5,6 +5,7 @@ date: 2026-11-26
 cover: 20:N-1096
 tag: Top sales
 draft: true
+group: Market values
 ---
 The original Bandai Naruto CCG (2006 to 2013) is having its biggest run since the game ended. Jonin has checked 335 sales by hand so far. Seventeen of them went for $10,000 or more, spread across eight different cards, and every one of those happened since late August 2026.
 

@@ -1,22 +1,26 @@
 ---
 title: Naruto CCG foil types: how to tell diamond, wavy, prism, spiral and flat foils apart
-seo_title: Naruto CCG Foil Types: Diamond, Wavy, Prism, Spiral & Flat
-description: Every foil in the original Bandai Naruto CCG: diamond, wavy, prism, spiral, flat and Black & Gold. Which sets have which, and how to tell them apart.
+seo_title: Naruto CCG Foil Types: Diamond, Wavy, Prism & More
+description: Identify diamond, wavy, prism, spiral, flat and Black & Gold Naruto CCG foils with comparison photos and a set-by-set guide.
 date: 2026-11-30
+updated: 2026-12-01
+group: Identification
 cover: 9:N-333
 draft: false
 ---
 The original Bandai Naruto CCG (2006 to 2013) used five foil patterns: **diamond**, **wavy**, **prism**, **spiral** and **flat foil**. Which ones a card can come in depends on its set. The same card can exist as a normal card plus two different foils, and each version sells for a different price, so knowing your foil type matters.
 
+**Quick answer:** sets 1 to 8 and set 10 have **diamond** foils (a sparkling diamond grid) and **wavy** foils (rainbow ripples). The Chosen (set 9) has **prism** (triangle facets) and **spiral** (small square sparkles) instead. From set 11 on there's a single **flat foil**. Broken Promises and Will of Fire also have **Black & Gold** Super Rares.
+
 ## Naruto CCG foil types by set
 
 | Sets | Set names | Foil types |
 |---|---|---|
-| 1 to 8 | The Path to Hokage to Battle of Destiny | Diamond, wavy |
-| 9 | The Chosen | Prism, spiral |
-| 10 | Lineage of the Legends | Diamond, wavy |
-| 11 to 28 | Approaching Wind to Ultimate Ninja Storm 3 | Flat foil |
-| 16 and 17 | Broken Promises, Will of Fire | Also Black & Gold Super Rares (1st Edition only) |
+| 1 to 8 | [The Path to Hokage](/set/1/) to [Battle of Destiny](/set/8/) | Diamond, wavy |
+| 9 | [The Chosen](/set/9/) | Prism, spiral |
+| 10 | [Lineage of the Legends](/set/10/) | Diamond, wavy |
+| 11 to 28 | [Approaching Wind](/set/11/) to [Ultimate Ninja Storm 3](/set/28/) | Flat foil |
+| 16 and 17 | [Broken Promises](/set/16/), [Will of Fire](/set/17/) | Also Black & Gold Super Rares (1st Edition only) |
 
 Super Rares are always foil: gold lettering on the name in sets 1 to 18, full art from set 19 on.
 
@@ -35,7 +39,7 @@ The early sets, from The Path to Hokage (2006) through Battle of Destiny (2008),
 
 {{figs /img/guide/diamond-foil-j-259-chidori.webp?v=2 | Chidori J-259 Naruto CCG diamond foil showing the diamond grid pattern | **Diamond foil:** a sparkling diamond grid. [[8:J-259]], Battle of Destiny. Photo via eBay seller. ;; /img/guide/wavy-foil-n-263-sasuke-itachi.webp?v=2 | Sasuke Uchiha & Itachi Uchiha N-263 Naruto CCG wavy foil showing rainbow ripples | **Wavy foil:** rainbow ripples. [[8:N-263]], Battle of Destiny. Photo via eBay seller.}}
 
-Diamond is the one collectors chase most. In Jonin's sales data, diamond foils sell far more often than wavy foils.
+Diamond looks to be the one collectors chase most. Of the foil sales Jonin has checked by hand so far (August 29 to November 30, 2026), 31 were diamond foils and 4 were wavy foils. That's a small sample, so take it as a rough sign of demand rather than a rule.
 
 ## Prism foil vs spiral foil (The Chosen, set 9)
 
@@ -74,7 +78,7 @@ Black & Gold only exists in **1st Edition**. The regular Super Rare comes in bot
 
 {{figs /img/guide/super-rare-n-840-sakura-unlimited.webp?v=2 | Sakura Haruno N-840 regular Super Rare from Will of Fire, Unlimited | **Regular Super Rare:** full color, gold foil. [[17:N-840]], Unlimited. Photo via eBay seller. ;; /img/guide/black-gold-n-840-sakura-1st-edition.webp?v=2 | Sakura Haruno N-840 Black & Gold Super Rare from Will of Fire, 1st Edition | **Black & Gold:** black art on gold foil. Same card, 1st Edition. Photo via eBay seller.}}
 
-The Fierce Ambitions collector tin also came with 10 Black & Gold Super Rares, numbered like older-set cards: [[T1:N-461]], [[T1:N-453]] and [[T1:N-473]], for example. Those were only made for the tin, and unlike sets 16 and 17 they come both with and without the 1st Edition stamp.
+The [Fierce Ambitions](/set/t1/) collector tin also came with 10 Black & Gold Super Rares, numbered like older-set cards: [[T1:N-461]], [[T1:N-453]] and [[T1:N-473]], for example. Those were only made for the tin, and unlike sets 16 and 17 they come both with and without the 1st Edition stamp.
 
 ## Are the /20 alternate arts a foil type?
 
