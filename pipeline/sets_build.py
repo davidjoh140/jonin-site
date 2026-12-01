@@ -451,8 +451,11 @@ def value_block(s, cards):
     full = len(priced) == n
     graded = sum(1 for c in priced if c.get('prk') == 'g')
     gnote = f' {graded} of those ranges are for graded copies (no raw sales yet).' if graded else ''
+    ones = sum(1 for c in priced if B.one_sale(c))
+    if ones:   # Week 1 trust stops (Dec 1): say how much of the snapshot is a single sale
+        gnote += f' {ones} of the {len(priced)} rest on only 1 recorded sale.'
     return (f'<section class="setsec" id="value"><div class="sechd"><h2>Set value snapshot</h2>'
-            f'<a class="seclink" href="#cards" data-sortjump="px">Sort the cards by price →</a></div>'
+            f'<a class="seclink" href="#cards" data-sortjump="px">Sort the cards by typical value →</a></div>'
             f'<div class="sval"><div><b>{B.money(lo)}–{B.money(hi)}</b><span>Typical copies of the {len(priced)} cards with verified sales, added up</span></div>'
             f'<div><b>{len(priced)} of {n}</b><span>cards have price data ({pct:.0f}%)</span>'
             f'<span class="sval-bar"><i style="width:{min(100, pct):.1f}%"></i></span></div></div>'
@@ -470,7 +473,9 @@ def favorites(s, cards, votes, cards_by_key, top=5, min_votes=2):
 
 
 def highlights_block(s, cards, votes, cards_by_key):
-    top = sorted([c for c in cards if c.get('top') and c.get('pr')], key=lambda c: c['top'][0])[:5]
+    # Ranked by highest verified sale; each tile now says so ("Top sale $200+ · PSA 10 · Nov 2026") instead of showing the
+    # typical raw range, which made the order look random (Week 1 trust stops, Dec 1).
+    top = sorted([c for c in cards if c.get('top')], key=lambda c: c['top'][0])[:5]
     fav = favorites(s, cards, votes, cards_by_key)
     if not top and not fav:
         return ''
@@ -478,8 +483,8 @@ def highlights_block(s, cards, votes, cards_by_key):
     out += '<span class="mt0">From verified sales and collector votes on Jonin, not picked by hand</span></div><div class="hlg">'
     if top:
         out += ('<div class="hl"><h3>Most valuable <small>by highest verified sale</small></h3>'
-                f'<div class="grid setgrid topgrid">{"".join(B.set_tile(c, s, False) for c in top)}</div>'
-                '<p class="mt0"><a href="#cards" data-sortjump="px">Sort the whole set by price →</a> · <a href="/most-valuable/">Most valuable lists</a></p></div>')
+                f'<div class="grid setgrid topgrid">{"".join(B.set_tile(c, s, False, B.top_caption(c, i + 1, exact=False)) for i, c in enumerate(top))}</div>'
+                '<p class="mt0"><a href="#cards" data-sortjump="px">Sort the whole set by typical value →</a> · <a href="/most-valuable/">Most valuable lists</a></p></div>')
     if fav:
         tiles = ''.join(B.set_tile(c, s, False).replace('</a>', f'<span class="tvotes">{n} votes</span></a>', 1) for c, n in fav)
         out += ('<div class="hl"><h3>Collector favorites <small>most voted by Jonin members</small></h3>'

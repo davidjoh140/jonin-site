@@ -104,27 +104,71 @@ def ver_words(c):
     return " ".join(w for w in (ed, 'non-foil' if pr == 'Normal' else pr.lower()) if w)   # one-edition cards: no edition word
 
 
+def one_sale(c):
+    """Week 1 trust stops (David, Dec 1): the free value rests on a single recorded sale, so it is shown as
+    "last sold", never as a range or a typical value."""
+    return bool(c.get('pr')) and (c.get('prn') or 0) == 1
+
+
+LIMITED_SALES = 3   # 2-3 sales: the range shows, labelled "limited data" (Week 1 trust stops, Dec 1). PLACEHOLDER
+
+
 def basis_text(c):
-    """Plan v2 A08: what the free range is built on, e.g. 'from 5 sales, latest Nov 14'."""
+    """Plan v2 A08: what the free range is built on, e.g. 'from 5 sales, latest Nov 14'.
+    One sale: 'only 1 recorded sale'; 2-3 sales add 'limited data' (Week 1 trust stops, Dec 1)."""
     n, d = c.get('prn') or 0, c.get('prd') or ''
     if not n:
         return ''
+    if n == 1:
+        return 'only 1 recorded sale'
     when = ''
     if d:
         try:
             when = ', latest ' + datetime.datetime.strptime(d, '%Y-%m-%d').strftime('%b %-d')
         except ValueError:
             pass
-    return f"from {n} sale{'s' if n != 1 else ''}{when}"
+    return f"from {n} sales{when}" + (' · limited data' if n <= LIMITED_SALES else '')
 
 
 def range_text(c):
-    """Free price range '$190–$1,300' (or 'about $40' for a single price), or '' with no sales."""
+    """Free price range '$190–$1,300', or 'last sold about $40' when it rests on one sale, or '' with no sales."""
     pr = c.get('pr')
     if not pr:
         return ''
     a, b = pr
+    if one_sale(c):
+        return f'last sold about {money(a)}'
     return f'about {money(a)}' if a == b else f'{money(a)}–{money(b)}'
+
+
+def tile_price(c):
+    """Short price line for card tiles: '$190–$1,300', or 'Last sold ~$40' for a one-sale card. Same rule as
+    home.js band() so a card reads the same on every tile."""
+    pr = c.get('pr')
+    if not pr:
+        return ''
+    if one_sale(c):
+        return f'Last sold ~{money(pr[0])}'
+    return money(pr[0]) if pr[0] == pr[1] else f'{money(pr[0])}–{money(pr[1])}'
+
+
+def top_caption(c, rank=None, exact=True):
+    """Caption for tiles ranked by highest verified sale: what was ranked, so the order is visible (Week 1 trust stops,
+    Dec 1). '#2 · Top sale $200+ · PSA 10 · Nov 2026'. Exact price only where the most-valuable pages already reveal it
+    (top[4]) and only when exact=True; a row that mixes exact prices and bands reads out of order, so set highlights
+    pass exact=False and show bands only."""
+    t = c.get('top') or []
+    if len(t) < 4:
+        return ''
+    val = money(t[4]) if exact and len(t) > 4 and t[4] else (BANDS[t[1]] if 0 <= t[1] < len(BANDS) else '')
+    grade = (t[2] or '').split(' · ')[-1] if t[2] else ''
+    when = ''
+    try:
+        x = datetime.date.fromisoformat(t[3][:10])
+        when = x.strftime('%b %Y')
+    except Exception:
+        pass
+    return (f'#{rank} · ' if rank else '') + 'Top sale ' + ' · '.join(p for p in (val, grade, when) if p)
 
 
 def sold(q, kind, c=None):
@@ -1365,7 +1409,8 @@ def shop_url(c, ed='', spot='card-shop', grade=''):
 
 
 def shop_label(c, ed):
-    return f'Shop {ed} on eBay' if ed and len(card_eds(c)) > 1 else 'Shop this card on eBay'
+    # Week 1 trust stops (Dec 1): the generic eBay search is a secondary link now; the specific listings lead.
+    return f'Search eBay for {ed}' if ed and len(card_eds(c)) > 1 else 'Search eBay for this card'
 
 
 def ed_sales(c, ed):
@@ -1388,6 +1433,14 @@ def ed_value(c, ed):
     multi = len(card_eds(c)) > 1
     rs = ed_sales(c, ed)
     last = rs[0] if rs else None
+    if rt and one_sale(c) and (not multi or ed == free_ed(c)):
+        # Week 1 trust stops (David, Dec 1): one sale is a last sale, not a typical value. Rounded for free visitors
+        # (exact prices stay Jonin Club, Decision 1).
+        what = f'{"graded" if c.get("prk") == "g" else "raw"} {ver_words(c) or "copy"}'
+        when = sale_date(c.get('prd') or '')
+        return (f'<div class="vmain"><span class="vlab">Last sold{" · " + e(ed) if multi and ed else ""}</span>'
+                f'<b class="vnum">about {e(money(c["pr"][0]))}</b>'
+                f'<span class="vsub">{e(what)}{" · " + e(when) if when else ""}<br>only 1 recorded sale</span></div>')
     if rt and (not multi or ed == free_ed(c)):
         what = f'{"graded" if c.get("prk") == "g" else "raw"} {ver_words(c) or "copy"}'
         bt = basis_text(c)
@@ -1429,10 +1482,11 @@ def hero_block(c, s):
             f'{hrefs} data-eds="{e("|".join(eds))}">{e(shop_label(c, ped))}<span aria-hidden="true"> ↗</span></a>')
     alert = (f'<a class="alertlink" href="/alerts/?add={quote(c["s"] + ":" + c["n"])}" data-jt="alerts-click">'
              'Get an alert when one is listed</a>')
-    # "N listed on eBay now, from $X" (David, Dec 1): filled by card-art.js from the same listings as Available to buy.
+    # "11 listings now · cheapest raw $X total" (Week 1 trust stops, Dec 1): filled by card-art.js from the same listings
+    # as Available to buy, and placed before the generic eBay search, which is now a secondary link.
     live = '<a class="hlive" href="#buy" data-hlive hidden></a>'
     return (f'<div class="hero"><h1>{e(c["name"])}</h1><p class="hmeta">{meta}</p>{tabs}'
-            f'<div class="hvals">{vals}</div><div class="hcta">{shop}{alert}</div>{live}<p class="disc">{DISCLOSURE}</p></div>')
+            f'<div class="hvals">{vals}</div>{live}<div class="hcta">{shop}{alert}</div><p class="disc">{DISCLOSURE}</p></div>')
 
 
 def grade_key(k):
@@ -1479,6 +1533,10 @@ def grade_table(c):
     multi = len(eds) > 1
     ped = free_ed(c) if multi and free_ed(c) else eds[0]
     pooled = len(c.get('v') or []) > 1
+    # Week 1 trust stops (Dec 1): the Raw row of the headline edition must not disagree with the headline value. Same
+    # sales behind both -> the row shows the headline numbers; different sales (foils pooled here) -> say so.
+    hl_ed = ped if c.get('pr') and c.get('prk') != 'g' else None
+    differs = False
     out = ''
     for ed in eds:
         rows = gr.get(ed) or {}
@@ -1489,6 +1547,11 @@ def grade_table(c):
         trs = ''
         for k in sorted(rows, key=grade_key):
             lo, hi, n = rows[k]
+            if k == 'Raw' and ed == hl_ed:
+                if n == (c.get('prn') or 0):
+                    lo, hi = c['pr']
+                else:
+                    differs = True
             gold = ' gold' if k in ('PSA 10', 'BGS 10') else ''
             trs += (f'<tr><th scope="row"><span class="gb{gold}">{e(k)}</span></th>'
                     f'<td class="num">{money(lo) if lo == hi else money(lo) + "–" + money(hi)}</td>'
@@ -1499,6 +1562,8 @@ def grade_table(c):
         out += (f'<div class="gtab" data-ved="{e(ed)}">{cap}<table><thead><tr><th scope="col">Grade</th><th scope="col" class="num">Sold for</th>'
                 f'<th scope="col" class="cnt">Sales</th><th scope="col"><span class="vh">Shop</span></th></tr></thead><tbody>{trs}</tbody></table></div>')
     note = ('Rough sold ranges from approved sales' + (', all foils of an edition together' if pooled else '')
+            + (f'. The value at the top counts {e(ver_words(c) or "one version")} copies only, so the Raw row can differ'
+               if differs else '')
             + f'. <a href="/club/?card={quote(c["s"] + ":" + c["n"])}&amp;name={quote(c["name"])}">Exact values by version are in Jonin Club</a>.')
     return (f'<section class="cpsec" id="prices"><h2>Prices by grade</h2>{out}<p class="mt fine">{note}</p></section>')
 
@@ -1571,7 +1636,9 @@ def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None
     rt = range_text(c)
     band = BANDS[c['pb']] if c.get('pb') is not None and 0 <= c['pb'] < len(BANDS) else ''
     desc = (f"What is the {y + ' ' if y else ''}{c['name']} {slab_num(c)} from {s['name']} worth? "
-            + (f"A typical {'graded' if c.get('prk') == 'g' else 'raw'} {ver_words(c) + ' ' if ver_words(c) else ''}copy sells for {rt}. " if rt else
+            + (f"The only recorded sale of a {'graded' if c.get('prk') == 'g' else 'raw'} {ver_words(c) + ' ' if ver_words(c) else ''}copy was about {money(c['pr'][0])}"
+               f"{' on ' + sale_date(c.get('prd')) if c.get('prd') else ''}. " if one_sale(c) else
+               f"A typical {'graded' if c.get('prk') == 'g' else 'raw'} {ver_words(c) + ' ' if ver_words(c) else ''}copy sells for {rt}. " if rt else
                f"Price range: {band}. " if band else '')
             + f"{rar_word(c)}{(c['el'] + ' ') if c.get('el') else ''}{c['t']} card, {slab_set(s).split(':')[0]} of the Bandai Naruto CCG. "
             f"Printings: {', '.join(c.get('v') or [])}{'; ' + ' and '.join(eds) if eds else ''}. "
@@ -1631,7 +1698,7 @@ def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None
 <div class="info">
 <div class="cnav">{f'<a href="/card/{slug(prev)}/" aria-label="Previous card: {e(prev["name"])} {e(prev["n"])}" data-key="prev">‹</a>' if prev else ''}{f'<a href="/card/{slug(nxt)}/" aria-label="Next card: {e(nxt["name"])} {e(nxt["n"])}" data-key="next">›</a>' if nxt else ''}</div>
 {hero_block(c, s)}
-<div class="fsslot" data-fsslot{grade_ranges_attr(c)}></div>
+<div class="fsslot" data-fsslot data-kind="{'graded' if c.get('prk') == 'g' else 'raw'}"{grade_ranges_attr(c)}></div>
 {sales_block(c)}
 {grade_table(c)}
 {records_block(c, ranks, pops)}
@@ -1699,13 +1766,17 @@ def breakdown(title, key, rows, total, note=''):
     return f'<div class="bd"><h3>{e(title)}</h3><div class="bdbar">{bar}</div><ul>{lis}</ul>{nt}</div>'
 
 
-def set_tile(c, s, main=True):
+def set_tile(c, s, main=True, cap=None):
     img = (f'<img loading="lazy" decoding="async" src="{e(c.get("th") or c["img"])}" alt="{e(card_alt(c, s))}" width="750" height="1050">'
            if re.match(r'^https://', c.get('img') or '') else f'<span class="noimg sm"><b>{e(c["n"])}</b></span>')
     pr = c.get('pr')
     px = ''
-    if pr:
-        px = f'<span class="tpx">{e(money(pr[0]) if pr[0] == pr[1] else money(pr[0]) + "–" + money(pr[1]))}</span>'
+    if cap is not None:
+        px = f'<span class="tpx ttop">{e(cap)}</span>' if cap else ''
+    elif pr:
+        px = f'<span class="tpx{" t1" if one_sale(c) else ""}">{e(tile_price(c))}</span>'
+    else:
+        px = '<span class="tpx none">No recorded sale yet</span>'   # Week 1: a blank price was ambiguous
     fl = list(dict.fromkeys(FOIL_KEY[v] for v in (c.get('v') or []) if v in FOIL_KEY))
     foils = ''.join(f'<span class="fx f-{k}" title="{e(k.title())} foil"></span>' for k in fl)
     attrs = {'card': c['s'] + ':' + c['n'], 'name': (c['name'] + ' ' + c['n']).lower(), 'n': c['n'], 'r': c.get('src') or '',

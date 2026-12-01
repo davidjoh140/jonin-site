@@ -1036,3 +1036,24 @@ html.jmem .clubbox{display:none}
   .sxresults.list .sxact{flex-direction:column}
 }
 @media (prefers-reduced-motion:reduce){.sxim img,.stile .simg{transition:none}.sxa:hover .sxim img{transform:none}}
+/* Week 1 trust stops (Dec 1): buy sequence on card pages. Sale-type switch, skeleton rows while listings load, total
+   cost + shipping line, "above sold range" flag, the hero listings line as the lead CTA and the eBay search as a
+   secondary link, one-sale and top-sale tile captions. */
+.shseg{display:inline-flex;gap:4px;padding:3px;margin:2px 0 6px;border:1px solid var(--line);border-radius:12px;background:var(--deep)}
+.shsg{border:0;background:none;color:var(--mute);font:600 13px Inter,sans-serif;padding:7px 12px;border-radius:9px;cursor:pointer}
+.shsg span{font-variant-numeric:tabular-nums;opacity:.8;margin-left:2px}
+.shsg.on{background:var(--ib,#222);color:var(--ink)}.shsg:disabled{opacity:.45;cursor:default}
+.shsg:focus-visible{outline:2px solid var(--acc2);outline-offset:1px}
+.shgrp.shgb{color:var(--ink);margin-top:10px}
+.shno{margin:6px 0}
+.shship{font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums;text-align:right}
+.shabove{font:700 11px Inter,sans-serif;color:#F2B36B;border:1px solid #8A5A22;border-radius:6px;padding:1px 7px}
+.shr.sk{height:72px;border-radius:12px;background:linear-gradient(90deg,var(--deep) 0,var(--line) 50%,var(--deep) 100%);background-size:200% 100%;animation:shsk 1.2s linear infinite;margin:6px 0}
+@keyframes shsk{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.shr.sk{animation:none}}
+.hlive{font-size:15px;padding:10px 14px;border:1px solid var(--edge);border-radius:12px;background:var(--deep);justify-self:stretch}
+.hlive .hlgo{margin-left:auto;color:var(--acc);font-weight:700}
+.shopbtn{min-height:44px;padding:0 18px;background:none;color:var(--ink);border:1px solid var(--edge);box-shadow:none;font:600 15px Inter,sans-serif}
+.shopbtn:hover{background:var(--deep);color:var(--ink);border-color:var(--ink)}
+.cp3 .hlive{order:9}.cp3 .hcta{order:10}.cp3 .disc{order:11}
+.tpx.t1,.tpx.ttop{font-size:12px}.tpx.none{color:var(--mute);font-size:12px;font-weight:500}

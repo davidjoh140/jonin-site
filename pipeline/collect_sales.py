@@ -60,7 +60,8 @@ def search(tok, q, budget, pages, flt=None):
         budget.spend()
         params["offset"] = p * 200
         r = requests.get(f"{EBAY}/buy/browse/v1/item_summary/search", params=params,
-                         headers={"Authorization": f"Bearer {tok}", "X-EBAY-C-MARKETPLACE-ID": "EBAY_US"}, timeout=60)
+                         headers={"Authorization": f"Bearer {tok}", "X-EBAY-C-MARKETPLACE-ID": "EBAY_US",
+                                  "X-EBAY-C-ENDUSERCTX": SHIP_TO}, timeout=60)
         r.raise_for_status()
         items = r.json().get("itemSummaries", [])
         yield from items
@@ -68,10 +69,63 @@ def search(tok, q, budget, pages, flt=None):
             return
 
 
+# Without a ship-to place eBay often leaves the shipping cost out of search results (Week 1 trust stops, Dec 1).
+# PLACEHOLDER: a US ZIP in the middle of the country, so "total cost" is a typical US buyer's total.
+SHIP_TO = "contextualLocation=country%3DUS%2Czip%3D66044"
+
+
+def shipping_of(it):
+    """(cheapest USD shipping cost or None if eBay didn't say, its cost type) from a Browse item summary."""
+    best = None
+    for o in it.get("shippingOptions") or []:
+        c = o.get("shippingCost") or {}
+        if c.get("currency", "USD") != "USD" or c.get("value") in (None, ""):
+            continue
+        try:
+            v = float(c["value"])
+        except (TypeError, ValueError):
+            continue
+        if best is None or v < best[0]:
+            best = (v, o.get("shippingCostType") or None)
+    return best or (None, None)
+
+
+def seller_of(it):
+    """(positive feedback %, feedback score) from a Browse item summary; None where eBay didn't say."""
+    s = it.get("seller") or {}
+    try:
+        pct = float(s["feedbackPercentage"]) if s.get("feedbackPercentage") not in (None, "") else None
+    except (TypeError, ValueError):
+        pct = None
+    score = s.get("feedbackScore")
+    return pct, (int(score) if isinstance(score, (int, float)) or str(score or "").isdigit() else None)
+
+
+_EXTRAS_OK = None
+
+
+def listing_extras_ok():
+    """True once db/074 has added listings.shipping etc. Checked once per run, so this code can ship before the
+    migration without breaking the price sweep (an unknown column would fail every upsert)."""
+    global _EXTRAS_OK
+    if _EXTRAS_OK is None:
+        try:
+            supa.select("listings", {"select": "shipping,ship_type,seller_pct,seller_score", "limit": "1"})
+            _EXTRAS_OK = True
+        except (Exception, SystemExit):   # no column yet, or no database (tests): leave the extras out
+            _EXTRAS_OK = False
+    return _EXTRAS_OK
+
+
 def to_listing(it, matcher, t):
     """A Browse item summary -> a listings row, or None if it isn't one clear single card.
-    The rules live in prices.to_listing, shared with the Sleepers scanner (A03)."""
-    return prices.to_listing(it, matcher, iso(t), big)
+    The rules live in prices.to_listing, shared with the Sleepers scanner (A03). Shipping and seller feedback are
+    added here, not in prices.py, so the scanner's copy and its tables are untouched (Week 1 trust stops, Dec 1)."""
+    row = prices.to_listing(it, matcher, iso(t), big)
+    if row is not None and listing_extras_ok():
+        row["shipping"], row["ship_type"] = shipping_of(it)
+        row["seller_pct"], row["seller_score"] = seller_of(it)
+    return row
 
 
 def user_token():
