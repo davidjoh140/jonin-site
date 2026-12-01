@@ -47,6 +47,11 @@ def iso(d):
     return d.strftime("%Y-%m-%dT%H:%M:%S.000Z")
 
 
+# eBay's default search leaves out auction-only listings (no Buy It Now). Sealed asks for them so a sealed
+# auction is tracked from the day it's listed, not only in its last 30 minutes (David, 2026-12-01).
+SEALED_FORMATS = "buyingOptions:{FIXED_PRICE|AUCTION}"
+
+
 def search(tok, q, budget, pages, flt=None):
     params = {"q": q, "limit": 200}
     if flt:
@@ -409,7 +414,7 @@ def main():
                 sealed_complete = complete
                 for q in (cfg.SEALED_QUERIES if products else []):   # sealed: a few narrow searches
                     got = 0
-                    for it in search(tok, q, budget, cfg.SEALED_PAGES_PER_QUERY):
+                    for it in search(tok, q, budget, cfg.SEALED_PAGES_PER_QUERY, SEALED_FORMATS):
                         got += 1
                         stats["seen"] += 1
                         seen_ids.add(f"ebay:{it['itemId']}")
