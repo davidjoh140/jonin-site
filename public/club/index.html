@@ -191,10 +191,10 @@ footer{border-top:1px solid var(--line2);color:var(--mute);font-size:12px;text-a
 <footer class="c"><div class="igrow"><a class="igbtn" href="https://www.instagram.com/jonin.cards/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.3" fill="currentColor"/></svg><span>Follow <b class="h">@jonin.cards</b></span></a><span>New finds, top sales and set spotlights on Instagram.</span></div>Jonin is an independent fan reference. Naruto © Masashi Kishimoto / Shueisha; the Naruto CCG was published by Bandai. Not affiliated with either.</footer>
 <script>
 {
-// Checkout: Stripe (David, 2026-11-29). Off for the public until launch: set CHECKOUT_ON = true then.
+// Checkout: Stripe (David, 2026-11-29). Live and public since 2026-12-01 (David): live Stripe account, Managed Payments off.
 // While it's off, the page collects a waitlist into Supabase (table premium_waitlist, insert-only),
 // and /club/?checkout=test shows the checkout buttons for testing with Stripe test cards.
-const CHECKOUT_ON=false;
+const CHECKOUT_ON=true;
 const SUPA='https://cfzpayanhvvqtkuqfgof.supabase.co',SUPA_KEY='sb_publishable_ZR1zggWL9FxxwfwoIASwSg_YDV3Nvfe';
 const $=s=>document.querySelector(s);
 const p=new URLSearchParams(location.search);
