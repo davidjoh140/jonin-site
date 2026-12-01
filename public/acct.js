@@ -89,6 +89,10 @@
         '<a class="jmi" role="menuitem" '+mine+'>'+lb('shelf','My collection<small>Haves, wants, slabs and profile</small>')+'</a>'+
         '<a class="jmi" role="menuitem" '+(s.home?'href="#lists" data-v="mine" data-lmine':'href="/#lists"')+'>'+lb('scrollOpen','My lists<small>Your own card lists</small>')+'</a>'+
         '<a class="jmi" role="menuitem" href="/alerts/">'+lb('bell','My alerts<small>Get pinged when a card you want is listed</small>')+'</a>'+
+        // Discord in the account menu (David, 2026-12-01): Club members connect Discord here to get alert DMs.
+        // Opens /alerts/ and starts the existing Connect Discord flow. PLACEHOLDER wording for David.
+        (st!=='free'?(dcLinked()?'<a class="jmi" role="menuitem" href="/alerts/#prefs">'+lb('chat','Discord connected<small>Alert DMs come from the Jonin bot</small>')+'</a>'
+          :'<a class="jmi" role="menuitem" href="/alerts/?connect=discord">'+lb('chat','Connect Discord<small>Get your alerts as Discord DMs</small>')+'</a>'):'')+
         '<button type="button" class="jmi" role="menuitem" data-jmsg>'+lb('mail','Messages<b class="jmn"'+(UNREAD?'':' hidden')+'>'+UNREAD+'</b><small>Questions from Jonin about your notes</small>')+'</button>'+
         '<a class="jmi" role="menuitem" href="/missions/">'+lb('scrollClosed','Missions<small>Earn scrolls and rank up</small>')+'</a>'+
         '<a class="jmi" role="menuitem" href="/leaderboard/">'+lb('scrollClosed','Leaderboard<small>Top members by scrolls</small>')+'</a>'+
@@ -123,6 +127,7 @@
   // ---- other pages ----
   var EL=null;
   function session(){var s=ls(TK);if(s&&s.currentSession)s=s.currentSession;return s&&s.access_token&&s.user?s:null}
+  function dcLinked(){var s=session(),ids=s&&s.user&&s.user.identities||[];for(var i=0;i<ids.length;i++)if(ids[i]&&ids[i].provider==='discord')return true;return false}
   // same count as the homepage: distinct cards across haves, wants and slabs
   function guestCount(){var g=ls(GK);if(!g)return 0;var ids={},n=0,it=g.items||[],sl=g.slabs||[],i,k;
     for(i=0;i<it.length;i++){k=String(it[i][0]||'').split('|')[0];if(k&&!ids[k]){ids[k]=1;n++}}
