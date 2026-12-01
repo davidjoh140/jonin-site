@@ -146,6 +146,7 @@ def umami():
 # ---------- eBay Partner Network (affiliate earnings) ----------
 EPN = "https://api.partner.ebay.com/Mediapartners/{sid}/Reports/ebay_partner_transaction_detail.json"
 EPN_TOP = 10        # PLACEHOLDER: cards shown
+EPN_CAMPAIGN = "5339262225"   # the "jonin" campaign; other campaigns (e.g. the Sleepers Discord) are left out
 
 
 def epn_rows(rng):
@@ -156,7 +157,7 @@ def epn_rows(rng):
     # PLACEHOLDER window: by update date, so late confirms/cancels land in the week they change.
     r = requests.get(EPN.format(sid=sid), auth=(sid, tok), headers={"Accept": "application/json"}, timeout=90,
                      params={"STATUS": "ALL", "START_DATE": str(rng[0]), "END_DATE": str(rng[1]),
-                             "CAMPAIGN_EBAY": "0", "CHECKOUT_SITE": "0", "date_type": "update_date"})
+                             "CAMPAIGN_EBAY": EPN_CAMPAIGN, "CHECKOUT_SITE": "0", "date_type": "update_date"})
     r.raise_for_status()
     js = r.json()
     rows = js if isinstance(js, list) else next((v for v in js.values() if isinstance(v, list)), []) if isinstance(js, dict) else []
@@ -176,11 +177,16 @@ def num(v):
 
 
 def split_customid(c):
-    """jonin_<spot>_<card or page> -> (spot, card or page). Anything else -> ('other', '')."""
-    p = str(c or "").split("_")
-    if len(p) < 2 or p[0] != "jonin":
-        return "other", ""
-    return p[1], "_".join(p[2:])
+    """jonin_<spot>_<card or page> -> (spot, card or page). Older links: jonin-<spot> (before Nov 30) or no tag."""
+    c = str(c or "").strip()
+    if not c:
+        return "no tag", ""
+    p = c.split("_")
+    if p[0] == "jonin" and len(p) >= 2:
+        return p[1], "_".join(p[2:])
+    if c.startswith("jonin-"):
+        return c[6:] + " (old tag)", ""
+    return c, ""
 
 
 def epn():
@@ -335,8 +341,7 @@ def epn_test():
     print("\n".join(epn_lines(o)))
     today = datetime.now(timezone.utc).date()
     rows = epn_rows((today - timedelta(days=7), today - timedelta(days=1)))
-    print("Fields:", sorted(rows[0].keys()) if rows else "no rows")
-    for f in ("CustomId", "CampaignName", "ToolName", "TrafficType"):
+    for f in ("CustomId", "CampaignName"):
         c = defaultdict(int)
         for x in rows:
             c[str(x.get(f))] += 1
