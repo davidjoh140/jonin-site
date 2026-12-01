@@ -155,7 +155,7 @@
       bar.innerHTML='<span class="sbn"><b>'+esc(name)+'</b><small>'+[binR!=null?'Raw from '+money(binR):'',binG!=null?'Graded from '+money(binG):''].filter(Boolean).join(' · ')+
         (binR==null&&binG==null?all.length+' auction'+(all.length===1?'':'s')+' live':'')+'</small></span>'+
         '<button type="button" class="sbw" data-jt="bar-want">♡ Want</button><button type="button" class="sbv">View listings</button>'+
-        (best?'<a class="sbb" href="https://www.ebay.com/itm/'+best.item_id+'?'+EPN+'" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="sticky-bar">Buy '+money(best.price)+' on eBay ↗</a>':'');
+        (best?'<a class="sbb" href="https://www.ebay.com/itm/'+best.item_id+'?'+EPNB+'jonin_card-stickybar_'+cslug+'" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="sticky-bar">Buy '+money(best.price)+' on eBay ↗</a>':'');
       document.body.appendChild(bar);
       bar.querySelector('.sbv').addEventListener('click',function(){sec.scrollIntoView({behavior:'smooth',block:'start'})});
       // ♡ Want (card page redesign part 2, David 2026-11-30): adds this card to the want list in one tap, for the edition
