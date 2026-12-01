@@ -1,0 +1,24 @@
+# Card Ladder sales with no card number in the title: match by photo (PSA label text / picture) and queue the guesses
+# as PENDING sales for David to OK or veto in the Buying Desk (db/072). No AI: tesseract + OpenCV.
+name: Photo-match Card Ladder sales
+on:
+  schedule: [{ cron: "11 * * * *" }]   # PLACEHOLDER: hourly
+  workflow_dispatch:
+concurrency: { group: collect-sales, cancel-in-progress: false }
+jobs:
+  photo-match:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: sudo apt-get install -y -qq tesseract-ocr > /dev/null && tesseract --version | head -1
+      - run: pip install -c pipeline/requirements.txt requests pillow pytest numpy opencv-python-headless pytesseract
+      - run: cd pipeline && python -m pytest -q test_photo_match_cardladder.py test_import_cardladder.py test_match.py
+        env: { SUPABASE_URL: "test", SUPABASE_SERVICE_KEY: "test" }
+      - name: Photo match
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: cd pipeline && python photo_match_cardladder.py
