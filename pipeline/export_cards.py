@@ -352,8 +352,12 @@ def recent_big_sales(sales, today=None, days=None, n=None):
     return {"from": since, "to": today.isoformat(), "sales": out}
 
 
-def write_recent_big_sales(sales):
-    text = json.dumps(recent_big_sales(sales), separators=(",", ":"), ensure_ascii=False) + "\n"
+def write_recent_big_sales(sales, approved=()):
+    """Also stores "sale_cards": cards with any approved sale, counted exactly like the homepage's cards_tracked()
+    (db/072_cards_tracked_sales.sql), so /lists/ and the homepage show the same number (David, Dec 1)."""
+    out = recent_big_sales(sales)
+    out["sale_cards"] = len({x["card_id"] for x in approved if x.get("card_id")})
+    text = json.dumps(out, separators=(",", ":"), ensure_ascii=False) + "\n"
     if not LISTS_RECENT.exists() or LISTS_RECENT.read_text(encoding="utf-8") != text:
         LISTS_RECENT.write_text(text, encoding="utf-8")
 
@@ -597,8 +601,9 @@ def main():
     import supa
     with supa.Run("export_cards") as run:
         import prices                          # A02: only sale prices that count (asking prices stay out)
-        sales = [s for s in supa.select("sales", {"select": "id,card_id,price,sold_at,status,printing,edition,grader,grade,url,source,image_url,price_basis",
-                                                  "status": "eq.approved"}) if prices.counts_as_sale_price(s)]
+        approved = supa.select("sales", {"select": "id,card_id,price,sold_at,status,printing,edition,grader,grade,url,source,image_url,price_basis",
+                                         "status": "eq.approved"})
+        sales = [s for s in approved if prices.counts_as_sale_price(s)]
         decks = supa.select("deck_cards", {"select": "product_id,card_id,number,name,qty,section,sort,source"})
         data = build(supa.select("sets"), supa.select("cards"),
                      supa.select("scans", {"select": "*", "public": "eq.true"}),
@@ -612,7 +617,7 @@ def main():
         revealed = reveal_top_prices(data, sales)
         write_article_sales(sales)
         write_card_sales(sales)
-        write_recent_big_sales(sales)
+        write_recent_big_sales(sales, approved)
         write_card_history(sales)
         write_grade_ranges(sales)
         run.stats["sale_photos_removed"] = prune_sale_photos(sales)
