@@ -778,7 +778,7 @@ function paintTick(n,c){const el=$('#tick'),tn=$('#tickn');if(!el||!tn)return;co
   $('#tickc').textContent=plural(c,'collector');el.hidden=false;
   if(old!==null&&n>old){el.classList.add('bump');setTimeout(()=>el.classList.remove('bump'),900)}TICK=n}
 function paintSales(n,c){const tn=$('#ticks');if(!tn)return;if(n===TICKS)return;rollDigits(tn,n,TICKS);
-  $('#tickp').textContent=plural(c,'card');tn.hidden=false;$('#ticksl').hidden=false;TICKS=n}
+  $('#tickp').textContent=plural(c,'card');$('#ticksec').hidden=false;TICKS=n}
 function loadTick(){if(!sbc()||!$('#tick')||document.documentElement.classList.contains('embed'))return;sb.rpc('cards_tracked').then(r=>{const d=r&&r.data;if(!r.error&&d&&typeof d.cards==='number'){
   if(typeof d.sales==='number'&&d.sales>0)paintSales(d.sales,d.sale_cards||0);
   const to=d.cards,from=TICK===null?Math.max(0,to-Math.min(to,40)):TICK;if(to===TICK)return;
