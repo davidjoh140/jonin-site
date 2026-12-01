@@ -1,0 +1,96 @@
+"""Card Ladder sales -> `sales` (David, Dec 1 2026).
+
+Rows arrive in `cardladder_raw` from a script on David's signed-in Card Ladder page (db/071). Card Ladder sales are
+prechecked, so a match goes straight in as approved. Same Matcher and title parsers as the eBay collector.
+Rules (David): duplicates skipped (same eBay item already in `sales`); lots skipped; no "1st" in the title = Unlimited
+(skipped if the card has no Unlimited printing). Each raw row gets processed_at + a one-line result.
+
+Env: SUPABASE_URL, SUPABASE_SERVICE_KEY.
+"""
+import re
+from datetime import datetime, timedelta, timezone
+
+import prices
+import supa
+from match import Matcher
+
+MAX_AGE_DAYS = 365      # PLACEHOLDER (David, Dec 1): last 1 year of Card Ladder history
+SOLD_HOUR_UTC = 12      # PLACEHOLDER: Card Ladder gives the sale date only
+TYPES = {"Auction": ("auction", "final"), "Fixed Price": ("buy_it_now", "final"),
+         "Best Offer": ("best_offer", "offer_accepted")}  # CL shows the accepted Best Offer price
+NUM = re.compile(r"(?<![\w$.])(?:[NJMC]-?(?:US-?)?)?\d{2,4}(?![\w.%])")
+
+
+def card_numbers(title):
+    """Distinct number-like tokens (card numbers), ignoring years and '1st'."""
+    nums = set(NUM.findall(title.upper().replace(" 1ST", "")))
+    return {n for n in nums if not re.fullmatch(r"(19|20)\d\d", n)}
+
+
+def to_sale(raw, matcher, cards_by_id):
+    """A cardladder_raw row -> (sales row, None) or (None, why skipped)."""
+    item, title = raw["item_id"], raw["title"]
+    if not item.isdigit():
+        return None, "skipped: not an eBay sale"
+    if len(card_numbers(title)) > 1:
+        return None, "skipped: more than one card number (lot)"
+    fake = {"itemId": f"v1|{item}|0", "title": title, "price": {"value": raw["price"], "currency": "USD"},
+            "buyingOptions": ["AUCTION"] if raw.get("sale_type") == "Auction" else ["FIXED_PRICE"],
+            "itemWebUrl": f"https://www.ebay.com/itm/{item}"}
+    lst = prices.to_listing(fake, matcher, "")
+    if not lst:
+        return None, "skipped: no single-card match"
+    edition, reason = lst["edition"], lst["match_reason"]
+    if edition == "?":
+        if "Unlimited" not in (cards_by_id.get(lst["card_id"], {}).get("editions") or []):
+            return None, "skipped: edition unknown and card has no Unlimited"
+        edition, reason = "Unlimited", reason + ", assumed Unlimited (no 1st in title)"
+    st, basis = TYPES.get(raw.get("sale_type") or "", ("buy_it_now", "final"))
+    sold = datetime.fromisoformat(raw["sold_on"]).replace(hour=SOLD_HOUR_UTC, tzinfo=timezone.utc)
+    return {"external_id": f"ebay:v1|{item}|0", "card_id": lst["card_id"], "title": title,
+            "price": float(raw["price"]), "currency": "USD", "grader": lst["grader"], "grade": lst["grade"],
+            "printing": lst["printing"], "edition": edition, "sold_at": sold.isoformat(), "source": "eBay",
+            "url": lst["url"], "sale_type": st, "price_basis": basis, "confidence": lst["confidence"],
+            "match_reason": reason + ", via Card Ladder", "condition": lst["condition"],
+            "condition_source": lst["condition_source"], "status": "approved",
+            "reviewed_at": datetime.now(timezone.utc).isoformat(),
+            "review_note": "Card Ladder import (prechecked)"}, None
+
+
+def main():
+    with supa.Run("import_cardladder") as run:
+        stats = run.stats = {"todo": 0, "added": 0, "duplicate": 0, "skipped": 0, "too_old": 0}
+        todo = supa.select("cardladder_raw", {"select": "*", "processed_at": "is.null", "order": "created_at"})
+        stats["todo"] = len(todo)
+        if not todo:
+            return
+        cards = supa.select("cards")
+        matcher = Matcher(cards, supa.select("sets"))
+        by_id = {c["id"]: c for c in cards}
+        known = {prices.sale_key(r.get("external_id")) for r in supa.select("sales", {"select": "external_id"})}
+        cutoff = (datetime.now(timezone.utc) - timedelta(days=MAX_AGE_DAYS)).date().isoformat()
+        now = datetime.now(timezone.utc).isoformat()
+        for raw in todo:
+            if raw["sold_on"] < cutoff:
+                result = "skipped: older than cutoff"
+                stats["too_old"] += 1
+            elif raw["item_id"].isdigit() and prices.sale_key(f"ebay:v1|{raw['item_id']}|0") in known:
+                result = "duplicate"
+                stats["duplicate"] += 1
+            else:
+                sale, why = to_sale(raw, matcher, by_id)
+                if sale:
+                    got = supa.insert("sales", [sale], ignore_duplicates=True)
+                    result = f"added #{got[0]['id']}" if got else "duplicate"
+                    stats["added" if got else "duplicate"] += 1
+                    known.add(prices.sale_key(sale["external_id"]))
+                else:
+                    result = why
+                    stats["skipped"] += 1
+            supa.update("cardladder_raw", {"item_id": raw["item_id"]}, {"processed_at": now, "result": result})
+        if stats["added"]:
+            supa.rpc("refresh_price_ranges")
+
+
+if __name__ == "__main__":
+    main()
