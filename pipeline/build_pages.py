@@ -2114,9 +2114,10 @@ def lastmods(urls):
 HOME_TOP_CARDS = 24   # PLACEHOLDER: how many of the most valuable cards get a plain link on the homepage
 
 
-def set_links(sets, chars=(), top_cards=()):
-    """Plain links for the homepage (sets, characters, most valuable cards), so search engines reach
-    them in one click without running JavaScript."""
+def set_links(sets, chars=(), top_cards=(), articles=(), news=(), years=(), mv_chars=(), has_pop=False):
+    """'Explore the Naruto CCG database' directory at the foot of the homepage: plain links to sets, characters,
+    rankings and guides, so visitors (and search engines, without running JavaScript) reach every section in one click.
+    Kept between <!--setlinks--> markers (the old name) so older copies of index.html still get replaced."""
     groups, order = {}, []
     for s in sets:
         k = s.get('kind') or 'Other'
@@ -2125,13 +2126,69 @@ def set_links(sets, chars=(), top_cards=()):
             order.append(k)
         groups[k].append(f'<a href="/set/{set_slug(s)}/">{e(s["name"])}</a>')
     names = {'Main': 'Main sets', 'Promo': 'Promos', 'Tournament pack': 'Tournament packs', 'Tin': 'Collector tins'}
-    return ('<!--setlinks--><nav class="setlinks" aria-label="All sets"><h2><a href="/sets/">All Naruto CCG sets</a></h2>'
-            + ''.join(f'<p><b>{e(names.get(k, k))}</b> {" · ".join(groups[k])}</p>' for k in order)
-            + '<p><b>Sealed product</b> <a href="/sealed/">Booster boxes, packs, theme decks and tins, with prices</a></p>'
-            + (f'<p><b>Characters</b> {" · ".join(f"<a href=\"/character/{ch["slug"]}/\">{e(ch["label"])} cards</a>" for ch in chars)}</p>' if chars else '')
-            + (f'<p><b>Most valuable cards</b> {" · ".join(f"<a href=\"/card/{slug(c)}/\">{e(c["name"])} {e(c["n"])}</a>" for c in top_cards)}'
-               ' · <a href="/price-guide/">Full price guide</a></p>' if top_cards else '')
-            + '</nav><!--/setlinks-->')
+    row = lambda label, links: f'<p><b>{e(label)}</b> {" · ".join(x for x in links if x)}</p>' if any(links) else ''
+    sets_col = (''.join(row(names.get(k, k), groups[k]) for k in order)
+                + (row('Release years', [f'<a href="/year/{y}/">{y}</a>' for y in years]) if years else ''))
+    chars_col = row('Character collections', [f'<a href="/character/{ch["slug"]}/">{e(ch["label"])} cards</a>' for ch in chars]) if chars else ''
+    market = row('Rankings and prices', [
+        '<a href="/price-guide/">Naruto CCG price guide</a>',
+        '<a href="/most-valuable/">Most valuable cards</a>' if mv_chars else '',
+        '<a href="/most-popular/">Most popular cards</a>' if has_pop else '',
+        '<a href="/lists/">All card lists</a>',
+        '<a href="/what-are-my-naruto-cards-worth/">What are my Naruto cards worth?</a>',
+        '<a href="/sealed/">Sealed product prices</a>'])
+    market += row('Most valuable by character', [f'<a href="/character/{ch["slug"]}/most-valuable/">{e(ch["label"])}</a>' for ch in mv_chars]) if mv_chars else ''
+    market += (row('Most valuable cards', [f'<a href="/card/{slug(c)}/">{e(c["name"])} {e(c["n"])}</a>' for c in top_cards]) if top_cards else '')
+    guides = row('Collector guides', [f'<a href="/articles/{a["slug"]}/">{e(a["title"])}</a>' for a in articles if not a.get('draft')]
+                 + ['<a href="/articles/">All articles</a>'])
+    guides += row('News', [f'<a href="/news/{a["slug"]}/">{e(a["title"])}</a>' for a in list(news)[:3]] + ['<a href="/news/">All news</a>']) if news else ''
+    guides += row('Collector tools', ['<a href="/#mine" data-v="mine">My collection</a>', '<a href="/alerts/">Listing alerts</a>',
+                                      '<a href="/club/">Jonin Club</a>', '<a href="/sell/">Sell your cards</a>'])
+    col = lambda h, href, body: f'<section><h3><a href="{href}">{e(h)}</a></h3>{body}</section>' if body else ''
+    return ('<!--setlinks--><nav class="setlinks" id="explore" aria-labelledby="explore-h"><h2 id="explore-h">Explore the Naruto CCG database</h2>'
+            '<div class="excols">'
+            + col('Sets', '/sets/', sets_col + row('Sealed product', ['<a href="/sealed/">Booster boxes, packs, theme decks and tins, with prices</a>']))
+            + col('Characters', '/characters/', chars_col)
+            + col('Market intelligence', '/lists/', market)
+            + col('Collector resources', '/articles/', guides)
+            + '</div></nav><!--/setlinks-->')
+
+
+def home_stats(sets, cards):
+    """Short line under the homepage title, counted from cards.json at build time (no layout jump, no made-up numbers)."""
+    mains = sum(1 for s in sets if s.get('kind') == 'Main')
+    return (f'<!--homestats--><p class="hsub"><span class="hs1">Search, research, price and collect the original Naruto trading cards. </span>'
+            f'<span class="hst">Bandai · 2006–2013 · {len(cards):,} cards · {mains} main sets</span></p><!--/homestats-->')
+
+
+def search_index(sets, chars, char_lists, mv_chars, list_urls, sealed, articles, news, years):
+    """public/search-index.json: the small list of non-card destinations (characters, sets, sealed products, rankings,
+    guides, news) the homepage search suggests next to cards. Cards themselves stay in cards.json, so there is one
+    card search and one index of everything else. Short keys keep it small; the homepage loads it on first focus."""
+    mv = {ch['slug'] for ch in mv_chars}
+    pop = {u.split('/character/')[1].split('/')[0] for u in list_urls if '/most-popular/' in u and '/character/' in u}
+    return {
+        'v': 1,
+        # [slug, label, [names on cards], card count, has most-valuable page, has most-popular page]
+        'chars': [[ch['slug'], ch['label'], ch['names'] + list(ch.get('extra') or []), len(char_lists.get(ch['slug']) or []),
+                   int(ch['slug'] in mv), int(ch['slug'] in pop)] for ch in chars if char_lists.get(ch['slug'])],
+        # [id, url slug, name, code, kind, cards, year]
+        'sets': [[s['id'], set_slug(s), s['name'], s.get('code') or '', s.get('kind') or '', s.get('count') or 0, set_year(s) or '']
+                 for s in sets],
+        # [url slug, name, set id]
+        'sealed': [[p['slug'], p['name'], p.get('set') or ''] for p in sealed if p.get('slug')],
+        # [url, title, kind]
+        'pages': ([['/price-guide/', 'Naruto CCG price guide', 'Rankings'],
+                   ['/what-are-my-naruto-cards-worth/', 'What are my Naruto cards worth?', 'Rankings'],
+                   ['/lists/', 'All card lists and rankings', 'Rankings']]
+                  + ([['/most-valuable/', 'Most valuable Naruto CCG cards', 'Rankings']] if mv else [])
+                  + ([['/most-popular/', 'Most popular Naruto CCG cards', 'Rankings']] if any(u.rstrip('/').endswith('/most-popular') and '/character/' not in u for u in list_urls) else [])
+                  + [['/sealed/', 'Sealed product: boxes, packs, decks and tins', 'Sealed'], ['/sets/', 'Every Naruto CCG set', 'Sets'],
+                     ['/characters/', 'Every Naruto CCG character', 'Characters']]
+                  + [[f'/year/{y}/', f'Naruto CCG cards released in {y}', 'Sets'] for y in years]
+                  + [[f'/articles/{a["slug"]}/', a['title'], 'Articles'] for a in articles if not a.get('draft')]
+                  + [[f'/news/{a["slug"]}/', a['title'], 'News'] for a in news]),
+    }
 
 
 def main():
@@ -2285,10 +2342,15 @@ def main():
     home = os.path.join(ROOT, 'index.html')
     hs = open(home, encoding='utf-8').read()
     top_cards = sorted([c for c in d['cards'] if c.get('top') and slug(c) in keep_c], key=lambda c: c['top'][0])[:HOME_TOP_CARDS]
-    links = set_links(sets, chars, top_cards)
+    has_pop = any(u.rstrip('/').endswith('/most-popular') and '/character/' not in u for u in list_urls)
+    links = set_links(sets, [ch for ch in chars if char_lists.get(ch['slug'])], top_cards, articles, arts, list(years), mv_chars, has_pop)
     hs2 = re.sub(r'<!--setlinks-->.*?<!--/setlinks-->', lambda m: links, hs, flags=re.S)
     if hs2 == hs and '<!--setlinks-->' not in hs:
         hs2 = hs.replace('</main>', links + '\n</main>', 1)
+    hs2 = re.sub(r'<!--homestats-->.*?<!--/homestats-->', lambda m: home_stats(sets, d['cards']), hs2, flags=re.S)
+    changed += write(os.path.join(ROOT, 'search-index.json'), json.dumps(
+        search_index(sets, chars, char_lists, mv_chars, list_urls, SP.load(), articles, arts, list(years)),
+        separators=(',', ':'), ensure_ascii=False) + '\n')
     # Front page strip of notable listings (plan v2 "Listings across the site"), between <!--strip-home--> markers.
     home_strip = ('<!--strip-home-->' + listing_strip(
         'home-notable', '', [cards_by_key[k] for k in sorted(STRIP_MV | STRIP_FOIL) if k in cards_by_key], order='notable',

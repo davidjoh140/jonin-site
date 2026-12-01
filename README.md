@@ -65,6 +65,31 @@ Main-set rarities follow the dots after the copyright line: none = Common, one =
 
 Red dots mean a starter/theme deck printing. Those cards are marked `starter_exclusive`; cards with no other rarity get `Starter` (code F), cards that also have a booster rarity keep it (shown as "Starter <rarity>").
 
+## Homepage search (2026-12-01)
+
+The homepage stays the card database: title, search, set/sort, filters, then results. Code in `public/home.js`.
+
+- **One card search.** Cards are searched in the page from `cards.json`. While searching, the default sort is **Best match**
+  (exact card number, exact name, name starts with, character name or alias, all words in the name, subtitle, set, then
+  anything else; ties go to the more valuable card). Market value is still a sort option.
+- **Collector words act as filters:** rarity (`super rare`, `uncommon`…), edition (`1st edition`, `unlimited`), foil
+  (`prism`, `diamond foil`, `foil`…) and `set 12`. If that finds nothing the search runs again as plain text.
+  Card numbers work with or without dashes/spaces/zeros (`N-001`, `n1`, `n 1`, `pr-058`, `n-us 101`).
+  Character aliases come from the `QUICK` list (e.g. `minato` also finds The Fourth Hokage).
+- **Suggestions** (combobox under the search box) group Cards, Characters, Sets, Rankings and guides, and Sealed. Everything
+  that isn't a card comes from `public/search-index.json`, built by `search_index()` in `build_pages.py` and loaded the first
+  time someone focuses the search box (~17 KB). Add new kinds of destinations there, not in a second search.
+- **Related links** under the filters point at the character, set or sealed page behind a search or filter.
+- **Your collection** line shows for anyone with marked cards (signed in or on this device). Painted in the browser from
+  the collection already loaded; never in the page HTML.
+- The plain homepage shows one batch of cards and **Show more cards**; endless scroll starts once you search, filter or ask
+  for more, so the notable listings strip and the **Explore the Naruto CCG database** directory (`set_links()`,
+  between `<!--setlinks-->` markers) below the grid can be reached. The strip and sign-up band hide while searching.
+- Header line (`<!--homestats-->`) is counted from `cards.json` at build time.
+- Umami events: `search-pick`, `search-submit`, `search-result`, `search-none`, `search-context`, `home-filter`,
+  `home-sort`, `home-explore`, `home-continue`. Search terms still go to `site_events` as before. No collection data is sent.
+- Tests: `pipeline/test_homepage.py`.
+
 ## Characters hub
 
 `/characters/` (featured characters, personal character progress, Browse by Affiliation, searchable directory) is built
