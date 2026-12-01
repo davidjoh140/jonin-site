@@ -377,6 +377,34 @@ async function mergeGuest(g){const rows=[];
   if(g.slabs.length){const r=await sb.from('collection_slabs').insert(g.slabs.map(s=>({card_id:s.card_id,printing:s.printing,edition:s.edition,grader:s.grader,grade:s.grade,cert:s.cert||null,counted:!!s.counted}))).select('id,card_id,printing,edition,grader,grade,cert,counted,psa_status,psa_front');if(r.error)ok=false;else SLABS=SLABS.concat(r.data||[])}
   if(g.slabsHave&&MYP&&!MYP.slabs_count_as_haves){const r=await sb.from('profiles').update({slabs_count_as_haves:true}).eq('id',ME.id).select().maybeSingle();if(!r.error&&r.data)MYP=r.data}
   if(ok){try{localStorage.removeItem(GKEY)}catch(_){}const n=new Set(g.items.map(([k])=>k.split('|')[0]).concat(g.slabs.map(s=>s.card_id))).size;if(n)toast('Saved '+plural(n,'card')+' from this device to your account.')}}
+// ---------- First save survives sign-up (growth week 1, 2026-12-01) ----------
+// 1. Where to come back to: the page the sign-up started on (on a card page that's the card, not the collection frame).
+//    Kept in localStorage for an hour (OAuth and same-browser email links) and in the sign-up's user metadata (email
+//    links opened in another browser, e.g. a phone mail app). Only same-site paths are ever followed.
+// 2. Cards marked before an email sign-up ride along in user metadata (capped), so they still land in the account when
+//    the confirmation link opens in a different browser. Cleared after the first sign-in.
+// 3. Where the member came from (utm_* from tagged links, else referrer) is recorded once on the profile.
+const NEXT_KEY='jnext',NEXT_TTL=36e5,PEND_MAX_ITEMS=150,PEND_MAX_SLABS=20;
+const safePath=p=>typeof p==='string'&&/^\/(?!\/)[^\s]*$/.test(p)&&!/^\/welcome/.test(p)?p.slice(0,300):'';
+function topPath(){try{const w=window.top;return w.location.pathname+w.location.search.replace(/([?&])(utm_[a-z]+|code|error[a-z_]*)=[^&]*/g,'$1').replace(/[?&]+$/,'').replace(/\?&+/,'?')+w.location.hash}catch(_){return location.pathname+location.hash}}
+function nextSet(){const p=safePath(topPath());if(!p||p==='/')return;try{localStorage.setItem(NEXT_KEY,JSON.stringify({p,t:Date.now()}))}catch(_){}}
+function nextTake(u){if(document.documentElement.classList.contains('embed'))return '';let p='';try{const v=JSON.parse(localStorage.getItem(NEXT_KEY)||'null');localStorage.removeItem(NEXT_KEY);if(v&&Date.now()-v.t<NEXT_TTL)p=safePath(v.p)}catch(_){}
+  const m=pendingMeta(u);if(!p&&m&&isNew(u))p=safePath(m.next);return p}
+const isNew=u=>!!(u&&u.created_at&&Date.now()-new Date(u.created_at).getTime()<7*864e5);
+const pendingMeta=u=>{const m=u&&u.user_metadata&&u.user_metadata.jonin_pending;return m&&typeof m==='object'?m:null};
+function pendingFromMeta(u){const m=pendingMeta(u);if(!m||!isNew(u))return null;
+  const items=(Array.isArray(m.items)?m.items:[]).filter(x=>Array.isArray(x)&&typeof x[0]==='string'&&x[0].split('|').length===4&&+x[1]>0).slice(0,PEND_MAX_ITEMS).map(x=>[x[0],Math.min(99,+x[1])]);
+  const slabs=(Array.isArray(m.slabs)?m.slabs:[]).filter(s=>s&&typeof s.card_id==='string').slice(0,PEND_MAX_SLABS);
+  return items.length||slabs.length?{items,conds:new Map(),slabs,slabsHave:false}:null}
+// Last tagged visit wins (this visit, else the last tagged one in 30 days), else the first-visit referrer.
+function attribution(){let f=null,s=null,l=null;try{f=JSON.parse(localStorage.getItem('jt_first')||'null')}catch(_){}try{s=JSON.parse(sessionStorage.getItem('jt_utm')||'null')}catch(_){}
+  try{l=JSON.parse(localStorage.getItem('jt_last')||'null');if(l&&Date.now()-l.t>30*864e5)l=null}catch(_){}
+  const u=s||(l&&l.u)||(f&&f.u)||{};return {source:u.source||(f&&f.s)||'',medium:u.medium||'',campaign:u.campaign||'',landing:(s||!l?(f&&f.p):l.p)||'',content:u.content||''}}
+function pendingPayload(){const g=gCount()?{items:[...COLL].slice(0,PEND_MAX_ITEMS),slabs:SLABS.slice(0,PEND_MAX_SLABS).map(s=>({card_id:s.card_id,printing:s.printing,edition:s.edition,grader:s.grader,grade:s.grade,counted:!!s.counted}))}:{};
+  return Object.assign(g,{next:safePath(topPath()),src:attribution()})}
+let SRCDONE=false;
+function recordSignupSource(u){if(SRCDONE||!u||!isNew(u)||!sbc())return;SRCDONE=true;const m=pendingMeta(u),a=(m&&m.src)||attribution();
+  sb.rpc('record_signup_source',{p_source:String(a.source||'').slice(0,60),p_medium:String(a.medium||'').slice(0,60),p_campaign:String(a.campaign||'').slice(0,80),p_landing:String(a.landing||'').slice(0,200),p_content:String(a.content||'').slice(0,80)}).then(()=>{},()=>{})}
 const cid=c=>c.s+':'+c.n;
 const ck=(id,p,e,k)=>id+'|'+p+'|'+e+'|'+k;
 function qtyOf(c,kind){let n=0;for(const [k,v] of COLL)if(k.startsWith(cid(c)+'|')&&k.endsWith('|'+kind))n+=v;return n}
@@ -385,11 +413,18 @@ function refreshMarks(){if(VIEW==='sets'&&D)renderSets();document.querySelectorA
 function sbc(){if(!sb&&window.supabase)sb=window.supabase.createClient(SUPA,SUPA_KEY);return sb}
 async function setUser(u){if((u&&u.id)===(ME&&ME.id))return;if(u)sentClear();const guest=!ME?{items:[...COLL],conds:new Map(CONDS),slabs:SLABS.slice(),slabsHave:GSH}:null;ME=u;COLL.clear();CONDS.clear();COMPS.clear();SLABS=[];SLABFORM='';MYP=null;MEMBER=false;MYBADGE=null;NMNEXT=undefined;NMEDIT=false;LISTS=[];LITEMS=new Map();OPENL='';
   if(u){const [p,it,mb,sl]=await Promise.all([sb.from('profiles').select('*').eq('id',u.id).maybeSingle(),sb.from('collection_items').select('card_id,printing,edition,kind,qty,conds').limit(20000),sb.from('memberships').select('active,until,founding').eq('user_id',u.id).maybeSingle(),sb.from('collection_slabs').select('id,card_id,printing,edition,grader,grade,cert,counted,psa_status,psa_front').order('created_at').limit(5000)]);MYP=p.data;(it.data||[]).forEach(i=>{const k=ck(i.card_id,i.printing,i.edition,i.kind);COLL.set(k,i.qty);if(Array.isArray(i.conds))CONDS.set(k,i.conds)});SLABS=sl.data||[];const m=mb.data;MEMBER=!!(m&&m.active&&(!m.until||new Date(m.until)>new Date()));MYBADGE=MEMBER?(m.founding?'founding':'premium'):null;loadFbPts();loadLists();
-    if(guest&&(guest.items.length||guest.slabs.length||guest.slabsHave))await mergeGuest(guest);setTimeout(mileCheck,1500);
+    if(guest&&(guest.items.length||guest.slabs.length||guest.slabsHave))await mergeGuest(guest);
+    else{const pg=pendingFromMeta(u);if(pg)await mergeGuest(pg)}   // cards marked in another browser before an email sign-up
+    if(pendingMeta(u))sb.auth.updateUser({data:{jonin_pending:null}}).catch(()=>{});
+    recordSignupSource(u);setTimeout(mileCheck,1500);
+    // Back to the page they signed up from (the card they were saving), set when the sign-up started.
+    const nx=nextTake(u);
     // Theme follows the account across devices.
     if(MYP&&MYP.theme&&window.joninSetTheme){let cur='';try{cur=localStorage.getItem('jtheme')||''}catch(_){}if(cur!==MYP.theme)joninSetTheme(MYP.theme)}
     // One-time setup page after sign-up (favorite characters, a few questions, theme). Finishing or skipping sets setup_done_at.
-    if(MYP&&!MYP.setup_done_at){try{sessionStorage.setItem('jret',location.pathname+location.hash)}catch(_){}location.href='/welcome/';return}}else gLoad();
+    const inFrame=document.documentElement.classList.contains('embed');
+    if(MYP&&!MYP.setup_done_at){try{sessionStorage.setItem('jret',nx||safePath(topPath())||'/')}catch(_){}(inFrame?window.top:window).location.href='/welcome/';return}
+    if(nx&&!inFrame&&nx!==location.pathname+location.hash){location.replace(nx);return}}else gLoad();
   EST=null;if(MEMBER)await loadEstimates();if(VIEW==='cards'&&D&&D.byId)renderCards(true);
   paintAcct();favFirst();refreshMarks();if(sel>=0&&list[sel])renderMyColl(list[sel]);if(VIEW==='mine'){if(ME||gCount())renderMine();else{history.replaceState(null,'',location.pathname);view('cards')}}}
 let AUTHREADY=false;
@@ -420,7 +455,12 @@ function paintOauth(){if(!OAUTH_ON)return;document.querySelectorAll('[data-oauth
 new MutationObserver(paintOauth).observe(document.getElementById('authform'),{childList:true});
 // One-click sign-in with Google or Discord (Supabase OAuth). Comes back to the same page; a guest collection merges in as usual.
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-oauth]');if(!b||!sbc())return;e.preventDefault();b.disabled=true;
-  const r=await sb.auth.signInWithOAuth({provider:b.dataset.oauth,options:{redirectTo:location.origin+location.pathname}});
+  // Google and Discord refuse to open inside a frame, so from the card page's collection panel the whole tab goes to the
+  // provider (growth week 1 fix: it used to load inside the panel and dead-end). Comes back to the homepage, which
+  // finishes sign-in, saves the marked cards and returns to the card (nextSet).
+  nextSet();const framed=window.top!==window;
+  const r=await sb.auth.signInWithOAuth({provider:b.dataset.oauth,options:{redirectTo:location.origin+(framed?'/':location.pathname),skipBrowserRedirect:framed}});
+  if(!r.error&&framed&&r.data&&/^https:\/\//.test(r.data.url||'')){window.top.location.href=r.data.url;return}
   if(r.error){b.disabled=false;const m=$('#amsg');if(m)m.textContent=r.error.message||'Could not start sign-in.'}});
 // "Check your inbox" screen after email sign-up (David, 2026-11-27). Replaces the form so it can't be re-submitted;
 // Resend unlocks after 60s (Supabase allows one email per person per 60s, and each new email cancels the last link).
@@ -464,12 +504,12 @@ $('#authform').addEventListener('submit',async e=>{e.preventDefault();const f=e.
   if(mode==='up'&&handle&&!/^[A-Za-z0-9_]{3,24}$/.test(handle))return err('Username: 3–24 letters, numbers or _.');
   btn.disabled=true;m.textContent='One moment…';
   try{let r;
-    if(mode==='up'){r=await sb.auth.signUp({email,password:pw,options:{data:{handle},emailRedirectTo:location.origin+'/#mine'}});if(r.error)throw r.error;
+    if(mode==='up'){nextSet();r=await sb.auth.signUp({email,password:pw,options:{data:{handle,jonin_pending:pendingPayload()},emailRedirectTo:location.origin+'/#mine'}});if(r.error)throw r.error;
       if(!r.data.session){const u=r.data.user;
         // Supabase answers "success" for an email that already has a confirmed account (no identities): send them to sign in.
         if(u&&Array.isArray(u.identities)&&!u.identities.length){btn.disabled=false;openAuth('in','That email already has an account. Sign in below, or use Forgot password.');const ie=$('#authform').querySelector('[name=email]');if(ie)ie.value=email;return}
         sentSet(email);showSent(email);if(window.jtrack)jtrack('signup-email-sent',{});return}}
-    else if(mode==='in'){r=await sb.auth.signInWithPassword({email,password:pw});if(r.error)throw r.error}
+    else if(mode==='in'){try{localStorage.removeItem(NEXT_KEY)}catch(_){}r=await sb.auth.signInWithPassword({email,password:pw});if(r.error)throw r.error}
     else{r=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/#reset'});if(r.error)throw r.error;m.textContent='If that email has an account, a reset link is on its way.';btn.disabled=false;return}
     $('#authov').hidden=true}
   catch(x){err(x.message||'Something went wrong.')}btn.disabled=false});
