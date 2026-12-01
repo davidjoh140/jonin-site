@@ -31,7 +31,7 @@
     {"slug": "hyuga", "name": "Hyuga Clan", "art": "hyuga-clan",
      "blurb": "Masters of the Byakugan.",
      "members": ["hinata", "neji"]},
-    {"slug": "sand", "name": "Hidden Sand Village", "art": "hidden-sand",
+    {"slug": "sand", "name": "Hidden Sand Village", "art": "hidden-sand-siblings",
      "blurb": "The Sand Siblings of Sunagakure.",
      "members": ["gaara", "temari", "kankuro"]},
     {"slug": "leaf", "name": "Hidden Leaf Village", "art": "hidden-leaf",
