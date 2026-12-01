@@ -1,0 +1,17 @@
+# Dependabot (safety pass #5, David OK 2026-12-01). Keeps the pinned versions current without daily noise:
+# PLACEHOLDER (David can change): once a month, one grouped PR per kind, so at most 2 PRs a month.
+# Security fixes come separately and right away once "Dependabot security updates" is on in Settings.
+version: 2
+updates:
+  - package-ecosystem: "pip"            # pipeline/requirements.txt
+    directory: "/pipeline"
+    schedule: { interval: "monthly" }
+    open-pull-requests-limit: 2
+    groups:
+      python-libraries: { patterns: ["*"] }
+  - package-ecosystem: "github-actions" # checkout, setup-python, cache in .github/workflows
+    directory: "/"
+    schedule: { interval: "monthly" }
+    open-pull-requests-limit: 2
+    groups:
+      github-actions: { patterns: ["*"] }

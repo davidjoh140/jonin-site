@@ -42,7 +42,7 @@ jobs:
       - name: Install
         run: |
           pip install -q torch --index-url https://download.pytorch.org/whl/cpu
-          pip install -q pillow numpy opencv-python-headless boto3 requests
+          pip install -q -c pipeline/requirements.txt pillow numpy opencv-python-headless boto3 requests
       - uses: actions/cache@v4
         with: { path: "pipeline/enhance/*.pth", key: esrgan-models-v1 }
       - name: Download models

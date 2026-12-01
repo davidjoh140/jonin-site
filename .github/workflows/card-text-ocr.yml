@@ -20,7 +20,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: sudo apt-get install -y -qq tesseract-ocr > /dev/null && tesseract --version | head -1
-      - run: pip install -q pillow numpy boto3 requests wordfreq
+      - run: pip install -q -c pipeline/requirements.txt pillow numpy boto3 requests wordfreq
       - name: Read and save clean cards
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
