@@ -2,6 +2,8 @@
    Loaded with a plain <script> at the same spot in the page, so it runs in the same order as before.
    build_pages.py updates the ?v= in index.html whenever this file changes. */
 {
+// Old address jonin.cards/#sets (the homepage set list) now forwards to the new /sets/ page (2026-12-01).
+if(location.hash==='#sets')location.replace('/sets/');
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const RNAME={C:'Common',U:'Uncommon',R:'Rare',SR:'Super Rare',ALT:'Alt Art /20',UR:'Ultra Rare',P:'Promo',F:'Starter','':'Unknown'};
@@ -50,7 +52,7 @@ const setLabel=s=>s.kind==='Main'?'Set '+s.id:s.kind==='Promo'?'Promo':s.id;
 const SYMV='2';const symUrl=u=>u?u+(u.includes('?')?'&':'?')+'v='+SYMV:'';
 const setTag=id=>{const s=D.byId[id]||{id,name:id};return `<span class="stag">${s.symbol?`<img class="ssym" src="${esc(symUrl(s.symbol))}" alt="" loading="lazy">`:''}<span>${esc(s.name||id)}</span></span>`};
 const baseName=n=>n.replace(/\s*\(.*?\)\s*/g,'').trim();
-function readHash(){const h=location.hash.slice(1);if(h==='sets')return 'sets';if(h==='mine')return 'mine';if(h==='lists'){MTAB='lists';return 'mine'}if(h.startsWith('u='))return 'user';S=S0();h.split('&').forEach(p=>{const i=p.indexOf('=');if(i<0)return;const k=p.slice(0,i),v=decodeURIComponent(p.slice(i+1));if(!v)return;
+function readHash(){const h=location.hash.slice(1);if(h==='sets'){location.replace('/sets/');return 'cards'}if(h==='mine')return 'mine';if(h==='lists'){MTAB='lists';return 'mine'}if(h.startsWith('u='))return 'user';S=S0();h.split('&').forEach(p=>{const i=p.indexOf('=');if(i<0)return;const k=p.slice(0,i),v=decodeURIComponent(p.slice(i+1));if(!v)return;
   if(k==='chars'||k==='rars')S[k]=v.split(',').filter(Boolean);else if(k==='rar')S.rars=[v];else if(k==='quick'){const[a,b]=v.split(':');if(a==='char')S.chars=[b];if(a==='rar')S.rars=[b]}else if(k in S)S[k]=v});return 'cards'}
 function writeHash(){const h=Object.entries(S).filter(([k,v])=>Array.isArray(v)?v.length:v).map(([k,v])=>k+'='+encodeURIComponent(Array.isArray(v)?v.join(','):v)).join('&');history.replaceState(null,'',h?'#'+h:location.pathname)}
 const active=()=>Object.values(S).some(v=>Array.isArray(v)?v.length:v);
@@ -272,7 +274,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t
   else if(t.dataset.step){openCard((sel+ +t.dataset.step+list.length)%list.length)}
   else if(t.dataset.close!=null||t.id==='ovbg')close();
   else if(t.dataset.set){const ps=VIEW!=='cards';S=Object.assign(S0(),{set:t.dataset.set});view('cards');if(ps)history.pushState(null,'',location.href);writeHash();renderCards(true);scrollTo(0,0)}
-  else if(t.dataset.v){e.preventDefault();if(t.dataset.v==='sets'){history.replaceState(null,'','#sets');view('sets')}else if(t.dataset.v==='mine'){if(!ME&&!gCount()){openAuth('up');return}history.replaceState(null,'','#mine');view('mine');scrollTo(0,0)}else{writeHash();view('cards')}}
+  else if(t.dataset.v){e.preventDefault();if(t.dataset.v==='sets'){location.href='/sets/';return}else if(t.dataset.v==='mine'){if(!ME&&!gCount()){openAuth('up');return}history.replaceState(null,'','#mine');view('mine');scrollTo(0,0)}else{writeHash();view('cards')}}
   else collClick(t,e)});
 document.addEventListener('change',e=>{const t=e.target;if(!t.matches||!t.matches('select[data-cond]'))return;const c=list[sel];if(!c)return;
   const [p,ed]=combos(c)[+t.dataset.cond],k=ck(cid(c),p,ed,'have'),a=condsOf(k);a[+t.dataset.ci]=t.value;setItem(c,p,ed,'have',COLL.get(k)||0,a)});
