@@ -21,12 +21,18 @@
    Data: card_listings() RPC (db/059 adds condition + first_seen_at; without them the condition filter hides itself),
    filled by the collect-sales workflow every ~15 minutes.
    PLACEHOLDERS for David: SHOW (rows before "Show all"), NEW_DAYS, filters always shown, edition/foil filters only
-   when listings show more than one, grader colours, the empty-state and affiliate note wording. */
+   when listings show more than one, grader colours, the empty-state and affiliate note wording.
+   Whatnot sellers (David, 2026-12-01, db/066): opted-in sellers' Whatnot listings (card_whatnot_listings()) mix into
+   the same list, tagged Whatnot + @seller, using this card's scan as the photo. WN_AFF = the Whatnot affiliate link
+   prefix (impact.com, "...?u=") once David is approved; empty = plain whatnot.com links. */
 (function(){
   var SUPA='https://cfzpayanhvvqtkuqfgof.supabase.co',KEY='sb_publishable_ZR1zggWL9FxxwfwoIASwSg_YDV3Nvfe';
   // customid = jonin_<spot>_<card slug> (plan v2 step 2, 2026-11-30; same format as pipeline/build_pages.py epn()).
   var EPNB='mkevt=1&mkcid=1&mkrid=711-53200-19255-0&campid=5339262225&toolid=10001&customid=';
   var SHOW=8,NEW_DAYS=2;
+  var WN_AFF='';   // PLACEHOLDER: Whatnot affiliate prefix, e.g. 'https://whatnot.pxf.io/c/<id>/<ad>/<campaign>?u=' (David applied Dec 1)
+  function wnHref(u){return WN_AFF?WN_AFF+encodeURIComponent(u):u}
+  function href(x){return x.src==='wn'?wnHref(x.url):'https://www.ebay.com/itm/'+x.item_id+'?'+EPN}
   var COND={NM:'Near Mint',LP:'Lightly Played',MP:'Moderately Played',HP:'Heavily Played',DMG:'Damaged'},CORDER=['NM','LP','MP','HP','DMG'];
   var GORDER=['Raw','PSA','BGS','CGC','SGC','TAG'];
   var art=document.querySelector('.cardpage .art[data-card]'),info=document.querySelector('.market')||document.querySelector('.cardpage .info');if(!art||!info)return;
@@ -46,11 +52,18 @@
   var sec=document.createElement('section');sec.className='fs sh';sec.innerHTML='<h3>For sale now</h3><p class="none">Loading listings…</p>';
   var slot=document.querySelector('[data-fsslot]');
   if(slot)slot.appendChild(sec);else{var px=info.querySelector('section.px');if(px)info.insertBefore(sec,px);else info.appendChild(sec)}
-  fetch(SUPA+'/rest/v1/rpc/card_listings',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_card_id:id})})
-    .then(function(r){return r.ok?r.json():[]}).catch(function(){return []}).then(function(rows){
-      rows=(rows||[]).filter(function(x){return /^\d{9,13}$/.test(x.item_id||'')});
+  function rpc(fn){return fetch(SUPA+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_card_id:id})})
+    .then(function(r){return r.ok?r.json():[]}).catch(function(){return []})}
+  var scan=(art.querySelector('img')||{}).src||'';
+  var wnList='/whatnot/?card='+encodeURIComponent(id);
+  Promise.all([rpc('card_listings'),rpc('card_whatnot_listings')]).then(function(res){
+      var rows=(res[0]||[]).filter(function(x){return /^\d{9,13}$/.test(x.item_id||'')});
+      (res[1]||[]).forEach(function(w){if(!/^https:\/\/(www\.)?whatnot\.com\//.test(w.url||''))return;
+        rows.push({src:'wn',url:w.url,seller:w.seller,title:'Whatnot listing by @'+w.seller,price:+w.price,kind:'FIXED_PRICE',best_offer:false,bids:0,
+          printing:w.printing||'',edition:w.edition||'',grader:w.grader||'Raw',grade:w.grade||'',condition:w.condition||'',first_seen_at:w.first_seen_at,image_url:''})});
+      var nWn=rows.filter(function(x){return x.src==='wn'}).length;
       var q='https://www.ebay.com/sch/i.html?_nkw='+encodeURIComponent(('naruto ccg '+name+' '+id.split(':')[1]).trim())+'&'+EPNS;
-      if(!rows.length){sec.classList.add('empty');sec.innerHTML='<h3>For sale now</h3><p class="none">Nothing listed right now. <a href="'+esc(q)+'" target="_blank" rel="sponsored noopener">Search eBay →</a></p>';return}
+      if(!rows.length){sec.classList.add('empty');sec.innerHTML='<h3>For sale now</h3><p class="none">Nothing listed right now. <a href="'+esc(q)+'" target="_blank" rel="sponsored noopener">Search eBay →</a> · <a href="'+wnList+'" data-jt="whatnot-list-cta">Selling one on Whatnot? List it here</a></p>';return}
       var hasCond=rows.some(function(x){return 'condition' in x}),newCut=Date.now()-NEW_DAYS*864e5;
       // Repeat listings (David, 2026-11-29): same title, price, type, edition, printing and grade = one row, "N available".
       var grp={},all=[];
@@ -92,25 +105,25 @@
       function below(x){var r=sold[x.g];if(x.kind==='AUCTION'||!r||(r[2]||0)<DEAL_MIN_SALES)return false;return +x.price<=(1-DEAL_OFF)*(r[0]+r[1])/2}
       function row(x){
         var slab=x.g!=='Raw',c=gcls(x);
-        var img=x.image_url?'<img src="'+esc(x.image_url.replace(/s-l\d+\./,'s-l225.'))+'" alt="" loading="lazy" width="72" height="72">':'<i></i>';
-        var tags='<span class="shg '+(slab?c:'g-raw')+'">'+esc(x.g)+'</span>'+
+        var img=x.src==='wn'&&scan?'<img src="'+esc(scan)+'" alt="" loading="lazy" width="72" height="72" style="object-fit:contain">':x.image_url?'<img src="'+esc(x.image_url.replace(/s-l\d+\./,'s-l225.'))+'" alt="" loading="lazy" width="72" height="72">':'<i></i>';
+        var tags=(x.src==='wn'?'<span class="shv shwn" style="font:700 11px Inter,sans-serif;color:#141019;background:#FFD60A;border-radius:6px;padding:1px 6px">Whatnot</span>':'')+'<span class="shg '+(slab?c:'g-raw')+'">'+esc(x.g)+'</span>'+
           (slab||!hasCond?'':'<span class="shc'+(x.condition?'':' nc')+'"'+(x.condition?'':' title="The seller did not say what condition this copy is in. Check the photos before buying."')+'>'+(x.condition?esc(COND[x.condition]||x.condition):'⚠ Condition not listed')+'</span>')+
           (multi&&ver(x)?'<span class="shv">'+esc(ver(x))+'</span>':'')+(x.n>1?'<span class="shv">'+x.n+' available</span>':'')+
           (x.first_seen_at&&new Date(x.first_seen_at)>newCut?'<span class="shnew">NEW</span>':'')+
           (below(x)?'<span class="shdeal">Below typical</span>':'');
         var auc=x.kind==='AUCTION';
-        var type=auc?'Auction · '+(x.ends_at?left(x.ends_at)+' · ':'')+x.bids+' bid'+(x.bids===1?'':'s'):'Buy It Now'+(x.best_offer?' · Accepts offers':'');
-        return '<a class="shr" href="https://www.ebay.com/itm/'+x.item_id+'?'+EPN+'" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="for-sale"'+jtd(x)+(below(x)?' data-jt-deal="yes"':' data-jt-deal="no"')+'>'+
+        var type=x.src==='wn'?'Whatnot · @'+x.seller:auc?'Auction · '+(x.ends_at?left(x.ends_at)+' · ':'')+x.bids+' bid'+(x.bids===1?'':'s'):'Buy It Now'+(x.best_offer?' · Accepts offers':'');
+        return '<a class="shr" href="'+esc(href(x))+'" target="_blank" rel="'+(x.src==='wn'&&!WN_AFF?'noopener':'sponsored noopener')+'" data-jt="'+(x.src==='wn'?'whatnot-click':'ebay-click')+'" data-jt-kind="for-sale"'+jtd(x)+(below(x)?' data-jt-deal="yes"':' data-jt-deal="no"')+'>'+
           '<span class="shi">'+img+(slab?'<span class="shb '+c+'">'+esc(x.g)+'</span>':'')+'</span>'+
           '<span class="shm"><span class="sht">'+tags+'</span><span class="shtt">'+esc(x.title)+'</span><span class="shk'+(soon(x)?' soon':'')+'">'+esc(type)+'</span></span>'+
-          '<span class="shp"><small>'+(auc?'Current bid':'Price')+'</small><b>'+money(x.price)+'</b><span class="shbuy">'+(auc?'Bid':'Buy')+' ↗</span></span></a>'}
+          '<span class="shp"><small>'+(auc?'Current bid':'Price')+'</small><b>'+money(x.price)+'</b><span class="shbuy">'+(auc?'Bid':x.src==='wn'?'View':'Buy')+' ↗</span></span></a>'}
       function chip(k,v,lab,on){return '<button type="button" class="shch'+(on?' on':'')+'" data-k="'+k+'" data-v="'+esc(v)+'">'+esc(lab)+'</button>'}
       function draw(){
         var list=all.filter(pass).sort(SORT[st.sort]);
         var filtered=st.kind||st.bucket||st.type||st.ending||st.cond||st.ed||st.pr||st.min!==''||st.max!=='';
         // Muse audit 2026-11-30: one count. Repeat listings are grouped, so say "18 copies in 14 listings" when they differ.
         var cnt=rows.length===all.length?all.length+' listing'+(all.length===1?'':'s'):rows.length+' copies in '+all.length+' listings';
-        var h='<h3>For sale now <span class="shn">'+all.length+'</span><span class="fsn">'+cnt+' · live from eBay · updates every ~15 min</span></h3>';
+        var h='<h3>For sale now <span class="shn">'+all.length+'</span><span class="fsn">'+cnt+' · live from eBay'+(nWn?' + '+nWn+' from Whatnot sellers':'')+' · updates every ~15 min</span></h3>';
         if(ladder.length>1)h+='<div class="shl" role="group" aria-label="Filter by grade">'+ladder.map(function(b){var on=st.bucket===b.label;
           return '<button type="button" class="sht1'+(on?' on':'')+(/g-gold/.test(b.cls)?' gold':'')+'" data-k="bucket" data-v="'+esc(b.label)+'" aria-pressed="'+on+'"><span class="'+b.cls+'">'+esc(b.label)+'</span><b>'+(b.min!=null?'from '+money(b.min):'bid '+money(b.bid))+'</b><small>'+b.n+' listed</small>'+(sold[b.label]?'<small class="shsold" title="Rough sold range from '+sold[b.label][2]+' sale'+(sold[b.label][2]===1?'':'s')+'">Sold '+band(sold[b.label])+'</small>':'')+'</button>'}).join('')+'</div>';
         h+='<div class="shf">'+chip('kind','','All '+rows.length,!st.kind&&!st.bucket)+chip('kind','raw','Raw '+nRaw,st.kind==='raw')+chip('kind','graded','Graded '+(rows.length-nRaw),st.kind==='graded')+
@@ -130,7 +143,8 @@
           body+=(bins.length&&aucs.length?'<p class="shgrp">'+g[0]+' <span>'+g[1].length+'</span></p>':'')+part.map(row).join('')});
         h+='<div class="shlist">'+(list.length?body:'<p class="none">No listings match. <button type="button" class="shclr">Clear filters</button></p>')+'</div>';
         if(!st.all&&list.length>SHOW)h+='<button class="shmore" type="button">Show all '+list.length+' listings</button>';
-        h+='<p class="none">Not finding it? <a href="'+esc(q)+'" target="_blank" rel="sponsored noopener">Search eBay →</a> · Jonin may earn a commission.</p>';
+        h+='<p class="none">Not finding it? <a href="'+esc(q)+'" target="_blank" rel="sponsored noopener">Search eBay →</a> · Jonin may earn a commission.</p>'+
+          '<p class="none">Selling this card on Whatnot? <a href="'+wnList+'" data-jt="whatnot-list-cta">List it here free →</a></p>';
         var foc=document.activeElement&&sec.contains(document.activeElement)?document.activeElement.getAttribute('data-k'):null;
         sec.innerHTML=h;
         if(foc==='min'||foc==='max'){var el=sec.querySelector('input[data-k="'+foc+'"]');if(el){el.focus();var v=el.value;el.value='';el.value=v}}
@@ -150,7 +164,7 @@
       // PLACEHOLDERS for David: shows only after scrolling past the listings; "Buy" opens the cheapest Buy It Now copy;
       // raw/graded prices are cheapest Buy It Now of each; phones drop the "View listings" button to keep "Buy" thumb-sized.
       var binR=null,binG=null,best=null;
-      rows.forEach(function(x){if(x.kind==='AUCTION')return;var p=+x.price;
+      rows.forEach(function(x){if(x.kind==='AUCTION'||x.src==='wn')return;var p=+x.price;
         if(x.g==='Raw'){if(binR==null||p<binR)binR=p}else if(binG==null||p<binG)binG=p;
         if(!best||p<+best.price)best=x});
       var bar=document.createElement('div');bar.className='shbarfix';bar.setAttribute('aria-hidden','true');
