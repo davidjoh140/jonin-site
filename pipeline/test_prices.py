@@ -217,3 +217,15 @@ def test_common_uncommon_without_foil_word_is_normal():
                                                                      "rarity": "Uncommon"}) == ("Normal", True)
     assert parse_printing("Chase 402 NM 1st Edition FOIL", {"printings": two, "rarity": "Common"}) == ("Flat foil", False)
     assert parse_printing("Kakashi N-109 NM", {"printings": two, "rarity": "Rare"}) == (UNKNOWN, False)
+
+
+def test_version_from_specs():
+    # A05 (2026-12-01): eBay item details fill a missing edition / foil, without assuming anything.
+    from prices import version_from_specs
+    c = {"editions": ["1st Edition", "Unlimited"], "printings": ["Normal", "Diamond foil", "Wavy foil"], "rarity": "Rare"}
+    assert version_from_specs({"Edition": "1st Edition", "Finish": "Diamond Foil"}, c) == ("1st Edition", "Diamond foil")
+    assert version_from_specs({"Features": "Unlimited", "Finish": "Non-Foil"}, c) == ("Unlimited", "Normal")
+    assert version_from_specs({"Finish": "Foil"}, c) == (None, None)                 # several foil kinds: can't tell
+    assert version_from_specs({"Set": "Unlimited Power", "Character": "1st Hokage"}, c) == (None, None)   # not version details
+    assert version_from_specs({}, c) == (None, None)
+    assert version_from_specs({"variety": "1ST EDITION", "brand": "NARUTO CCG"}, c) == ("1st Edition", None)   # PSA label

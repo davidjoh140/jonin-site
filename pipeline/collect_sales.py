@@ -28,7 +28,7 @@ import prices
 import sealed
 import settings as cfg
 import supa
-from ebay_psa import EBAY, Budget, OutOfCalls, big, ebay_token, fetch_image
+from ebay_psa import EBAY, PSA, Budget, OutOfCalls, PsaBudget, big, ebay_token, fetch_image, psa_cert
 from match import Matcher
 
 TRADING = "https://api.ebay.com/ws/api.dll"
@@ -241,12 +241,88 @@ def settle_sealed(t, full, stats, utok):
     stats["sealed"] = n
 
 
+
+def item_specs(tok, external_id):
+    """A live listing's eBay item details ({name: value}) via Browse getItem (app token, 1 call), or None."""
+    legacy = external_id.split("|")[1] if "|" in external_id else external_id.split(":")[-1]
+    r = requests.get(f"{EBAY}/buy/browse/v1/item/get_item_by_legacy_id", params={"legacy_item_id": legacy},
+                     headers={"Authorization": f"Bearer {tok}", "X-EBAY-C-MARKETPLACE-ID": "EBAY_US"}, timeout=60)
+    if r.status_code != 200:
+        return None
+    return {(a.get("name") or "").strip(): a.get("value") or "" for a in r.json().get("localizedAspects") or []}
+
+
+def fill_versions(tok, cards, stats, t):
+    """A05 (plan v2, David 2026-12-01): live listings whose title doesn't say the edition or foil get it from the
+    seller's eBay item details, then PSA slabs still missing an edition get it from their PSA cert label.
+    Each listing is looked at once (specs_checked_at / psa_checked_at). db/061's trigger keeps the answer when
+    the hourly sweep re-saves the listing from its title. Highest prices first."""
+    stats["specs_checked"] = stats["specs_edition"] = stats["specs_printing"] = 0
+    todo = supa.select("listings", {"select": "external_id,card_id,edition,printing,grader", "state": "eq.active",
+                                    "specs_checked_at": "is.null", "or": "(edition.eq.?,printing.eq.?)",
+                                    "order": "price.desc", "limit": str(cfg.SPECS_PER_RUN)})
+    for li in todo:
+        card = cards.get(li["card_id"])
+        if not card:
+            continue
+        try:
+            specs = item_specs(tok, li["external_id"])
+        except Exception as e:
+            print("getItem failed for", li["external_id"], e)
+            continue
+        upd = {"specs_checked_at": iso(t)}
+        if specs is not None:
+            ed, pr = prices.version_from_specs(specs, card)
+            if ed and li.get("edition") == prices.UNKNOWN:
+                upd["spec_edition"] = upd["edition"] = ed
+                stats["specs_edition"] += 1
+            if pr and li.get("printing") == prices.UNKNOWN:
+                upd["spec_printing"] = upd["printing"] = pr
+                stats["specs_printing"] += 1
+            cert = parse_cert({k.lower(): v for k, v in specs.items()})
+            if cert and (li.get("grader") or "").upper() == "PSA":
+                upd["spec_cert"] = cert
+        supa.update("listings", {"external_id": li["external_id"]}, upd)
+        stats["specs_checked"] += 1
+        time.sleep(0.2)
+    # PSA slabs: the label says 1st Edition when it is one. Shares the daily PSA count with members (PsaBudget).
+    stats["psa_checked"] = stats["psa_edition"] = 0
+    if not os.environ.get("PSA_TOKEN") or cfg.PSA_EDITION_PER_RUN <= 0:
+        return
+    slabs = supa.select("listings", {"select": "external_id,card_id,spec_cert", "state": "eq.active", "edition": "eq.?",
+                                     "spec_cert": "not.is.null", "psa_checked_at": "is.null",
+                                     "order": "price.desc", "limit": str(cfg.PSA_EDITION_PER_RUN)})
+    budget = PsaBudget(cfg.PSA_EDITION_PER_RUN)
+    for li in slabs:
+        card = cards.get(li["card_id"])
+        try:
+            info = psa_cert_info(li["spec_cert"], budget)
+        except OutOfCalls:
+            break
+        upd = {"psa_checked_at": iso(t)}
+        if info and card:
+            ed, _ = prices.version_from_specs({"variety": info.get("Variety"), "brand": info.get("Brand")}, card)
+            if ed:
+                upd["spec_edition"] = upd["edition"] = ed
+                stats["psa_edition"] += 1
+        supa.update("listings", {"external_id": li["external_id"]}, upd)
+        stats["psa_checked"] += 1
+
+
+def psa_cert_info(cert, budget):
+    """PSA cert label fields (1 call; no images needed here)."""
+    budget.spend()
+    r = requests.get(f"{PSA}/cert/GetByCertNumber/{cert}",
+                     headers={"Authorization": f"bearer {os.environ['PSA_TOKEN']}"}, timeout=30)
+    return (r.json().get("PSACert") or {}) if r.status_code == 200 else None
+
 def main():
     with supa.Run("collect_sales") as run:
         t = now()
         stats = run.stats = {"full": False, "seen": 0, "matched": 0, "ended": 0, "sold": 0, "approved": 0,
                              "pending": 0, "unsold": 0, "gone": 0, "confirmed_by_ebay": 0}
-        matcher = Matcher(supa.select("cards"), supa.select("sets"))
+        matcher_cards = supa.select("cards")
+        matcher = Matcher(matcher_cards, supa.select("sets"))
         tok = ebay_token()
         budget = Budget(cfg.SALES_MAX_CALLS_PER_RUN)
         rows, seen_ids = {}, set()
@@ -416,6 +492,10 @@ def main():
             settle_sealed(t, full, stats, utok)
         except Exception as e:                                # sealed must never stop card prices
             stats["sealed_error"] = f"settle: {e}"[:200]
+        try:                                                  # 4. A05: unknown edition / foil from item details
+            fill_versions(tok, {c["id"]: c for c in matcher_cards}, stats, t)
+        except Exception as e:                                # never stops card prices
+            stats["specs_error"] = f"{e}"[:200]
         stats["thumbs"] = fill_thumbs()
         stats["ranges"] = supa.rpc("refresh_price_ranges")
         print(stats)

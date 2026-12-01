@@ -12,7 +12,7 @@ EBAY_MAX_CALLS_PER_RUN = 200          # PLACEHOLDER: stays far under eBay's dail
 LOT_WORDS = ["lot", "bundle", "collection", "you pick", "you choose", "choose your", "pick your",
              "set of", "playset", "binder", "bulk", "complete set", "x2", "x3", "x4", "deck"]  # PLACEHOLDER
 
-# PSA: free API tier is 100 calls a day; each cert uses 2 (details + images).
+# PSA: paid plan is 50 calls a day (David, 2026-11-30; db/062 psa_daily_limit); each cert image lookup uses 2 (details + images).
 PSA_MAX_CALLS_PER_RUN = 90            # PLACEHOLDER
 # Members come first (David, 2026-11-26): jonin.cards cert lookups share the same daily PSA count (Supabase psa_usage).
 # The scanner leaves this many calls for members each day (20 = 10 member certs).
@@ -32,6 +32,8 @@ SALES_FULL_SWEEP_MINUTES = 60      # PLACEHOLDER: re-read every Naruto listing a
 SALES_PAGES_PER_QUERY = 10         # PLACEHOLDER: 200 listings per page; must cover every result or vanished listings are not checked
 SALES_ENDING_WINDOW_MINUTES = 30   # PLACEHOLDER: each run re-checks auctions ending within this window
 SALES_MAX_CALLS_PER_RUN = 120      # PLACEHOLDER: eBay Browse calls per run (runs every 15 min)
+SPECS_PER_RUN = 15                 # PLACEHOLDER (A05, 2026-12-01): live listings per run whose eBay item details are read for a missing edition/foil (1 Browse call each, ~1,400/day at 15-min runs)
+PSA_EDITION_PER_RUN = 2            # PLACEHOLDER (A05, 2026-12-01): PSA slab certs looked up per run for a missing edition; shares the 50/day PSA plan with members (PSA_MEMBER_RESERVE kept free)
 SALES_MAX_SETTLE_PER_RUN = 150     # PLACEHOLDER: ended listings looked up per run
 # More listings (plan v2 card page shopping, David 2026-11-30): the 3 broad searches stop at 2,000 results each,
 # which hid ~210 slabs (172 of them $1,000+). These run on the hourly full sweep, after the broad searches.
