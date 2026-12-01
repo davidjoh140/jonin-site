@@ -8,6 +8,8 @@ Articles live in pipeline/articles/<slug>.md: a front-matter block, then the bod
   date: 2026-11-25      (publish date)
   cover: P:PR088        (card whose scan is the cover image; defaults to the first card mentioned)
   tag: Top sales        (label on the articles list tile; defaults to Guide)
+  group: Identification (section on the guides hub: Identification, Collecting or Market values; defaults to Guides)
+  updated: 2026-12-01   (last real content change; shown on the page and used as dateModified. Defaults to date)
   draft: true           (built at its URL but hidden: noindex, not listed, not in the sitemap, no "Featured in")
   ---
 Body: blank-line paragraphs, ## / ### headings, "- " lists, **bold**, *italic*, [text](url).
@@ -76,11 +78,21 @@ def load_articles():
 
 def set_featured(arts, cards_by_key):
     FEATURED.clear()
+    LIVE.clear()
+    LIVE.update(a['slug'] for a in arts if not a['draft'])
     for a in arts:
         if not a['draft']:
             for k in a['refs']:
                 if k in cards_by_key:
                     FEATURED.setdefault(k, []).append((a['slug'], a['title']))
+
+
+LIVE = set()    # slugs of published (non-draft) articles, filled by set_featured(): other pages link only these
+
+
+def guide_link(slug, text, anchor=''):
+    """<a> to a published guide, or '' while it's a draft (a hidden page gets no links from the rest of the site)."""
+    return f'<a href="/articles/{slug}/{anchor}">{text}</a>' if slug in LIVE else ''
 
 
 def featured_in(c):
@@ -197,6 +209,37 @@ def toc_html(body):
     return box, f'<details class="tocm"><summary>In this article</summary>{box}</details>'
 
 
+def img_size(src):
+    """(width, height) of a local .webp/.png under public/ read from its header (no Pillow: the CI SEO job doesn't
+    install it, and the build must match there), or None. Lets {{figs}} photos reserve their space (no layout shift)."""
+    import struct
+    if not src.startswith('/') or src.startswith('//'):
+        return None
+    p = os.path.join(B.ROOT, src.split('?', 1)[0].lstrip('/'))
+    try:
+        with open(p, 'rb') as f:
+            h = f.read(40)
+    except OSError:
+        return None
+    if h[:8] == b'\x89PNG\r\n\x1a\n':
+        return struct.unpack('>II', h[16:24])
+    if h[:4] != b'RIFF' or h[8:12] != b'WEBP':
+        return None
+    kind = h[12:16]
+    if kind == b'VP8 ':
+        w, hh = struct.unpack('<HH', h[26:30])
+        return w & 0x3fff, hh & 0x3fff
+    if kind == b'VP8L':
+        b = h[21:25]
+        return 1 + (((b[1] & 0x3f) << 8) | b[0]), 1 + (((b[3] & 0xf) << 10) | (b[2] << 2) | ((b[1] & 0xc0) >> 6))
+    if kind == b'VP8X':
+        return 1 + int.from_bytes(h[24:27], 'little'), 1 + int.from_bytes(h[27:30], 'little')
+    return None
+
+
+FIGS_SEEN = [0]   # photos already placed on the current article: the first one loads eagerly (it's near the top)
+
+
 def figs_block(spec, cards_by_key):
     """{{figs SRC | ALT | CAPTION ;; SRC | ALT | CAPTION}}: a row of photos with captions (site paths or https URLs)."""
     items = []
@@ -205,7 +248,11 @@ def figs_block(spec, cards_by_key):
         src, alt, cap = f[0], f[1], f[2]
         if not (src.startswith('/') or src.startswith('https://')):
             continue
-        items.append(f'<figure><img loading="lazy" src="{B.e(src)}" alt="{B.e(alt)}">'
+        wh = img_size(src)
+        dims = f' width="{wh[0]}" height="{wh[1]}"' if wh else ''
+        lazy = ' loading="lazy"' if FIGS_SEEN[0] else ''
+        FIGS_SEEN[0] += 1
+        items.append(f'<figure><img{lazy} decoding="async" src="{B.e(src)}" alt="{B.e(alt)}"{dims}>'
                      + (f'<figcaption>{inline_md(cap, cards_by_key)}</figcaption>' if cap else '') + '</figure>')
     return f'<div class="figs">{"".join(items)}</div>' if items else ''
 
@@ -234,6 +281,7 @@ def md_table(block, cards_by_key):
 
 def article_body(a, cards_by_key, sets_by_id):
     out, used = [], set()
+    FIGS_SEEN[0] = 0
     if re.search(r'\{\{(figs|editions)\b', a['body']) or re.search(r'(?m)^\s*\|.*\|\s*$', a['body']):
         out.append(GUIDE_CSS)
     for block in re.split(r'\n\s*\n', a['body'].strip()):
@@ -293,13 +341,30 @@ def cover_of(a, cards_by_key):
     return cards_by_key.get(a.get('cover', '')) or next((cards_by_key[k] for k in a['refs'] if k in cards_by_key), None)
 
 
+def og_extra(w, h, alt, pub='', mod=''):
+    """Open Graph extras: image size and alt (so link previews don't wait to measure the image), article dates."""
+    e = B.e
+    out = (f'<meta property="og:image:width" content="{w}"><meta property="og:image:height" content="{h}">'
+           f'<meta property="og:image:alt" content="{e(alt)}">')
+    if pub:
+        out += f'\n<meta property="article:published_time" content="{e(pub)}">'
+    if mod:
+        out += f'<meta property="article:modified_time" content="{e(mod)}">'
+    return out
+
+
 def article_page(a, arts, cards_by_key, sets_by_id):
     e, SITE = B.e, B.SITE
     url = f'{SITE}/articles/{a["slug"]}/'
     title = a['title']
     desc = a.get('description') or title
     cover = cover_of(a, cards_by_key)
-    img = cover['img'] if cover and re.match(r'^https://', cover.get('img') or '') else SITE + '/og.png'
+    has_cover = bool(cover and re.match(r'^https://', cover.get('img') or ''))
+    img = cover['img'] if has_cover else SITE + '/og.png'
+    img_w, img_h = (750, 1050) if has_cover else (1200, 630)   # card scans are 750x1050 (as on card pages); og.png 1200x630
+    img_alt = B.card_alt(cover, sets_by_id[cover['s']]) if has_cover else 'Jonin: the Naruto CCG card database'
+    pub = a.get('date', '')
+    mod = a.get('updated') or pub
     words = len(re.findall(r'\w+', re.sub(r'\{\{.*?\}\}|\[\[.*?\]\]', '', a['body'])))  # card/sale blocks not counted
     mentioned = [cards_by_key[k] for k in a['refs'] if k in cards_by_key]
     more = [x for x in arts if x is not a and not x['draft']][:4]
@@ -311,48 +376,84 @@ def article_page(a, arts, cards_by_key, sets_by_id):
     body_html = article_body(a, cards_by_key, sets_by_id)
     toc_box, toc_drop = toc_html(body_html)
     draft = '<p class="draftnote">Draft: only people with this link can see it. Not listed or indexed yet.</p>' if a['draft'] else ''
-    body = (f'<nav class="crumb"><a href="/">All cards</a> › <a href="/articles/">Articles</a> › {e(title)}</nav>\n'
+    upd = f' · Updated <time datetime="{e(mod)}">{e(nice_date(mod))}</time>' if mod and mod != pub else ''
+    body = (f'<nav class="crumb"><a href="/">All cards</a> › <a href="/articles/">Guides</a> › {e(title)}</nav>\n'
             f'{ARTICLE_CSS}<div class="postwrap"><article class="post">\n{draft}<h1>{e(title)}</h1>\n'
-            f'<p class="mt">{e(nice_date(a.get("date", "")))} · {max(1, round(words / 220))} min read</p>\n'
+            f'<p class="mt"><time datetime="{e(pub)}">{e(nice_date(pub))}</time>{upd} · {max(1, round(words / 220))} min read</p>\n'
             f'{toc_drop}{body_html}\n'
             f'{share_row(url, title)}\n{chips_html}\n</article>{toc_box}</div>\n{more_html}\n')
     ld = B.ld_json({'@context': 'https://schema.org', '@graph': [
-        {'@type': 'Article', 'headline': title, 'description': desc, 'url': url, 'image': img,
-         'datePublished': a.get('date', ''), 'author': {'@type': 'Organization', 'name': 'Jonin', 'url': SITE},
+        {'@type': 'Article', 'headline': title, 'description': desc, 'url': url, 'mainEntityOfPage': url, 'inLanguage': 'en',
+         'image': {'@type': 'ImageObject', 'url': img, 'width': img_w, 'height': img_h},
+         'datePublished': pub, 'dateModified': mod, 'author': {'@type': 'Organization', 'name': 'Jonin', 'url': SITE},
          'publisher': {'@type': 'Organization', 'name': 'Jonin', 'url': SITE, 'sameAs': [INSTAGRAM]},
          'mentions': [{'@type': 'Thing', 'name': f"{c['name']} ({c['n']})", 'url': f'{SITE}/card/{B.slug(c)}/'} for c in mentioned]},
-        B.crumbs(('Naruto CCG cards', SITE + '/'), ('Articles', SITE + '/articles/'), (title, url))]})
+        B.crumbs(('Naruto CCG cards', SITE + '/'), ('Guides', SITE + '/articles/'), (title, url))]})
     page = B.HEAD.format(title=e((a.get('seo_title') or title) + ' | Jonin'), desc=e(desc), url=url, img=e(img), tw='summary_large_image', ld=ld) + body + B.FOOT
     page = page.replace('<meta property="og:type" content="website">', '<meta property="og:type" content="article">', 1)
+    page = page.replace('<meta name="twitter:card"', og_extra(img_w, img_h, img_alt, pub, mod) + '\n<meta name="twitter:card"', 1)
     if a['draft']:
         page = page.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex">', 1)
         page = B.drop_canonical(page)   # F05: noindex and a canonical send Google two signals; drafts get noindex only
     return page
 
 
+HUB_GROUPS = ('Identification', 'Collecting', 'Market values')   # guides hub sections, in order (brief, 2026-12-01)
+HUB_CSS = ('<style>.hubgrp h2{font:700 26px/1.2 "Baloo 2",sans-serif;margin:34px 0 4px}'
+           '.hubgrp>p.mt{margin:0 0 12px}.hubmore a{color:var(--acc);font-weight:600}</style>')
+HUB_BLURB = {'Identification': 'Read the marks on your cards: rarity, edition stamp and foil pattern.',
+             'Collecting': 'The rarest printings and what to look for when you hunt them.',
+             'Market values': 'What Naruto CCG cards actually sell for, from checked sales.'}
+
+
 def articles_index(arts, cards_by_key):
     e, SITE = B.e, B.SITE
     url = f'{SITE}/articles/'
-    title = 'Naruto CCG articles: top sales and card deep dives | Jonin'
-    desc = 'Articles on the original Bandai Naruto CCG: the biggest sales, the most valuable cards and the stories behind them.'
+    title = 'Naruto CCG Guides, Rarities & Card Values | Jonin'
+    desc = ('Learn to identify original Bandai Naruto cards, rarity symbols, foil patterns, 1st Edition stamps and rare '
+            'alternate arts. Explore card prices and collector guides.')
+    live = [a for a in arts if not a['draft']]
+
+    seen = [0]
 
     def row(a):
         cover = cover_of(a, cards_by_key)
-        img = (f'<span class="cov" style="--bg:url(\'{e(cover["img"])}\')"><img loading="lazy" src="{e(cover["img"])}" '
+        lazy = ' loading="lazy"' if seen[0] >= 2 else ''   # the first two covers are above the fold on most screens
+        seen[0] += 1
+        img = (f'<span class="cov" style="--bg:url(\'{e(cover["img"])}\')"><img{lazy} src="{e(cover["img"])}" '
                f'alt="{e(B.card_alt(cover, B.SETS_BY_ID[cover["s"]]))}" width="750" height="1050"></span>'
                if cover and re.match(r'^https://', cover.get('img') or '') else '')
+        d = a.get('date', '')
         return (f'<li><a href="/articles/{a["slug"]}/">{img}<div><span class="tag">{e(a.get("tag") or "Guide")}</span>'
-                f'<b>{e(a["title"])}</b><span class="d">{e(nice_date(a.get("date", "")))}</span>'
+                f'<b>{e(a["title"])}</b><span class="d"><time datetime="{e(d)}">{e(nice_date(d))}</time></span>'
                 f'<p>{e(a.get("description", ""))}</p><span class="read">Read article →</span></div></a></li>')
-    items = ''.join(row(a) for a in arts if not a['draft']) or '<li class="empty">First article coming soon.</li>'
-    body = (f'<nav class="crumb"><a href="/">All cards</a> › Articles</nav>\n'
-            f'<section class="sethead"><h1>Articles</h1>\n'
-            f'<p class="lede">Top sales, the most valuable cards, and the stories behind them.</p>\n'
-            f'</section>\n{ARTICLE_CSS}<ul class="alist big">{items}</ul>\n')
+
+    groups = list(HUB_GROUPS) + sorted({a.get('group') or 'Guides' for a in live} - set(HUB_GROUPS))
+    secs = []
+    for g in groups:
+        ga = [a for a in live if (a.get('group') or 'Guides') == g]
+        if ga:
+            secs.append(f'<section class="hubgrp"><h2>{e(g)}</h2>'
+                        + (f'<p class="mt">{e(HUB_BLURB[g])}</p>' if g in HUB_BLURB else '')
+                        + f'<ul class="alist big">{"".join(row(a) for a in ga)}</ul></section>')
+    items = ''.join(secs) or '<ul class="alist big"><li class="empty">First article coming soon.</li></ul>'
+    body = (f'<nav class="crumb"><a href="/">All cards</a> › Guides</nav>\n'
+            f'<section class="sethead"><h1>Naruto CCG Guides &amp; Collector Resources</h1>\n'
+            f'<p class="lede">Guides to the original Bandai Naruto Collectible Card Game (2006–2013): how to read the '
+            f'rarity, edition and foil of a card, which printings are rarest, and what cards sell for. Every guide links '
+            f'straight to the cards in the Jonin database.</p>\n'
+            f'<p class="mt hubmore">Looking for prices? <a href="/price-guide/">Naruto CCG price guide</a> · '
+            f'<a href="/what-are-my-naruto-cards-worth/">What are my Naruto cards worth?</a> · '
+            f'<a href="/most-valuable/">Most valuable Naruto cards</a> · <a href="/sets/">Every set</a></p>\n'
+            f'</section>\n{ARTICLE_CSS}{HUB_CSS}{items}\n')
     ld = B.ld_json({'@context': 'https://schema.org', '@graph': [
-        {'@type': 'CollectionPage', 'name': title, 'description': desc, 'url': url},
-        B.crumbs(('Naruto CCG cards', SITE + '/'), ('Articles', url))]})
-    return B.HEAD.format(title=e(title), desc=e(desc), url=url, img=e(SITE + '/og.png'), tw='summary_large_image', ld=ld) + body + B.FOOT
+        {'@type': 'CollectionPage', 'name': title, 'description': desc, 'url': url,
+         'mainEntity': {'@type': 'ItemList', 'itemListElement': [
+             {'@type': 'ListItem', 'position': i + 1, 'url': f'{SITE}/articles/{a["slug"]}/', 'name': a['title']}
+             for i, a in enumerate(live)]}},
+        B.crumbs(('Naruto CCG cards', SITE + '/'), ('Guides', url))]})
+    page = B.HEAD.format(title=e(title), desc=e(desc), url=url, img=e(SITE + '/og.png'), tw='summary_large_image', ld=ld) + body + B.FOOT
+    return page.replace('<meta name="twitter:card"', og_extra(1200, 630, 'Jonin: the Naruto CCG card database') + '\n<meta name="twitter:card"', 1)
 
 
 def build_articles(arts, cards_by_key, sets_by_id):

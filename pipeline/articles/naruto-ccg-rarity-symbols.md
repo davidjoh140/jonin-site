@@ -1,12 +1,16 @@
 ---
 title: Naruto CCG rarity symbols: how to read the dots on your cards
-seo_title: Naruto CCG Rarity Symbols: Common, Uncommon, Rare, Super Rare
-description: How to read the rarity mark on original Bandai Naruto CCG cards: no mark for Commons, one to three dots, red-dot starter cards and promo numbers.
+seo_title: Naruto CCG Rarity Symbols: Complete Visual Guide
+description: Identify common, uncommon, rare and super rare Naruto cards using rarity marks, red dots and promo numbers. See examples from the original Bandai CCG.
 date: 2026-12-01
+updated: 2026-12-01
+group: Identification
 cover: 8:N-259
 draft: false
 ---
 Cards in the original Bandai Naruto CCG (2006 to 2013) have a small rarity mark at the bottom of the card, right after the copyright line. It tells you how rare the card was in packs, and it's the quickest way to check what a seller is calling a "rare" before you buy. Commons are the exception: they have no mark at all.
+
+**Quick answer:** no mark = Common, one dot = Uncommon, two dots = Rare, three dots = Super Rare. Red dots mean a starter deck card. A **P** in the card number usually means a promo.
 
 ## The four pack rarities
 
@@ -59,7 +63,25 @@ Promos have no 1st Edition or Unlimited version.
 
 ## Alt Art /20
 
-Tales of the Gallant Sage has 20 special alternate-art cards, each limited to 20 copies of a regular card. Jonin files them as their own cards with the rarity "Alt Art /20."
+Tales of the Gallant Sage has 20 special alternate-art cards, each limited to 20 copies of a regular card. Jonin files them as their own cards with the rarity "Alt Art /20." The [Alt Art /20 guide](/articles/naruto-ccg-alt-art-20/) lists all 20 and explains how to spot one.
+
+## Naruto card rarity FAQ
+
+### What do the dots mean on Naruto cards?
+
+They show the card's pack rarity. One dot is Uncommon, two dots is Rare and three dots is Super Rare. Commons have no mark. Red dots mean the card came from a starter or theme deck.
+
+### Is a shiny Naruto card always rare?
+
+No. Every pack had one foil, and Commons, Uncommons and Rares can all be foils. Count the dots to get the rarity, and see the [foil types guide](/articles/naruto-ccg-foil-types/) to name the foil.
+
+### How do I tell if a Naruto card is a promo?
+
+Most promos have a **P** in the card number, like PR001. A few use regular-looking numbers or other prefixes, so if a number doesn't match the set list, check the [promo cards](/set/p/) on Jonin.
+
+### Does rarity decide what a card is worth?
+
+Not on its own. Edition, foil, condition, grading and which character is on the card all move the price, so two Super Rares can sell for very different amounts. The [price guide](/price-guide/) groups every card by its recorded sales.
 
 ## Help us get it right
 

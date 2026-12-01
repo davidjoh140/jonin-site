@@ -742,6 +742,11 @@ def mv_index(mv_chars, ranked, sets_by_id):
     return HEAD.format(title=e(title), desc=e(desc), url=url, img=e(img), tw='summary_large_image', ld=ld) + body + FOOT
 
 
+def guide_more(slug, text):
+    link = AB.guide_link(slug, text + ' →')
+    return ' ' + link if link else ''
+
+
 def price_guide(cards, sets, sets_by_id, mv_chars):
     """/price-guide/: every card with a recorded sale, grouped by its free price band (highest band first).
     Free-tier rules hold: only the band shows here; exact prices by edition, foil and grade stay Jonin Club only."""
@@ -771,9 +776,10 @@ def price_guide(cards, sets, sets_by_id, mv_chars):
 <p class="mt">Each card's price range is based on its highest recorded sale across every version. <a href="/club/">Jonin Club</a> shows exact prices by edition, foil and grade, with every sold listing.</p>
 <div class="chips">{jump}</div></section>
 <section class="mvlistcard"><h2>What makes a Naruto CCG card valuable</h2>
-<p><b>Rarity.</b> Look for the dots after the copyright line: none is Common, one Uncommon, two Rare and three Super Rare. Super Rares and promos are the cards most collectors chase.</p>
-<p><b>Edition.</b> The same card can be 1st Edition or Unlimited. Check the card page for which editions each card was printed in.</p>
-<p><b>Foil.</b> Many cards came in more than one finish: flat foil, diamond, wavy, spiral or prism. The same card can sell for very different prices depending on its foil.</p>
+<p><b>Rarity.</b> Look for the dots after the copyright line: none is Common, one Uncommon, two Rare and three Super Rare. Super Rares and promos are the cards most collectors chase.{guide_more('naruto-ccg-rarity-symbols', 'Rarity symbols guide')}</p>
+<p><b>Edition.</b> The same card can be 1st Edition or Unlimited. Check the card page for which editions each card was printed in.{guide_more('naruto-ccg-1st-edition-vs-unlimited', 'How to tell 1st Edition from Unlimited')}</p>
+<p><b>Foil.</b> Many cards came in more than one finish: flat foil, diamond, wavy, spiral or prism. The same card can sell for very different prices depending on its foil.{guide_more('naruto-ccg-foil-types', 'Foil types guide')}</p>
+<p class="mt"><a href="/articles/">All Naruto CCG collector guides →</a></p>
 <p><b>Grade and condition.</b> Graded copies, especially PSA 10s, can sell for many times the price of a raw copy.</p></section>
 {"".join(blocks)}
 {f'<section class="others"><h2>Most valuable cards by character</h2><div class="chips">{mv}</div><p class="btns" style="margin-top:12px"><a class="primary" href="/most-valuable/">💰 Most valuable Naruto cards</a></p></section>' if mv else ''}
@@ -1035,6 +1041,27 @@ def foil_art_live():
     except OSError:
         return False
     return not re.search(r'^draft:\s*(true|yes|1)\s*$', head, re.M | re.I)
+
+
+def card_guides(c, s):
+    """SEO brief 2026-12-01: contextual links from a card page to the collector guides that explain it (rarity mark,
+    edition stamp, Alt Art /20). Foil types are linked by foil_note(). Only published guides are linked."""
+    g, out = AB.guide_link, []
+    r = c.get('r') or ''
+    if r == 'Starter':
+        out.append(g('naruto-ccg-rarity-symbols', 'What red rarity dots mean', '#red-dots-starter-deck-cards'))
+    elif r == 'Promo':
+        out.append(g('naruto-ccg-rarity-symbols', 'How to spot a Naruto CCG promo', '#promos'))
+    elif r in ('Common', 'Uncommon', 'Rare', 'Super Rare'):
+        out.append(g('naruto-ccg-rarity-symbols', 'How to read Naruto CCG rarity dots'))
+    if {'1st Edition', 'Unlimited'} <= set(c.get('ed') or []):
+        out.append(g('naruto-ccg-1st-edition-vs-unlimited', 'How to tell 1st Edition from Unlimited'))
+    if r == 'Alt Art /20':
+        out.append(g('naruto-ccg-alt-art-20', 'All 20 Alt Art /20 cards and how to spot one'))
+    elif c.get('s') == '20' and CARD_INDEX.get('alt:' + c['n']):
+        out.append(g('naruto-ccg-alt-art-20', 'About this card’s limited Alt Art /20 version'))
+    out = [x for x in out if x]
+    return f'<p class="mt guides">Collector guides: {" · ".join(out)}</p>\n' if out else ''
 
 
 def card_a(c):
@@ -1367,7 +1394,7 @@ def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None
 <div class="market{'' if sold_slab(c) else ' one'}">{price_block(c, compact=True)}<div class="mside">{history_block(c)}{sold_slab(c)}</div></div>
 {links}</section>
 <section class="cpsec cpdet"><h2>Card details</h2><dl>{''.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in rows)}</dl>
-{about_card(c, s, set_cards, char_lists or {}, chars_by_name or {})}{foil_note(c, s)}{card_text(c)}
+{about_card(c, s, set_cards, char_lists or {}, chars_by_name or {})}{foil_note(c, s)}{card_guides(c, s)}{card_text(c)}
 <p class="slabname">Slab label: {e(slab_name(c, s))} · <button type="button" class="fbcard" data-fb data-fbcard>Something wrong or missing? Tell us</button></p></section>
 {newbie('card')}
 </div>
@@ -1525,7 +1552,33 @@ def set_links_block(s, cards, sets, chars, char_lists):
         f'<a href="/year/{y}/">Every Naruto CCG set from {y}</a>' if y else '',   # every set year has a /year/ page (value_pages.years_of)
         '<a href="/sets/">All Naruto CCG sets</a>', '<a href="/sealed/">Sealed products</a>', '<a href="/price-guide/">Price guide</a>') if x)
     return ((f'<section class="others"><h2>Characters in {e(s["name"])}</h2><div class="chips">{chips}</div></section>\n' if chips else '')
-            + f'<nav class="prevnext">{nav}</nav>\n<p class="mt">{more}</p>\n')
+            + set_guides(s) + f'<nav class="prevnext">{nav}</nav>\n<p class="mt">{more}</p>\n')
+
+
+def set_guides(s):
+    """SEO brief 2026-12-01: contextual links from a set page to the collector guides that apply to it."""
+    g, out, sid = AB.guide_link, [], str(s.get('id'))
+    if s.get('kind') == 'Main':
+        out.append(g('naruto-ccg-rarity-symbols', 'How to read the rarity dots'))
+        where = 'bottom edge' if (s.get('stamp') or '').lower().startswith('bottom') else 'top left corner' if s.get('stamp') else ''
+        out.append(g('naruto-ccg-1st-edition-vs-unlimited',
+                     f'Finding the 1st Edition stamp ({where} in this set)' if where else 'Finding the 1st Edition stamp'))
+        foils = [re.sub(r'\s*\(.*\)$', '', f) for f in (s.get('foils') or [])]
+        if foils:
+            two = [f for f in foils if f not in ('Flat foil', 'Black & Gold')]
+            text = (f'{two[0]} vs {two[1].lower()} foils explained' if len(two) == 2 else
+                    'Flat foil and Black &amp; Gold Super Rares explained' if 'Black & Gold' in foils else
+                    'Flat foil explained' if 'Flat foil' in foils else 'Foil types explained')
+            out.append(g('naruto-ccg-foil-types', text))
+        if sid == '20':
+            out.append(g('naruto-ccg-alt-art-20', 'The 20 Alt Art /20 cards in this set'))
+    elif s.get('kind') == 'Promo':
+        out.append(g('naruto-ccg-rarity-symbols', 'How to spot a Naruto CCG promo', '#promos'))
+    out = [x for x in out if x]
+    if not out:
+        return ''
+    hub = '<a href="/articles/">All collector guides</a>'
+    return f'<p class="mt guides">Collector guides for {e(s["name"])}: {" · ".join(out)} · {hub}</p>\n'
 
 
 def sets_index(sets, by_set):
