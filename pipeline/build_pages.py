@@ -1178,7 +1178,8 @@ def foil_note(c, s):
         out.append(f'This {e(rw)} comes in two finishes: a normal card and a flat foil (sometimes called full foil). '
                    'From Approaching Wind on, flat foil was the only foil finish.')
     elif 'Super Rare foil' in vs:
-        out.append('Super Rares only come as foils, with gold lettering on the name and three dots after the copyright line. There is no non-foil copy.'
+        out.append('Super Rares were printed one way only, with gold foil lettering on the name and three dots after the copyright line. '
+                   'There is no separate normal and foil version, so "foil" and "non-foil" listings of this card are the same card.'
                    + (' This one also has a Black &amp; Gold foil version, printed only in 1st Edition.' if any('Black & Gold' in x for x in v) else ''))
     elif vs == {'Full art'}:
         out.append('A full-art Super Rare. US full-art Super Rares often have a textured surface, but not all of them do, so compare photos when buying.')
