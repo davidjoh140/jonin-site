@@ -15,7 +15,7 @@
   function fleft(){var f=ls(FK);if(!f||Date.now()-f.t>6e5){fetch(SUPA+'/rest/v1/rpc/founding_spots_left',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:'{}'})
     .then(function(r){return r.ok?r.json():null}).then(function(n){if(typeof n==='number'){try{localStorage.setItem(FK,JSON.stringify({n:n,t:Date.now()}))}catch(_){}}}).catch(function(){})}
     return f?f.n:null}
-  function offerLine(){var n=fleft();return n===0?'Founding spots are gone. Jonin Club opens soon: <a href="/club/#join">join the waitlist</a>.':'The first 20 members get Jonin Club free, forever.'}
+  function offerLine(){var n=fleft();return n===0?'Founding spots are gone. Jonin Club is open: <a href="/club/">see what’s included</a>.':'The first 20 members get Jonin Club free, forever.'}
   function avSrc(sl,a){if(!sl)return '';if(a==='portrait'&&THEMEF.indexOf(sl)>-1)return '/theme-faces/'+sl+'.webp';if(a==='action')return '/char-art/'+sl+'.webp';return '/chars/'+sl+'.webp'}
 
   // Status symbols (PLACEHOLDER look, David to fine-tune)
