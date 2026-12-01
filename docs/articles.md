@@ -138,9 +138,8 @@ code. (jonin.cards couldn't be fetched from the build environment to confirm.)
    starter-only cards that listed both 1st Edition and Unlimited now list none, like the 9 that already did and like
    promos. All 53 `starter_exclusive` cards are now the same. Undo: set `editions = '{1st Edition,Unlimited}'` for those
    44 ids (session note in `harness.entries`). Users' saved copies, sales and scans keep the edition they recorded. The
-   Card Index labelled 9 starter scans from sets 23 and 25 as "1st Edition"
-   (23:J-881, 23:M-838, 23:N-1304, 25:N-1427, 25:N-1428, 25:N-1429, 25:N-1453, 25:N-1481, 25:N-1484). Look at those photos
-   once: if any really shows a stamp, those decks are an exception.
+   Card Index had labelled 9 starter scans from sets 23 and 25 "1st Edition". David checked the photos and none has a stamp,
+   so the edition label was cleared on every starter card's scans.
 2. *Super Rares and "foil"* (fixed 2026-12-01, David: a Super Rare comes in one printing, and whether it counts as foil
    depends on who you ask). The guides and the card-page note no longer say "always foil". They say there's one printing
    and that collectors use both words. The printing *labels* are still mixed (`Super Rare foil` for sets 1–18, `Full art`
@@ -179,7 +178,7 @@ already has.
 | 7 | Black & Gold Super Rares explained | "naruto black and gold cards" | rare-cards | foil | sets 16, 17, T1 | Photos of N-840 (rights pending) | Own photos, a T1 stamp example |
 | 8 | Tournament pack guide | "naruto tournament pack" | sets-history | set list | TP1–TP4 | Checklists, partial dates | Release dates for TP2 and TP4, how the packs were distributed |
 | 9 | Original booster box collecting guide | "naruto booster box original" | sealed | set list | sealed.json booster boxes | Sealed catalog and sales | Box and case configurations (need packaging photos) |
-| 10 | Theme and starter deck guide | "naruto theme deck" | sealed | rarity (red dots) | sealed decks, Starter cards | Deck lists in the database | Check which starter decks (if any) carried a stamp |
+| 10 | Theme and starter deck guide | "naruto theme deck" | sealed | rarity (red dots) | sealed decks, Starter cards | Deck lists in the database | Deck contents and photos |
 | 11 | Condition and grading guide (PSA) | "psa naruto cards" | market | 1st Ed (PSA labels), biggest sales | graded sales, PSA pop path | 780 PSA slab sales | Own centering, edge and surface photos |
 | 12 | How Jonin checks sales (pricing methodology) | "naruto card prices" | market | biggest sales | sales table | docs/sales-flow.md | Editorial only. This also gives the price guide a methodology page to link |
 | 13 | History of the original Bandai Naruto CCG | "naruto ccg history" | sets-history | set list, news 2027 | sets | Release dates, ICv2 | Original Bandai press releases and archived pages |
@@ -189,7 +188,7 @@ mass-produced pages.
 
 ## Open items
 
-- Check the 9 starter scans labelled 1st Edition (data issue 1). Decide on the set 20 count (issue 3).
+- Decide on the set 20 count (data issue 3).
 - Verify image rights (see above).
 - Character pages don't link articles yet. That could be a "Guides featuring this character" line based on FEATURED,
   once there's character-specific research to link.
