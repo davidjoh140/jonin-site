@@ -8,6 +8,8 @@ Rules (David): duplicates skipped (same eBay item already in `sales`); lots skip
 Env: SUPABASE_URL, SUPABASE_SERVICE_KEY.
 """
 import re
+
+import requests
 from datetime import datetime, timedelta, timezone
 
 import prices
@@ -73,10 +75,9 @@ def main():
         cards = supa.select("cards")
         matcher = Matcher(cards, supa.select("sets"))
         by_id = {c["id"]: c for c in cards}
-        existing = supa.select("sales", {"select": "external_id,card_id,printing,edition,grader,grade,price,sold_at,status",
-                                         "status": "neq.rejected"})
-        known = {prices.sale_key(r.get("external_id")) for r in existing}
-        same_day = {same_day_key(r) for r in existing}
+        existing = supa.select("sales", {"select": "external_id,card_id,printing,edition,grader,grade,price,sold_at,status"})
+        known = {prices.sale_key(r.get("external_id")) for r in existing}   # rejected too: a rejected sale stays out
+        same_day = {same_day_key(r) for r in existing if r.get("status") != "rejected"}
         cutoff = (datetime.now(timezone.utc) - timedelta(days=MAX_AGE_DAYS)).date().isoformat()
         now = datetime.now(timezone.utc).isoformat()
         for raw in todo:
@@ -91,7 +92,12 @@ def main():
                 if sale and same_day_key(sale) in same_day:  # David (Dec 1): remove pairs
                     sale, why = None, "duplicate (same card, version, price and day as a sale already in Jonin)"
                 if sale:
-                    got = supa.insert("sales", [sale], ignore_duplicates=True)
+                    try:
+                        got = supa.insert("sales", [sale], ignore_duplicates=True)
+                    except requests.HTTPError as e:   # 409: the eBay item landed in `sales` since we read it
+                        if e.response is None or e.response.status_code != 409:
+                            raise
+                        got = []
                     result = f"added #{got[0]['id']}" if got else "duplicate"
                     stats["added" if got else "duplicate"] += 1
                     known.add(prices.sale_key(sale["external_id"]))
