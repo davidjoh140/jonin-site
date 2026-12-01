@@ -111,6 +111,31 @@ def parse_edition(title, card, printing=""):
     return UNKNOWN, False
 
 
+
+# Item-detail names that can carry the edition or foil (A05, 2026-12-01). Other details (set, character, language,
+# grade, cert) are left out so a word in them can't be misread as a version.
+SPEC_NAMES = re.compile(r"edition|feature|finish|foil|print|variant|variety|attribute|rarity|special", re.I)
+
+
+def version_from_specs(specs, card):
+    """(edition, printing) read from a listing's eBay item details ({name: value}), each None when they don't say.
+    Same rules as the title readers, but nothing is assumed: only a version the details actually name counts.
+    PSA cert fields (Brand / Variety) can be passed the same way."""
+    text = " ".join(str(v) for k, v in (specs or {}).items() if v and SPEC_NAMES.search(k or ""))
+    if not text.strip():
+        return None, None
+    printing = None
+    if len(card.get("printings") or []) > 1:
+        p, assumed = parse_printing(text, card)
+        if p != UNKNOWN and not assumed:
+            printing = p
+    edition = None
+    if len([e for e in (card.get("editions") or []) if e]) > 1:
+        e, assumed = parse_edition(text, card, printing or "")
+        if e != UNKNOWN and not assumed:
+            edition = e
+    return edition, printing
+
 def counts_as_sale_price(sale):
     """A02: does this sale's price go into estimates, ranges and price lists? Only the price bases in
     settings.SALE_PRICE_BASES count (David, 2026-11-29: final sales, accepted offers with a known amount, and sales
