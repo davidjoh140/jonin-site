@@ -5,11 +5,14 @@ description: The most expensive Bandai Naruto CCG cards ever sold, from a $26,00
 date: 2026-12-01
 updated: 2026-12-01
 cover: 20:N-1096
-tag: Top sales
-group: Market values
+short: 10 biggest sales
+category: market
+tags: Record sales, Most expensive, Prices, PSA 10, Graded cards
+related: naruto-ccg-set-list
+tools: most-valuable, price-guide, lists
 draft: false
 ---
-The original Bandai Naruto CCG (2006 to 2013) is having its biggest run since the game ended. Jonin has checked 609 sales by hand so far. Eighteen of them went for $10,000 or more, spread across eight different cards, and every one of those happened since late August 2026. All 18 were PSA 10s.
+The original Bandai Naruto CCG (2006 to 2013) is having its biggest run since the game ended. As of December 1, 2026, Jonin had checked 609 sales by hand. Eighteen of them went for $10,000 or more, spread across eight different cards, and every one of those happened since late August 2026. All 18 were PSA 10s.
 
 Below are the 10 biggest sales in the Jonin database, one spot per card, so a card can't take two places. Each one links to the sale itself.
 
