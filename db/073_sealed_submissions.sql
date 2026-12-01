@@ -1,5 +1,5 @@
--- 073 Sealed archive contributions (2026-12-01). NOT applied to the live project yet: tested on jonin-test only.
--- Needs David's OK before it goes to production (apply this file as migration `sealed_submissions`).
+-- 073 Sealed archive contributions (2026-12-01). Applied to Supabase on 2026-12-01 (migration sealed_submissions),
+-- after testing on jonin-test. Kept here as the record.
 --
 -- Additive only: two new tables, one private Storage bucket, policies and two admin functions. Nothing existing is
 -- changed or dropped. Undo: see the commented block at the bottom.
