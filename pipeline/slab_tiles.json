@@ -95,6 +95,14 @@
   "note": "skewed photo (10 degrees off straight-on)",
   "status": "noslab"
  },
+ "orochimaru-n-1081-psa-10-374.jpg": {
+  "note": "edge80 ratio 0.58 area 0.93 skew 0.4",
+  "status": "ok"
+ },
+ "orochimaru-n-607-psa-8-398.jpg": {
+  "note": "edge40 ratio 0.59 area 0.97 skew 1.1",
+  "status": "ok"
+ },
  "pain-deva-path-itachi-uchiha-n-1096-psa-10-170.jpg": {
   "note": "rejected by eye: shop background inside the crop",
   "status": "noslab"
@@ -154,6 +162,10 @@
  "sasuke-uchiha-n-1250-psa-10-184.jpg": {
   "note": "edge20 ratio 0.59 area 0.97 skew 1.6",
   "status": "ok"
+ },
+ "sasuke-uchiha-orochimaru-n-550-bgs-9-392.jpg": {
+  "note": "no clean slab crop (no label found on top)",
+  "status": "noslab"
  },
  "sasuke-uchiha-pr088-psa-10-182.jpg": {
   "note": "edge20 ratio 0.59 area 0.97 skew 1.1",
