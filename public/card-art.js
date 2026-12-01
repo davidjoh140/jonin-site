@@ -33,6 +33,8 @@
   var id=art.getAttribute('data-card'),name=(document.querySelector('.cardpage h1')||{}).firstChild;name=name&&name.textContent?name.textContent.trim():'';
   var cslug=String(id).toLowerCase().replace(/:/,'-').replace(/[^a-z0-9_-]+/g,'-');
   var EPN=EPNB+'jonin_card-forsale_'+cslug,EPNS=EPNB+'jonin_card-search_'+cslug;
+  // Click details for Umami (Dec 1): card, price, grade (Raw / PSA 9...), type. Deal yes/no is added on for-sale rows.
+  function jtd(x){return ' data-jt-card="'+cslug+'" data-jt-price="'+(+x.price||0)+'" data-jt-grade="'+esc(x.g||'')+'" data-jt-type="'+(x.kind==='AUCTION'?'auction':'bin')+'"'}
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function kmoney(v){v=+v;return v>=1000?'$'+(v/1000).toFixed(v%1000?1:0).replace(/\.0$/,'')+'k':'$'+Math.round(v)}
   function money(v){v=+v;return '$'+(v>=100?Math.round(v).toLocaleString('en-US'):v.toFixed(2).replace(/\.00$/,''))}
@@ -98,7 +100,7 @@
           (below(x)?'<span class="shdeal">Below typical</span>':'');
         var auc=x.kind==='AUCTION';
         var type=auc?'Auction · '+(x.ends_at?left(x.ends_at)+' · ':'')+x.bids+' bid'+(x.bids===1?'':'s'):'Buy It Now'+(x.best_offer?' · Accepts offers':'');
-        return '<a class="shr" href="https://www.ebay.com/itm/'+x.item_id+'?'+EPN+'" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="for-sale">'+
+        return '<a class="shr" href="https://www.ebay.com/itm/'+x.item_id+'?'+EPN+'" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="for-sale"'+jtd(x)+(below(x)?' data-jt-deal="yes"':' data-jt-deal="no"')+'>'+
           '<span class="shi">'+img+(slab?'<span class="shb '+c+'">'+esc(x.g)+'</span>':'')+'</span>'+
           '<span class="shm"><span class="sht">'+tags+'</span><span class="shtt">'+esc(x.title)+'</span><span class="shk'+(soon(x)?' soon':'')+'">'+esc(type)+'</span></span>'+
           '<span class="shp"><small>'+(auc?'Current bid':'Price')+'</small><b>'+money(x.price)+'</b><span class="shbuy">'+(auc?'Bid':'Buy')+' ↗</span></span></a>'}
@@ -155,7 +157,7 @@
       bar.innerHTML='<span class="sbn"><b>'+esc(name)+'</b><small>'+[binR!=null?'Raw from '+money(binR):'',binG!=null?'Graded from '+money(binG):''].filter(Boolean).join(' · ')+
         (binR==null&&binG==null?all.length+' auction'+(all.length===1?'':'s')+' live':'')+'</small></span>'+
         '<button type="button" class="sbw" data-jt="bar-want">♡ Want</button><button type="button" class="sbv">View listings</button>'+
-        (best?'<a class="sbb" href="https://www.ebay.com/itm/'+best.item_id+'?'+EPNB+'jonin_card-stickybar_'+cslug+'" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="sticky-bar">Buy '+money(best.price)+' on eBay ↗</a>':'');
+        (best?'<a class="sbb" href="https://www.ebay.com/itm/'+best.item_id+'?'+EPNB+'jonin_card-stickybar_'+cslug+'" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="sticky-bar"'+jtd(best)+'>Buy '+money(best.price)+' on eBay ↗</a>':'');
       document.body.appendChild(bar);
       bar.querySelector('.sbv').addEventListener('click',function(){sec.scrollIntoView({behavior:'smooth',block:'start'})});
       // ♡ Want (card page redesign part 2, David 2026-11-30): adds this card to the want list in one tap, for the edition

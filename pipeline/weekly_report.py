@@ -22,6 +22,12 @@ UMAMI_SITE = os.environ.get("UMAMI_WEBSITE_ID") or "8f5abd87-d29c-4e49-8544-c1ca
 EVENTS = ["signup", "collection-add", "vote", "vote-signup-prompt", "track-click", "signup-click", "premium-click",
           "sell-click", "alerts-click", "ebay-click", "instagram-click"]
 SIGNUP_PROPS = ["first_landing", "first_source", "landing", "source"]
+# eBay click details (Dec 1, David: "see what they click on"). Sent by theme.js / card-art.js / strips.js.
+# card = card clicked (listing links); key = card or page from the link tag (every eBay link); spot = where on the site;
+# link = listing | sold | search; grade, type (auction/bin), deal (yes/no, card-page for-sale rows), price.
+EBAY_PROPS = ["spot", "card", "key", "link", "grade", "type", "deal", "price"]
+EBAY_TOP = 10                               # PLACEHOLDER: rows shown per breakdown
+PRICE_BANDS = [25, 100, 500]                # PLACEHOLDER: under $25, $25-100, $100-500, $500+
 # PLACEHOLDER rules for "pages to tweak" (from the old task): 50+ impressions with CTR under 2%, or position 8-20.
 TWEAK_MIN_IMPR, TWEAK_MAX_CTR, TWEAK_POS = 50, 0.02, (8, 20)
 
@@ -122,7 +128,43 @@ def umami():
             out["signup_props"][p] = [(r.get("value"), r.get("total")) for r in rows][:8]
         except Exception:
             pass
+    out["ebay"] = {}
+    for p in EBAY_PROPS:
+        try:
+            rows = get("event-data/values", cur, event="ebay-click", propertyName=p)
+            out["ebay"][p] = sorted([(r.get("value"), int(r.get("total") or 0)) for r in rows], key=lambda x: -x[1])
+        except Exception:
+            pass
     return out
+
+
+def price_bands(rows):
+    """[(price, clicks)] -> [(band label, clicks)] using PRICE_BANDS."""
+    labels = [f"under ${PRICE_BANDS[0]}"] + [f"${a}-{b}" for a, b in zip(PRICE_BANDS, PRICE_BANDS[1:])] + [f"${PRICE_BANDS[-1]}+"]
+    tot = [0] * len(labels)
+    for v, n in rows:
+        try:
+            x = float(v)
+        except (TypeError, ValueError):
+            continue
+        tot[sum(x >= b for b in PRICE_BANDS)] += n
+    return [(l, n) for l, n in zip(labels, tot) if n]
+
+
+def ebay_lines(e):
+    """Monday email section: what people click through to eBay."""
+    if not e:
+        return ["  no eBay click details yet (details started Dec 1, 2026)"]
+    top = lambda p: ", ".join(f"{v} {n}" for v, n in e.get(p, [])[:EBAY_TOP] if v not in (None, "")) or "none yet"
+    L = [f"Top cards (listing clicks): {top('card')}",
+         f"Top cards/pages (all eBay links): {top('key')}",
+         f"By spot on the site: {top('spot')}",
+         f"By link: {top('link')}  ·  by type: {top('type')}",
+         f"By grade: {top('grade')}",
+         f"Below typical tag (card page for-sale list): {top('deal')}"]
+    bands = price_bands(e.get("price", []))
+    L.append("By price: " + (", ".join(f"{l} {n}" for l, n in bands) or "none yet"))
+    return L
 
 
 def main():
@@ -188,6 +230,8 @@ def main():
                     L.append(f"Sign-ups by {p}: " + ", ".join(f"{v} {n}" for v, n in rows))
         L += ["", f"New accounts: {db['new_accounts']} (last week {db['new_accounts_prev']}), all time {db['accounts_total']}"]
         sections.append(("Members and sign-ups", L))
+        if u:
+            sections.append(("What people click through to eBay (this week)", ebay_lines(u.get("ebay"))))
         sections.append(("Waitlist and founding spots",
                          [f"Club waitlist: {db['waitlist_total']} people ({db['waitlist_week']} joined this week)",
                           f"Founding spots left: {db['founding_left']}"]))
