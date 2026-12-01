@@ -145,8 +145,8 @@ code. (jonin.cards couldn't be fetched from the build environment to confirm.)
    and that collectors use both words. The printing *labels* are still mixed (`Super Rare foil` for sets 1–18, `Full art`
    for 19+, `Normal` on 5 starter Super Rares). Renaming them would touch sales, scans and collections, so they were
    left as they are.
-3. *Set 20 count.* `sets.count` for Tales of the Gallant Sage is 120, but the checklist has 140 cards (120 + 20
-   alt arts). The article uses the checklist count.
+3. *Set 20 count* (fixed 2026-12-01). `sets.card_count` was 120. It's now 140 (120 plus the 20 alt arts), which matches
+   the checklist, the set page and the article.
 4. *Black & Gold editions.* Black & Gold is 1st Edition only in sets 16 and 17, but `ed` is stored per card, not per
    version, so the database can't express that. The article text is the source for it.
 5. *Promo numbering* (fixed in the set list article). It said promos have "a PR number instead of an N number". 16
@@ -188,8 +188,7 @@ mass-produced pages.
 
 ## Open items
 
-- Decide on the set 20 count (data issue 3).
-- Verify image rights (see above).
+- Image rights (see above): David decided to leave them for now (2026-12-01).
 - Character pages don't link articles yet. That could be a "Guides featuring this character" line based on FEATURED,
   once there's character-specific research to link.
 - Photo uploads through the correction form (would need storage, a consent checkbox and moderation in `/admin/`).
