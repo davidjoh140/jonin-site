@@ -60,6 +60,8 @@ def pop_page(ch, ranked, voters, sets_by_id, pop_chars):
             f'<p class="btns"><a class="primary" href="/character/{ch["slug"]}/#vote-top">⭐ Cast your votes</a>'
             + (f'<a class="ghostbtn" href="/character/{ch["slug"]}/most-valuable/">💰 Most valuable {e(ch["label"])} cards</a>' if ch.get('mv') else '')
             + f'</p></section>\n<ol class="mvlist">{rows}</ol>\n'
+            + B.listing_strip('list-strip', ch['slug'] + '-most-popular', [c for c, _ in ranked], order='rank', q='naruto ccg ' + ch['name'],
+                              heading='Cards on this list for sale now', sub='Cheapest copy of each, in list order')
             + (f'<section class="others"><h2>Most popular cards of other characters</h2><div class="chips">{others}</div></section>\n' if others else '')
             + '<p class="btns" style="margin-top:22px"><a class="ghostbtn" href="/lists/">All Naruto CCG lists</a></p>\n')
     img = next((c['img'] for c, _ in ranked if re.match(r'^https://', c.get('img') or '')), SITE + '/og.png')
@@ -99,7 +101,9 @@ def pop_index(overall, all_voters, pop_chars, pop_ranked, chars, sets_by_id):
             f'<section class="sethead"><h1>Most popular Naruto CCG cards</h1>\n'
             f'<p class="lede">The best cards in the whole original Bandai Naruto card game (2006–2013), as voted by collectors: one list across every character, then a list for each character. Every signed-in collector gets 3 votes per character, and the lists update as votes come in.</p></section>\n'
             f'{empty}{over}{blocks}\n'
-            f'<section class="others"><h2>Vote for your favorites<span>Pick a character</span></h2><div class="chips">{vote_chips}</div></section>\n')
+            + B.listing_strip('list-strip', 'most-popular', [c for c, _ in overall], order='rank',
+                              heading='Cards on this list for sale now', sub='Cheapest copy of each, in list order')
+            + f'<section class="others"><h2>Vote for your favorites<span>Pick a character</span></h2><div class="chips">{vote_chips}</div></section>\n')
     ld = B.ld_json({'@context': 'https://schema.org', '@graph': [
         {'@type': 'ItemList', 'name': title, 'description': desc, 'url': url, 'numberOfItems': len(pop_chars),
          'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': f"Most popular {ch['name']} cards",

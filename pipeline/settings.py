@@ -82,6 +82,13 @@ POPULAR_TOP = 10      # cards on a character's Most popular page (David OK'd 10 
 # Card names that count toward a character on top of their homepage filter names (exact card name, parentheses included).
 CHARACTER_EXTRA_NAMES = {"sasuke": ["Susano'o (Sasuke)"]}   # David, 2026-11-25: Susano'o (Sasuke) counts as Sasuke
 
+# ---------------------------------------------------------------- listing strips (build_pages.py + public/strips.js)
+# Live eBay listings on the front page, list pages, character pages and set pages (plan v2, David 2026-11-30, confirmed 2026-12-01).
+STRIP_FOIL_CHARACTERS = ["naruto", "sasuke", "itachi", "kakashi"]   # David confirmed 2026-12-01: their prism/spiral/diamond/wavy copies are notable
+STRIP_HOME_N = 8        # front page: two rows of 4 on desktop, swipe on phone (David 2026-11-30)
+STRIP_PAGE_N = 6        # lists, character and set pages (David 2026-11-30)
+STRIP_HOME_MIN = 25     # front page price floor, $ (David 2026-11-30)
+
 # ---------------------------------------------------------------- sealed products (sealed.py, collect_sales.py)
 # Added 2026-11-27. Everything here is a PLACEHOLDER for David to change.
 SEALED_QUERIES = ["naruto ccg booster", "naruto ccg sealed", "naruto bandai booster box",
