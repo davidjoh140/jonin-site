@@ -358,30 +358,37 @@ def _round_rough(v, up):
 
 
 def grade_ranges(sales):
-    """Free rough sold band per grade (David, 2026-11-30, after the Muse buyer audit): {card_id: {"PSA 9": [lo, hi, n]}}.
-    Shown on the card page's For sale now grade tiles; exact prices and every sale stay Jonin Club.
-    PLACEHOLDER rules for David: all versions (edition/foil) pooled per grade; all approved sales, no time window;
+    """Free rough sold band per edition and grade: {card_id: {"1st Edition": {"PSA 9": [lo, hi, n]}}}.
+    David 2026-11-30 (after the Muse buyer audit), split by edition on 2026-12-01 (card page redesign: 1st Edition and
+    Unlimited sell separately, so their prices are never pooled). Cards with one edition (or none recorded) use the
+    key "" when the sale names no edition. Sales whose edition is unknown ("?") are left out.
+    Shown on the card page's grade table and For sale now tiles; exact prices and every sale stay Jonin Club.
+    PLACEHOLDER rules for David: foils pooled within an edition; all approved sales, no time window;
     4+ sales use the middle half (25th-75th percentile); rounded in steps of 5 at the 2nd figure."""
     by = {}
     for x in sales:
         cid, price = x.get("card_id"), float(x.get("price") or 0)
         if not cid or price <= 0 or x.get("status") != "approved":
             continue
+        ed = x.get("edition") or ""
+        if ed == "?":
+            continue
         gr = x.get("grader") or "Raw"
         lab = "Raw" if gr == "Raw" else f"{gr} {x.get('grade') or ''}".strip()
-        by.setdefault(cid, {}).setdefault(lab, []).append(price)
+        by.setdefault(cid, {}).setdefault(ed, {}).setdefault(lab, []).append(price)
     out = {}
-    for cid, gs in by.items():
-        for lab, ps in gs.items():
-            ps = sorted(ps)
-            if len(ps) >= 4:
-                lo, hi = ps[(len(ps) - 1) // 4], ps[-1 - (len(ps) - 1) // 4]
-            else:
-                lo, hi = ps[0], ps[-1]
-            a, b = _round_rough(lo, False), _round_rough(hi, True)
-            if lo == hi:
-                a = b = _round_rough(lo, False) if lo - _round_rough(lo, False) <= _round_rough(lo, True) - lo else _round_rough(lo, True)
-            out.setdefault(cid, {})[lab] = [a, max(a, b), len(ps)]
+    for cid, eds in by.items():
+        for ed, gs in eds.items():
+            for lab, ps in gs.items():
+                ps = sorted(ps)
+                if len(ps) >= 4:
+                    lo, hi = ps[(len(ps) - 1) // 4], ps[-1 - (len(ps) - 1) // 4]
+                else:
+                    lo, hi = ps[0], ps[-1]
+                a, b = _round_rough(lo, False), _round_rough(hi, True)
+                if lo == hi:
+                    a = b = _round_rough(lo, False) if lo - _round_rough(lo, False) <= _round_rough(lo, True) - lo else _round_rough(lo, True)
+                out.setdefault(cid, {}).setdefault(ed, {})[lab] = [a, max(a, b), len(ps)]
     return out
 
 

@@ -335,62 +335,7 @@ def rar_word(c):
     return f"{c['r']} " if known_rar(c) else ''
 
 
-def value_line(c):
-    """Card page, right under the name (audit fix 2026-11-27): the free typical value, so "what's it worth" is answered on
-    the first screen. Taps down to the full price section (#prices)."""
-    rt = range_text(c)
-    if rt:
-        what = f'{"graded" if c.get("prk") == "g" else "raw"} {ver_words(c) or "copy"}'
-        bt = basis_text(c)
-        return f'<a class="valline" href="#prices" data-jt="value-line"><span>Price range</span><b>{e(rt)}</b><small>{e(what)}{" · " + e(bt) if bt else ""} · sales ↓</small></a>\n'
-    pb = c.get('pb')
-    if pb is not None and 0 <= pb < len(BANDS):
-        return f'<a class="valline" href="#prices" data-jt="value-line"><span>Price range</span><b>{e(BANDS[pb])}</b><small>all versions · sales ↓</small></a>\n'
-    return ''
 
-
-def teaser_rows(c):
-    """Locked Club preview rows built from versions this card really has (fix 2026-11-29: it used to show
-    '1st Edition · Foil · PSA 9' on every card, even promos with one version)."""
-    eds = [x for x in (c.get('ed') or []) if x] or ['']
-    prs = c.get('v') or ['Normal']
-    def lab(ed, pr, cond):
-        return ' · '.join(w for w in (ed, pr, cond) if w)
-    want = [(eds[0], prs[-1], 'PSA 10'), (eds[-1], prs[0], 'Raw · NM'), (eds[0], prs[0], 'Raw · LP')]
-    seen, rows = set(), []
-    for ed, pr, cond in want:
-        t = lab(ed, pr, cond)
-        if t not in seen:
-            seen.add(t)
-            rows.append(f'<div><span>{e(t)}</span><b class="ph{" w3" if not rows else ""}"></b></div>')
-    return '<div class="rows" aria-hidden="true" data-nosnippet>' + ''.join(rows) + '</div>'
-
-
-def price_block(c, compact=False):
-    """Free "Price range": one price band for the whole card. Exact prices by edition, foil and grade,
-    and every sold listing, are Jonin Club only. compact (card page redesign, David 2026-11-30): the sidebar value box
-    already shows the range, so the Prices section keeps only recent sales, the Club teaser and the links."""
-    pb = c.get('pb')
-    lock = (f'<a class="pxt" href="/club/?card={quote(c["s"] + ":" + c["n"])}&amp;name={quote(c["name"])}" '
-            'aria-label="Alerts, estimates and every sale with Jonin Club">'
-            '' + teaser_rows(c) + '<span class="cta"><span><svg class="lk" viewBox="0 0 14 17" aria-hidden="true"><defs><linearGradient id="lkt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE99A"/><stop offset=".45" stop-color="#F2C14E"/><stop offset="1" stop-color="#B07A1C"/></linearGradient></defs><g class="lift"><path class="sh" d="M4 8.5V5.5a3 3 0 0 1 6 0v3" fill="none" stroke="#E0B045" stroke-width="2.1" stroke-linecap="round"/></g><g class="bd"><rect x="1" y="8" width="12" height="9" rx="2.2" fill="url(#lkt)" stroke="#8C5F14" stroke-width=".6"/><circle cx="7" cy="11.7" r="1.35" fill="#5C3D0A"/><rect x="6.4" y="12" width="1.2" height="2.6" rx=".55" fill="#5C3D0A"/></g></svg>Alerts, estimates &amp; every sale</span><small>Get pinged when the card you want is listed</small></span>' '</a>')
-    guide = '<p class="mt pgl"><a href="/price-guide/">Naruto CCG price guide →</a></p>'
-    # Seller note (David, 2026-11-27): one line under the price box, same promise as sell.jonin.cards. PLACEHOLDER wording.
-    guide += '<p class="mt pgl sellnote"><a href="/sell/" data-jt="sell-click" data-jt-from="card-page">Have this card? Sell to Jonin or a trusted buyer →</a></p>'
-    rt = range_text(c)
-    if compact:
-        rb = recent_block(c)
-        return f'<section class="px pxc">{rb or '<p class="mt">No sales recorded for this card yet.</p>'}{lock}{guide}</section>'
-    if rt:
-        bt = basis_text(c)
-        return (f'<section class="px"><h3>Sales</h3>'   # Muse audit 2026-11-30: range number shown once, in the value line up top
-                f'<p class="mt">Up top, <b>{e(rt)}</b> is what a {"graded" if c.get("prk") == "g" else "raw"} {e(ver_words(c)) or "copy"}{" copy" if ver_words(c) else ""} sold for, {e(bt) if bt else "from real sales"}. '
-                f'{"Other versions" if c.get("prk") == "g" else "Foils, 1st Editions and graded copies"} can sell for more.</p>'
-                f'{recent_block(c)}{lock}{guide}</section>')
-    if pb is None or not 0 <= pb < len(BANDS):
-        return f'<section class="px"><h3>Price range</h3><p class="mt">Not enough sales yet.</p>{recent_block(c)}{lock}{guide}</section>'
-    return (f'<section class="px"><h3>Price range<span>across all versions</span></h3>'
-            f'<p class="band">{e(BANDS[pb])}</p>{recent_block(c)}{lock}{guide}</section>')
 
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -619,21 +564,6 @@ def slab_ld(c, name_for):
             'caption': f"{c['name']} {c['n']} {t[2]} Naruto CCG card that sold{price}" + (f" on {t[3]}" if t[3] else ''),
             'creditText': 'Seller photo from the sold listing'}
 
-
-def mv_badges(c, ranks, pops=None):
-    """Card page "appears in" badges, each linking to its list: '#2 most valuable Sasuke card', '#1 most popular Gaara card'
-    (collector votes), and articles the card is featured in. Plus the photo of the copy that set its top sale."""
-    arts = AB.FEATURED.get(c['s'] + ':' + c['n']) or []
-    if not ranks and not pops and not arts:
-        return ''
-    # Tighter (David, 2026-11-30): one chip per list type, each rank its own link: "🏆 Most valuable #1 Itachi · #1 Pain".
-    mv = [f'<a href="/character/{ch["slug"]}/most-valuable/">#{r} {e(ch["label"])}</a>' for ch, r in ranks or []]
-    pp = [f'<a href="/most-popular/">#{r} overall</a>' if ch is None else
-          f'<a href="/character/{ch["slug"]}/most-popular/">#{r} {e(ch["label"])}</a>' for ch, r in pops or []]
-    out = (f'<span class="mvbadge"><i>🏆 Most valuable</i>{"<s>·</s>".join(mv)}</span>' if mv else '')
-    out += (f'<span class="mvbadge"><i>⭐ Most popular</i>{"<s>·</s>".join(pp)}</span>' if pp else '')
-    out += ''.join(f'<a class="mvbadge art" href="/articles/{sl}/" title="{e(t)}">📰 {e(t)}</a>' for sl, t in arts)
-    return f'<div class="mvbadges">{out}</div>'
 
 
 def sold_slab(c):
@@ -982,12 +912,12 @@ def related_rows(c, s, set_cards, char_lists, chars_by_name, skip=()):
         cs = pick(char_lists.get(ch['slug'], []))
         if cs:
             out.append(f'<section class="cgroup related"><h2><a href="/character/{ch["slug"]}/">More {e(ch["label"])} cards</a>'
-                       f'<span>{len(char_lists[ch["slug"]])} in all</span></h2><div class="grid">{"".join(tile(x, SETS_BY_ID[x["s"]]) for x in cs)}</div>'
+                       f'<span>{len(char_lists[ch["slug"]])} in all</span></h2><div class="grid">{"".join(rel_tile(x) for x in cs)}</div>'
                        f'<p class="btns"><a class="ghostbtn" href="/character/{ch["slug"]}/">All {e(ch["label"])} cards →</a></p></section>')
     cs = pick(set_cards)
     if cs:
         out.append(f'<section class="cgroup related"><h2><a href="/set/{set_slug(s)}/">More from {e(s["name"])}</a><span>{len(set_cards)} cards</span></h2>'
-                   f'<div class="grid">{"".join(tile(x, s) for x in cs)}</div>'
+                   f'<div class="grid">{"".join(rel_tile(x) for x in cs)}</div>'
                    f'<p class="btns"><a class="ghostbtn" href="/set/{set_slug(s)}/">Full {e(s["name"])} card list →</a></p></section>')
     return '\n'.join(out)
 
@@ -1276,59 +1206,240 @@ def price_story(c):
     return f'<section class="pstory"><h3>Price story</h3><p>{e(t)}</p></section>\n' if t else ''
 
 
-def ed_tabs(c):
-    """1st Edition / Unlimited tabs under the scan (card page redesign part 2, David 2026-11-30), only for cards printed in
-    both. card-art.js uses them to filter For sale now and recent sales. Starts on the edition the free value is for."""
-    eds = [x for x in (c.get('ed') or []) if x]
+
+
+# ---- Card page redesign, Dec 1 2026 (David's brief "Card Detail Page Redesign & Affiliate Revenue Optimization") ----
+# One template for every card page: scan on the left (sticky on desktop) with compact collection / want buttons; on the
+# right the name, one metadata line, the edition picker, ONE headline value per edition, the Shop on eBay button (the
+# only orange button on the page), then Available to buy, Recent sales, Prices by grade, Records & rankings (folded),
+# one Jonin Club box, Card details and related cards. Decisions (David, Dec 1): grade prices split by edition; the Shop
+# button goes to an eBay search for the card + edition; neutral grade badges with gold for 10s; clicks only, every shop
+# link tagged with placement + edition (Umami data-jt-*), no impression events.
+GRADER_ORDER = ['Raw', 'PSA', 'BGS', 'CGC', 'SGC', 'TAG']
+DISCLOSURE = 'eBay links are affiliate links: Jonin may earn a small commission at no cost to you.'
+
+
+def card_eds(c):
+    """The card's editions, in order ('' when it has none recorded)."""
+    return [x for x in (c.get('ed') or []) if x] or ['']
+
+
+def free_ed(c):
+    """The edition the free typical value (cards.json pr/prv) is for ('' for single-edition cards)."""
+    eds = card_eds(c)
     if len(eds) < 2:
-        return ''
-    ped = next((x for x in eds if x in (c.get('prv') or '')), eds[0])
-    return ('<div class="vtabs" role="tablist" aria-label="Edition">'
-            + ''.join(f'<button type="button" role="tab" data-ed="{e(x)}" aria-selected="{"true" if x == ped else "false"}" tabindex="{0 if x == ped else -1}">{e(x)}</button>' for x in eds)
-            + '</div>')
+        return eds[0]
+    return next((x for x in eds if x in (c.get('prv') or '')), '')
 
 
-def value_box(c, ranks=None, pops=None):
-    """Card page sidebar (redesign, David 2026-11-30): the free typical value, last sale and record sale in one box, plus
-    the most valuable / most popular / article badges. Replaces the value line, activity line and record-sale box."""
-    rt = range_text(c)
-    pb = c.get('pb')
-    eds = [x for x in (c.get('ed') or []) if x]
-    ped = next((x for x in eds if x in (c.get('prv') or '')), '')
-    if rt:
-        big = f'<b class="vbv">{e(rt)}</b><small>typical {"graded" if c.get("prk") == "g" else "raw"} {e(ver_words(c) or "copy")}{" · " + e(basis_text(c)) if basis_text(c) else ""}</small>'
-        if len(eds) > 1 and ped:   # edition tabs: the free value is for one edition; the other edition gets a Club note
-            big = (f'<span class="vbed" data-ved="{e(ped)}">{big}</span><span class="vbed" data-ved="*other*" hidden>'
-                   '<b class="vbv vbnone">No free value yet</b><small>for this edition · exact values by version with Jonin Club</small></span>')
-    elif pb is not None and 0 <= pb < len(BANDS):
-        big = f'<b class="vbv">{e(BANDS[pb])}</b><small>across all versions</small>'
-    else:
-        big = '<b class="vbv vbnone">No sales yet</b><small>We add sales as they happen</small>'
-    tiles = ''
+def shop_url(c, ed='', spot='card-shop', grade=''):
+    """eBay search for this card (+ edition, + grade), with the EPN tag for the spot. Same words as the site's other
+    card searches (name + number). 1st Edition adds "1st"; Unlimited (on cards printed in both) leaves out titles that
+    say "1st", since an untitled edition counts as Unlimited (David's rule). PLACEHOLDER query wording for David."""
+    num = (re.search(r'\d+', c['n']) or re.search(r'.+', c['n'])).group(0)
+    q = 'naruto ' + re.sub(r'[()\[\]]', ' ', re.sub(r'\s*\[.*\]', '', c['name'])) + ' ' + num
+    if len(card_eds(c)) > 1:
+        q += ' 1st' if ed == '1st Edition' else ' -1st' if ed == 'Unlimited' else ''
+    if grade == 'Raw':
+        q += ' -psa -bgs -cgc -sgc'
+    elif grade:
+        q += ' "' + grade.lower() + '"'
+    q = re.sub(r'\s+', ' ', q).strip() + NOT_KO
+    return 'https://www.ebay.com/sch/i.html?_nkw=' + quote(q) + epn(spot, slug(c))
+
+
+def shop_label(c, ed):
+    return f'Shop {ed} on eBay' if ed and len(card_eds(c)) > 1 else 'Shop this card on eBay'
+
+
+def ed_sales(c, ed):
+    """Free recent sales (newest first) for one edition: rows whose version names that edition, or name none."""
     rs = card_sales(c)
-    if rs:
-        p, v, d = rs[0][0], rs[0][1], rs[0][2]
-        g = (v or '').split(' · ')[-1] if v else ''
-        tiles += f'<span><small>Last sale</small><b>{money(p)}</b><small>{e(g)}{" · " if g else ""}{e(sale_date(d).rsplit(",", 1)[0])}</small></span>'
-    t = c.get('top') or []
-    if len(t) > 4 and t[4]:
-        g = (t[2] or '').split(' · ')[-1]
-        tiles += f'<span><small>Record</small><b>{money(t[4])}</b><small>{e(g)}{" · " + e(sale_date(t[3]).rsplit(",", 1)[0]) if len(t) > 3 and t[3] else ""}</small></span>'
-    # Value by grade (David 2026-11-30): the free rough sold band per grade (same numbers as the For sale now grade tiles);
-    # exact estimates by version stay Jonin Club. PLACEHOLDER: up to 4 grades, best-selling first after Raw.
+    if not ed or len(card_eds(c)) < 2:
+        return rs
+    other = [x for x in card_eds(c) if x != ed]
+    return [r for r in rs if ed in (r[1] or '') or not any(o in (r[1] or '') for o in other)]
+
+
+def grade_of(label):
+    return (label or '').split(' · ')[-1] if label else ''
+
+
+def ed_value(c, ed):
+    """Headline value for one edition: the free typical value when it's for this edition, else this edition's last
+    free sale, else an honest "no sales yet". Never a number pooled across editions."""
+    rt, pb = range_text(c), c.get('pb')
+    multi = len(card_eds(c)) > 1
+    rs = ed_sales(c, ed)
+    last = rs[0] if rs else None
+    if rt and (not multi or ed == free_ed(c)):
+        what = f'{"graded" if c.get("prk") == "g" else "raw"} {ver_words(c) or "copy"}'
+        bt = basis_text(c)
+        out = (f'<span class="vlab">Typical value</span><b class="vnum">{e(rt)}</b>'
+               f'<span class="vsub">{e(what)}{" · " + e(bt) if bt else ""}</span>')
+        same = (c.get('prn') or 0) <= 1 and c.get('pr') and abs(last[0] - c['pr'][0]) <= 0.05 * c['pr'][0] if last else False
+        if last and not same:   # one sale: the typical value may already be that sale
+            out += (f'<span class="vlast">Last sale <b>{money(last[0])}</b> · {e(grade_of(last[1]) or "sale")} · '
+                    f'{e(sale_date(last[2]).rsplit(",", 1)[0])}</span>')
+        return out
+    if last:
+        return (f'<span class="vlab">Last sale{" · " + e(ed) if multi and ed else ""}</span><b class="vnum">{money(last[0])}</b>'
+                f'<span class="vsub">{e(last[1] or "Sale")} · {e(sale_date(last[2]))}</span>')
+    if pb is not None and 0 <= pb < len(BANDS) and not multi:
+        return f'<span class="vlab">Price range</span><b class="vnum">{e(BANDS[pb])}</b><span class="vsub">across all versions</span>'
+    return (f'<span class="vlab">Value</span><b class="vnum vnone">No {e(ed) + " " if multi and ed else ""}sales yet</b>'
+            '<span class="vsub">We add sales as they happen</span>')
+
+
+def hero_block(c, s):
+    """Right column, first screen: name, metadata, edition picker, headline value, Shop on eBay, alert, disclosure."""
+    eds = card_eds(c)
+    multi = len(eds) > 1
+    ped = free_ed(c) if multi and free_ed(c) else eds[0]
+    y = set_year(s)
+    meta = ' · '.join(x for x in (f'<a href="/set/{set_slug(s)}/">{sym_img(s)}{e(s["name"])}</a>', e(c['n']),
+                                     f'<a href="/year/{y}/">{y}</a>' if y else '', e(c['r']) if known_rar(c) else '') if x)
+    tabs = ''
+    if multi:
+        tabs = ('<div class="vtabs" role="tablist" aria-label="Edition">'
+                + ''.join(f'<button type="button" role="tab" data-ed="{e(x)}" aria-selected="{"true" if x == ped else "false"}" '
+                          f'tabindex="{0 if x == ped else -1}">{e(x)}</button>' for x in eds) + '</div>')
+    vals = ''.join(f'<div class="hval" data-ved="{e(x)}"{"" if x == ped else " hidden"}>{ed_value(c, x)}</div>' for x in eds)
+    hrefs = ''.join(f' data-href-{i}="{e(shop_url(c, x, "card-shop"))}" data-label-{i}="{e(shop_label(c, x))}"' for i, x in enumerate(eds)) if multi else ''
+    shop = (f'<a class="shopbtn" href="{e(shop_url(c, ped, "card-shop"))}" target="_blank" rel="sponsored noopener" '
+            f'data-jt="ebay-click" data-jt-kind="shop" data-jt-placement="hero" data-jt-edition="{e(ped)}" data-jt-card="{slug(c)}"'
+            f'{hrefs} data-eds="{e("|".join(eds))}">{e(shop_label(c, ped))}<span aria-hidden="true"> ↗</span></a>')
+    alert = (f'<a class="alertlink" href="/alerts/?add={quote(c["s"] + ":" + c["n"])}" data-jt="alerts-click">'
+             'Get an alert when one is listed</a>')
+    return (f'<div class="hero"><h1>{e(c["name"])}</h1><p class="hmeta">{meta}</p>{tabs}'
+            f'<div class="hvals">{vals}</div><div class="hcta">{shop}{alert}</div><p class="disc">{DISCLOSURE}</p></div>')
+
+
+def grade_key(k):
+    p = k.split(' ', 1)
+    gi = GRADER_ORDER.index(p[0]) if p[0] in GRADER_ORDER else 99
+    try:
+        g = -float(p[1]) if len(p) > 1 else 0
+    except ValueError:
+        g = 0
+    return (gi, g)
+
+
+def ed_grade_ranges(c):
+    """{edition: {grade: [lo, hi, n]}} for the card's editions (export_cards.grade_ranges, split by edition Dec 1).
+    Single-edition cards fold every key into their one edition. An older pooled file (grade -> [..]) is read as one
+    group, so a build never breaks while the export catches up."""
     global _GRADE_RANGES
     if _GRADE_RANGES is None:
         grade_ranges_attr(c)
-    gr = (_GRADE_RANGES or {}).get(c['s'] + ':' + c['n']) or {}
-    order = sorted(gr, key=lambda k: (k != 'Raw', -gr[k][2]))[:4]
-    grades = ''.join(f'<li><span class="{"cg-raw" if k == "Raw" else "cg-" + re.sub("[^a-z]", "", k.split()[0].lower())}">{e(k)}</span>'
-                     f'<b>{money(gr[k][0]) if gr[k][0] == gr[k][1] else money(gr[k][0]) + "–" + money(gr[k][1])}</b>'
-                     f'<small>{gr[k][2]} sale{"s" if gr[k][2] != 1 else ""}</small></li>' for k in order) if len(order) > 1 else ''
-    if grades:
-        grades = (f'<div class="cpgr"><span class="vbl">Sold by grade · all versions</span><ul>{grades}</ul>'
-                  f'<a class="vbclub" href="/club/?card={quote(c["s"] + ":" + c["n"])}&amp;name={quote(c["name"])}">Exact values by version with Jonin Club →</a></div>')
-    return (f'<section class="valbox"><a class="vbtop" href="#prices" data-jt="value-line"><span class="vbl">Value</span>{big}</a>'
-            + (f'<div class="vbt">{tiles}</div>' if tiles else '') + grades + mv_badges(c, ranks, pops) + '</section>')
+    g = (_GRADE_RANGES or {}).get(c['s'] + ':' + c['n']) or {}
+    if g and all(isinstance(v, list) for v in g.values()):
+        g = {'': g}
+    eds = card_eds(c)
+    if len(eds) < 2:
+        merged = {}
+        for grp in g.values():
+            for k, v in grp.items():
+                if k in merged:   # same grade under two keys ('' and the edition): widen the band, add the counts
+                    a = merged[k]
+                    merged[k] = [min(a[0], v[0]), max(a[1], v[1]), a[2] + v[2]]
+                else:
+                    merged[k] = list(v)
+        return {eds[0]: merged} if merged else {}
+    return {x: g[x] for x in eds if g.get(x)}
+
+
+def grade_table(c):
+    """Prices by grade, one table per edition (the edition picker shows one at a time; without JS both show, each
+    labelled). Rough sold ranges are free; exact values by version stay Jonin Club."""
+    gr = ed_grade_ranges(c)
+    if not gr:
+        return ''
+    eds = card_eds(c)
+    multi = len(eds) > 1
+    ped = free_ed(c) if multi and free_ed(c) else eds[0]
+    pooled = len(c.get('v') or []) > 1
+    out = ''
+    for ed in eds:
+        rows = gr.get(ed) or {}
+        cap = f'<h3>{e(ed)}</h3>' if multi else ''
+        if not rows:
+            out += f'<div class="gtab" data-ved="{e(ed)}">{cap}<p class="mt">No {e(ed)} sales logged yet.</p></div>'
+            continue
+        trs = ''
+        for k in sorted(rows, key=grade_key):
+            lo, hi, n = rows[k]
+            gold = ' gold' if k in ('PSA 10', 'BGS 10') else ''
+            trs += (f'<tr><th scope="row"><span class="gb{gold}">{e(k)}</span></th>'
+                    f'<td class="num">{money(lo) if lo == hi else money(lo) + "–" + money(hi)}</td>'
+                    f'<td class="cnt">{n} sale{"s" if n != 1 else ""}</td>'
+                    f'<td class="act"><a href="{e(shop_url(c, ed, "card-grade", k))}" target="_blank" rel="sponsored noopener" '
+                    f'data-jt="ebay-click" data-jt-kind="shop" data-jt-placement="grade-table" data-jt-edition="{e(ed)}" '
+                    f'data-jt-grade="{e(k)}" data-jt-card="{slug(c)}">Shop {e(k)} ↗</a></td></tr>')
+        out += (f'<div class="gtab" data-ved="{e(ed)}">{cap}<table><thead><tr><th scope="col">Grade</th><th scope="col" class="num">Sold for</th>'
+                f'<th scope="col" class="cnt">Sales</th><th scope="col"><span class="vh">Shop</span></th></tr></thead><tbody>{trs}</tbody></table></div>')
+    note = ('Rough sold ranges from approved sales' + (', all foils of an edition together' if pooled else '')
+            + f'. <a href="/club/?card={quote(c["s"] + ":" + c["n"])}&amp;name={quote(c["name"])}">Exact values by version are in Jonin Club</a>.')
+    return (f'<section class="cpsec" id="prices"><h2>Prices by grade</h2>{out}<p class="mt fine">{note}</p></section>')
+
+
+def sales_block(c):
+    """Recent sales, built into the page for Google (last 5, any version). acct.js keeps its rules: signed-in members get
+    their 10, Jonin Club gets the full breakdown in place of the a.pxt row. The edition picker filters the rows."""
+    ps = (c.get('ps') or '').strip()
+    rb = recent_block(c).replace('<h4 class="pxfh">Recent sales</h4>', '')
+    lock = (f'<a class="pxt" href="/club/?card={quote(c["s"] + ":" + c["n"])}&amp;name={quote(c["name"])}" '
+            'aria-label="Every sale by edition, foil and grade with Jonin Club">'
+            '<span>Every sale by edition, foil and grade, with estimates</span><b>Jonin Club →</b></a>')
+    return (f'<section class="cpsec px" id="sales"><h2>Recent sales</h2>'
+            f'<p class="mt fine">{e(ps) + " " if ps else ""}Sold prices, not current asking prices.</p>'
+            f'{rb or "<div class=\"pxfree\" data-static><p class=\"mt\">No sales recorded for this card yet.</p></div>"}{lock}</section>')
+
+
+def rank_links(c, ranks, pops):
+    """Most valuable / most popular / article links, plain text (no emoji badges), for Records & rankings."""
+    arts = AB.FEATURED.get(c['s'] + ':' + c['n']) or []
+    li = []
+    if ranks:
+        li.append('<li><span>Most valuable</span>' + ' · '.join(
+            f'<a href="/character/{ch["slug"]}/most-valuable/">#{r} {e(ch["label"])}</a>' for ch, r in ranks) + '</li>')
+    if pops:
+        li.append('<li><span>Most popular</span>' + ' · '.join(
+            f'<a href="/most-popular/">#{r} overall</a>' if ch is None else
+            f'<a href="/character/{ch["slug"]}/most-popular/">#{r} {e(ch["label"])}</a>' for ch, r in pops) + '</li>')
+    li += [f'<li><span>Featured in</span><a href="/articles/{sl}/">{e(t)}</a></li>' for sl, t in arts]
+    return f'<ul class="ranks">{"".join(li)}</ul>' if li else ''
+
+
+def records_block(c, ranks, pops):
+    """Records & rankings: record sale (photo), price history chart, list ranks. Folded (tertiary), still in the HTML."""
+    t = c.get('top') or []
+    rec = ''
+    if len(t) > 4 and t[4] and not sale_photo(c):
+        rec = (f'<p class="rec">Record sale: <b>{money(t[4])}</b> · {e(t[2])}{" · " + e(sale_date(t[3])) if len(t) > 3 and t[3] else ""}</p>')
+    body = rank_links(c, ranks, pops) + rec + f'<div class="recgrid">{sold_slab(c)}{history_block(c)}</div>'
+    if not (rank_links(c, ranks, pops) or rec or sold_slab(c) or history_block(c)):
+        return ''
+    return f'<details class="cpsec recs"><summary><h2>Records &amp; rankings</h2></summary>{body}</details>'
+
+
+def club_box(c):
+    """One Jonin Club box (replaces the blurred teaser and the repeated upgrade links). Only real, live benefits.
+    Hidden for members (html.jmem)."""
+    return ('<aside class="clubbox"><div><h2>Jonin Club</h2><ul>'
+            '<li>Alerts the moment a card you want is listed: on the site, by Discord DM or email</li>'
+            '<li>Every sale of every card, by edition, foil and grade</li>'
+            '<li>An estimate and average sold price for every version</li>'
+            '<li>Alt Art /20 sniper alerts</li></ul></div>'
+            f'<a class="clubgo" href="/club/?card={quote(c["s"] + ":" + c["n"])}&amp;name={quote(c["name"])}" data-jt="premium-click" '
+            'data-jt-placement="card-club-box">See Jonin Club</a></aside>')
+
+
+def rel_tile(x):
+    """Related-card tile with the free price range, when the card has one."""
+    t = tile(x, SETS_BY_ID[x['s']])
+    rt = range_text(x)
+    return t.replace('</a>', f'<span class="tpx">{e(rt)}</span></a>', 1) if rt else t
 
 
 def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None, ranks=None, pops=None):
@@ -1387,30 +1498,27 @@ def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None
     nav = ''.join([
         f'<a class="pn" href="/card/{slug(prev)}/" rel="prev">‹ {e(prev["n"])} {e(prev["name"])}</a>' if prev else '<span></span>',
         f'<a class="pn" href="/card/{slug(nxt)}/" rel="next">{e(nxt["n"])} {e(nxt["name"])} ›</a>' if nxt else '<span></span>'])
-    # Card page redesign (David 2026-11-30, mockup on the design canvas): a sticky sidebar (scan, value box, collection,
-    # alerts), then For sale now, one Prices section and one Card details section. Removed: the value line and activity
-    # line (now the value box), the Votes row, the small "More <character> cards" strip (the full row stays below), and
-    # the slab-name line under the title (kept as "Slab label" in Card details, for search).
-    alerts = f'<a class="alertbtn" href="/alerts/?add={quote(c['s'] + ':' + c['n'])}" data-jt="alerts-click">🔔 Get alerts for this card</a>'
     links = (f'<p class="plinks"><a href="{e(sold(card_q(c), 'slab', c))}" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="slab">eBay sold · slabs ↗</a>'
-             f'<a href="{e(sold(card_q(c), 'raw', c))}" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="raw">eBay sold · raw ↗</a>{psa}</p>')
-    ps = (c.get('ps') or '').strip()
+             f'<a href="{e(sold(card_q(c), 'raw', c))}" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="raw">eBay sold · raw ↗</a>{psa}'
+             '<a href="/price-guide/">Naruto CCG price guide</a></p>')
     body = f'''<nav class="crumb"><a href="/">All cards</a> › <a href="/sets/">Sets</a> › <a href="/set/{set_slug(s)}/">{e(s["name"])}</a> › {e(c["n"])}</nav>
-<article class="cardpage cp2">
+<article class="cardpage cp3">
 <div class="side"><div class="art" data-card="{e(c["s"] + ":" + c["n"])}" data-alt="{e(card_alt(c, s))}">{art}</div><script src="/card-art.js?v={file_version('card-art.js')}" defer></script>
-{ed_tabs(c)}{value_box(c, ranks, pops)}
-<section class="coll" id="coll" data-card="{e(c["s"] + ":" + c["n"])}" data-name="{e(c["name"] + " · " + c["n"])}"><h4>Your collection</h4><p class="mt">Mark what you have and want, add slabs. No account needed to start.</p><button type="button" class="primary" data-collgo data-jt="track-click">＋ Add to your collection</button></section><script src="/card-coll.js?v={file_version('card-coll.js')}" defer></script>
-{alerts}</div>
+<div class="cacts"><button type="button" class="cact" data-collgo data-jt="track-click">＋ Add to collection</button><button type="button" class="cact" data-wantgo data-jt="want-click">♡ Want</button></div>
+<section class="coll" id="coll" data-card="{e(c["s"] + ":" + c["n"])}" data-name="{e(c["name"] + " · " + c["n"])}"></section><script src="/card-coll.js?v={file_version('card-coll.js')}" defer></script>
+</div>
 <div class="info">
 <div class="cnav">{f'<a href="/card/{slug(prev)}/" aria-label="Previous card: {e(prev["name"])} {e(prev["n"])}" data-key="prev">‹</a>' if prev else ''}{f'<a href="/card/{slug(nxt)}/" aria-label="Next card: {e(nxt["name"])} {e(nxt["n"])}" data-key="next">›</a>' if nxt else ''}</div>
-<h1>{e(c["name"])} <span class="h1s">{e(s["name"])} · {e(c["n"])}{(" · " + e(c["r"])) if known_rar(c) else ""}</span></h1>
-{quick_links(c, s, set_cards, char_lists or {}, chars_by_name or {})}
+{hero_block(c, s)}
 <div class="fsslot" data-fsslot{grade_ranges_attr(c)}></div>
-<section class="cpsec" id="prices"><h2>Prices</h2>{f'<p class="pstory1">{e(ps)}</p>' if ps else ''}
-<div class="market{'' if sold_slab(c) else ' one'}">{price_block(c, compact=True)}<div class="mside">{history_block(c)}{sold_slab(c)}</div></div>
-{links}</section>
+{sales_block(c)}
+{grade_table(c)}
+{records_block(c, ranks, pops)}
+{club_box(c)}
 <section class="cpsec cpdet"><h2>Card details</h2><dl>{''.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in rows)}</dl>
-{about_card(c, s, set_cards, char_lists or {}, chars_by_name or {})}{foil_note(c, s)}{card_guides(c, s)}{card_text(c)}
+{about_card(c, s, set_cards, char_lists or {}, chars_by_name or {})}{foil_note(c, s)}
+<h3 class="resh">Collector resources</h3>{quick_links(c, s, set_cards, char_lists or {}, chars_by_name or {})}{card_guides(c, s)}{links}{card_text(c)}
+<p class="mt sellnote"><a href="/sell/" data-jt="sell-click" data-jt-from="card-page">Have this card? Sell to Jonin or a trusted buyer →</a></p>
 <p class="slabname">Slab label: {e(slab_name(c, s))} · <button type="button" class="fbcard" data-fb data-fbcard>Something wrong or missing? Tell us</button></p></section>
 {newbie('card')}
 </div>

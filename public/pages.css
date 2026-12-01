@@ -607,3 +607,118 @@ body.sbon .jfb-fab{bottom:84px}
 @media (max-width:760px){.cp2 .vtabs{order:4;grid-column:1/-1}.cp2 .art,.cp2 .valbox{order:5}.cp2 .cpgr li{padding:4px 0}}
 .shbarfix .sbw{background:none;border:1px solid var(--edge);color:var(--ink);border-radius:10px;padding:9px 12px;font:600 13px Inter,sans-serif;cursor:pointer;white-space:nowrap}
 body.sbon .wtoast{bottom:84px}
+
+/* Card page redesign, Dec 1 2026 (.cp3, David's brief). Neutral palette; the theme accent (--acc) is used only for the
+   shopping action. Fewer boxes: sections are separated by space and hairlines, not nested cards. Grade badges are
+   neutral, PSA 10 / BGS 10 keep a subtle gold. Everything here is scoped to .cp3 so other pages don't change. */
+.cp3{grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:48px}
+.cp3 .side{position:sticky;top:84px;display:grid;gap:12px;align-content:start}
+.cp3 .art img,.cp3 .noimg{box-shadow:0 24px 48px -20px #000a}
+.cacts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cact{min-height:44px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
+.cact:hover{border-color:var(--hov)}.cact:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.cp3 .coll:empty{display:none}.cp3 .coll{border-radius:14px}
+.cp3 .info{min-width:0}
+.cp3 .hero{display:grid;gap:14px;padding-bottom:28px;border-bottom:1px solid var(--line)}
+.cp3 .hero h1{margin:0;padding-right:96px;font:800 clamp(30px,3.4vw,42px)/1.05 "Baloo 2",sans-serif}
+.hmeta{margin:-6px 0 0;color:var(--mute);font-size:15px;line-height:1.6}
+.hmeta a{color:var(--mute);text-decoration:none;display:inline-flex;align-items:center;gap:5px}.hmeta a:hover{color:var(--ink);text-decoration:underline}
+.hmeta .ssym{height:16px;width:auto;vertical-align:-3px}
+.cp3 .vtabs{justify-self:start;display:inline-grid;grid-auto-flow:column;gap:2px;padding:3px;border-radius:12px;background:var(--deep);border:1px solid var(--line)}
+.cp3 .vtabs button{min-height:40px;padding:0 18px;border:0;border-radius:9px;background:none;color:var(--mute);font:600 14px Inter,sans-serif;cursor:pointer}
+.cp3 .vtabs button[aria-selected="true"]{background:var(--panel);color:var(--ink);box-shadow:0 0 0 1px var(--edge)}
+.cp3 .vtabs button:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.hval{display:grid;gap:3px}.hval[hidden]{display:none}
+.vlab{font-size:13px;color:var(--mute);font-weight:600}
+.vnum{font:800 44px/1 "Baloo 2",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}.vnum.vnone{font-size:24px;line-height:1.2}
+.vsub{font-size:14px;color:var(--mute)}
+.vlast{margin-top:6px;font-size:14px;color:var(--mute)}.vlast b{color:var(--ink);font-weight:600}
+.hcta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:4px}
+.shopbtn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border-radius:12px;background:var(--acc);color:var(--ont,#fff);font:700 17px Inter,sans-serif;text-decoration:none;box-shadow:0 8px 24px -12px var(--acc)}
+.shopbtn:hover{background:var(--acc2);color:var(--ont,#fff)}.shopbtn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.alertlink{font-size:14px;font-weight:600;color:var(--ink);text-decoration:underline;text-decoration-color:var(--edge);text-underline-offset:3px}.alertlink:hover{text-decoration-color:var(--ink);color:var(--ink)}
+.disc{margin:0;font-size:12px;color:var(--mute)}
+.cp3 .cpsec{margin:0;padding:28px 0;border-bottom:1px solid var(--line);display:grid;gap:12px}
+.cp3 .cpsec>h2,.cp3 .fs>h2,.cp3 .recs summary h2,.clubbox h2{margin:0;font:800 24px/1.15 "Baloo 2",sans-serif;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.cp3 .fsn{font:400 13px Inter,sans-serif;color:var(--mute)}
+.cp3 .fine{margin:0;font-size:13px;color:var(--mute)}.cp3 .fine a{color:var(--mute)}
+/* Available to buy */
+.cp3 .fsslot{margin:0}.cp3 .fsslot .fs{margin:0;padding:28px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none}
+.cp3 .shlist{display:grid;gap:0}
+.cp3 .shr{border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:12px 0}.cp3 .shr:first-child{border-top:0}
+.cp3 .shr:hover{background:none}.cp3 .shr:hover .shtt{color:var(--ink)}
+.cp3 .shi img,.cp3 .shi i{border-radius:8px}
+.cp3 .shg,.cp3 .shb,.cp3 .sht1>span,.cp3 .g-psa,.cp3 .g-bgs,.cp3 .g-cgc,.cp3 .g-sgc,.cp3 .g-tag{background:var(--deep)!important;color:var(--ink)!important;border:1px solid var(--edge)!important;box-shadow:none!important;text-shadow:none!important}
+.cp3 .g-gold,.cp3 .shg.g-gold,.cp3 .shb.g-gold,.gb.gold{background:#2A2210!important;color:#F2C14E!important;border-color:#6B5520!important}
+.cp3 .shc,.cp3 .shv,.cp3 .shnew{background:none;border:0;padding:0;color:var(--mute);font-weight:500}
+.cp3 .shc.nc{color:var(--mute)}
+.cp3 .shdeal{background:none;border:1px solid #2E7D5B;color:#7FD1A8}
+.cp3 .shp b{font:700 20px/1 Inter,sans-serif;font-variant-numeric:tabular-nums}
+.cp3 .shbuy{background:none;border:1px solid var(--edge);color:var(--ink);font-weight:600}.cp3 .shr:hover .shbuy{background:none;border-color:var(--ink)}
+.shfoot{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:4px}
+.cp3 .shmore{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--edge);background:none;color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
+.shsrch{font-size:14px;font-weight:600;color:var(--ink)}.cp3 .shclr{color:var(--ink)!important}
+.cp3 .fs .none a{color:var(--ink);font-weight:600}
+.cp3 .sht1{background:none;border-color:var(--line)}.cp3 .sht1.on{border-color:var(--ink)}
+.cp3 .shch.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* Recent sales */
+.cp3 #sales.px{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:28px 0}
+.cp3 .pvsl{max-height:none;background:none;padding:0;margin:0}
+.cp3 .pvsr{grid-template-columns:120px minmax(0,1fr) auto 64px;padding:11px 0;font-size:14px}
+.cp3 .pvsr:first-child{border-top:0}.cp3 .pvsr b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink)}
+.cp3 .pvsr .pvl{text-align:right;color:var(--mute)}.cp3 .pvsr:hover .pvl{color:var(--ink)}
+.cp3 a.pxt{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0 0;border:0;border-top:1px solid var(--line);border-radius:0;font-size:14px;color:var(--mute);text-decoration:none}
+.cp3 a.pxt b{color:var(--ink);font-weight:600}.cp3 a.pxt:hover b{text-decoration:underline}
+.cp3 .pxlock{margin-top:8px}
+/* Prices by grade */
+.gtab{display:grid;gap:6px}.gtab[hidden]{display:none}.gtab h3{margin:0;font:600 14px Inter,sans-serif;color:var(--mute)}
+.gtab table{width:100%;border-collapse:collapse;font-size:14px}
+.gtab th,.gtab td{padding:10px 0;border-top:1px solid var(--line);text-align:left;font-weight:400}
+.gtab thead th{border-top:0;padding-top:0;font-size:12px;color:var(--mute);font-weight:600}
+.gtab .num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}.gtab thead .num{font-weight:600}
+.gtab .cnt{text-align:right;color:var(--mute);padding-left:16px}.gtab .act{text-align:right;padding-left:16px;white-space:nowrap}
+.gtab .act a{color:var(--ink);font-weight:600;font-size:13px}
+.gb{display:inline-block;padding:2px 8px;border-radius:6px;border:1px solid var(--edge);background:var(--deep);font:700 12px/1.35 Inter,sans-serif}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* Records & rankings (folded) */
+.recs summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.recs summary::-webkit-details-marker{display:none}
+.recs summary::after{content:"+";font:400 26px/1 Inter,sans-serif;color:var(--mute)}.recs[open] summary::after{content:"–"}
+.recs summary:focus-visible{outline:2px solid var(--acc2);outline-offset:4px;border-radius:6px}
+.ranks{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}.ranks li{display:flex;flex-wrap:wrap;gap:4px 10px}
+.ranks li span{color:var(--mute);min-width:120px}.ranks a{color:var(--ink)}
+.rec{margin:0;font-size:14px}
+.recgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}.recgrid:empty{display:none}
+.cp3 .soldslab b{color:var(--ink)}.cp3 .recgrid .ph{margin:0}
+/* Jonin Club box: one box, one button */
+.clubbox{margin:28px 0;padding:22px 24px;border:1px solid var(--line);border-radius:16px;display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between}
+.clubbox h2{font-size:20px}.clubbox ul{margin:8px 0 0;padding-left:18px;color:var(--mute);font-size:14px;display:grid;gap:3px}
+.clubgo{min-height:44px;display:inline-flex;align-items:center;padding:0 20px;border-radius:10px;border:1px solid #6B5520;color:#F2C14E;font:700 14px Inter,sans-serif;text-decoration:none;white-space:nowrap}
+.clubgo:hover{border-color:#F2C14E;color:#F2C14E}
+html.jmem .clubbox{display:none}
+/* Card details */
+.cp3 .cpdet{border-bottom:0}
+.cp3 .cpdet dl{background:none;border-radius:0;border-top:1px solid var(--line)}
+.cp3 .cpdet dl>div{border-right:0;padding:10px 0}
+.cp3 .resh{margin:8px 0 0;font:700 16px Inter,sans-serif}
+.cp3 .qlinks{margin:0}.cp3 .plinks a{border-color:var(--line)}
+.cp3 .sellnote{margin:0;font-size:14px}
+.related .tpx{color:var(--ink);font-weight:600}
+/* Phone */
+@media (max-width:760px){
+.cp3{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.cp3 .side,.cp3 .info,.cp3 .hero{display:contents}
+.cp3 .side>*,.cp3 .info>*,.cp3 .hero>*{min-width:0}
+.cp3 .cnav{order:1}.cp3 .hero h1{order:2;padding-right:0;font-size:30px}.cp3 .hmeta{order:3;margin:0}
+.cp3 .art{order:4;max-width:240px;justify-self:center;width:100%}.cp3 .cacts{order:5}.cp3 .coll{order:6}
+.cp3 .vtabs{order:7;justify-self:stretch;display:grid;grid-auto-columns:minmax(0,1fr)}.cp3 .hvals{order:8}.cp3 .hcta{order:9}.cp3 .disc{order:10;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.cp3 .fsslot{order:11}.cp3 #sales{order:12}.cp3 #prices{order:13}.cp3 .recs{order:14}.cp3 .clubbox{order:15}.cp3 .cpdet{order:16}.cp3 .newbie{order:17}
+.cp3 .side{position:static}
+.vnum{font-size:38px}
+.shopbtn{flex:1 1 100%}
+.cp3 .pvsr{grid-template-columns:minmax(0,1fr) auto;row-gap:2px}.cp3 .pvsr>span:first-child{grid-column:1/-1;font-size:12px;color:var(--mute)}.cp3 .pvsr .pvl{display:none}
+.gtab .cnt{display:none}
+.clubbox{padding:18px}
+.cp3 .cnav{display:none}
+}
+@media (min-width:761px){.shbarfix{display:none}}

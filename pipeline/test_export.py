@@ -86,7 +86,10 @@ def test_sale_photos_come_down_after_the_window(tmp_path):
 
 
 def test_grade_ranges_rough_band_per_grade():
-    S = lambda p, g='Raw', gr='': dict(card_id='X', price=p, status='approved', grader=g, grade=gr)
+    S = lambda p, g='Raw', gr='', ed='Unlimited': dict(card_id='X', price=p, status='approved', grader=g, grade=gr, edition=ed)
     out = grade_ranges([S(1800, 'PSA', '9'), S(2500, 'PSA', '9'), S(2100, 'PSA', '9'), S(2029, 'PSA', '9'),
-                                     S(9800, 'PSA', '10'), S(14500, 'PSA', '10'), dict(S(50), status='pending')])
-    assert out == {'X': {'PSA 9': [1500, 2500, 4], 'PSA 10': [9500, 15000, 2]}}
+                                     S(9800, 'PSA', '10'), S(14500, 'PSA', '10'), dict(S(50), status='pending'),
+                                     S(12500, 'PSA', '10', '1st Edition'), S(900, ed='?'), S(40, ed='')])
+    # editions are never pooled; unknown edition left out; no edition recorded -> ""
+    assert out == {'X': {'Unlimited': {'PSA 9': [1500, 2500, 4], 'PSA 10': [9500, 15000, 2]},
+                         '1st Edition': {'PSA 10': [10000, 10000, 1]}, '': {'Raw': [40, 40, 1]}}}

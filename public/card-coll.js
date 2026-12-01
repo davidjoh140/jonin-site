@@ -32,7 +32,8 @@
     if(has('sb-cfzpayanhvvqtkuqfgof-auth-token')||guest()){
       if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){if(es.some(function(x){return x.isIntersecting})){io.disconnect();load()}},{rootMargin:'400px 0px'});io.observe(box)}
       else load()}
-    box.addEventListener('click',function(e){if(e.target.closest('[data-collgo]'))load()});
+    // Dec 1 redesign: the "+ Add to collection" button sits under the scan, outside the box.
+    document.addEventListener('click',function(e){if(e.target.closest('[data-collgo]')){load();box.scrollIntoView({behavior:'smooth',block:'nearest'})}});
   }
   // ← → flip to the previous / next card (not while typing).
   document.addEventListener('keydown',function(e){
