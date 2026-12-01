@@ -310,7 +310,7 @@ function nudge(){if(ME)return;let seen=null;try{seen=sessionStorage.getItem('jnu
 // Founding offer shows only once spots are confirmed open (audit fix 2026-11-27). Starts from the last count this browser saw.
 let FLEFT=(()=>{try{const v=JSON.parse(localStorage.getItem('jonin_fleft')||'null');return v&&typeof v.n==='number'&&Date.now()-v.t<864e5?v.n:null}catch(_){return null}})();const offerOpen=()=>FLEFT!==null&&FLEFT>0;
 function loadFounding(){if(!sbc())return;/* kept in the card-page frame too: its sign-up box shows the founding offer only while spots are left */sb.rpc('founding_spots_left').then(r=>{if(!r.error&&typeof r.data==='number'){FLEFT=r.data;try{localStorage.setItem('jonin_fleft',JSON.stringify({n:FLEFT,t:Date.now()}))}catch(_){}paintAcct()}}).catch(()=>{})}
-const foundingLine=()=>offerOpen()?`<p class="fnd"><svg class="jstar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.5l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg> <b>Founding offer:</b> the first 20 members get Jonin Club free, forever.${FLEFT!==null?` <b>${plural(FLEFT,'spot')} left.</b>`:''}</p>`:(ME&&MYBADGE==='founding'?'':`<p class="fnd"><svg class="jstar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.5l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg> <b>Founding spots are gone.</b> Jonin Club opens soon. <a href="/club/#join">Join the waitlist</a></p>`);
+const foundingLine=()=>offerOpen()?`<p class="fnd"><svg class="jstar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.5l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg> <b>Founding offer:</b> the first 20 members get Jonin Club free, forever.${FLEFT!==null?` <b>${plural(FLEFT,'spot')} left.</b>`:''}</p>`:(ME&&MYBADGE==='founding'?'':`<p class="fnd"><svg class="jstar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.5l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg> <b>Founding spots are gone.</b> Jonin Club is open. <a href="/club/">See what's included →</a></p>`);
 // Set progress for the card's set: cards you have any printing/edition of (same rule as the set pages).
 function setProg(c){if(!D)return null;const ids=new Set();for(const [k,v] of COLL){const a=k.split('|');if(a[3]==='have'&&v>0)ids.add(a[0])}
   SLABS.forEach(x=>{if(slabsHave()&&x.counted)ids.add(x.card_id)});const cs=D.cards.filter(x=>x.s===c.s);return {name:(D.byId[c.s]||{}).name||'This set',have:cs.filter(x=>ids.has(cid(x))).length,total:cs.length}}
@@ -401,7 +401,10 @@ function attribution(){let f=null,s=null,l=null;try{f=JSON.parse(localStorage.ge
   try{l=JSON.parse(localStorage.getItem('jt_last')||'null');if(l&&Date.now()-l.t>30*864e5)l=null}catch(_){}
   const u=s||(l&&l.u)||(f&&f.u)||{};return {source:u.source||(f&&f.s)||'',medium:u.medium||'',campaign:u.campaign||'',landing:(s||!l?(f&&f.p):l.p)||'',content:u.content||''}}
 function pendingPayload(){const g=gCount()?{items:[...COLL].slice(0,PEND_MAX_ITEMS),slabs:SLABS.slice(0,PEND_MAX_SLABS).map(s=>({card_id:s.card_id,printing:s.printing,edition:s.edition,grader:s.grader,grade:s.grade,counted:!!s.counted}))}:{};
-  return Object.assign(g,{next:safePath(topPath()),src:attribution()})}
+  return Object.assign(g,{next:clubNext()||safePath(topPath()),src:attribution()})}
+// Jonin Club checkout started while signed out (club page sets jnext to /club/?buy=…): carry it in the sign-up so the
+// email link brings them back to checkout even when opened in another browser.
+function clubNext(){try{const v=JSON.parse(localStorage.getItem(NEXT_KEY)||'null');return v&&Date.now()-v.t<NEXT_TTL&&/^\/club\/\?buy=(month|year)$/.test(v.p||'')?v.p:''}catch(_){return ''}}
 let SRCDONE=false;
 function recordSignupSource(u){if(SRCDONE||!u||!isNew(u)||!sbc())return;SRCDONE=true;const m=pendingMeta(u),a=(m&&m.src)||attribution();
   sb.rpc('record_signup_source',{p_source:String(a.source||'').slice(0,60),p_medium:String(a.medium||'').slice(0,60),p_campaign:String(a.campaign||'').slice(0,80),p_landing:String(a.landing||'').slice(0,200),p_content:String(a.content||'').slice(0,80)}).then(()=>{},()=>{})}
@@ -509,7 +512,7 @@ $('#authform').addEventListener('submit',async e=>{e.preventDefault();const f=e.
         // Supabase answers "success" for an email that already has a confirmed account (no identities): send them to sign in.
         if(u&&Array.isArray(u.identities)&&!u.identities.length){btn.disabled=false;openAuth('in','That email already has an account. Sign in below, or use Forgot password.');const ie=$('#authform').querySelector('[name=email]');if(ie)ie.value=email;return}
         sentSet(email);showSent(email);if(window.jtrack)jtrack('signup-email-sent',{});return}}
-    else if(mode==='in'){try{localStorage.removeItem(NEXT_KEY)}catch(_){}r=await sb.auth.signInWithPassword({email,password:pw});if(r.error)throw r.error}
+    else if(mode==='in'){try{const v=JSON.parse(localStorage.getItem(NEXT_KEY)||'null');if(!(v&&/^\/club\/\?buy=/.test(v.p||'')))localStorage.removeItem(NEXT_KEY)}catch(_){}r=await sb.auth.signInWithPassword({email,password:pw});if(r.error)throw r.error}
     else{r=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/#reset'});if(r.error)throw r.error;m.textContent='If that email has an account, a reset link is on its way.';btn.disabled=false;return}
     $('#authov').hidden=true}
   catch(x){err(x.message||'Something went wrong.')}btn.disabled=false});
