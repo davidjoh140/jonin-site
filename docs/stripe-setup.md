@@ -39,4 +39,5 @@ so their first charge waits until the free time is over.
 - `past_due` (card failed, Stripe retrying) keeps access until Stripe gives up.
 - Promo codes are allowed at checkout (none exist until you make one).
 - Button and note wording on the Club page.
-- Not built yet: the free month for **paying** members who reach Chunin / log 50 cards (planned as a Stripe coupon).
+- Free month rule (David, 2026-12-01, db/076): one free month at Jonin rank (300 scrolls), once per account. No 50-card path, no Kage month.
+- Not built yet: the free month for **paying** members (a Stripe credit on their next bill). Until then check_reward_50() records it in `reward_50` with granted = false and note 'paying member: Stripe credit owed', to apply by hand.
