@@ -167,7 +167,7 @@
         window.joninWant(t?t.getAttribute('data-ed'):'',function(on,undo){wb.disabled=false;if(on==null){var c=document.getElementById('coll');if(c)c.scrollIntoView({behavior:'smooth',block:'center'});return}
           wb.textContent=on?'♥ Wanted':'♡ Want';wtoast(on?'Added to your want list':'Removed from your want list',undo,on)})};
       function wtoast(msg,undo,on){var o=document.querySelector('.wtoast');if(o)o.remove();var t=document.createElement('p');t.className='vtoast wtoast';t.setAttribute('role','status');
-        t.innerHTML=esc(msg)+' · <button type="button">Undo</button>'+(on?' · <a href="/club/?card='+encodeURIComponent(id)+'" data-jt="alerts-click">Get alerts when one\'s listed</a>':'');
+        t.innerHTML=esc(msg)+' · <button type="button">Undo</button>'+(on?' · <a class="jqa" href="/alerts/?add='+encodeURIComponent(id)+'" data-jt="alerts-click">🔔 Also alert me when one\'s listed</a>':'');
         t.querySelector('button').onclick=function(){t.remove();undo&&undo();wb.textContent=on?'♡ Want':'♥ Wanted'};document.body.appendChild(t);setTimeout(function(){t.remove()},6000)}
       if('IntersectionObserver' in window)new IntersectionObserver(function(es){var en=es[0],on=!en.isIntersecting&&en.boundingClientRect.top<0;
         bar.classList.toggle('on',on);bar.setAttribute('aria-hidden',on?'false':'true');document.body.classList.toggle('sbon',on)}).observe(sec);

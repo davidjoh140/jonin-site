@@ -434,8 +434,18 @@
   function pollUnread(force){if(document.documentElement.classList.contains('embed'))return;   // card-page collection frame has no header
     var s=session();if(!s){setUnread(0);setAlerts(null);return}if(s.expires_at&&s.expires_at*1000<Date.now()+5000)return;
     if(!force&&Date.now()-lastPoll<55e3){setUnread(UNREAD);return}lastPoll=Date.now();
-    rest('/rest/v1/rpc/my_unread_messages',s.access_token,{}).then(function(n){setUnread(typeof n==='number'?n:0)}).catch(function(){});
-    rest('/rest/v1/rpc/my_alert_unread',s.access_token,{}).then(function(n){setAlerts(typeof n==='number'?n:null)}).catch(function(){})}
+    // one call for the message dot and the alerts bell (db/070 my_header_counts)
+    rest('/rest/v1/rpc/my_header_counts',s.access_token,{}).then(function(c){c=c||{};setUnread(typeof c.messages==='number'?c.messages:0);setAlerts(typeof c.alerts==='number'?c.alerts:null)}).catch(function(){})}
+  // One-tap alerts (David, Dec 1): for signed-in members, "Get alerts for this card" (and the want toast's link) turns the
+  // alert on right there (my_alert_quick, no filters) and becomes "Alert on · Edit filters". Not in Club, or signed out:
+  // the link opens /alerts/, which shows the Jonin Club pitch.
+  document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a.alertbtn,a.jqa');if(!a||a.getAttribute('data-aon'))return;
+    var s=session(),m=/[?&]add=([^&#]+)/.exec(a.getAttribute('href')||'');if(!s||!m)return;e.preventDefault();
+    var card=decodeURIComponent(m[1]),was=a.innerHTML;a.innerHTML='Turning on…';
+    rest('/rest/v1/rpc/my_alert_quick',s.access_token,{p_card:card}).then(function(){
+      a.setAttribute('data-aon','1');a.innerHTML='✓ Alert on · <u>Edit filters</u>';if(ALERTN==null)setAlerts(0);
+      if(window.jtrack)jtrack('alert-quick',{card:card});
+    }).catch(function(){a.innerHTML=was;location.href=a.href})});
   function mDate(d){try{return new Date(d).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}catch(_){return ''}}
   var MO=null;
   function openMsgs(){var s=session();if(!s){location.href='/#signin';return}

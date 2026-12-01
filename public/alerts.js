@@ -66,12 +66,12 @@
   }
 
   function signedOut() {
-    app.innerHTML = '<div class="al-box"><h2>Sign in to set up alerts</h2><p class="mt">Alerts ping you by Discord DM or email the moment a card you want is listed.</p>' +
+    app.innerHTML = '<div class="al-box"><h2>Sign in to set up alerts</h2><p class="mt">Alerts ping you on the site, by Discord DM or by email the moment a card you want is listed.</p>' +
       '<p class="btns"><a class="al-btn pri" href="/#signin">Sign in</a> <a class="al-btn" href="/club/">What’s in Jonin Club</a></p></div>';
   }
   function notClub() {
     var add = new URLSearchParams(location.search).get('add'), c = add && card(add);
-    app.innerHTML = '<div class="al-box"><h2>Alerts are part of Jonin Club</h2><p class="mt">Pick the cards you’re hunting, set your filters (version, edition, grade, condition, price) and get a Discord DM or email the moment one is listed.</p>' +
+    app.innerHTML = '<div class="al-box"><h2>Alerts are part of Jonin Club</h2><p class="mt">Pick the cards you’re hunting, set your filters (version, edition, grade, condition, price) and get pinged on the site, by Discord DM or by email the moment one is listed.</p>' +
       '<p class="btns"><a class="al-btn pri" href="/club/' + (add ? '?card=' + encodeURIComponent(add) + '&name=' + encodeURIComponent(c.name || '') : '') + '">See Jonin Club</a></p></div>';
   }
 
@@ -85,6 +85,7 @@
       '<label class="al-tog"><input type="checkbox" id="al-em"' + (p.email_on ? ' checked' : '') + '> Email' + (p.email ? ' <span class="al-off">(' + esc(p.email) + ')</span>' : '') + '</label>' +
       (p.discord_linked ? '<p class="al-note">Discord DMs come from the Jonin bot, so you need to be in the <a href="/club/#discord">Jonin Club Discord</a> for them to reach you.</p>'
         : '<p class="al-note">To get Discord DMs, connect your Discord account first.</p>') +
+      (p.discord_failing ? '<p class="al-msg al-err">Your last Discord DM didn’t go through. Make sure you’re still in the <a href="/club/#discord">Jonin Club Discord</a> and that your DMs are open.</p>' : '') +
       (!on ? '<p class="al-msg al-err">Everything is off, so your alerts won’t reach you. Turn one on.</p>' : '') +
       '<p class="al-msg al-err" id="al-lerr"></p></section>';
   }
@@ -292,9 +293,13 @@
   }
 
   function loadCards() {
-    return fetch('/cards.json').then(function (r) { return r.json(); }).then(function (d) {
-      (d.sets || []).forEach(function (s) { SETS[s.id] = s; });
-      LIST = (d.cards || []).map(function (c) { c.id = c.s + ':' + c.n; c._k = (c.name + ' ' + c.n + ' ' + (SETS[c.s] ? SETS[c.s].name : '')).toLowerCase(); CARDS[c.id] = c; return c; });
+    // alerts-cards.json: a small copy of the card list made by build_pages.py (names, versions, editions, thumbs)
+    return fetch('/alerts-cards.json').then(function (r) { return r.json(); }).then(function (d) {
+      (d.sets || []).forEach(function (x) { SETS[x[0]] = { id: x[0], name: x[1] }; });
+      LIST = (d.cards || []).map(function (x) {
+        var t = x[5] || '', c = { s: x[0], n: x[1], name: x[2], v: x[3] || [], ed: x[4] || [], th: t ? (/^https?:/.test(t) ? t : d.th + t) : '' };
+        c.id = c.s + ':' + c.n; c._k = (c.name + ' ' + c.n + ' ' + (SETS[c.s] ? SETS[c.s].name : '')).toLowerCase(); CARDS[c.id] = c; return c;
+      });
     }).catch(function () {});
   }
 
