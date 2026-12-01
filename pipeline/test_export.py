@@ -113,10 +113,12 @@ def test_recent_big_sales_one_per_card_in_window():
     assert out["sales"][0][1] == 1500 and out["sales"][0][2] == "Unlimited · Normal · PSA 10"
 
 
-def test_lists_sale_cards_counts_every_approved_card_like_the_homepage(tmp_path, monkeypatch):
+def test_lists_sale_cards_uses_the_one_count(tmp_path, monkeypatch):
+    # Week 1 trust stops (Dec 1): /lists/ shows price_stats() cards, the same as the homepage (db/074) and the price
+    # guide: counted sales of a known version. Unknown printings and sales with no card don't count.
     import json
     import export_cards as ec
     monkeypatch.setattr(ec, "LISTS_RECENT", tmp_path / "r.json")
-    approved = [sale(1, "A", 10), sale(2, "A", 20), sale(3, "B", 5, printing="?"), sale(4, None, 9)]
-    ec.write_recent_big_sales([approved[0]], approved)
-    assert json.loads((tmp_path / "r.json").read_text())["sale_cards"] == 2
+    counted = [sale(1, "A", 10), sale(2, "A", 20), sale(3, "B", 5, printing="?"), sale(4, None, 9), sale(5, "C", 7)]
+    ec.write_recent_big_sales(counted, counted)
+    assert json.loads((tmp_path / "r.json").read_text())["sale_cards"] == ec.price_stats(counted)["cards"] == 2

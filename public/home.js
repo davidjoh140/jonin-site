@@ -132,9 +132,13 @@ function match(c){
     if(ws.length&&!(P.ch&&namesOf(c).some(n=>P.ch.includes(n)))){if(ws.length>1&&phraseOn()){if(!flatC(c).includes(PH.k))return false}else{const hay=hayOf(c);if(!ws.every(o=>numHit(o.w,c.n)||(!o.num&&!o.cn&&(o.re?o.re.test(hay):hay.includes(o.w)))))return false}}}
   return true}
 // Price band on each grid tile (free). Exact prices are Jonin Club only.
-const BANDS0=['Under $10','$10–50','$50–200','$200+'],money0=v=>'$'+(v>=100?Math.round(v).toLocaleString('en-US'):String(v)),band=c=>{if(c.pr&&c.pr.length===2)return c.pr[0]===c.pr[1]?'about '+money0(c.pr[0]):money0(c.pr[0])+'–'+money0(c.pr[1]);const b=(D&&D.bands)||BANDS0;return c.pb==null?null:b[c.pb]??null};
-const tpx=c=>{if(MEMBER&&EST){const e=tileEst(c);return e?`<div class="tpx est">≈ ${money(e.estimate)}</div>`:'<div class="tpx none"></div>'}
-  const bd=band(c),n=c.pr&&c.prn;return bd?`<div class="tpx">${esc(bd)}${n?`<small> · ${n} sale${n===1?'':'s'}</small>`:''}</div>`:'<div class="tpx none"></div>'};
+const BANDS0=['Under $10','$10–50','$50–200','$200+'],money0=v=>'$'+(v>=100?Math.round(v).toLocaleString('en-US'):String(v)),one=c=>!!(c.pr&&c.prn===1),band=c=>{if(c.pr&&c.pr.length===2)return one(c)?'Last sold ~'+money0(c.pr[0]):c.pr[0]===c.pr[1]?'about '+money0(c.pr[0]):money0(c.pr[0])+'–'+money0(c.pr[1]);const b=(D&&D.bands)||BANDS0;return c.pb==null?null:b[c.pb]??null};
+// Week 1 trust stops (David, Dec 1): a value resting on one sale reads "Last sold", never "≈" or a range; sorting by
+// "Highest verified sale" shows that sale's band and grade on the tile, so the order you see is the order you get.
+const topCap=c=>{const t=c.top;if(!t)return null;const b=(D&&D.bands)||BANDS0,g=String(t[2]||'').split(' · ').pop();return '#'+t[0]+' · Top sale '+[t.length>4&&t[4]?money0(t[4]):b[t[1]],g].filter(Boolean).join(' · ')};
+const tpx=c=>{if(S.sort==='top'){const t=topCap(c);return t?`<div class="tpx">${esc(t)}</div>`:'<div class="tpx none"></div>'}
+  if(MEMBER&&EST){const e=tileEst(c);return e?(+e.sales_count===1?`<div class="tpx est">Last sold ${money(+e.last_price)}<small> · 1 sale</small></div>`:`<div class="tpx est">≈ ${money(e.estimate)}</div>`):'<div class="tpx none"></div>'}
+  const bd=band(c),n=c.pr&&c.prn;return bd?`<div class="tpx">${esc(bd)}${n>1?`<small> · ${n} sales</small>`:''}</div>`:'<div class="tpx none"></div>'};
 // Jonin Club: price estimates per exact version (weighted toward the newest sales), loaded once for members.
 // Tiles show the RAW estimate of the card's most-sold version (David's call); ties prefer Unlimited, then Normal.
 let EST=null;
@@ -167,14 +171,19 @@ function tile(c,i,extra){const sr=c.src==='SR'||c.src==='UR';const fl=foilsOf(c)
 // Sort options. PLACEHOLDER choices for David to confirm: rarity order (UR > SR > R > U > C, then Promo, Starter, unknown),
 // "Newest sets first" = main sets 28 down to 1, then packs/tins/promos; "market value" = the price band (free data only); cards with no sales always go last.
 // Default sort (David, 2026-11-26): market value high to low, so visitors see the big cards first. 'num' = set & number.
-const SORTS=[['','Market value: high to low'],['num','Set & number'],['name','Name A–Z'],['name-d','Name Z–A'],['rar-d','Rarity: high to low'],['rar','Rarity: low to high'],['px','Market value: low to high'],['set-d','Newest sets first'],['tc','Turn cost: low to high'],['tc-d','Turn cost: high to low'],['hc','Hand cost: low to high'],['hc-d','Hand cost: high to low'],['el','Element'],['vil','Village'],['type','Card type']];
+const SORTS=[['','Market value: high to low'],['num','Set & number'],['name','Name A–Z'],['name-d','Name Z–A'],['rar-d','Rarity: high to low'],['rar','Rarity: low to high'],['px','Market value: low to high'],['top','Highest verified sale'],['set-d','Newest sets first'],['tc','Turn cost: low to high'],['tc-d','Turn cost: high to low'],['hc','Hand cost: low to high'],['hc-d','Hand cost: high to low'],['el','Element'],['vil','Village'],['type','Card type']];
 const TYPE_ORD=['Ninja','Jutsu','Mission','Client','Promo'];
-const NULL_LAST=new Set(['px','tc','hc','el','vil']);
+const NULL_LAST=new Set(['px','top','tc','hc','el','vil']);
 const RORD={UR:6,SR:5,R:4,U:3,C:2,P:1,F:0,'':-1};
-const pxOf=c=>{if(MEMBER&&EST){const e=tileEst(c);return e?+e.estimate:null}return c.pb==null?null:c.pb};
+// Market value sorts by the number the tile shows (Week 1 trust stops, Dec 1): the top of the free typical range (or the
+// one sale), then its low end. It used to sort by the price band of the highest sale in any version, graded included,
+// which put "about $3" cards above $300 ones. Cards with only a band fall back to the band's floor.
+const BAND_FLOOR=[0,10,50,200];
+const pxOf=c=>{if(MEMBER&&EST){const e=tileEst(c);return e?+(+e.sales_count===1?e.last_price:e.estimate):null}
+  if(c.pr)return c.pr[1]+c.pr[0]/1e6;return c.pb==null?null:BAND_FLOOR[c.pb]??null};
 function sorted(a){if(S.q&&!S.sort){const ix=new Map(D.cards.map((c,i)=>[c,i]));return a.map(c=>[c,relScore(c),pxOf(c)]).sort((x,y)=>y[1]-x[1]||((y[2]??-1)-(x[2]??-1))||ix.get(x[0])-ix.get(y[0])).map(p=>p[0])}
   const k=!S.sort||S.sort==='px-d'?'px-d':S.sort;if(k==='num')return a;const ix=new Map(D.cards.map((c,i)=>[c,i])),so=new Map(D.sets.map((s,i)=>[s.id,i]));const d=k.endsWith('-d')?-1:1,b=k.replace(/-d$/,'');
-  const key={name:c=>c.name.toLowerCase(),rar:c=>RORD[c.src]??-1,px:pxOf,tc:c=>c.tc??null,hc:c=>c.hc??null,el:c=>c.el?EL_ORDER.indexOf(c.el):null,vil:c=>c.vil?(c.vil==='Rogue Ninja'?'~':c.vil):null,type:c=>{const i=TYPE_ORD.indexOf(c.t);return i<0?9:i},set:c=>{const i=so.get(c.s)??0;return (D.byId[c.s]||{}).kind==='Main'?i:i-1000}}[b];
+  const key={name:c=>c.name.toLowerCase(),rar:c=>RORD[c.src]??-1,px:pxOf,tc:c=>c.tc??null,hc:c=>c.hc??null,el:c=>c.el?EL_ORDER.indexOf(c.el):null,vil:c=>c.vil?(c.vil==='Rogue Ninja'?'~':c.vil):null,top:c=>c.top?c.top[0]:null,type:c=>{const i=TYPE_ORD.indexOf(c.t);return i<0?9:i},set:c=>{const i=so.get(c.s)??0;return (D.byId[c.s]||{}).kind==='Main'?i:i-1000}}[b];
   return a.map(c=>[c,key(c)]).sort(([x,kx],[y,ky])=>{if(NULL_LAST.has(b)&&(kx==null||ky==null)){if(kx==null&&ky==null)return ix.get(x)-ix.get(y);return kx==null?1:-1}
     if(b==='rar'&&d===1){const lo=v=>v<2?99:v;kx=lo(kx);ky=lo(ky)}
     const r=kx<ky?-d:kx>ky?d:0;return r||ix.get(x)-ix.get(y)}).map(p=>p[0])}
@@ -201,7 +210,7 @@ function renderCards(reset){
   {const k=S.rars.length+(S.type?1:0)+DETAILS.filter(([d])=>S[d]).length;$('#fn').textContent=k?'· '+k:''}
   if(reset){QNOF=false;list=sorted(D.cards.filter(match));if(!list.length&&S.q&&qPrep().fk){QNOF=true;list=sorted(D.cards.filter(match))}SUGG=null;if(!list.length&&S.q){const t=typoFix(S.q);if(t){const q0=S.q;S.q=t;const alt=sorted(D.cards.filter(match));S.q=q0;if(alt.length){list=alt;SUGG=t}}}shown=0;const g=$('#grid');if(g.dataset.r)g.classList.add('quick');g.dataset.r='1';g.innerHTML=''}
   const next=list.slice(shown,shown+PAGE);$('#grid').insertAdjacentHTML('beforeend',next.map((c,j)=>tile(c,shown+j)).join(''));shown+=next.length;
-  {const ct=$('#count'),txt=list.length.toLocaleString()+' cards';if(ct.textContent!==txt){ct.textContent=txt;if(reset){ct.classList.remove('bump');void ct.offsetWidth;ct.classList.add('bump')}}}$('#more').hidden=shown>=list.length;
+  {const ct=$('#count'),txt=list.length.toLocaleString()+(list.length===1?' card':' cards');if(ct.textContent!==txt){ct.textContent=txt;if(reset){ct.classList.remove('bump');void ct.offsetWidth;ct.classList.add('bump')}}}$('#more').hidden=shown>=list.length;
   $('#clear').hidden=!active();
   if(reset&&SUGG)$('#grid').insertAdjacentHTML('afterbegin',`<p class="empty sugg" style="grid-column:1/-1;margin:0 0 4px">No cards for “${esc(S.q)}”. Showing <b>${esc(tcase(SUGG))}</b> instead. <button class="clear" data-usesugg="${esc(SUGG)}">Search “${esc(tcase(SUGG))}”</button></p>`);
   if(!list.length){const fk=S.rars.length+(S.type?1:0)+DETAILS.filter(([d])=>S[d]).length+(S.set?1:0)+S.chars.length;
@@ -653,7 +662,7 @@ function listView(el,title,src,ro){LAST=[el,title,src,ro];const st=collStats(src
   ${MTAB==='slab'&&SL.length?`<div class="cstats">${stat(SL.length,'slabs')}${stat(slabIds.size,'different cards')}${GRADERS.filter(g=>SL.some(x=>x.grader===g)).map(g=>stat(SL.filter(x=>x.grader===g).length,g)).join('')}${ro?'':MEMBER&&EST?`<div class="vstat"><b>≈ ${money(cv.sl)}</b><span>slab value · ${cv.slN} of ${cv.slAll} priced</span></div>`:ME&&!MEMBER?(fcv=freeCV(),freeStat('slab value',fcv&&fcv.slab,fcv&&fcv.slab_n,fcv?fcv.slab_all:SL.length)):signStat('Slab value')}</div>`:''}
   ${MTAB==='have'&&st.have.size?`<div class="cstats">${stat(st.have.size,'different cards')}${stat(st.copies,'total copies')}${stat(st.first,'1st Edition copies')}${stat(st.foil,'foil copies')}${stat(st.per.length,'sets started')}${stat(st.done,'sets complete')}${ro?'':MEMBER&&EST?`<div class="vstat" title="Estimated from recent sales. ${cv.rawN} of ${cv.rawAll} copies have a price."><b>≈ ${money(cv.raw)}</b><span>estimated value · ${cv.rawN} of ${cv.rawAll} copies priced</span></div>`:ME&&!MEMBER?(fcv=freeCV(),freeStat('estimated value',fcv&&fcv.raw,fcv&&fcv.raw_n,fcv?fcv.raw_all:st.copies)):signStat('Collection value')}</div>`:''}
   ${MTAB==='have'&&st.per.length?`<div class="sp">${st.per.map(({s,n,t,miss})=>`<div class="spc${MISS===s.id?' on':''}"><button data-set="${esc(s.id)}" title="Browse this set"><span><b>${esc(setLabel(s))}</b> · ${esc(s.name)}</span><span class="mt">${n} / ${t} cards · ${Math.floor(n/t*100)}%</span><span class="bar2"><i style="width:${Math.min(100,n/t*100)}%"></i></span></button>${miss.length?`<button class="msb" data-miss="${esc(s.id)}" aria-pressed="${MISS===s.id}">${MISS===s.id?'Hide missing':'Missing · '+miss.length}</button>`:'<span class="msb done">Complete ✓</span>'}</div>`).join('')}</div>`:''}
-  ${ms?`<div class="row misshead"><b>Missing from ${esc(setLabel(ms.s))} · ${esc(ms.s.name)}: ${ms.miss.length} cards</b><button class="clear" data-copy="${esc(ms.miss.map(c=>c.n+'  '+c.name).join('\n'))}">Copy list</button>${ro?'':'<span class="mt">Open a card and tap ♡ Want to add it to your wants.</span>'}<button class="clear" data-miss="${esc(ms.s.id)}">Back to my haves</button></div>`:''}
+  ${ms?`<div class="row misshead"><b>Missing from ${esc(setLabel(ms.s))} · ${esc(ms.s.name)}: ${plural(ms.miss.length,'card')}</b><button class="clear" data-copy="${esc(ms.miss.map(c=>c.n+'  '+c.name).join('\n'))}">Copy list</button>${ro?'':'<span class="mt">Open a card and tap ♡ Want to add it to your wants.</span>'}<button class="clear" data-miss="${esc(ms.s.id)}">Back to my haves</button></div>`:''}
   ${MTAB==='lists'&&!ro?'':`${ms?'':cfBar(base,SL)}<div class="grid" id="mgrid">${mGrid(items,SL,ro,base.length)}</div>`}`}
 // Scrolls (stored as xp, 2026-11-26): from accepted feedback notes and first votes per character; amounts and ranks are placeholders set in Supabase xp_rules()/xp_rank().
 let FBPTS=null;

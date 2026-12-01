@@ -119,6 +119,32 @@ def range_basis(sales, kind, pick):
     return len(ok), (dates[-1] if dates else "")
 
 
+def dedupe_sales(sales):
+    """A04 in the export too (Week 1 trust stops, Dec 1): one eBay item counts once, oldest row wins, the same rule as
+    the public.sales_for_prices view. Without it a sale recorded by two paths showed as "from 2 sales"."""
+    try:
+        from prices import sale_key
+    except ImportError:
+        from pipeline.prices import sale_key
+    seen, out = set(), []
+    for x in sorted(sales, key=lambda x: x.get("id") or 0):
+        k = sale_key(x.get("external_id")) or f"id:{x.get('id')}"
+        if k in seen:
+            continue
+        seen.add(k)
+        out.append(x)
+    return out
+
+
+def price_stats(sales):
+    """The one "cards with a recorded sale" count (David, Dec 1): counted sales of a known printing and edition, and the
+    cards they are on. SQL twin: public.price_stats() in db/074_trust_stops.sql (homepage LIVE box). The same cards get
+    a price band ("pb"), so the price guide, homepage and lists all show this number."""
+    ok = [x for x in sales if x.get("card_id") and x.get("status") == "approved" and float(x.get("price") or 0) > 0
+          and (x.get("printing") or "") != "?" and (x.get("edition") or "") != "?"]
+    return {"sales": len(ok), "cards": len({x["card_id"] for x in ok})}
+
+
 def version_label(sale):
     """'1st Edition · Full foil · PSA 10' for a sale (blank parts left out)."""
     gr = sale.get("grader") or "Raw"
@@ -353,10 +379,11 @@ def recent_big_sales(sales, today=None, days=None, n=None):
 
 
 def write_recent_big_sales(sales, approved=()):
-    """Also stores "sale_cards": cards with any approved sale, counted exactly like the homepage's cards_tracked()
-    (db/072_cards_tracked_sales.sql), so /lists/ and the homepage show the same number (David, Dec 1)."""
+    """Also stores "sale_cards", the one count of cards with a recorded sale (Week 1 trust stops, David Dec 1):
+    price_stats() of the counted sales, the same rule as the homepage's cards_tracked() since db/074 and the price
+    guide. `approved` is kept for callers; asking-price sales no longer count."""
     out = recent_big_sales(sales)
-    out["sale_cards"] = len({x["card_id"] for x in approved if x.get("card_id")})
+    out["sale_cards"] = price_stats(sales)["cards"]
     text = json.dumps(out, separators=(",", ":"), ensure_ascii=False) + "\n"
     if not LISTS_RECENT.exists() or LISTS_RECENT.read_text(encoding="utf-8") != text:
         LISTS_RECENT.write_text(text, encoding="utf-8")
@@ -571,7 +598,7 @@ def build(sets, cards, scans=(), url_for=lambda p: p, products=(), version=None,
         if c["id"] in am:
             o.update(am[c["id"]])           # element / turn cost / hand cost / village (approved only)
         out_cards.append(o)
-    out = {"sets": out_sets, "cards": out_cards, "bands": band_labels()}
+    out = {"sets": out_sets, "cards": out_cards, "bands": band_labels(), "stats": price_stats(sales)}
     if version is not None:
         out["version"] = version             # Supabase checklist_version; the Card Index compares it to warn when stale
     return out
@@ -601,9 +628,9 @@ def main():
     import supa
     with supa.Run("export_cards") as run:
         import prices                          # A02: only sale prices that count (asking prices stay out)
-        approved = supa.select("sales", {"select": "id,card_id,price,sold_at,status,printing,edition,grader,grade,url,source,image_url,price_basis",
+        approved = supa.select("sales", {"select": "id,card_id,price,sold_at,status,printing,edition,grader,grade,url,source,image_url,price_basis,external_id",
                                          "status": "eq.approved"})
-        sales = [s for s in approved if prices.counts_as_sale_price(s)]
+        sales = dedupe_sales([s for s in approved if prices.counts_as_sale_price(s)])   # A02 + A04 (Week 1 trust stops)
         decks = supa.select("deck_cards", {"select": "product_id,card_id,number,name,qty,section,sort,source"})
         data = build(supa.select("sets"), supa.select("cards"),
                      supa.select("scans", {"select": "*", "public": "eq.true"}),

@@ -212,3 +212,23 @@ by `chars_index()` in `build_pages.py` with `public/characters.js`. Featured lis
 - Market rules: asking prices never count as values; sale sorts / filters and the "price guide" title switch on only past `SOLD_SORT_MIN` / `SOLD_FILTER_MIN` / `SALE_TITLE_MIN` products with verified sales. No Offer / price in JSON-LD (seo_check enforces it).
 - Collection: `public/sealed-catalog.js` reads `collection_sealed` with the member's own session (RLS: own rows) and adds Have / Want buttons, owned / missing / wishlist filters, completion by type and by set. Same rows as `sealed-coll.js` on product pages (edition ''). Nothing personal is in the built HTML.
 - Contributions: `public/sealed-contrib.js` + `db/073_sealed_submissions.sql` (applied 2026-12-01). Reviewed in `/admin/` → Sealed submissions; "Send to photo review" queues a photo in `sealed_image_candidates`, so the usual Hub pick → clean → R2 path decides what goes live. Tests: `pipeline/test_sealed_catalog.py`.
+
+## Price trust rules (Week 1 trust stops, 2026-12-01)
+
+- **Estimates come from sales only.** `refresh_price_estimates()` no longer lowers an estimate to a live asking price
+  (`db/074_trust_stops.sql`, David Dec 1). `listing_cap` is kept as context: "Listed lower right now".
+- **One sale is a last sale.** A free value resting on one sale reads "Last sold about $X on [date] · only 1 recorded sale"
+  (card pages) or "Last sold ~$X" (tiles); 2–3 sales add "limited data". Jonin Club sees the exact last sale.
+  Helpers: `one_sale()`, `range_text()`, `tile_price()` in `build_pages.py`; `band()` / `tpx()` in `home.js`.
+- **One count of cards with a recorded sale:** counted sales (A02, A04) of a known printing and edition.
+  SQL `public.price_stats()` (homepage LIVE box via `cards_tracked()`), Python `export_cards.price_stats()` (cards.json
+  `"stats"`). The same cards get a price band, so the price guide shows the same number.
+- **The export merges duplicate eBay rows** (`export_cards.dedupe_sales`, same rule as `sales_for_prices`).
+- **Sorts show what they rank.** "Market value" sorts by the number on the tile; "Highest verified sale" and the set
+  highlights show "#N · Top sale <band> · <grade> · <month>".
+- **Card page buy order** (`card-art.js`): Buy It Now / Auction / All switch, the headline kind (raw or graded) first,
+  credible copies (match ≥ 0.8, condition stated or graded, not foreign) first, then lowest total cost. Rows show total
+  cost (price + shipping when eBay gave it), seller feedback, sale type, and "Above recent sold range". The generic eBay
+  search is a secondary link. `collect_sales.py` stores `listings.shipping/ship_type/seller_pct/seller_score` once db/074
+  is applied (it checks for the columns first, so the code can ship before the migration).
+- Tests: `pipeline/test_trust_stops.py`.
