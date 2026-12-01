@@ -333,6 +333,14 @@ def epn_test():
     """Check the EPN token without sending anything. Prints totals only (no item titles)."""
     o = epn()
     print("\n".join(epn_lines(o)))
+    today = datetime.now(timezone.utc).date()
+    rows = epn_rows((today - timedelta(days=7), today - timedelta(days=1)))
+    print("Fields:", sorted(rows[0].keys()) if rows else "no rows")
+    for f in ("CustomId", "CampaignName", "ToolName", "TrafficType"):
+        c = defaultdict(int)
+        for x in rows:
+            c[str(x.get(f))] += 1
+        print(f"{f}:", dict(sorted(c.items(), key=lambda kv: -kv[1])[:15]))
 
 
 if __name__ == "__main__":
