@@ -23,9 +23,20 @@ TYPES = {"Auction": ("auction", "final"), "Fixed Price": ("buy_it_now", "final")
 NUM = re.compile(r"(?<![\w$.])(?:[NJMC]-?(?:US-?)?)?\d{2,4}(?![\w.%])")
 
 
+# Numbers in a title that aren't card numbers: series/set numbers ("SER 11", "SERIES 26", "S20"), grades
+# ("PSA 9", "TAG 10", "CGC 8.5"), pack/release counts ("6/3", "7/3" Ninja/Squad promos).
+NOT_CARD_NUM = re.compile(r"\b(?:SER(?:IES|IRS)?|SET|S|VOL(?:UME)?|TOURNAMENT PACK|TP|UNS)\s?\.?\s?\d{1,2}\b"
+                          r"|\b(?:PSA|BGS|CGC|TAG|SGC|ACE|GMA|PCG|BECKETT|GRADED?|GEM MT|GEM MINT|GEM|MINT|NM-MT|POP(?: OF)?)"
+                          r"\s?:?\s?\d{1,3}(?:\.\d)?\b"
+                          r"|\*\s?\d+|\bCERT\s?#?\s?\d+|\b\d{1,3}\s?CERT\b|\bD\d-\d+\b|\b\d{1,2}-\d\s+OF\b"
+                          r"|\bCCG\s?\d{1,2}\b|\b\d{1,2}\s?:"
+                          r"|\b\d{1,2}\s?/\s?\d{1,2}\b")
+
+
 def card_numbers(title):
-    """Distinct number-like tokens (card numbers), ignoring years and '1st'."""
-    nums = set(NUM.findall(title.upper().replace(" 1ST", "")))
+    """Distinct number-like tokens (card numbers), ignoring years, '1st', series numbers and grades."""
+    t = NOT_CARD_NUM.sub(" ", title.upper().replace(" 1ST", ""))
+    nums = set(NUM.findall(t))
     return {n for n in nums if not re.fullmatch(r"(19|20)\d\d", n)}
 
 
@@ -35,16 +46,31 @@ def same_day_key(s):
             s.get("grade") or "", round(float(s.get("price") or 0), 2), str(s.get("sold_at") or "")[:10])
 
 
+# Card Ladder's source line ("FANATICS BUY NOW", "GOLDIN", "EBAY - SELLER") -> the name card pages show.
+PLATFORMS = {"EBAY": "eBay", "FANATICS": "Fanatics", "GOLDIN": "Goldin", "PWCC": "PWCC", "HERITAGE": "Heritage",
+             "ALT": "Alt", "MYSLABS": "MySlabs", "PRISTINE": "Pristine Auction", "COMC": "COMC"}
+
+
+def platform(source):
+    first = (source or "").upper().replace("-", " ").split()
+    return PLATFORMS.get(first[0], first[0].title()) if first else "Card Ladder"
+
+
+def external_id(raw):
+    """eBay sales keep the eBay id the collector uses; other sites (David, Dec 1: add them) get a Card Ladder id."""
+    item = raw["item_id"]
+    return f"ebay:v1|{item}|0" if item.isdigit() else f"cardladder:{item}"
+
+
 def to_sale(raw, matcher, cards_by_id):
     """A cardladder_raw row -> (sales row, None) or (None, why skipped)."""
     item, title = raw["item_id"], raw["title"]
-    if not item.isdigit():
-        return None, "skipped: not an eBay sale"
+    ebay = item.isdigit()
     if len(card_numbers(title)) > 1:
         return None, "skipped: more than one card number (lot)"
     fake = {"itemId": f"v1|{item}|0", "title": title, "price": {"value": raw["price"], "currency": "USD"},
             "buyingOptions": ["AUCTION"] if raw.get("sale_type") == "Auction" else ["FIXED_PRICE"],
-            "itemWebUrl": f"https://www.ebay.com/itm/{item}"}
+            "itemWebUrl": f"https://www.ebay.com/itm/{item}" if ebay else None}
     lst = prices.to_listing(fake, matcher, "")
     if not lst:
         return None, "skipped: no single-card match"
@@ -55,10 +81,10 @@ def to_sale(raw, matcher, cards_by_id):
         edition, reason = "Unlimited", reason + ", assumed Unlimited (no 1st in title)"
     st, basis = TYPES.get(raw.get("sale_type") or "", ("buy_it_now", "final"))
     sold = datetime.fromisoformat(raw["sold_on"]).replace(hour=SOLD_HOUR_UTC, tzinfo=timezone.utc)
-    return {"external_id": f"ebay:v1|{item}|0", "card_id": lst["card_id"], "title": title,
+    return {"external_id": external_id(raw), "card_id": lst["card_id"], "title": title,
             "price": float(raw["price"]), "currency": "USD", "grader": lst["grader"], "grade": lst["grade"],
-            "printing": lst["printing"], "edition": edition, "sold_at": sold.isoformat(), "source": "eBay",
-            "url": lst["url"], "sale_type": st, "price_basis": basis, "confidence": lst["confidence"],
+            "printing": lst["printing"], "edition": edition, "sold_at": sold.isoformat(),
+            "source": "eBay" if ebay else platform(raw.get("source")), "url": lst["url"] if ebay else None, "sale_type": st, "price_basis": basis, "confidence": lst["confidence"],
             "match_reason": reason + ", via Card Ladder", "condition": lst["condition"],
             "condition_source": lst["condition_source"], "status": "approved",
             "reviewed_at": datetime.now(timezone.utc).isoformat(),
@@ -84,7 +110,7 @@ def main():
             if raw["sold_on"] < cutoff:
                 result = "skipped: older than cutoff"
                 stats["too_old"] += 1
-            elif raw["item_id"].isdigit() and prices.sale_key(f"ebay:v1|{raw['item_id']}|0") in known:
+            elif prices.sale_key(external_id(raw)) in known:
                 result = "duplicate"
                 stats["duplicate"] += 1
             else:

@@ -35,9 +35,12 @@ def test_years_are_not_card_numbers():
     assert s and s["grader"] == "PSA"
 
 
-def test_non_ebay_skipped():
-    s, why = to_sale(raw("other:fanatics:abc", "Naruto CCG Shukaku NUS103 PSA 8"), M, BY_ID)
-    assert s is None and "not an eBay" in why
+def test_non_ebay_sales_go_in_with_their_site():
+    r = dict(raw("other:fanatics buy now:abc", "2009 Naruto CCG Series 12 A New Chronicle 1st Edition Zetsu #N482 PSA 9 MINT"),
+             source="FANATICS BUY NOW")
+    s, why = to_sale(r, M, BY_ID)
+    assert why is None and s["source"] == "Fanatics" and s["url"] is None
+    assert s["external_id"] == "cardladder:other:fanatics buy now:abc" and s["grader"] == "PSA"
 
 
 def test_same_card_price_day_is_a_duplicate():
@@ -47,3 +50,42 @@ def test_same_card_price_day_is_a_duplicate():
     b = dict(a, price=30, sold_at="2026-11-25T12:00:00+00:00")
     assert same_day_key(a) == same_day_key(b)
     assert same_day_key(a) != same_day_key(dict(b, grade="9", grader="PSA"))
+
+
+def test_series_numbers_and_grades_are_not_lots():
+    from import_cardladder import card_numbers
+    for t in ["2008 NARUTO CCG SER 11: APPROACHING WIND #N414 SASUKE UCHIHA & OROCHIMARU PSA 9",
+              "2012 NARUTO CCG SERIES 26: AVENGER'S WRATH #N1500 THE 1ST HOKAGE PSA 10",
+              "2010 NARUTO CCG SERIES 19: PATH OF PAIN 1ST ED #N1000 PAIN (DEVA PATH) PSA 9",
+              "NARUTO CCG - PSA MAGAZINE PROMO - NARUTO UZUMAKI 003 - TAG 10",
+              "Naruto CCG S20 Orochimaru 1081 PSA 8",
+              "Bandai Naruto CCG Promo Naruto Uzumaki the Fourth Hokage 1123 Ninja 6/3"]:
+        assert len(card_numbers(t)) == 1, (t, card_numbers(t))
+    assert len(card_numbers("Naruto ccg Karin 925 & Formation of The Hebi 691 Rainbow Rare 1st Nm/Lp")) == 2
+    assert len(card_numbers("Naruto ccg x3 Jugo 926/ 983/ 1078 1st Edition Nm/Lp")) == 3
+
+
+def test_pop_cert_and_seller_codes_are_not_lots():
+    from import_cardladder import card_numbers
+    singles = ["NARUTO CCG S27 THE 4TH HOKAGE SUPER RARE #1590 HEROS ASCENSION POP 22 PSA 10",
+               "Madara Uchiha N1685 Naruto Ccg 28: Ultimate Ninja Storm 3 Naruto PSA 10 *773",
+               "2011 NARUTO CCG SET 20 | PSA 10 | POP 29 # 1067 JIRAIYA (SAGE MODE) 1ST EDITION",
+               "Amaterasu - 823 - NM - 1st Edition Foil - S21 - Naruto CCG - D4-16",
+               "Zabuza Momochi 1249 PSA 7 Near Mint Naruto CCG Super Rare Full Art 69 Cert #",
+               "2012 Naruto CCG SET 24 Naruto (Sage Mode ) N1395 PSA 9 Cert 85020297 Pop 8!",
+               "PSA 8: 2011 NARUTO CCG S 21: SHATTERED TRUTH | 1ST EDITION MADARA UCHIHA N1111",
+               "2012 NARUTO CCG TOURNAMENT PACK 4 #N711 OBITO UCHIHA PSA 10",
+               "PSA 10 Sakura Haruno Super Rare N-1655 UNS3 Naruto CCG",
+               "2013 Naruto CCG Madara Uchiha Super Rare N1685 UNS3 BGS 10-1 of only 2 forsale",
+               "Naruto CCG Set 17 N825 The First Hokage - 1st Ed Black And Gold PSA Mint 9 pop 1",
+               "2012 NARUTO CCG SERIRS 27: HERO’S ASCENSION THE FOURTH HOKAGE SUPER RARE PSA 10",
+               "2012 Naruto CCG S26 N1513 The 6th Hokage Super Rare PSA GEM MT 10 71577848",
+               "Naruto CCG Card #772 Set 19: Rinnegan. 1st Edition. PSA Grade 9.",
+               "Naruto CCG Sakura Haruno 120 CoS Diamond Foil 1st Edition PSA 10 Gem Mint Pop 1"]
+    for t in singles:
+        assert len(card_numbers(t)) <= 1, (t, card_numbers(t))
+    for t in ["2007-2008 Naruto CCG Kabuto Yakushi SEQUENTIAL PSA 10 SET #NUS032 #N416 #N152",
+              "2009 Naruto CCG Sasuke Uchiha #670 and Naruto Uzumaki #669 PSA 9 Mint",
+              "BANDAI Naruto CCG - Naruto PR 061 & Sasuke PR 062 - SEQUENTIAL PSA 10 1-of-1 SET",
+              "PSA 10 2008 NARUTO CCG UNSTOPPABLE FORCE TINS #NUS122 & #NUS123 *SEQUENTIAL PSA*"]:
+        assert len(card_numbers(t)) > 1, (t, card_numbers(t))
