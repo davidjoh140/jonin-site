@@ -1,0 +1,21 @@
+# Card Ladder sales (sent in from David's Card Ladder page into cardladder_raw) -> approved `sales` rows (db/071).
+name: Import Card Ladder sales
+on:
+  schedule: [{ cron: "41 * * * *" }]   # PLACEHOLDER: hourly, off the busy :00/:15 marks
+  workflow_dispatch:
+concurrency: { group: collect-sales, cancel-in-progress: false }   # don't refresh prices at the same time as the collector
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -c pipeline/requirements.txt requests pillow pytest
+      - run: cd pipeline && python -m pytest -q test_import_cardladder.py test_match.py
+        env: { SUPABASE_URL: "test", SUPABASE_SERVICE_KEY: "test" }
+      - name: Import
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: cd pipeline && python import_cardladder.py
