@@ -1,0 +1,20 @@
+# One-off (Dec 1): re-price sales saved in CAD (or another seller currency) as USD. Run once by hand.
+name: Fix sale currency
+on:
+  workflow_dispatch:
+concurrency: { group: collect-sales, cancel-in-progress: false }
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -c pipeline/requirements.txt requests pillow
+      - name: Fix currency
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
+          EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
+        run: cd pipeline && python fix_currency.py

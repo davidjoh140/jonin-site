@@ -229,3 +229,17 @@ def test_version_from_specs():
     assert version_from_specs({"Set": "Unlimited Power", "Character": "1st Hokage"}, c) == (None, None)   # not version details
     assert version_from_specs({}, c) == (None, None)
     assert version_from_specs({"variety": "1ST EDITION", "brand": "NARUTO CCG"}, c) == ("1st Edition", None)   # PSA label
+
+
+def test_usd_price_uses_converted_price_for_foreign_sellers():
+    import xml.etree.ElementTree as ET
+    from collect_sales import usd_price
+    ns = 'xmlns="urn:ebay:apis:eBLBaseComponents"'
+    cad = ET.fromstring(f'<SellingStatus {ns}><CurrentPrice currencyID="CAD">99.99</CurrentPrice>'
+                        f'<ConvertedCurrentPrice currencyID="USD">70.18</ConvertedCurrentPrice></SellingStatus>')
+    assert usd_price(cad) == (70.18, "USD")
+    usd = ET.fromstring(f'<SellingStatus {ns}><CurrentPrice currencyID="USD">12.5</CurrentPrice>'
+                        f'<ConvertedCurrentPrice currencyID="USD">12.5</ConvertedCurrentPrice></SellingStatus>')
+    assert usd_price(usd) == (12.5, "USD")
+    bare = ET.fromstring(f'<SellingStatus {ns}><CurrentPrice currencyID="CAD">20</CurrentPrice></SellingStatus>')
+    assert usd_price(bare) == (20.0, "CAD")

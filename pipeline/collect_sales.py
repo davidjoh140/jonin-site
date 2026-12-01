@@ -127,8 +127,7 @@ def ebay_item(utok, external_id):
     f = lambda path, d="": item.findtext(path, default=d, namespaces=NS)
     st = item.find("e:SellingStatus", NS)
     qty = int(f("e:SellingStatus/e:QuantitySold", "0") or 0)
-    price = float(f("e:SellingStatus/e:CurrentPrice", "0") or 0)
-    cur = st.find("e:CurrentPrice", NS).get("currencyID", "USD") if st is not None and st.find("e:CurrentPrice", NS) is not None else "USD"
+    price, cur = usd_price(st)
     bo = f("e:BestOfferDetails/e:BestOfferEnabled", "false") == "true"
     auction = f("e:ListingType") == "Chinese"
     pics = item.findall("e:PictureDetails/e:PictureURL", NS)
@@ -151,9 +150,27 @@ def ebay_item(utok, external_id):
         specs[(nv.findtext("e:Name", default="", namespaces=NS) or "").strip().lower()] = nv.findtext("e:Value", default="", namespaces=NS)
     summary["_cert"] = parse_cert(specs)
     live = st is None or f("e:SellingStatus/e:ListingStatus") == "Active"
-    record = None if live else {"sold": qty > 0, "price": price, "qty_sold": qty,
+    # No US-dollar figure from eBay (rare): don't trust the price; settle falls back to what search showed in USD.
+    record = None if live or cur != "USD" else {"sold": qty > 0, "price": price, "qty_sold": qty,
                                 "best_offer_accepted": bo and not auction}
-    return {"record": record, "summary": summary}
+    raw = st.find("e:CurrentPrice", NS) if st is not None else None
+    return {"record": record, "summary": summary,
+            "_raw_currency": raw.get("currencyID", "USD") if raw is not None else None}
+
+
+def usd_price(st):
+    """(price, currency) from GetItem's SellingStatus, in US dollars whenever eBay gives a conversion.
+
+    CurrentPrice is in the seller's own currency (CAD for a Canadian seller); ConvertedCurrentPrice is eBay's
+    figure in US dollars for the US site. Saving CurrentPrice as USD made Canadian sales ~42% too high (Dec 1).
+    """
+    if st is None:
+        return 0.0, "USD"
+    cp, conv = st.find("e:CurrentPrice", NS), st.find("e:ConvertedCurrentPrice", NS)
+    cur = cp.get("currencyID", "USD") if cp is not None else "USD"
+    if cur != "USD" and conv is not None and conv.get("currencyID", "USD") == "USD" and (conv.text or "").strip():
+        return float(conv.text), "USD"
+    return float((cp.text if cp is not None else "0") or 0), cur
 
 
 def parse_cert(specs):
