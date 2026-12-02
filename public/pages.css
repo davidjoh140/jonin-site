@@ -760,15 +760,17 @@ html.jmem .clubbox{display:none}
 .cp3 .gtab td,.cp3 .gtab th{vertical-align:middle}.cp3 .gtab thead .num{font-size:12px;font-weight:600;color:var(--mute)}
 .cp3 .cpdet>*{margin:0}.cp3 .cpdet .qlinks,.cp3 .cpdet .plinks{margin:0}.cp3 .cpdet .slabname{font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 10px}
 /* Card details: even 4-column spec grid, full width */
-.cp3 .cpdet dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;width:100%;margin:0;border:1px solid var(--line);border-radius:12px;background:none;overflow:hidden}
-.cp3 .cpdet dl>div{margin:0;padding:14px 16px;border:0;border-top:1px solid var(--line);border-left:1px solid var(--line);display:grid;align-content:start;gap:6px}
-.cp3 .cpdet dl>div:nth-child(-n+4){border-top:0}.cp3 .cpdet dl>div:nth-child(4n+1){border-left:0}
-.cp3 .cpdet dt{margin:0;font:600 11px/1.3 Inter,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
-.cp3 .cpdet dd{margin:0;font-size:15px;line-height:1.4;color:var(--ink);overflow-wrap:anywhere}
-.cp3 .cpdet dd a{color:var(--ink)}
+/* 1px gaps over a line-colored background draw every divider evenly; the last short cell stretches to the row end */
+.cp3 .cpdet dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;width:100%;margin:0;border:1px solid var(--line);border-radius:12px;background:var(--line);overflow:hidden}
+.cp3 .cpdet dl>div{margin:0;padding:16px 18px;border:0;background:var(--bg);display:grid;align-content:start;gap:8px}
+.cp3 .cpdet dl>div.lst:nth-child(4n+1){grid-column:span 4}.cp3 .cpdet dl>div.lst:nth-child(4n+2){grid-column:span 3}.cp3 .cpdet dl>div.lst:nth-child(4n+3){grid-column:span 2}
+.cp3 .cpdet dl>div.wide{grid-column:1/-1}
+.cp3 .cpdet dt{margin:0;font:600 12px/1.3 Inter,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.cp3 .cpdet dd{margin:0;font-size:16.5px;font-weight:500;line-height:1.45;color:var(--ink);overflow-wrap:anywhere}
+.cp3 .cpdet dd a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--edge);text-underline-offset:3px}.cp3 .cpdet dd a:hover{text-decoration-color:var(--acc)}
 .cp3 .cpdet dd .stag{display:inline-flex}
-.cp3 .ddsub{display:block;margin-top:2px;font-size:13px;color:var(--mute)}
-.cp3 .cpdet dd .pv{margin:0 6px 4px 0;font-size:13px;line-height:1.4}
+.cp3 .cpdet dd .cnum{all:unset;font:inherit;color:inherit}
+.cp3 .ddsub{display:block;margin-top:3px;font-size:14px;font-weight:400;color:var(--mute)}
 /* About: chips + prose */
 .cp3 .cpdet .aboutc,.cp3 .cpdet .aboutv{margin:12px 0 0}
 .cp3 .facts{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-wrap:wrap;gap:8px}
@@ -783,8 +785,7 @@ html.jmem .clubbox{display:none}
 .cp3 .vnum{font-size:42px}
 .cp3 .hlive{order:10}.cp3 .disc{order:11}
 .cp3 .cpdet dl{grid-template-columns:repeat(2,minmax(0,1fr))}
-.cp3 .cpdet dl>div:nth-child(-n+4){border-top:1px solid var(--line)}.cp3 .cpdet dl>div:nth-child(-n+2){border-top:0}
-.cp3 .cpdet dl>div:nth-child(4n+1){border-left:1px solid var(--line)}.cp3 .cpdet dl>div:nth-child(2n+1){border-left:0}
+.cp3 .cpdet dl>div.lst:nth-child(n){grid-column:auto}.cp3 .cpdet dl>div.lst:nth-child(odd){grid-column:1/-1}
 .cp3 .clubbox ul{grid-template-columns:1fr}
 }
 

@@ -1270,6 +1270,18 @@ def detail_icon(f, v):
     return name if os.path.isfile(os.path.join(ROOT, 'icons', f'{name}.png')) else ''
 
 
+DET_WIDE = ('Note', 'Sealed products')   # long values get a full-width row at the bottom of Card details
+
+
+def det_cells(rows):
+    """Card details grid cells. The last short cell is marked so CSS can stretch it to the row end (no gaps in the lines)."""
+    short = [r for r in rows if r[0] not in DET_WIDE]
+    wide = [r for r in rows if r[0] in DET_WIDE]
+    out = [f'<div{" class=\"lst\"" if i == len(short) - 1 else ""}><dt>{k}</dt><dd>{v}</dd></div>' for i, (k, v) in enumerate(short)]
+    out += [f'<div class="wide"><dt>{k}</dt><dd>{v}</dd></div>' for k, v in wide]
+    return ''.join(out)
+
+
 def detail_html(f, v):
     """Value with its icon, linking to the card list filtered on it (e.g. /#el=Fire)."""
     ic = detail_icon(f, v)
@@ -1857,8 +1869,8 @@ def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None
             ('Number', f'<span class="cnum">{e(c["n"])}</span>'), *([('Rarity', e(c['r']))] if known_rar(c) else []), ('Type', e(c['t'])),
             *[(k, detail_html(f, c[f])) for k, f in (('Element', 'el'), ('Turn cost', 'tc'), ('Hand cost', 'hc'), ('Village', 'vil'))
               if c.get(f) not in (None, '')],   # approved scan details (cards.json el/tc/hc/vil), with the scan-cut icon
-            ('Editions', ''.join(f'<span class="pv">{e(x)}</span>' for x in eds) or '—'),
-            ('Printings', ''.join(f'<span class="pv">{e(v)}</span>' for v in (c.get('v') or [])))]
+            ('Editions', ', '.join(e(x) for x in eds) or '—'),
+            ('Printings', ', '.join(e(v) for v in (c.get('v') or [])))]
     cl = char_links_for(c, chars_by_name or {})
     if cl:
         rows.insert(2 if cy else 1, ('Character', cl))
@@ -1872,7 +1884,7 @@ def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None
         rows.append(('Note', e(c['note'])))
     dk = [SEALED_BY_ID[x] for x in (c.get('dk') or []) if x in SEALED_BY_ID]
     if dk:   # the theme / starter decks whose card list has this card (deck_cards, 2026-11-30)
-        rows.append(('In decks', ', '.join(f'<a href="/sealed/{e(x["slug"])}/#inside">{e(x["name"])}</a>' for x in dk)))
+        rows.append(('Sealed products', ', '.join(f'<a href="/sealed/{e(x["slug"])}/#inside">{e(x["name"])}</a>' for x in dk)))
     # F07 (plan v2): the page is about one card. No Product, Offer or price properties: Jonin doesn't sell the card,
     # and price wording (A07) isn't settled. The scan is the page's main image, with the same words as its alt text.
     thing = {'@type': 'Thing', 'name': f"{c['name']} ({c['n']})", 'description': desc, 'url': url,
@@ -1906,7 +1918,7 @@ def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None
 {grade_table(c)}
 {records_block(c, ranks, pops)}
 {club_box(c)}
-<section class="cpsec cpdet"><h2>Card details</h2><dl>{''.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in rows)}</dl>
+<section class="cpsec cpdet"><h2>Card details</h2><dl>{det_cells(rows)}</dl>
 {about_card(c, s, set_cards, char_lists or {}, chars_by_name or {})}{foil_note(c, s)}
 <h3 class="resh">Collector resources</h3>{quick_links(c, s, set_cards, char_lists or {}, chars_by_name or {})}{card_guides(c, s)}{links}{card_text(c)}
 <p class="mt sellnote"><a href="/sell/" data-jt="sell-click" data-jt-from="card-page">Have this card? Sell to Jonin or a trusted buyer →</a></p>
