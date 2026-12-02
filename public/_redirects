@@ -12,3 +12,6 @@
 # Sets directory (plan v2 F02, 2026-11-29): /set/ had no page; the list of every set lives at /sets/.
 /set /sets/ 301
 /set/ /sets/ 301
+# Giveaway taken down for now (David, 2026-12-01); temporary, so the address can be reused for the next giveaway.
+/giveaway /  302
+/giveaway/ /  302
