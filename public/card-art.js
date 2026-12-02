@@ -15,6 +15,17 @@
     }).catch(function(){});
 })();
 
+/* Jonin's own visitor counter (site_events, see home.js track()): one anonymous "card" event per card page view.
+   The homepage popup used to send this; it went away when cards moved to their own pages (64c239a, Nov 26),
+   so the admin Traffic "Card views" tile read 0 from Nov 28. Same shape as before: kind, card_id (set:number), visitor. */
+(function(){
+  var box=document.querySelector('.cardpage .art[data-card]');if(!box)return;
+  var VID='';try{VID=localStorage.getItem('jv')||'';if(!VID){VID=Math.random().toString(36).slice(2,12);localStorage.setItem('jv',VID)}}catch(_){}
+  try{fetch('https://cfzpayanhvvqtkuqfgof.supabase.co/rest/v1/site_events',{method:'POST',keepalive:true,
+    headers:{apikey:'sb_publishable_ZR1zggWL9FxxwfwoIASwSg_YDV3Nvfe','Content-Type':'application/json',Prefer:'return=minimal'},
+    body:JSON.stringify({kind:'card',card_id:(box.getAttribute('data-card')||'').slice(0,24),visitor:VID})}).catch(function(){})}catch(_){}
+})();
+
 /* "For sale now" (redesign 2026-11-30, plan v2 card page shopping, mockup approved by David): active eBay listings for
    this card, free for everyone, top right on the card page. Grade ladder (one tile per Raw / grader + grade, cheapest
    price + count, tap to filter), filters, sort, grade badges, condition, NEW tag, "N available" for repeat listings.
