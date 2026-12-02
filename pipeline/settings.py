@@ -78,6 +78,7 @@ PRICE_BAND_CUTOFFS = [10, 50, 200]   # PLACEHOLDER: Under $10 / $10â€“50 / $50â€
 MOST_VALUABLE_CHARACTERS = "all"   # every character gets a most-valuable list (David, 2026-11-26); or a list of slugs to limit it
 MOST_VALUABLE_MIN_CARDS = 5   # a character's list goes live once this many of their cards have an approved sale (David, 2026-11-25)
 MOST_VALUABLE_TOP = 5
+MOST_VALUABLE_OVERALL_TOP = 25   # PLACEHOLDER (Dec 2): the all-characters "most expensive ever sold" ranking at the top of /most-valuable/
 MOST_VALUABLE_RECENT_SALES = 3   # PLACEHOLDER (2026-11-26): other recent sales shown under each card on most-valuable pages; David to confirm
 VOTE_MIN_VOTERS = 5   # people who must vote for a character before its Most popular page goes live (David confirmed 5; matches vote.js MIN_VOTERS)
 POPULAR_TOP = 10      # cards on a character's Most popular page (David OK'd 10 for now)

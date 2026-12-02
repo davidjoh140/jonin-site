@@ -296,9 +296,23 @@ def reveal_top_prices(data, sales, fetch=None):
     """Most-valuable pages show the exact top sale (David's call, 2026-11-25). Only the cards that make a
     character's top list get [price, ebay_url] appended to "top"; every other card's prices stay Jonin Club only."""
     import build_pages as bp
-    from settings import MOST_VALUABLE_CHARACTERS, MOST_VALUABLE_RECENT_SALES
+    from settings import MOST_VALUABLE_CHARACTERS, MOST_VALUABLE_RECENT_SALES, MOST_VALUABLE_OVERALL_TOP
     best = best_sales(sales)
     shown = 0
+
+    def reveal(c):
+        nonlocal shown
+        x = best.get(c["s"] + ":" + c["n"])
+        if x and len(c["top"]) == 4:
+            url = x.get("url") or ""
+            c["top"] += [_num(x["price"]), url if url.startswith("https://") else "", x.get("source") or "",
+                         sale_photo(x, fetch, c)]   # [7]: photo of the sold copy (the slab), shown instead of the card scan
+            if MOST_VALUABLE_RECENT_SALES and "rs" not in c:
+                rs = recent_sales(sales, c["s"] + ":" + c["n"], x.get("id"), MOST_VALUABLE_RECENT_SALES)
+                if rs:
+                    c["rs"] = rs                     # other recent sales, shown under the card on its list
+            shown += 1
+
     for ch in bp.load_chars():
         if MOST_VALUABLE_CHARACTERS != "all" and ch["slug"] not in MOST_VALUABLE_CHARACTERS:
             continue
@@ -306,16 +320,12 @@ def reveal_top_prices(data, sales, fetch=None):
         if not bp.mv_live(cs):
             continue   # list isn't live yet, so its top prices stay Jonin Club
         for c in bp.most_valuable(cs):
-            x = best.get(c["s"] + ":" + c["n"])
-            if x and len(c["top"]) == 4:
-                url = x.get("url") or ""
-                c["top"] += [_num(x["price"]), url if url.startswith("https://") else "", x.get("source") or "",
-                             sale_photo(x, fetch, c)]   # [7]: photo of the sold copy (the slab), shown instead of the card scan
-                if MOST_VALUABLE_RECENT_SALES and "rs" not in c:
-                    rs = recent_sales(sales, c["s"] + ":" + c["n"], x.get("id"), MOST_VALUABLE_RECENT_SALES)
-                    if rs:
-                        c["rs"] = rs                     # other recent sales, shown under the card on its list
-                shown += 1
+            reveal(c)
+    # The all-characters ranking at the top of /most-valuable/ ("most expensive Naruto CCG cards", Dec 2) is a
+    # most-valuable page too, so the overall top N show their exact top sale as well.
+    for c in data["cards"]:
+        if c.get("top") and c["top"][0] <= MOST_VALUABLE_OVERALL_TOP:
+            reveal(c)
     return shown
 
 

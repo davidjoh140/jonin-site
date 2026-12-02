@@ -430,7 +430,7 @@ def rar_word(c):
 
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from settings import MOST_VALUABLE_CHARACTERS, MOST_VALUABLE_TOP, MOST_VALUABLE_MIN_CARDS, CHARACTER_EXTRA_NAMES, FEATURED_CHARACTERS
+from settings import MOST_VALUABLE_CHARACTERS, MOST_VALUABLE_TOP, MOST_VALUABLE_OVERALL_TOP, MOST_VALUABLE_MIN_CARDS, CHARACTER_EXTRA_NAMES, FEATURED_CHARACTERS
 from settings import STRIP_FOIL_CHARACTERS, STRIP_HOME_N, STRIP_PAGE_N, STRIP_HOME_MIN
 import articles_build as AB
 import lists_build as LB
@@ -735,12 +735,48 @@ def mv_page(ch, ranked, sets_by_id, mv_chars):
     return HEAD.format(title=e(title), desc=e(desc), url=url, img=e(img), tw='summary_large_image', ld=ld) + body + FOOT
 
 
-def mv_index(mv_chars, ranked, sets_by_id):
-    """/most-valuable/: every character's most-valuable list on one page (a list of lists), for search."""
+def sale_month(d):
+    try:
+        return datetime.date.fromisoformat((d or '')[:10]).strftime('%b %Y')
+    except Exception:
+        return ''
+
+
+def sale_day(d):
+    try:
+        x = datetime.date.fromisoformat((d or '')[:10])
+        return f'{x:%b} {x.day}, {x.year}'
+    except Exception:
+        return d or ''
+
+
+def overall_top(cards, top=MOST_VALUABLE_OVERALL_TOP):
+    """The most expensive cards ever sold, all characters together: cards whose top sale ranks in the site-wide top N
+    and whose exact price is revealed (export_cards.reveal_top_prices). One spot per card, by its best-selling version."""
+    return sorted([c for c in cards if c.get('top') and c['top'][0] <= top and len(c['top']) > 4 and c['top'][4]],
+                  key=lambda c: c['top'][0])
+
+
+def mv_index(mv_chars, ranked, sets_by_id, cards=()):
+    """/most-valuable/: the most expensive Naruto CCG cards ever sold (one ranked list, all characters), then every
+    character's most-valuable list (a list of lists). Built for "most expensive naruto ccg cards" searches (Dec 2)."""
     url = f'{SITE}/most-valuable/'
-    title = 'Most Valuable Naruto CCG Cards – Highest Recorded Sales | Jonin'
-    desc = (f'The most valuable and most expensive cards in the original Bandai Naruto CCG, ranked by highest recorded sale, '
-            f'with a top {MOST_VALUABLE_TOP} for {len(mv_chars)} characters. Updated as new sales come in.')
+    overall = overall_top(cards)
+    n_all = len(overall)
+    title = (f'Most Expensive Naruto CCG Cards – Top {n_all} Sales | Jonin' if overall
+             else 'Most Valuable Naruto CCG Cards – Highest Recorded Sales | Jonin')
+    lead = overall[0] if overall else None
+    answer = ''
+    if lead:
+        t = lead['top']
+        when = sale_month(t[3])
+        answer = (f"The most expensive Naruto CCG card ever sold is {lead['name']} {lead['n']} ({sets_by_id[lead['s']]['name']}, "
+                  f"{t[2].replace(' · ', ', ')}), for {money(t[4])}" + (f" in {when}" if when else '') + '.')
+        grade = t[2].split(' · ')[-1]
+    desc = ((f"#1: {lead['name']} {lead['n']}, {grade}, sold for {money(t[4])}. The {n_all} most expensive Bandai Naruto CCG cards, "
+             f"ranked by real sales.") if lead else
+            (f'The most valuable and most expensive cards in the original Bandai Naruto CCG, ranked by highest recorded sale, '
+             f'with a top {MOST_VALUABLE_TOP} for {len(mv_chars)} characters. Updated as new sales come in.'))
 
     def price(c):
         p = c['top'][4] if len(c['top']) > 4 else None
@@ -748,8 +784,20 @@ def mv_index(mv_chars, ranked, sets_by_id):
 
     def mini(c, i):
         img = mv_art(c)
+        when = sale_month(c['top'][3])
         return (f'<a class="mvmini" href="/card/{slug(c)}/"><span class="mvn">{i + 1}</span>{img}'
-                f'<b>{e(c["name"])}</b><span class="mt">{e(c["n"])} · {e(sets_by_id[c["s"]]["name"])}</span><span class="band">{price(c)}</span></a>')
+                f'<b>{e(c["name"])}</b><span class="mt">{e(c["n"])} · {e(sets_by_id[c["s"]]["name"])}</span><span class="band">{price(c)}</span>'
+                f'{f"<span class=\"mt\">Sold {e(when)}</span>" if when else ""}</a>')
+
+    def top_row(c, i):
+        t, s = c['top'], sets_by_id[c['s']]
+        when = sale_month(t[3])
+        src = AB.sale_link(t[5] if len(t) > 5 else '', t[6] if len(t) > 6 else '').removeprefix(' · ')
+        return (f'<li class="mvtrow"><span class="mvn">{t[0]}</span><a class="mvtart" href="/card/{slug(c)}/">{mv_art(c, eager=i < 3)}</a>'
+                f'<div class="mvtinfo"><a class="mvtname" href="/card/{slug(c)}/">{e(c["name"])} <span class="h2n">{e(c["n"])}</span></a>'
+                f'<span class="mt">{e(s["name"])} · {e(t[2]) or "—"}</span></div>'
+                f'<div class="mvtprice"><b>{money(t[4])}</b><span class="mt">{e(when) or "—"}{" · " + src if src else ""}</span></div></li>')
+    upd = max([c['top'][3] for c in overall] + [c['top'][3] for ch in mv_chars for c in ranked[ch['slug']]], default='')
     blocks = []
     for ch in mv_chars:
         r = ranked[ch['slug']]
@@ -757,29 +805,44 @@ def mv_index(mv_chars, ranked, sets_by_id):
         blocks.append(
             '<section class="mvlistcard">'
             + sec_head(f'<a href="{lu}"><img class="face" src="/chars/{ch["slug"]}.webp" alt="" width="44" height="44">'
-                       f'Most valuable {e(ch["name"])} cards</a>', f'Top {len(r)}')
+                       f'Most valuable {e(ch["name"])} cards</a>', f'Top {min(3, len(r))} of {len(r)}')
             + f'<div class="mvminis">{"".join(mini(c, i) for i, c in enumerate(r[:3]))}</div>'
             f'<p class="btns"><a class="primary" href="{lu}">See the full top {len(r)} →</a></p></section>')
     body = ('<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › <a href="/lists/">Rankings</a> › Most valuable</nav>\n'
             '<section class="sethead"><h1>Most valuable Naruto CCG cards</h1>\n'
-            '<p class="lede">The most valuable and most expensive cards in the whole original Bandai Naruto card game (2006–2013), with one list per character, '
-            'ranked by the highest price each card has sold for. Lists update on their own as new sales come in.</p>\n'
+            + (f'<p class="lede"><b>{e(answer)}</b></p>\n' if answer else '')
+            + '<p class="lede">The most expensive and most valuable cards in the original Bandai Naruto CCG (2006–2013), not Kayou or the new Bandai game, '
+            'ranked by the highest price each card has actually sold for. One spot per card, counted by its best-selling version. '
+            'Lists update on their own as new sales come in' + (f', latest sale counted {e(sale_day(upd))}' if upd else '') + '.</p>\n'
             f'<p class="mt">{SALES_RULE}{HOW_SALES}</p>\n'
             + guide_line('biggest-naruto-ccg-sales', 'The 10 biggest Naruto CCG sales, and the stories behind them')
             + '</section>\n'
+            + (f'<section class="mvtop">{sec_head(f"The {n_all} most expensive Naruto CCG cards ever sold", "All characters · highest recorded sale")}'
+               f'<ol class="mvtlist">{"".join(top_row(c, i) for i, c in enumerate(overall))}</ol></section>\n' if overall else '')
+            + (sec_head('Most valuable cards by character') if overall else '')
             + ''.join(blocks)
             + listing_strip('list-strip', 'most-valuable', [c for ch in mv_chars for c in ranked[ch['slug']]], order='rank',
                             heading='Cards on these lists for sale now', sub='Cheapest copy of each, in list order')
             + '\n<p class="mt" style="margin-top:22px">More characters are coming. <a href="/price-guide/">Naruto CCG price guide</a> · <a href="' + WORTH_GUIDE + '">What are my cards worth?</a> · <a href="/characters/">Browse every character</a> · <a href="/most-popular/">Most popular cards</a> · <a href="/lists/">All card lists</a>.</p>\n')
-    img = next((sale_photo(c) for ch in mv_chars for c in ranked[ch['slug']] if sale_photo(c)), '') or \
+    img = next((sale_photo(c) for c in overall if sale_photo(c)), '') or next((sale_photo(c) for ch in mv_chars for c in ranked[ch['slug']] if sale_photo(c)), '') or \
         next((c['img'] for ch in mv_chars for c in ranked[ch['slug']] if re.match(r'^https://', c.get('img') or '')), SITE + '/og.png')
+    main_list = ({'@type': 'ItemList', 'name': f'The {n_all} most expensive Naruto CCG cards ever sold', 'description': desc, 'url': url,
+                  'numberOfItems': n_all, 'itemListOrder': 'https://schema.org/ItemListOrderDescending',
+                  'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': f"{c['name']} {c['n']}",
+                                       'url': f'{SITE}/card/{slug(c)}/'} for i, c in enumerate(overall)]} if overall else
+                 {'@type': 'ItemList', 'name': title, 'description': desc, 'url': url, 'numberOfItems': len(mv_chars),
+                  'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': f"Most valuable {ch['name']} cards",
+                                       'url': f'{SITE}/character/{ch["slug"]}/most-valuable/'} for i, ch in enumerate(mv_chars)]})
+    seen = set()
+    slabs = []
+    for name_for, c in ([(f"#{i + 1} most expensive Naruto CCG card: {c['name']} {c['n']}", c) for i, c in enumerate(overall)]
+                        + [(f"#{i + 1} most valuable {ch['name']} card: {c['name']} {c['n']}", c)
+                           for ch in mv_chars for i, c in enumerate(ranked[ch['slug']][:3])]):
+        if slug(c) not in seen and (x := slab_ld(c, name_for)):
+            seen.add(slug(c))
+            slabs.append(x)
     ld = ld_json({'@context': 'https://schema.org', '@graph': [
-        {'@type': 'ItemList', 'name': title, 'description': desc, 'url': url, 'numberOfItems': len(mv_chars),
-         'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': f"Most valuable {ch['name']} cards",
-                              'url': f'{SITE}/character/{ch["slug"]}/most-valuable/'} for i, ch in enumerate(mv_chars)]},
-        crumbs(('Naruto CCG cards', SITE + '/'), ('Rankings', SITE + '/lists/'), ('Most valuable', url))]
-        + [x for ch in mv_chars for i, c in enumerate(ranked[ch['slug']][:3])
-           if (x := slab_ld(c, f"#{i + 1} most valuable {ch['name']} card: {c['name']} {c['n']}"))]})
+        main_list, crumbs(('Naruto CCG cards', SITE + '/'), ('Rankings', SITE + '/lists/'), ('Most valuable', url))] + slabs})
     return HEAD.format(title=e(title), desc=e(desc), url=url, img=e(img), tw='summary_large_image', ld=ld) + body + FOOT
 
 
@@ -2586,7 +2649,7 @@ def main():
     changed += write(os.path.join(ROOT, 'chars.json'), json.dumps([{'slug': ch['slug'], 'label': ch['label'], 'cards': counts[ch['slug']]} for ch in chars], ensure_ascii=False) + '\n')
     mvidx = os.path.join(ROOT, 'most-valuable')
     if mv_chars:
-        changed += write(os.path.join(mvidx, 'index.html'), mv_index(mv_chars, ranked, sets_by_id))
+        changed += write(os.path.join(mvidx, 'index.html'), mv_index(mv_chars, ranked, sets_by_id, d['cards']))
     elif os.path.isdir(mvidx):
         shutil.rmtree(mvidx)
     changed += write(os.path.join(ROOT, 'price-guide', 'index.html'), price_guide(d['cards'], sets, sets_by_id, mv_chars))
