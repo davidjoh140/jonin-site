@@ -174,10 +174,10 @@
   "v": "0ab19f17"
  },
  "t1": {
-  "src": "https://i.ebayimg.com/images/g/5CAAAeSwO-1q2~jl/s-l500.jpg",
+  "src": "https://img.jonin.cards/site/sealed/t1-tin-c34b52eb484.webp",
   "w": 480,
-  "h": 480,
-  "v": "a7abbd5e"
+  "h": 189,
+  "v": "29cc3964"
  },
  "t2": {
   "src": "https://img.jonin.cards/web/T2/PR-065.webp",
@@ -186,16 +186,28 @@
   "v": "4702f51f"
  },
  "t3": {
-  "src": "https://i.ebayimg.com/images/g/2roAAeSw3JprBkh8/s-l500.jpg",
-  "w": 281,
-  "h": 500,
-  "v": "e53da344"
+  "src": "https://img.jonin.cards/site/sealed/t3-tin-c2f9e8c6c37.webp",
+  "w": 480,
+  "h": 361,
+  "v": "25e32b4a"
  },
  "t4": {
   "src": "https://img.jonin.cards/web/T4/PR-078.webp",
   "w": 480,
   "h": 672,
   "v": "f44907ad"
+ },
+ "t7": {
+  "src": "https://img.jonin.cards/site/sealed/t7-tin-cf7a68e0b21.webp",
+  "w": 480,
+  "h": 359,
+  "v": "1e4fec8d"
+ },
+ "t8": {
+  "src": "https://img.jonin.cards/site/sealed/t8-tin-c7f5594c780.webp",
+  "w": 480,
+  "h": 641,
+  "v": "b1627e19"
  },
  "tp1": {
   "src": "https://img.jonin.cards/web/TP1/J-696b.webp",
