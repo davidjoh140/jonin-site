@@ -49,6 +49,8 @@
 .igf .h{color:var(--acc);font-weight:700}
 .igbtn{padding:5px 16px 5px 6px;font-size:14px}
 .igbtn svg{width:28px;height:28px;padding:4px;border-radius:8px}
+.dcbtn svg,.igbtn.dcbtn svg{background:#5865F2}   /* Join the Discord button (Dec 2) */
+.shdc{color:var(--ink);text-decoration:none;font-size:13px}.shdc:hover{text-decoration:underline}
 footer .igrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px}
 footer .igrow span{color:var(--ink);font-size:13.5px}
 footer.c .igrow{justify-content:center}
