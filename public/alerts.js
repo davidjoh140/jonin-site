@@ -44,6 +44,12 @@
   }
   function slug(id) { return id.toLowerCase().replace(':', '-'); }
   function okUrl(u) { return /^https:\/\//.test(u || ''); }
+  // eBay affiliate tag for inbox links (same format as build_pages.epn(): customid jonin_<spot>_<key>)
+  var EPNB = 'mkevt=1&mkcid=1&mkrid=711-53200-19255-0&campid=5339262225&toolid=10001&customid=';
+  function epn(u, spot, key) {
+    if (!/^https:\/\/(www\.)?ebay\.[a-z.]+\//.test(u || '') || /[?&]campid=/.test(u)) return u;
+    return u + (u.indexOf('?') > -1 ? '&' : '?') + EPNB + ('jonin_' + spot + '_' + key).toLowerCase().replace(/[^a-z0-9_-]+/g, '-').slice(0, 100);
+  }
   var ICO = {
     gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
     x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
@@ -501,6 +507,7 @@
   function norm(h, i) {
     var c = card(h.card_id), st = SETS[c.s];
     h._k = [c.name, c.n, st && st.name, h.title, c.r].join(' ').toLowerCase();
+    h.url = epn(h.url, 'card-alert', h.card_id ? slug(h.card_id) : '');   // every inbox / history link carries the affiliate tag
     if (FROM_HISTORY) { h.id = null; h.new = false; h.sent_at = h.sent_at || ''; }
     h.mv = marketFor(h);
     return h;
