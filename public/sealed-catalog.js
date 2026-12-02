@@ -1,7 +1,7 @@
 /* Sealed catalog (2026-12-01): /sealed/ and /sealed/<type>/.
    The server-rendered HTML already lists every product, grouped by set in release order (crawlable, works without JS).
    This adds: search, filters, sort, grouping, grid / list view, shareable filters (?q=&type=&set=… on the URL; the
-   canonical stays the clean page), and, for signed-in members only, Have / Want buttons and "Your Sealed Collection".
+   canonical stays the clean page), and, Have / Want / Alert quick buttons on each tile (save for signed-in members) and "Your Sealed Collection".
    Collection rows come from collection_sealed with the member's own session (row level security: own rows only), so
    nothing personal is ever in the cached page. Same storage as public/sealed-coll.js on product pages (edition ''). */
 (function () {
@@ -234,65 +234,108 @@
   apply(false);
   if (hasFilter && !location.hash) toCatalog();
 
-  // ---------- members: Have / Want + Your Sealed Collection ----------
-  var sb, me, busy = {};
+  // ---------- Have / Want / Alert + Your Sealed Collection ----------
+  /* Same three quick buttons as the cards grid on the homepage (David, Dec 2): ＋ collection, ♡ want, 🔔 alert, on the
+     photo. Hidden until you hover a tile on a computer, always shown on phones/touch. ＋ adds one (Undo in the toast),
+     ♡ toggles, 🔔 opens the product page's Alerts box (sealed alerts are set up there; Club only). The bell lights for
+     products with a sealed alert (my_alerts().sealed). In list view the buttons sit at the end of the row.
+     PLACEHOLDER for David: signed-out taps go to the sign-up page (/#signup). */
+  var sb, me, busy = {}, alerting = {};
+  var QAI = { have: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+    want: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="var(--qf,none)" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+    alert: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0" fill="var(--qf,none)" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>' };
   function signedIn() {
     try { for (var i = 0; i < localStorage.length; i++) if (/^sb-.*-auth-token$/.test(localStorage.key(i))) return true; } catch (_) {}
     return false;
   }
-  function guest() { [].forEach.call(page.querySelectorAll('.sxguest'), function (g) { g.hidden = false; }); }
-  if (!signedIn()) return guest();
-  function load(cb) { if (window.supabase) return cb(); var s = document.createElement('script'); s.src = LIB; s.onload = cb; s.onerror = guest; document.head.appendChild(s); }
-  load(function () {
-    sb = window.supabase.createClient(SUPA, KEY);
-    sb.auth.getSession().then(function (r) {
-      var s = r.data && r.data.session; if (!s) return guest();
-      me = s.user.id;
-      return sb.from('collection_sealed').select('product_id,kind,qty').then(function (q) {
-        if (q.error) return;
-        mine = { have: {}, want: {} };
-        (q.data || []).forEach(function (x) {
-          if (x.kind === 'have') mine.have[x.product_id] = (mine.have[x.product_id] || 0) + x.qty;
-          if (x.kind === 'want' && x.qty > 0) mine.want[x.product_id] = 1;
+  function guest() { me = null; mine = null; [].forEach.call(page.querySelectorAll('.sxguest'), function (g) { g.hidden = false; }); tiles.forEach(paintTile); }
+  tiles.forEach(paintTile);   // buttons show straight away (signed out until the session loads)
+  if (!signedIn()) guest();
+  else {
+    function load(cb) { if (window.supabase) return cb(); var s = document.createElement('script'); s.src = LIB; s.onload = cb; s.onerror = guest; document.head.appendChild(s); }
+    load(function () {
+      sb = window.supabase.createClient(SUPA, KEY);
+      sb.auth.getSession().then(function (r) {
+        var s = r.data && r.data.session; if (!s) return guest();
+        me = s.user.id;
+        sb.rpc('my_alerts').then(function (q) {
+          var l = q && !q.error && q.data && q.data.sealed;
+          if (!l) return;
+          l.forEach(function (a) { if (a.active !== false) alerting[a.product_id] = 1; });
+          tiles.forEach(paintTile);
         });
-        [].forEach.call(page.querySelectorAll('.sxonly-in'), function (el) { el.hidden = false; });
-        var so = form.elements.sort && form.elements.sort.querySelector('option[value=owned]'); if (so) { so.hidden = false; so.disabled = false; }
-        readUrl(); toForm();
-        tiles.forEach(paintTile);
-        apply(false);
-        paintMine();
+        return sb.from('collection_sealed').select('product_id,kind,qty').then(function (q) {
+          if (q.error) return;
+          mine = { have: {}, want: {} };
+          (q.data || []).forEach(function (x) {
+            if (x.kind === 'have') mine.have[x.product_id] = (mine.have[x.product_id] || 0) + x.qty;
+            if (x.kind === 'want' && x.qty > 0) mine.want[x.product_id] = 1;
+          });
+          [].forEach.call(page.querySelectorAll('.sxonly-in'), function (el) { el.hidden = false; });
+          var so = form.elements.sort && form.elements.sort.querySelector('option[value=owned]'); if (so) { so.hidden = false; so.disabled = false; }
+          readUrl(); toForm();
+          tiles.forEach(paintTile);
+          apply(false);
+          paintMine();
+        });
       });
     });
-  });
-
-  function paintTile(t) {
-    var id = t.dataset.id, box = t.querySelector('.sxact'); if (!box) return;
-    var h = mine.have[id] || 0, w = !!mine.want[id], nm = (t.querySelector('.sxa') || {}).getAttribute ? t.querySelector('.sxa').getAttribute('data-label') : '';   // the link is named by its visible text (audit fixes, Dec 1)
-    box.innerHTML = '<button type="button" class="sxab h" data-act="have" aria-pressed="' + (h > 0) + '" aria-label="' + esc((h ? 'Owned' : 'Mark as owned') + ': ' + nm) + '">' + (h ? '✓ Owned' : '+ Have') + '</button>' +
-      '<button type="button" class="sxab w" data-act="want" aria-pressed="' + w + '" aria-label="' + esc((w ? 'On your wishlist' : 'Add to wishlist') + ': ' + nm) + '">' + (w ? '★ Wanted' : '☆ Want') + '</button>';
-    var b = t.querySelector('.sxown'); if (b) b.remove();
-    if (h || w) { var s = document.createElement('span'); s.className = 'sxown' + (h ? '' : ' w'); s.textContent = h ? (h > 1 ? 'Owned ×' + h : 'Owned') : 'Wanted'; t.querySelector('.sxim').appendChild(s); }
   }
+
+  function qaHtml(t) {
+    var id = t.dataset.id, a = t.querySelector('.sxa'), nm = a ? a.getAttribute('data-label') || '' : '';
+    var h = mine ? mine.have[id] || 0 : 0, w = !!(mine && mine.want[id]), al = !!alerting[id];
+    function b(k, on, l) { return '<button type="button" class="qab" data-qa="' + k + '" aria-pressed="' + on + '" aria-label="' + esc(l + ': ' + nm) + '" title="' + esc(l) + '">' + QAI[k] + '</button>'; }
+    return '<span class="qa3">' + b('have', h > 0, h ? 'In your collection (' + h + '). Add another' : 'Add to collection') +
+      b('want', w, w ? 'On your wants' : 'Add to wants') + b('alert', al, al ? 'Alerting. Edit alert' : 'Alert me when one is listed') + '</span>';
+  }
+  function paintTile(t) {
+    var id = t.dataset.id, box = t.querySelector('.sxact'), im = t.querySelector('.sxim'); if (!box || !im) return;
+    var html = qaHtml(t), old = im.querySelector('.qa3');
+    if (old) old.outerHTML = html; else im.insertAdjacentHTML('beforeend', html);
+    box.innerHTML = html;
+    var b = t.querySelector('.sxown'); if (b) b.remove();
+    var h = mine ? mine.have[id] || 0 : 0, w = !!(mine && mine.want[id]);
+    if (h || w) { var s = document.createElement('span'); s.className = 'sxown' + (h ? '' : ' w'); s.textContent = h ? (h > 1 ? 'Owned ×' + h : 'Owned') : 'Wanted'; im.appendChild(s); }
+  }
+  function toast(msg, undo) {
+    [].forEach.call(document.querySelectorAll('.sxtoast'), function (x) { x.remove(); });
+    var t = document.createElement('div'); t.className = 'sxtoast'; t.setAttribute('role', 'status');
+    t.innerHTML = '<span>' + esc(msg) + '</span>' + (undo ? '<button type="button" class="u">Undo</button>' : '') + '<button type="button" class="x" aria-label="Dismiss">×</button>';
+    if (undo) t.querySelector('.u').onclick = function () { t.remove(); undo(); };
+    t.querySelector('.x').onclick = function () { t.remove(); };
+    document.body.appendChild(t); setTimeout(function () { t.remove(); }, 6000);
+  }
+  function save(id, kind, qty) {
+    return (qty > 0 ? sb.from('collection_sealed').upsert({ user_id: me, product_id: id, kind: kind, qty: qty, edition: '', updated_at: new Date().toISOString() })
+      : sb.from('collection_sealed').delete().match({ user_id: me, product_id: id, kind: kind, edition: '' }))
+      .then(function (r) { if (r.error) throw r.error; });
+  }
+  // Sets have to qty (or want on/off), saves, repaints; puts it back if the save fails.
+  function setQ(t, kind, v, msg, undo) {
+    var id = t.dataset.id, before = kind === 'have' ? mine.have[id] || 0 : (mine.want[id] ? 1 : 0);
+    function put(x) { if (kind === 'have') mine.have[id] = x; else if (x) mine.want[id] = 1; else delete mine.want[id]; paintTile(t); paintMine(); }
+    busy[id] = 1; put(v);
+    save(id, kind, v).then(function () { if (msg) toast(msg, undo); })
+      .catch(function () { put(before); toast("Couldn't save that. Check your connection and try again."); })
+      .then(function () { delete busy[id]; });
+  }
+  // Capture phase: the buttons sit on the photo, inside the product link, so stop the link from opening.
   res.addEventListener('click', function (e) {
-    var b = e.target.closest('.sxab'); if (!b || !mine) return;
-    var t = b.closest('.sxt'), id = t.dataset.id; if (busy[id]) return;
-    var kind = b.getAttribute('data-act'), before = [mine.have[id] || 0, !!mine.want[id]], q;
+    var b = e.target.closest('.qab'); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    var t = b.closest('.sxt'), id = t.dataset.id, kind = b.getAttribute('data-qa'), a = t.querySelector('.sxa'), nm = a ? a.getAttribute('data-label') || '' : '';
+    if (kind === 'alert') { if (a) location.href = a.getAttribute('href') + '#salert'; return; }
+    if (!me || !mine) { location.href = '/#signup'; return; }
+    if (busy[id]) return;
     if (kind === 'have') {
       var h = mine.have[id] || 0;
-      if (h > 1 && !confirm('Remove all ' + h + ' copies from your collection? (Open the product page to change the count.)')) return;
-      mine.have[id] = h ? 0 : 1;
-      q = mine.have[id] ? sb.from('collection_sealed').upsert({ user_id: me, product_id: id, kind: 'have', qty: 1, edition: '', updated_at: new Date().toISOString() })
-        : sb.from('collection_sealed').delete().match({ user_id: me, product_id: id, kind: 'have', edition: '' });
+      setQ(t, 'have', h + 1, 'Added to your collection: ' + nm + (h ? ' (now ' + (h + 1) + ')' : ''), function () { setQ(t, 'have', h); });
     } else {
-      if (mine.want[id]) delete mine.want[id]; else mine.want[id] = 1;
-      q = mine.want[id] ? sb.from('collection_sealed').upsert({ user_id: me, product_id: id, kind: 'want', qty: 1, edition: '', updated_at: new Date().toISOString() })
-        : sb.from('collection_sealed').delete().match({ user_id: me, product_id: id, kind: 'want', edition: '' });
+      var on = !mine.want[id];
+      setQ(t, 'want', on ? 1 : 0, (on ? 'Added to your wants: ' : 'Removed from your wants: ') + nm, function () { setQ(t, 'want', on ? 0 : 1); });
     }
-    busy[id] = 1; paintTile(t); paintMine();
-    q.then(function (r) { if (r.error) throw r.error; })
-      .catch(function () { mine.have[id] = before[0]; if (before[1]) mine.want[id] = 1; else delete mine.want[id]; paintTile(t); paintMine(); alert("Couldn't save that. Check your connection and try again."); })
-      .then(function () { delete busy[id]; var f = t.querySelector('[data-act=' + kind + ']'); if (f) f.focus(); });
-  });
+  }, true);
 
   function pct(a, b) { return b ? Math.round(a * 100 / b) : 0; }
   function bar(a, b) { return '<span class="sxbar2" role="presentation"><i style="width:' + pct(a, b) + '%"></i></span>'; }
@@ -328,7 +371,7 @@
         '<small>' + (v[0] === v[1] ? 'Set complete' : (v[1] - v[0]) + ' missing, show them') + '</small></button>';
     });
     if (goals) html += '<div class="sxgoals">' + goals + '</div>';
-    html += '<p class="mt sxsmall">' + (owned.length ? '' : 'Tap <b>+ Have</b> or <b>☆ Want</b> on any product below to start. ') +
+    html += '<p class="mt sxsmall">' + (owned.length ? '' : 'Tap <b>＋</b> or <b>♡</b> on any product photo below to start. ') +
       'Each pack art and deck version counts as its own product. Only you can see your collection. ' +
       'Sealed value isn\'t shown yet: there aren\'t enough verified sealed sales to value a collection honestly.</p>';
     sec.querySelector('.sxmbody').innerHTML = html;

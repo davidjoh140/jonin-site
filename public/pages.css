@@ -1090,3 +1090,21 @@ html.jmem .clubbox{display:none}
 .salert .sa-row{margin-top:8px}.salert a.scw{text-decoration:none}.salert .sa-lbl{margin:10px 0 4px;font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
 .sa-chips{display:flex;flex-wrap:wrap;gap:6px}.sa-chip{all:unset;box-sizing:border-box;cursor:pointer;height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--edge);background:var(--bg);color:var(--ink);font-size:13px;font-weight:600;display:inline-flex;align-items:center}.sa-chip[aria-pressed=true]{border-color:var(--acc);color:var(--acc);background:var(--panel)}.sa-chip:focus-visible{outline:2px solid var(--acc)}
 .salert input[type=number]{width:96px;height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--edge);background:var(--bg);color:var(--ink);font:inherit}.sa-unk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px}.sa-on{color:var(--good,#2e9e5b)}.sa-off{color:var(--mute)}
+/* Sealed catalog quick buttons (David, Dec 2): the same ＋ / ♡ / 🔔 set as the homepage card grid, on each tile's photo.
+   Hidden until hover on a computer, always shown on touch. List view puts them at the end of the row. */
+.sxim .qa3{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:flex;gap:6px;z-index:2;transition:opacity .15s}
+.sxact .qa3{display:none;gap:6px}
+.sxresults.list .sxim .qa3{display:none}.sxresults.list .sxact .qa3{display:flex}
+.sxt .qab{all:unset;box-sizing:border-box;width:34px;height:34px;border-radius:999px;display:grid;place-items:center;cursor:pointer;background:color-mix(in srgb,var(--deep) 88%,transparent);border:1px solid var(--edge);color:var(--ink)}
+.sxt .qab svg{width:17px;height:17px}
+.sxt .qab:hover{border-color:var(--acc2);color:var(--acc2)}
+.sxt .qab:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.sxt .qab[data-qa=have][aria-pressed=true]{color:#7ee2a8;border-color:#2f6b4a}
+.sxt .qab[data-qa=want][aria-pressed=true]{color:#ff9db0;border-color:#6b2f3c;--qf:#ff9db0}
+.sxt .qab[data-qa=alert][aria-pressed=true]{color:var(--acc2);border-color:var(--acc);--qf:var(--acc2)}
+@media (hover:hover) and (pointer:fine){.sxim .qa3{opacity:0}.sxt:hover .sxim .qa3,.sxt:focus-within .sxim .qa3{opacity:1}}
+@media (max-width:420px){.sxt .qab{width:30px;height:30px}.sxt .qab svg{width:15px;height:15px}.sxim .qa3{gap:4px;bottom:6px}}
+.sxresults:not(.list) .sxact{display:none}
+.sxtoast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:950;width:min(520px,calc(100% - 28px));display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:var(--deep);border:1px solid var(--acc);border-radius:14px;padding:12px 14px;box-shadow:0 20px 50px rgba(0,0,0,.6);font-size:14px}
+.sxtoast .u{all:unset;cursor:pointer;font-weight:700;color:var(--acc2)}
+.sxtoast .x{all:unset;cursor:pointer;color:var(--mute);margin-left:auto;padding:2px 6px;font-size:18px}
