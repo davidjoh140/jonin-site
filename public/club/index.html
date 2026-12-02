@@ -234,20 +234,26 @@ if(CHECKOUT_ON||p.get('checkout')==='test'||p.get('joined')){
     const r=await fetch(SUPA+'/functions/v1/'+fn,{method:'POST',headers:{apikey:SUPA_KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify(body||{})});
     return r.json().catch(()=>({error:'failed'}))};
   const msg=t=>{let m=$('#cmsg');if(!m){join.insertAdjacentHTML('beforeend','<span class="msg" id="cmsg" role="status"></span>');m=$('#cmsg')}m.className='msg';m.textContent=t};
-  const go=async(fn,body,btn)=>{btn.disabled=true;msg('Opening secure checkout…');
+  // Umami funnel (David, 2026-12-02): /club/ -> club-join-click -> club-paid. from = button (a Join press) or
+  // after-signup (the automatic checkout once a signed-out visitor comes back from making an account).
+  const go=async(fn,body,btn,from)=>{btn.disabled=true;msg('Opening secure checkout…');
+    if(fn==='club-checkout'&&window.jtrack)jtrack('club-join-click',{plan:body.plan,from:from||'button',signed_in:ses?'yes':'no'});
     try{const d=await call(fn,body);if(!d)return;if(d.url){location.href=d.url;return}msg(d.message||'Something went wrong. Try again in a minute.')}
     catch{msg('Something went wrong. Try again in a minute.')}btn.disabled=false};
   // PLACEHOLDER wording, David to review
   join.innerHTML='<div class="fbtns"><button class="btn" id="buyM" type="button">Join for $9.99/month</button><button class="btn ghost" id="buyY" type="button">$89/year</button></div><span class="small">Secure checkout by Stripe. Renews until you cancel; cancel anytime. Payments are final, no refunds. By joining you agree to the <a href="/terms/">Terms</a>. Then turn on alerts on <a href="/alerts/">your alerts page</a>.</span>'+(ses?'':'<span class="small">New here? You\'ll make a free account first, then come straight back to checkout.</span>');
   $('#buyM').onclick=e=>go('club-checkout',{plan:'month'},e.currentTarget);
   $('#buyY').onclick=e=>go('club-checkout',{plan:'year'},e.currentTarget);
-  if(p.get('joined'))msg('You\'re in! Jonin Club is unlocking now. It can take a minute to show up. Next: press Connect Discord & join below.');
+  if(p.get('joined')){msg('You\'re in! Jonin Club is unlocking now. It can take a minute to show up. Next: press Connect Discord & join below.');
+    // Stripe sends paid members back to /club/?joined=1. Umami drops everything after "?", so this event is the only way
+    // it sees a payment. Sent once per browser tab, so a reload doesn't count twice.
+    try{if(!sessionStorage.getItem('jt_paid')){sessionStorage.setItem('jt_paid','1');if(window.jtrack)jtrack('club-paid',{})}}catch(_){}}
   // Back from sign-up with a plan picked: open checkout right away (once; the address is cleaned so a reload doesn't repeat it).
   const buy=p.get('buy');
   if(buy==='month'||buy==='year'){history.replaceState(null,'',location.pathname);
     getSb().then(async sb=>{const {data:{session}}=await sb.auth.getSession();if(!session)return;
       const {data:st}=await sb.rpc('club_status');if(st&&(st.founding||st.subscribed))return;
-      go('club-checkout',{plan:buy},$(buy==='year'?'#buyY':'#buyM'))}).catch(()=>{})}
+      go('club-checkout',{plan:buy},$(buy==='year'?'#buyY':'#buyM'),'after-signup')}).catch(()=>{})}
   if(ses)getSb().then(async sb=>{const {data:{session}}=await sb.auth.getSession();if(!session)return;
     const {data:st}=await sb.rpc('club_status');if(!st)return;
     if(st.founding){join.innerHTML='<span class="small">Jonin Club is already yours, free. Turn on alerts on <a href="/alerts/">your alerts page</a>.</span>';return}
