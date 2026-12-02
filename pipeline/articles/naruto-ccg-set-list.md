@@ -62,7 +62,7 @@ Over 100 [promo cards](/set/p/) came out from 2006 to 2013, through events, maga
 
 ## Which sets are worth the most?
 
-Based on the sales Jonin has checked by hand (as of December 1, 2026), the sets with the highest single sales are:
+Based on the sales Jonin has recorded (as of December 1, 2026), the sets with the highest single sales are:
 
 - **[Tales of the Gallant Sage](/set/20/):** $26,000 for a 1st Edition Pain (Deva Path) & Itachi Uchiha PSA 10.
 - **[The Chosen](/set/9/):** $22,000 for Naruto Uzumaki & Sasuke Uchiha in a PSA 10.

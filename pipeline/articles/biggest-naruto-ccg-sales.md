@@ -12,7 +12,7 @@ related: naruto-ccg-set-list
 tools: most-valuable, price-guide, lists
 draft: false
 ---
-The original Bandai Naruto CCG (2006 to 2013) is having its biggest run since the game ended. As of December 1, 2026, Jonin had checked 609 sales by hand. Eighteen of them went for $10,000 or more, spread across eight different cards, and every one of those happened since late August 2026. All 18 were PSA 10s.
+The original Bandai Naruto CCG (2006 to 2013) is having its biggest run since the game ended. As of December 1, 2026, twenty sales in the Jonin database had gone for $10,000 or more, spread across nine different cards, and every one of those happened since late August 2026. All 20 were PSA 10s.
 
 Below are the 10 biggest sales in the Jonin database, one spot per card, so a card can't take two places. Each one links to the sale itself. [How Jonin works](/help/#which-sales) explains which sales count and how each is matched to its exact version.
 
