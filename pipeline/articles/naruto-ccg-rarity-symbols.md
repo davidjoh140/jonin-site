@@ -65,7 +65,7 @@ Promo cards came from events, magazines and products, not booster packs. Most ha
 
 {{figs /img/guide/rarity-promo-pr001.webp | PR001 card number and copyright line at the bottom of the Naruto Uzumaki promo | **Promo:** PR001 in the card number. [[P:PR001]]}}
 
-Promos have no 1st Edition or Unlimited version.
+Whether a promo has an edition varies card by card. Many have no 1st Edition or Unlimited version, but some, like the 2009 Unbound Power tin promos, carry the 1st Edition mark. The [promo card guide](/articles/naruto-ccg-promo-cards/) has the details.
 
 ## Alt Art /20
 
