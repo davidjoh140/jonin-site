@@ -136,6 +136,14 @@ def find():
         print(stats)
 
 
+def _precut(img):
+    """True when the photo already has a transparent background (cut out by hand before upload)."""
+    if img.mode not in ("RGBA", "LA", "PA") and "transparency" not in img.info:
+        return False
+    a = img.convert("RGBA").getchannel("A")
+    return a.getextrema()[0] < 16                   # some fully see-through pixels
+
+
 def mirror():
     """Photos David picked -> R2 site/sealed/<product>-<hash>.webp -> products.image_url."""
     import r2
@@ -150,16 +158,24 @@ def mirror():
             try:
                 r = requests.get(c["image_url"], timeout=60)
                 r.raise_for_status()
-                im = Image.open(io.BytesIO(r.content)).convert("RGB")
-                try:                                # cut out and cleaned (sealed_photo.py) when rembg is installed
-                    import sealed_photo
-                    data, tag = sealed_photo.webp(sealed_photo.clean(im)), "c"
-                except Exception as e:
-                    print("photo cleanup skipped:", e)
-                    im.thumbnail((1200, 1200))
+                src = Image.open(io.BytesIO(r.content))
+                im = src.convert("RGB")
+                if _precut(src):                    # already cut out by hand (transparent background): keep as is
+                    keep = src.convert("RGBA")
+                    keep.thumbnail((1400, 1400))
                     buf = io.BytesIO()
-                    im.save(buf, "WEBP", quality=86)
-                    data, tag = buf.getvalue(), ""
+                    keep.save(buf, "WEBP", quality=88, method=6)
+                    data, tag = buf.getvalue(), "c"
+                else:
+                    try:                                # cut out and cleaned (sealed_photo.py) when rembg is installed
+                        import sealed_photo
+                        data, tag = sealed_photo.webp(sealed_photo.clean(im)), "c"
+                    except Exception as e:
+                        print("photo cleanup skipped:", e)
+                        im.thumbnail((1200, 1200))
+                        buf = io.BytesIO()
+                        im.save(buf, "WEBP", quality=86)
+                        data, tag = buf.getvalue(), ""
                 key = f"site/sealed/{c['product_id'].lower()}-{tag}{hashlib.sha1(c['image_url'].encode()).hexdigest()[:10]}.webp"
                 r2.put(key, data, "image/webp")
                 url = r2.PUBLIC + key
