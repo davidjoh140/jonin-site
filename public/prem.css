@@ -238,6 +238,13 @@ html body header .hw .jat small{letter-spacing:0;font-size:10px}
 /* Menu with Prices / Rankings / Guides (David, 2026-12-01): slightly tighter links on wide screens so signed-in headers
    (bell + profile) still fit on one row. */
 @media (min-width:1200px){html body header .hw>nav{gap:10px}}
+/* Links row scrolls sideways only (David, Dec 2 2026). The hidden Jonin Club dropdown sat under the row, so phones let
+   you drag the row up/down into it and the links slid out of view. Lock the up/down axis and drop the dropdown where it
+   can never open (no hover under 1025px). */
+@media (max-width:1199px){
+  html body header .hw>nav{overflow-y:hidden;touch-action:pan-x;overscroll-behavior:contain}
+}
+@media (max-width:1024px){html body header .hw>nav .pdd{display:none}}
 /* Footer directory links (SEO 4.3, Dec 1): their own line under the disclaimer, wrapping on phones. */
 footer .flinks{display:block;margin-top:10px;line-height:2}
 footer .flinks a{white-space:nowrap}
