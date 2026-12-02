@@ -18,7 +18,7 @@ Most of the money in the original Bandai Naruto CCG is in graded cards. As of De
 
 This guide covers how PSA grades cards, what to check on your own cards before you send them in, and what the sales data says about each grade.
 
-**Quick answer:** PSA grades cards from 1 to 10 on centering, corners, edges and surface. For Naruto cards, the jump that matters is 9 to 10. As of December 2, 2026, across the cards with sales in both grades, the typical PSA 10 sold for about 5 times the same card's PSA 9, and about 11 times its raw price. Only send cards you think have a real shot at a 10, or cards worth grading for authentication alone.
+**Quick answer:** PSA grades cards from 1 to 10 on centering, corners, edges and surface. Naruto cards are hard to grade well: Bandai's quality control was poor, so many cards come out of the pack off-center, chipped or scratched. That makes PSA 10s scarce, and the jump that matters is 9 to 10. As of December 2, 2026, across the cards with sales in both grades, the typical PSA 10 sold for about 5 times the same card's PSA 9, and about 11 times its raw price. Only send cards you think have a real shot at a 10, or cards worth grading for authentication alone.
 
 ## How PSA grades a card
 
@@ -40,14 +40,26 @@ The card gets one number for all four. A single flaw, like one soft corner, can 
 
 These are PSA's published standards (linked under Sources). PSA also says eye appeal plays a part, so a card right on the line can go either way.
 
+## Why Naruto cards are hard to grade
+
+Bandai's quality control on the original Naruto CCG was poor. A card can be flawed before anyone has touched it, so even cards pulled from sealed packs often can't get a 10. The problems collectors run into most:
+
+- **Off-center printing.** Many cards were printed with uneven borders, so they miss PSA's centering limits straight out of the pack.
+- **Edge chipping and rough cuts.** The dark borders show every flaw from the factory cut. Small chips and white specks along the edges are common, even on fresh cards.
+- **Foils scratched in the pack.** Foils often come out of packs already scuffed from rubbing against the other cards.
+
+This is a big part of why PSA 10s sell for so much more than PSA 9s. A clean, well-centered copy is genuinely rare, so expect most cards you send in to come back 8 or 9, even ones that look perfect at a glance.
+
+{{tip Buying a raw card to grade? Ask for close-up photos of all four edges and the back, not just the front. A front photo won't show edge chipping or back centering.}}
+
 ## What to check before you submit
 
 Look at every card under a bright light, front and back, before you pay to grade it.
 
 1. **Centering.** Compare the left border to the right and the top to the bottom. If one side is clearly wider, a 10 is unlikely.
 2. **Corners.** Check all four with a magnifier or your phone camera zoomed in. Any white showing on a dark corner is a problem.
-3. **Edges.** Naruto cards have dark borders, so whitening and chipping show up easily, especially on the back.
-4. **Surface.** Tilt the card under a light. Scratches, dents and print lines show up at an angle. Foils scratch easily, so look extra closely at those.
+3. **Edges.** Naruto cards have dark borders, so whitening and factory chipping show up easily, especially on the back.
+4. **Surface.** Tilt the card under a light. Scratches, dents and print lines show up at an angle. Foils often have pack scratches, so look extra closely at those.
 
 {{tip Take a close-up photo of each corner and edge with your phone and zoom in. It's faster than a magnifier and you can compare cards side by side.}}
 
@@ -96,6 +108,10 @@ PSA is by far the most common grader for Naruto cards. Of the graded sales Jonin
 
 ## PSA grading FAQ
 
+### Why are PSA 10 Naruto cards so rare?
+
+Bandai's quality control was poor. Many cards left the factory off-center, with chipped edges, or with foils scratched in the pack, so a card that's a 10 in every way is hard to find, even unopened.
+
 ### What's the most important thing for a PSA 10?
 
 Condition all round, but centering is the one people most often miss. A card with perfect corners can still miss a 10 because the borders are uneven.
@@ -106,7 +122,7 @@ Sometimes. In our data, a PSA 9 typically sold for about 3 times the raw price, 
 
 ### Does PSA grade foil and promo Naruto cards?
 
-Yes. PSA grades foils, Super Rares, promos and tournament pack cards. Foils are harder to get a 10 on because their surfaces scratch easily.
+Yes. PSA grades foils, Super Rares, promos and tournament pack cards. Foils are harder to get a 10 on because many were scratched in the pack.
 
 ### Where can I see what my graded card sold for?
 

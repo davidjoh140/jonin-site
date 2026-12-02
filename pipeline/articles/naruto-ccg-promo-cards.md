@@ -75,7 +75,7 @@ Bandai's collector tins came with booster packs and an exclusive promo card. PSA
 
 - Rock Lee & Might Guy [[P:PR024B]]
 
-**2009 Unbound Power tins.** One promo per tin. These are foil and carry the 1st Edition mark, which makes them an exception to the usual rule that promos have no edition. PSA labels say "UB Power 1st Edition."
+**2009 Unbound Power tins.** One promo per tin. These are foil and carry the 1st Edition mark. PSA labels say "UB Power 1st Edition."
 
 - Multi Shadow Clone Jutsu [[P:PR043]] (Naruto tin)
 - Lightning Blade [[P:PR044]] (Kakashi tin)
@@ -107,7 +107,7 @@ We don't yet know the source of the other promos in the checklist, including the
 
 ### Do Naruto promos come in 1st Edition?
 
-Most don't. Promos usually have no 1st Edition or Unlimited version. The 2009 Unbound Power tin promos are the exception we know of: they carry the 1st Edition mark.
+It depends on the card. Many promos have no edition mark at all, but some do, like the 2009 Unbound Power tin promos, which carry the 1st Edition mark. Check the card itself (or the PSA label on a slab) rather than assuming.
 
 ### What's the most valuable Naruto promo?
 

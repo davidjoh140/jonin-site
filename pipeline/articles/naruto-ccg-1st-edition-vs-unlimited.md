@@ -19,7 +19,7 @@ Every main set of the original Bandai Naruto CCG, from The Path to Hokage (2006)
 
 The catch is that the stamp is easy to miss, and it isn't in the same place on every set.
 
-**Quick answer:** in sets 1 to 11, look at the end of the copyright line on the bottom edge. In sets 12 to 28, look in the top left corner, above the Ninja symbol. If "1st Edition" is printed there, it's 1st Edition. If not, it's Unlimited. Promos, red-dot starter cards and the Alt Art /20 cards have no edition at all (see [exceptions](#exceptions-cards-with-no-edition)).
+**Quick answer:** in sets 1 to 11, look at the end of the copyright line on the bottom edge. In sets 12 to 28, look in the top left corner, above the Ninja symbol. If "1st Edition" is printed there, it's 1st Edition. If not, it's Unlimited. Red-dot starter cards and the Alt Art /20 cards have no edition at all, and promos vary card by card (see [exceptions](#exceptions-cards-with-no-edition)).
 
 Here are two cards from the same set, A New Chronicle, side by side. On the 1st Edition card, the stamp sits in the top left border. On the Unlimited card, that border is empty.
 
@@ -60,9 +60,9 @@ The stamp is small and printed in dark ink on a dark border. On foils it can alm
 
 ## Exceptions: cards with no edition
 
-Not every card was printed in both versions. These have no 1st Edition stamp and no Unlimited version, so a listing that calls them either one is guessing:
+Not every card was printed in both versions. These usually have no 1st Edition stamp and no Unlimited version, so a listing that calls them either one may be guessing:
 
-- **Promos.** Cards from events, magazines and products, usually with a P in the number. See the [rarity guide](/articles/naruto-ccg-rarity-symbols/#promos).
+- **Most promos.** Cards from events, magazines and products, usually with a P in the number. Promos vary card by card: some, like the 2009 Unbound Power tin promos, do carry the 1st Edition mark. See the [promo card guide](/articles/naruto-ccg-promo-cards/).
 - **Red-dot starter deck cards.** Cards only printed in starter or theme decks exist in one form.
 - **Alt Art /20 cards.** As far as we've seen, the 20 alternate arts from Tales of the Gallant Sage carry no stamp. See the [Alt Art /20 guide](/articles/naruto-ccg-alt-art-20/).
 
