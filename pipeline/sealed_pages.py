@@ -504,7 +504,8 @@ def category_nav(ps, cats, active=''):
         if not items:
             continue
         rep = next((p for p in items if p.get('img') and p.get('photo') == 'picked'), None)
-        img = (f'<img src="{e(rep["img"])}" alt="" width="96" height="96" decoding="async">' if rep
+        # alt = the product shown: the page check needs a real alt on img.jonin.cards photos (sync #463 failed on alt="")
+        img = (f'<img src="{e(rep["img"])}" alt="{e(rep["name"])}" width="96" height="96" decoding="async">' if rep
                else '<span class="sxno sm" aria-hidden="true"><b>📷</b></span>')
         href = f'/sealed/{cats[k][0]}/' if k in cats else f'/sealed/?type={k}#catalog'
         cur = ' aria-current="page"' if k == active else ''
