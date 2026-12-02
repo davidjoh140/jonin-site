@@ -46,7 +46,7 @@
   }
   function slug(id) { return id.toLowerCase().replace(':', '-'); }
   function okUrl(u) { return /^https:\/\//.test(u || ''); }
-  // eBay affiliate tag for sealed matches (same format as build_pages.epn(): customid jonin_<spot>_<key>)
+  // eBay affiliate tag for inbox links (same format as build_pages.epn(): customid jonin_<spot>_<key>)
   var EPNB = 'mkevt=1&mkcid=1&mkrid=711-53200-19255-0&campid=5339262225&toolid=10001&customid=';
   function epn(u, spot, key) {
     if (!/^https:\/\/(www\.)?ebay\.[a-z.]+\//.test(u || '') || /[?&]campid=/.test(u)) return u;
@@ -556,7 +556,9 @@
   function norm(h, i) {
     var c = card(h.card_id), st = SETS[h.sealed ? h.set_id : c.s];
     h._k = (h.sealed ? [h.product_name, 'sealed', st && st.name, h.title] : [c.name, c.n, st && st.name, h.title, c.r]).join(' ').toLowerCase();
-    if (h.sealed) { h.url = epn(h.url, 'sealed-alert', h.product_id); h.id = null; }
+    // every inbox / history link carries the affiliate tag: jonin_card-alert_<card> or jonin_sealed-alert_<product>
+    h.url = h.sealed ? epn(h.url, 'sealed-alert', h.product_id) : epn(h.url, 'card-alert', h.card_id ? slug(h.card_id) : '');
+    if (h.sealed) h.id = null;
     if (FROM_HISTORY) { h.id = null; h.new = false; h.sent_at = h.sent_at || ''; }
     h.mv = marketFor(h);
     return h;
