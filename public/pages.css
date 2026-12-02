@@ -174,6 +174,13 @@ a.ghostbtn{display:inline-flex;align-items:center;padding:9px 14px;border:1px so
 .mvmini b{font:700 16px/1.2 "Baloo 2",sans-serif}.mvmini .mt{margin:0;font-size:12px}
 .mvmini .band{font:700 20px/1.1 "Baloo 2",sans-serif;color:var(--acc)}
 .mvlistcard .btns{margin:0}
+.mvtop{margin:0 0 26px;max-width:980px}.mvtlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.mvtrow{display:grid;grid-template-columns:40px 64px 1fr auto;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 14px}
+.mvtrow .mvn{font-size:26px;padding:0}.mvtrow:first-child{border-color:var(--accdim)}.mvtrow:first-child .mvn{font-size:32px}
+.mvtart{display:block;width:64px;height:96px;overflow:hidden;font-size:0}.mvtart img,.mvtart .noimg{width:64px;max-height:96px;height:auto;aspect-ratio:3/5;object-fit:contain;border-radius:6px;display:block}
+.mvtinfo{display:grid;gap:2px;min-width:0}.mvtname{font:700 17px/1.2 "Baloo 2",sans-serif;color:var(--ink);text-decoration:none}.mvtname:hover{color:var(--acc)}
+.mvtinfo .mt,.mvtprice .mt{margin:0;font-size:12px}.mvtprice{text-align:right;display:grid;gap:2px}.mvtprice b{font:700 22px/1.1 "Baloo 2",sans-serif;color:var(--acc)}
+@media (max-width:620px){.mvtrow{grid-template-columns:28px 48px 1fr;gap:10px;padding:8px 10px}.mvtart{width:48px;height:72px}.mvtart img,.mvtart .noimg{width:48px;max-height:72px}.mvtprice{grid-column:3;text-align:left}.mvtrow .mvn{font-size:20px}.mvtname{font-size:15px}}
 @media (max-width:620px){.mvminis{gap:8px}.mvmini{padding:6px}.mvmini b{font-size:13px}.mvmini .band{font-size:15px}.mvmini .mt{display:none}.mvmini .mvn{font-size:22px}}
 .px .pgl{margin:10px 0 0;font-size:13px}
 .related{margin-top:30px}.related .btns{margin:12px 0 0}
