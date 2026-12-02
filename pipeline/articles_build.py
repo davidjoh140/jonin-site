@@ -628,7 +628,7 @@ def article_page(a, arts, cards_by_key, sets_by_id):
     draft = '<p class="draftnote">Draft: only people with this link can see it. Not listed or indexed yet.</p>' if a['draft'] else ''
     upd = f' · Updated <time datetime="{e(mod)}">{e(nice_date(mod))}</time>' if mod and mod != pub else ''
     by = e(a['author'])
-    body = (f'<nav class="crumb"><a href="/">All cards</a> › <a href="/articles/">Articles</a> › {e(a.get("short") or title)}</nav>\n'
+    body = (f'<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › <a href="/articles/">Articles</a> › {e(a.get("short") or title)}</nav>\n'
             f'<div class="apage" data-article="{e(a["slug"])}">\n<header class="ahead">{draft}'
             f'<p class="akicker"><a href="/articles/#{cat_key}">{e(cat_name)}</a></p>\n<h1>{e(title)}</h1>\n'
             f'<p class="ameta">By {by} · <time datetime="{e(pub)}">{e(nice_date(pub))}</time>{upd} · {a["minutes"]} min read</p></header>\n'
@@ -706,7 +706,7 @@ def articles_index(arts, cards_by_key):
                    for k in cats) or '<p class="empty">First guide coming soon.</p>'
     tools = ''.join(f'<li><a href="{TOOLS[t][0]}"><b>{e(TOOLS[t][1])} →</b><span>{e(TOOLS[t][2])}</span></a></li>' for t in DIR_TOOLS)
     newest = max((a.get('updated') or a.get('date', '') for a in live), default='')
-    body = (f'<nav class="crumb"><a href="/">All cards</a> › Articles</nav>\n'
+    body = (f'<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › Articles</nav>\n'
             f'<header class="ahub-head"><h1>{h1}</h1>\n'
             f'<p class="lede">Everything you need to identify, research, value and collect the original Bandai Naruto CCG '
             f'(2006–2013). Collector guides, printing variations, release history and card research, each one linked '

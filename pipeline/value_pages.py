@@ -113,7 +113,7 @@ def year_page(y, ysets, cards, years, chars, sets_by_id):
     qas.append((f'Are {y} Naruto cards worth anything?',
                 f'Most commons and uncommons sell for a few dollars. Super Rares, promos and graded copies of popular characters '
                 f'are where the value is. See <a href="/{GUIDE_SLUG}/">what your Naruto cards are worth</a> for how to check yours.'))
-    body = f'''<nav class="crumb"><a href="/">All cards</a> › <a href="/{GUIDE_SLUG}/">Card values</a> › {y}</nav>
+    body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › <a href="/{GUIDE_SLUG}/">Card values</a> › {y}</nav>
 <section class="sethead"><h1>{y} Naruto CCG cards</h1>
 <p class="lede">{e(lede)}</p>
 <p class="mt"><a href="/club/">Jonin Club</a> shows exact prices by edition, foil and grade, with every sold listing.</p>
@@ -200,7 +200,7 @@ def guide_page(cards, years, mv_chars, sets_by_id):
     faq = ('<section class="vsec"><p class="eyebrow">Questions</p><h2>Naruto card values, answered</h2><div class="faqs">'
            + ''.join(f'<details><summary>{e(q)}</summary><p>{a}</p></details>' for q, a in qas) + '</div></section>')
     body = f"""<div class="vg">
-<nav class="crumb"><a href="/">All cards</a> › Card values</nav>
+<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › Card values</nav>
 <section class="vhero"><p class="eyebrow">Naruto CCG card values</p><h1>What are my Naruto cards worth?</h1>
 <p class="lede">Most Naruto cards sell for a few dollars. Rare cards, foils, 1st Editions and graded cards can be worth a lot more. Here's how to check yours.</p></section>
 {read}
