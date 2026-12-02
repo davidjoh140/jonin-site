@@ -12,3 +12,11 @@
 - `prem.css?v=` bumped on the 3 hand-written pages so browsers fetch the new rule.
 
 Not changed (already correct, see `SEO_AUDIT.md`): canonicals, robots.txt, sitemap index and lastmod, OG tags, titles and descriptions (Phase 2).
+
+## Phase 2 — 2026-12-01 (templates)
+- **Card pages (4,336):** the H1 carries the card number (`Naruto Uzumaki N-001`), so the 2,206 pages that shared a name-only H1 are now unique. The number is visually hidden because the meta line right below already shows it (screenshots are pixel-identical). The description drops the closing "eBay sold prices for raw and PSA graded copies.", which promised prices on the 3,609 cards that have no sale.
+- **Character pages:** `Naruto Uzumaki Cards – All 144 Naruto CCG Cards | Jonin` (was "Naruto Uzumaki Naruto cards: …"). Most-valuable: `Most Valuable <Name> Cards – Top 5 Naruto CCG Sales | Jonin`. Most-valuable and most-popular entry H2s carry the card number (visually hidden), so repeated names are told apart.
+- **Hubs:** `/lists/` → "Naruto CCG Card Rankings & Collector Lists" (H1 "Naruto CCG Card Rankings"), so it no longer competes with `/price-guide/` and `/most-valuable/`. Shorter titles and descriptions for `/most-valuable/`, `/most-popular/`, `/price-guide/`, `/characters/`, `/sets/`, `/year/*`. `/news/` → "Naruto Card Game News & Collector Updates" (H1 "Naruto Card Game News").
+- **Set pages:** "Card List & Prices" only when the set has priced cards.
+- **Sealed product pages:** "Price" in the title only when there are recorded sales, plus a matching description. "For sale now" and "Price range" go H3 → H2, and the collection box title goes H4 → `<p class="sct">` (same CSS, checked by computed style).
+- Not done (needs David): plan item 2.1, "value" in the titles of card pages with no sales.

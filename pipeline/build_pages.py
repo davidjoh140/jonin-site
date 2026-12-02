@@ -501,7 +501,7 @@ def char_page(ch, cs, sets_by_id, chars, notes):
         rc[c['r']] = rc.get(c['r'], 0) + 1
     rar = ', '.join(f'{rc[r]} {r}{"s" if rc[r] > 1 and r not in ("Common", "Uncommon", "Alt Art /20") else ""}'
                     for r in sorted(rc, key=lambda r: RANK.get(r, 9)) if r != 'Unknown')
-    title = f"{ch['name']} Naruto cards: all {n} Bandai Naruto CCG cards | Jonin"
+    title = f"{ch['name']} Cards – All {n} Naruto CCG Cards | Jonin"
     span = (f" from {first['name']} ({year(first.get('rel'))}) to {last['name']} ({year(last.get('rel'))})"
             if first and last and first is not last else f" in {first['name']}" if first else '')
     desc = (f"Every {ch['name']} card in the original Bandai Naruto CCG: {n} cards across {len(in_sets)} sets{span}. "
@@ -635,7 +635,7 @@ def sold_slab(c):
 def mv_page(ch, ranked, sets_by_id, mv_chars):
     url = f'{SITE}/character/{ch["slug"]}/most-valuable/'
     n = len(ranked)
-    title = f"Most valuable {ch['name']} Naruto cards: top {n} by sale price | Jonin"
+    title = f"Most Valuable {ch['name']} Cards – Top {n} Naruto CCG Sales | Jonin"
     lead = ranked[0]
     desc = (f"The {n} most valuable {ch['name']} cards in the original Bandai Naruto CCG, ranked by their highest recorded sale. "
             f"#1: {lead['name']} {lead['n']} ({sets_by_id[lead['s']]['name']}).")
@@ -652,7 +652,7 @@ def mv_page(ch, ranked, sets_by_id, mv_chars):
         src = AB.sale_link(sale_url, c['top'][6] if len(c['top']) > 6 else '').removeprefix(' · ') if price else ''
         rows.append(
             f'<li class="mvrow"><span class="mvn">{i + 1}</span><a class="mvart" href="/card/{slug(c)}/">{img}</a>'
-            f'<div class="mvinfo"><h2><a href="/card/{slug(c)}/">{e(c["name"])}</a></h2>'
+            f'<div class="mvinfo"><h2><a href="/card/{slug(c)}/">{e(c["name"])} <span class="h2n">{e(c["n"])}</span></a></h2>'
             f'<p class="mt"><span class="stag">{sym_img(s)}{e(s["name"])}</span> · {e(c["n"])} · {e(c["r"])}</p>'
             f'<dl><dt>Top sale</dt><dd><b class="band">{band}</b></dd><dt>Version</dt><dd>{e(ver) or "—"}</dd>'
             f'<dt>Sold</dt><dd>{e(sold_on) or "—"}{" · " + src if src else ""}</dd></dl>'
@@ -688,9 +688,9 @@ def mv_index(mv_chars, ranked, sets_by_id):
     """/most-valuable/: every character's most-valuable list on one page (a list of lists), for search."""
     url = f'{SITE}/most-valuable/'
     names = ', '.join(c['label'] for c in mv_chars)
-    title = 'Most valuable Naruto cards: the most expensive Bandai Naruto CCG cards ever sold | Jonin'
-    desc = (f'The most valuable and most expensive Naruto cards in the original Bandai Naruto CCG, ranked by highest recorded sale. '
-            f'Top {MOST_VALUABLE_TOP} lists for {names}, updated as new sales come in.')
+    title = 'Most Valuable Naruto CCG Cards – Highest Recorded Sales | Jonin'
+    desc = (f'The most valuable and most expensive cards in the original Bandai Naruto CCG, ranked by highest recorded sale, '
+            f'with a top {MOST_VALUABLE_TOP} for {len(mv_chars)} characters. Updated as new sales come in.')
 
     def price(c):
         p = c['top'][4] if len(c['top']) > 4 else None
@@ -741,9 +741,9 @@ def price_guide(cards, sets, sets_by_id, mv_chars):
     priced = [c for c in cards if c.get('pb') is not None and 0 <= c['pb'] < len(BANDS)]
     order = lambda c: (c['top'][0] if c.get('top') else 10 ** 6, RANK.get(c['r'], 9))
     n = len(priced)
-    title = 'Naruto CCG price guide: Bandai Naruto card values from real sales | Jonin'
-    desc = (f'Price guide for the original Bandai Naruto CCG (2006–2013): {n} cards priced from real sold listings, '
-            'grouped by value. What makes a Naruto card valuable, and the most expensive cards ever sold.')
+    title = 'Naruto CCG Price Guide – Bandai Naruto Card Values | Jonin'
+    desc = (f'Naruto CCG price guide: {n} original Bandai Naruto cards (2006–2013) priced from real sold listings, '
+            'grouped by value, plus what makes a card valuable.')
     blocks = []
     for b in range(len(BANDS) - 1, -1, -1):
         cs = sorted([c for c in priced if c['pb'] == b], key=order)
@@ -798,7 +798,7 @@ def chars_index(chars, counts, char_ids, cards_by_key):
     with search, sort and affiliation filters (characters.js). Every character link is plain HTML; the filters only
     hide tiles and keep their state in the #hash, so they never make new indexable URLs."""
     url = f'{SITE}/characters/'
-    title = 'Naruto CCG cards by character – complete character collections | Jonin'
+    title = 'Naruto CCG Cards by Character | Jonin'
     desc = ('Explore Naruto CCG cards by character. Discover Naruto, Sasuke, Itachi, Kakashi and other character cards '
             'from the original Bandai Naruto card game (2006–2013).')
     by_slug = {c['slug']: c for c in chars}
@@ -1491,7 +1491,7 @@ def hero_block(c, s):
     # "11 listings now · cheapest raw $X total" (Week 1 trust stops, Dec 1): filled by card-art.js from the same listings
     # as Available to buy, and placed before the generic eBay search, which is now a secondary link.
     live = '<a class="hlive" href="#buy" data-hlive hidden></a>'
-    return (f'<div class="hero"><h1>{e(c["name"])}</h1><p class="hmeta">{meta}</p>{tabs}'
+    return (f'<div class="hero"><h1>{e(c["name"])} <span class="h1n">{e(c["n"])}</span></h1><p class="hmeta">{meta}</p>{tabs}'
             f'<div class="hvals">{vals}</div>{live}<div class="hcta">{shop}{alert}</div><p class="disc">{DISCLOSURE}</p></div>')
 
 
@@ -1647,8 +1647,7 @@ def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None
                f"A typical {'graded' if c.get('prk') == 'g' else 'raw'} {ver_words(c) + ' ' if ver_words(c) else ''}copy sells for {rt}. " if rt else
                f"Price range: {band}. " if band else '')
             + f"{rar_word(c)}{(c['el'] + ' ') if c.get('el') else ''}{c['t']} card, {slab_set(s).split(':')[0]} of the Bandai Naruto CCG. "
-            f"Printings: {', '.join(c.get('v') or [])}{'; ' + ' and '.join(eds) if eds else ''}. "
-            "eBay sold prices for raw and PSA graded copies.")
+            f"Printings: {', '.join(c.get('v') or [])}{'; ' + ' and '.join(eds) if eds else ''}.")
     psa = (f'<a href="{e(PSA_POP + PSA[c["s"]])}" target="_blank" rel="noopener">PSA pop report · {e(set_label(s))}</a>'
            if c['s'] in PSA else '<a href="https://www.psacard.com/pop/tcg-cards" target="_blank" rel="noopener">PSA pop report</a>')
     art = (f'<img src="{e(img)}" alt="{e(card_alt(c, s))}" width="750" height="1050">'
@@ -1914,7 +1913,8 @@ def set_guides(s):
 
 def set_page(s, cards, sets=(), chars=(), char_lists=None, by_set=None, votes=None, cards_by_key=None):
     url = f'{SITE}/set/{set_slug(s)}/'
-    title = f"{s['name']} card list · Naruto CCG {set_label(s)} | Jonin"
+    priced = any(c.get('pb') is not None or c.get('pr') for c in cards)   # SEO plan 2.7: no price promise without prices
+    title = f"{s['name']} Card List{' & Prices' if priced else ''} · Naruto CCG {set_label(s)} | Jonin"
     n = len(cards)
     by_set = by_set or {s['id']: cards}
     st = SB.set_stats(s, cards, SP.for_set(s['id']))
@@ -2109,11 +2109,11 @@ def news_page(a):
 
 def news_index(arts):
     url = f'{SITE}/news/'
-    title = 'Naruto card game news | Jonin'
+    title = 'Naruto Card Game News & Collector Updates | Jonin'
     desc = 'News on Naruto trading card games: Bandai\'s new Naruto Card Game (2027), the original Bandai Naruto CCG (2006–2013) and collecting.'
     items = ''.join(f'<a class="newsitem" href="/news/{a["slug"]}/"><b>{e(a["title"])}</b><span class="mt">{fmt_date(a["published"])}</span>'
                     f'<span>{e(a["description"])}</span></a>' for a in arts)
-    body = (f'<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › News</nav>\n<section class="sethead"><h1>News</h1>'
+    body = (f'<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › News</nav>\n<section class="sethead"><h1>Naruto Card Game News</h1>'
             f'<p class="lede">Naruto card game news, from Bandai\'s new 2027 game to the original CCG.</p></section>\n'
             f'<section class="newslist">{items}</section>\n')
     ld = ld_json({'@context': 'https://schema.org', '@graph': [

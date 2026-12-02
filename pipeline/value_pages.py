@@ -74,9 +74,9 @@ def year_page(y, ysets, cards, years, chars, sets_by_id):
     priced = sorted([c for c in cs if c.get('pb') is not None], key=top_order)
     main = [s for s in ysets if s.get('kind') == 'Main']
     names = ', '.join(s['name'] for s in ysets)
-    title = f'{y} Naruto CCG cards: values, sets and most valuable {y} Naruto cards | Jonin'
-    desc = (f'Every Bandai Naruto CCG card released in {y}: {len(cs)} cards from {names}. '
-            f'What {y} Naruto cards are worth, from real sales, and the most valuable {y} Naruto, Sasuke and Itachi cards.')
+    title = f'{y} Naruto CCG Cards: Sets, Values & Most Valuable | Jonin'
+    desc = (f'Every Bandai Naruto CCG card released in {y}: {len(cs)} cards from {len(ysets)} '
+            f'{"product" if len(ysets) == 1 else "sets and products"}, what they are worth from real sales, and the most valuable {y} cards.')
     sp = span_of(cs)
     lede = (f'Bandai released {len(ysets)} Naruto CCG product{"s" if len(ysets) != 1 else ""} in {y}'
             + (f', including {len(main)} main set{"s" if len(main) != 1 else ""}' if main and len(main) != len(ysets) else '')
