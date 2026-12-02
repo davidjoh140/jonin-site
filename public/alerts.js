@@ -1,10 +1,16 @@
 /* jonin.cards /alerts/ page: Jonin Club want-list alerts (David, 2026-12-01).
-   A member turns an alert on for any card (?add=<card id> opens it) or for any of their collection Wants, sets any
-   filters, and gets a Discord DM and/or email the moment a matching NEW listing is seen (sleepers-scanner's 1-minute
-   Naruto search calls jonin_queue_alerts in Supabase). Supabase RPCs (db/067_want_alerts.sql): my_alert_prefs,
-   my_alert_prefs_save, my_alerts, my_alert_save, my_alert_delete, my_alert_history, my_alert_inbox, my_alert_inbox_seen. Club only.
-   Members choose where alerts go (David, Dec 1): on the site (header bell + inbox here), Discord DM, email. New members start
-   with the site only. Connect Discord links a Discord login to their account (Supabase manual identity linking). */
+   Buying-first redesign (Dec 2026): three tabs, Inbox (#inbox, default), My alerts (#alerts), Archived (#archived).
+   Settings (where alerts go) open in a dialog from the gear button or /alerts/#prefs.
+
+   A member turns an alert on for any card (?add=<card id> opens the editor) or for any of their collection Wants, sets
+   filters, and gets a ping on the site, by Discord DM and/or email the moment a matching NEW listing is seen
+   (sleepers-scanner's 1-minute Naruto search calls jonin_queue_alerts in Supabase). Supabase RPCs (db/067, db/069):
+   my_alert_prefs, my_alert_prefs_save, my_alerts, my_alert_save, my_alert_delete, my_alert_history, my_alert_inbox,
+   my_alert_inbox_seen. Club only. Connect Discord links a Discord login to their account (manual identity linking).
+
+   Market value in the inbox comes from price_estimates / price_estimates_cond (Club members can read them), and is only
+   shown when the listing's version, edition and grade are known and match a row exactly (see marketFor()).
+   db/077 (archive + auction end times) is optional: without it the page hides Archive buttons and auction end times. */
 (function () {
   var SUPA = 'https://cfzpayanhvvqtkuqfgof.supabase.co', KEY = 'sb_publishable_ZR1zggWL9FxxwfwoIASwSg_YDV3Nvfe';
   var TK = 'sb-cfzpayanhvvqtkuqfgof-auth-token';
@@ -12,26 +18,10 @@
   var GRADES = ['', '1', '2', '3', '4', '5', '6', '7', '8', '8.5', '9', '9.5', '10'];
   var CONDS = [['NM', 'Near Mint'], ['LP', 'Lightly Played'], ['MP', 'Moderately Played'], ['HP', 'Heavily Played'], ['DMG', 'Damaged']];
   var FORMATS = [['BIN', 'Buy It Now'], ['AUCTION', 'Auction'], ['OFFER', 'Accepts offers']];
-  var css = document.createElement('style');
-  css.textContent =
-    '.al-box{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:16px 18px;margin:0 0 16px}' +
-    '.al-box h2{margin:0 0 8px;font-size:20px}.al-row{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}' +
-    '.al-row:first-of-type{border-top:0}.al-row img{width:44px;height:62px;object-fit:cover;border-radius:5px;flex:none;background:var(--bg)}' +
-    '.al-main{flex:1;min-width:0}.al-main b{display:block}.al-main small{display:block;color:var(--mute);font-size:13px}' +
-    '.al-act{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}' +
-    '.al-btn{min-height:36px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:inherit;font:600 13px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}' +
-    '.al-btn.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}.al-btn.del{color:#ff8a80}' +
-    '.al-tog{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;margin:4px 16px 4px 0}' +
-    '.al-tog input{width:18px;height:18px;accent-color:var(--acc)}' +
-    '.al-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}.al-chip{min-height:34px;padding:5px 12px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:inherit;font:500 13px Inter,system-ui,sans-serif;cursor:pointer}' +
-    '.al-chip[aria-pressed=true]{background:rgba(242,193,78,.15);border-color:#F2C14E;color:#F2C14E;font-weight:600}' +
-    '.al-ed{border:1px solid #F2C14E;border-radius:14px;padding:16px 18px;margin:0 0 16px;background:var(--panel)}' +
-    '.al-ed h3{margin:0 0 4px;font:800 20px "Baloo 2",sans-serif}.al-lbl{display:block;font-size:12px;color:var(--mute);margin:10px 0 2px;text-transform:uppercase;letter-spacing:.04em}' +
-    '.al-pr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.al-pr input,.al-ed select,.al-q{min-height:40px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:inherit;font:15px Inter,system-ui,sans-serif}' +
-    '.al-pr input{width:110px}.al-q{width:100%;max-width:420px}.al-res{display:grid;gap:0;margin-top:6px;max-width:520px}' +
-    '.al-on{color:#6FB27A;font-weight:600}.al-off{color:var(--mute)}.al-msg{color:var(--mute);font-size:14px;margin:6px 0 0}.al-err{color:#ff8a80}' +
-    '.al-note{font-size:13px;color:var(--mute);margin:6px 0 0}.al-hide{display:none!important}';
-  document.head.appendChild(css);
+  // PLACEHOLDERS for David (market comparison):
+  var MIN_SALES = 3;      // a version needs at least this many sales before we compare a listing to its market value
+  var GOOD_PCT = 10;      // "% below market" turns green (and counts for the Below market filter) from this much below
+  var INBOX_LIMIT = 100;  // matches loaded into the inbox (the RPC allows up to 200)
 
   var $ = function (q) { return document.querySelector(q); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -41,16 +31,312 @@
     return fetch(SUPA + '/rest/v1/rpc/' + name, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + (s ? s.access_token : KEY), 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) })
       .then(function (r) { return r.text().then(function (t) { var j = null; try { j = t ? JSON.parse(t) : null; } catch (_) {} if (!r.ok) throw new Error((j && j.message) || ('error ' + r.status)); return j; }); });
   }
-  function money(n) { return n == null || n === '' ? '' : '$' + Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
-  function ago(t) { if (!t) return ''; var m = (Date.now() - new Date(t)) / 6e4; return m < 60 ? Math.max(1, Math.round(m)) + 'm ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + 'd ago'; }
+  function rest(path) {
+    var s = session();
+    return fetch(SUPA + '/rest/v1/' + path, { headers: { apikey: KEY, Authorization: 'Bearer ' + (s ? s.access_token : KEY) } })
+      .then(function (r) { if (!r.ok) throw new Error('error ' + r.status); return r.json(); });
+  }
+  function money(n) { return n == null || n === '' ? '' : '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: Number(n) % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
+  function ago(t) { if (!t) return ''; var m = (Date.now() - new Date(t)) / 6e4; return m < 1 ? 'just now' : m < 60 ? Math.round(m) + 'm ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + 'd ago'; }
+  function left(t) {
+    var m = (new Date(t) - Date.now()) / 6e4; if (!(m > 0)) return '';
+    return m < 60 ? Math.max(1, Math.round(m)) + 'm left' : m < 1440 ? Math.floor(m / 60) + 'h ' + Math.round(m % 60) + 'm left' : Math.round(m / 1440) + 'd left';
+  }
   function slug(id) { return id.toLowerCase().replace(':', '-'); }
+  function okUrl(u) { return /^https:\/\//.test(u || ''); }
+  var ICO = {
+    gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+    x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    undo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>'
+  };
 
-  var CARDS = {}, SETS = {}, LIST = [], PREFS = null, DATA = null, EDIT = null, INBOX = [];
-  var app = $('#alerts');
-  function card(id) { return CARDS[id] || { name: id, n: '', s: '', v: [], ed: [] }; }
-  function cardLine(id) { var c = card(id), st = SETS[c.s]; return esc(c.name) + (c.n ? ' <span class="al-off">' + esc(c.n) + '</span>' : '') + (st ? '<small>' + esc(st.name) + '</small>' : ''); }
-  function thumb(id) { var c = card(id); return '<img src="' + esc(c.th || c.img || '/og.png') + '" alt="" loading="lazy">'; }
+  var CARDS = {}, SETS = {}, LIST = [], PREFS = null, DATA = null, EDIT = null;
+  var ITEMS = [], FROM_HISTORY = false, CAN_ARCHIVE = false, EST = {}, ESTC = {}, EST_OK = false;
+  var TAB = 'inbox', SORT = 'new', F = { q: '', avail: true, below: false, unread: false, set: '', gr: '', kind: '', min: '', max: '' }, ADV = false;
+  var app = $('#alerts'), hact = $('#al-hact');
+  function card(id) { return CARDS[id] || { name: id, n: '', s: '', v: [], ed: [], r: '' }; }
+  function thumbSrc(id) { var c = card(id); return c.th || c.img || '/og.png'; }
 
+  /* ---------- market value ---------- */
+  function gradeKey(g) { var n = parseFloat(g); return isNaN(n) ? String(g || '') : String(n); }
+  function known(v) { return v != null && v !== '' && v !== '?'; }
+  // Only compare like with like: the listing's version, edition and grader+grade must be stated (or the card only comes
+  // one way) and match a price_estimates row exactly. Raw cards with a stated condition use the condition estimate;
+  // raw cards with no stated condition use the raw estimate. Auctions show the market value but no % (a bid isn't a price).
+  function marketFor(h) {
+    if (!EST_OK || !h.card_id) return null;
+    var c = card(h.card_id);
+    var pr = known(h.printing) ? h.printing : (c.v.length === 1 ? c.v[0] : null);
+    var ed = known(h.edition) ? h.edition : (c.ed.length <= 1 ? (c.ed[0] || '') : null);
+    if (pr == null || ed == null) return null;
+    var raw = !h.grader || h.grader === 'Raw', row = null, basis = '';
+    if (raw && known(h.condition)) { row = ESTC[[h.card_id, pr, ed, h.condition].join('|')]; basis = h.condition; if (!row && h.condition !== 'NM') return { limited: true }; }
+    if (!row) { row = EST[[h.card_id, pr, ed, raw ? 'Raw' : h.grader, raw ? '' : gradeKey(h.grade)].join('|')]; basis = raw ? 'raw' : h.grader + ' ' + (h.grade || ''); }
+    if (!row || !(row.sales_count >= MIN_SALES) || !(+row.estimate > 0)) return { limited: true };
+    var v = +row.estimate, pct = h.price != null ? Math.round((v - h.price) / v * 100) : null;
+    return { value: v, n: row.sales_count, basis: basis, pct: h.kind === 'AUCTION' || !available(h) ? null : pct };
+  }
+  function loadMarket(ids) {
+    ids = ids.filter(function (x, i) { return x && ids.indexOf(x) === i; });
+    if (!ids.length) { EST_OK = true; return Promise.resolve(); }
+    var inq = 'in.(' + ids.map(function (x) { return '"' + x.replace(/"/g, '') + '"'; }).join(',') + ')';
+    return Promise.all([
+      rest('price_estimates?select=card_id,printing,edition,grader,grade,estimate,sales_count&card_id=' + encodeURIComponent(inq)),
+      rest('price_estimates_cond?select=card_id,printing,edition,condition,estimate,sales_count&card_id=' + encodeURIComponent(inq)).catch(function () { return []; })
+    ]).then(function (r) {
+      EST = {}; ESTC = {};
+      (r[0] || []).forEach(function (x) { EST[[x.card_id, x.printing || '', x.edition || '', x.grader || 'Raw', (x.grader || 'Raw') === 'Raw' ? '' : gradeKey(x.grade)].join('|')] = x; });
+      (r[1] || []).forEach(function (x) { ESTC[[x.card_id, x.printing || '', x.edition || '', x.condition].join('|')] = x; });
+      EST_OK = true;
+    }).catch(function () { EST_OK = false; });
+  }
+
+  /* ---------- shell: header actions, tabs, settings ---------- */
+  function signedOut() {
+    app.innerHTML = '<div class="al-empty"><b>Sign in to see your alerts</b><p>Alerts ping you on the site, by Discord DM or by email the moment a card you want is listed.</p>' +
+      '<p><a class="al-btn pri" href="/#signin">Sign in</a> <a class="al-btn" href="/club/">What’s in Jonin Club</a></p></div>';
+  }
+  function notClub() {
+    var add = new URLSearchParams(location.search).get('add'), c = add && card(add);
+    app.innerHTML = '<div class="al-empty"><b>Alerts are part of Jonin Club</b><p>Pick the cards you’re hunting, set the version, edition, grade, condition and price, and get pinged on the site, by Discord DM or by email the moment one is listed.</p>' +
+      '<p class="al-note" style="margin:0 0 12px">$9.99 a month or $89 a year. Cancel anytime.</p>' +
+      '<p><a class="al-btn pri" href="/club/' + (add ? '?card=' + encodeURIComponent(add) + '&name=' + encodeURIComponent(c.name || '') : '') + '#join" data-jt="alerts-join">Join Jonin Club</a> <a class="al-btn" href="/club/">What’s included</a></p></div>';
+  }
+  function skeleton() {
+    var r = '';
+    for (var i = 0; i < 5; i++) r += '<div class="lr skel" aria-hidden="true"><span class="lr-img sk"></span><div class="lr-body"><div class="sk" style="height:14px;width:' + (40 + i * 7 % 30) + '%"></div><div class="sk" style="height:11px;width:30%;margin-top:7px"></div><div class="sk" style="height:11px;width:45%;margin-top:6px"></div></div><div class="sk" style="height:20px;width:64px"></div></div>';
+    app.innerHTML = '<div class="al-tabs"><span class="al-tab" aria-selected="true">Inbox</span><span class="al-tab">My alerts</span><span class="al-tab">Archived</span></div><p class="tb-sum" role="status">Loading your matches…</p>' + r;
+  }
+  function loadError(e) {
+    app.innerHTML = '<div class="al-empty"><b>Couldn’t load your alerts</b><p>' + esc(e && e.message ? e.message : 'Check your connection and try again.') + '</p><p><button class="al-btn" id="al-retry">Try again</button></p></div>';
+    $('#al-retry').onclick = function () { skeleton(); start(); };
+  }
+
+  var dlg = null;
+  function prefsDialog() {
+    if (dlg) return dlg;
+    dlg = document.createElement('dialog'); dlg.className = 'al-dlg'; dlg.setAttribute('aria-labelledby', 'al-dlg-h');
+    document.body.appendChild(dlg);
+    dlg.addEventListener('close', function () { if (location.hash === '#prefs') history.replaceState(null, '', '/alerts/#' + TAB); });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+    return dlg;
+  }
+  function openPrefs() {
+    var d = prefsDialog(); paintPrefs();
+    if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
+  }
+  function paintPrefs() {
+    var p = PREFS, d = prefsDialog();
+    d.innerHTML = '<div class="hd"><h2 id="al-dlg-h">Where alerts go</h2><button class="lr-x" id="al-dlg-x" aria-label="Close">' + ICO.x + '</button></div><div class="bd">' +
+      '<label class="ch"><span>On jonin.cards<small>Your Inbox here and the bell at the top of the site</small></span><input type="checkbox" id="al-st"' + (p.site_on ? ' checked' : '') + '></label>' +
+      '<label class="ch"><span>Discord DM<small>' + (p.discord_linked ? 'From the Jonin bot. You need to be in the <a href="/club/#discord">Jonin Club Discord</a>.' : 'Connect your Discord account first.') + '</small></span>' +
+        (p.discord_linked ? '<input type="checkbox" id="al-dc"' + (p.discord_on ? ' checked' : '') + '>' : '<button type="button" class="al-btn sm" id="al-link">Connect Discord</button>') + '</label>' +
+      '<label class="ch"><span>Email' + (p.email ? '<small>' + esc(p.email) + '</small>' : '') + '</span><input type="checkbox" id="al-em"' + (p.email_on ? ' checked' : '') + '></label>' +
+      (p.discord_failing ? '<p class="al-msg al-err">Your last Discord DM didn’t go through. Make sure you’re still in the <a href="/club/#discord">Jonin Club Discord</a> and that your DMs are open.</p>' : '') +
+      (!(p.site_on || p.discord_on || p.email_on) ? '<p class="al-msg al-err">Everything is off, so your alerts won’t reach you. Turn one on.</p>' : '') +
+      '<p class="al-msg al-err" id="al-lerr" role="alert"></p></div>';
+    d.querySelectorAll('input[type=checkbox]').forEach(function (x) { x.style.cssText = 'width:20px;height:20px;accent-color:var(--acc);flex:none'; });
+    $('#al-dlg-x').onclick = function () { d.close(); };
+    var em = $('#al-em'), dc = $('#al-dc'), st = $('#al-st');
+    var save = function () {
+      [em, dc, st].forEach(function (x) { if (x) x.disabled = true; });
+      rpc('my_alert_prefs_save', { p_site_on: st.checked, p_discord_on: dc ? dc.checked : !!p.discord_on, p_email_on: em.checked })
+        .then(function (np) { PREFS = Object.assign({}, PREFS, np); paintPrefs(); reload(); })
+        .catch(function (e) { paintPrefs(); $('#al-lerr').textContent = 'Couldn’t save: ' + e.message; });
+    };
+    [em, dc, st].forEach(function (x) { if (x) x.onchange = save; });
+    var lk = $('#al-link');
+    if (lk) lk.onclick = function (e) {
+      e.preventDefault();
+      var s = session(); lk.disabled = true; lk.textContent = 'Opening Discord…';
+      fetch(SUPA + '/auth/v1/user/identities/authorize?provider=discord&skip_http_redirect=true&redirect_to=' + encodeURIComponent(location.origin + '/alerts/?linked=discord'),
+        { headers: { apikey: KEY, Authorization: 'Bearer ' + s.access_token } })
+        .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.url) throw new Error(j.msg || j.message || ('error ' + r.status)); return j.url; }); })
+        .then(function (u) { if (window.jtrack) jtrack('alert-connect-discord', {}); location.href = u; })
+        .catch(function (e) { lk.disabled = false; lk.textContent = 'Connect Discord'; $('#al-lerr').textContent = 'Couldn’t connect Discord: ' + e.message; });
+    };
+  }
+
+  function counts() {
+    var inbox = 0, unread = 0, arch = 0;
+    ITEMS.forEach(function (h) { if (archived(h)) arch++; else { inbox++; if (h.new) unread++; } });
+    return { inbox: inbox, unread: unread, arch: arch, on: DATA.alerts.filter(function (a) { return a.active; }).length };
+  }
+  function available(h) { return !h.state || h.state === 'active'; }  // no state = unknown, never assume sold
+  function archived(h) { return !!h.dismissed || !available(h); }
+
+  function paint() {
+    var n = counts(), p = PREFS, warn = '';
+    if (!(p.site_on || p.discord_on || p.email_on)) warn = '<div class="al-notice" role="status"><span>Your alerts are off everywhere, so nothing will reach you.</span><button class="al-btn sm" data-prefs>Settings</button></div>';
+    else if (p.discord_failing) warn = '<div class="al-notice" role="status"><span>Your last Discord DM didn’t go through.</span><button class="al-btn sm" data-prefs>Fix it</button></div>';
+    var tab = function (id, label, num, hot) {
+      return '<button class="al-tab" role="tab" id="t-' + id + '" aria-controls="p-tab" aria-selected="' + (TAB === id) + '" tabindex="' + (TAB === id ? 0 : -1) + '" data-tab="' + id + '">' + label +
+        (num ? '<span class="n' + (hot ? ' hot' : '') + '">' + num + '</span>' : '') + '</button>';
+    };
+    app.innerHTML = warn + '<div class="al-tabs" role="tablist" aria-label="Alerts">' +
+      tab('inbox', 'Inbox', n.unread ? n.unread + ' new' : n.inbox, n.unread > 0) + tab('alerts', 'My alerts', n.on) + tab('archived', 'Archived', n.arch) + '</div>' +
+      '<div id="p-tab" role="tabpanel" aria-labelledby="t-' + TAB + '"></div>';
+    app.querySelectorAll('[data-prefs]').forEach(function (b) { b.onclick = openPrefs; });
+    var tabs = [].slice.call(app.querySelectorAll('.al-tab'));
+    tabs.forEach(function (b, i) {
+      b.onclick = function () { go(b.dataset.tab); };
+      b.onkeydown = function (e) {
+        var j = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : -9; if (j === -9) return;
+        e.preventDefault(); var t = tabs[(j + tabs.length) % tabs.length]; go(t.dataset.tab); var nb = app.querySelector('[data-tab="' + t.dataset.tab + '"]'); if (nb) nb.focus();
+      };
+    });
+    if (TAB === 'alerts') paintAlerts(); else paintInbox();
+  }
+  function go(t, keepHash) {
+    if (['inbox', 'alerts', 'archived'].indexOf(t) < 0) t = 'inbox';
+    TAB = t; if (!keepHash) history.replaceState(null, '', '/alerts/' + location.search + '#' + t);
+    paint();
+  }
+
+  /* ---------- inbox + archived ---------- */
+  function pickSets() {
+    var s = {}; ITEMS.forEach(function (h) { var c = card(h.card_id); if (c.s && SETS[c.s]) s[c.s] = SETS[c.s].name; });
+    return Object.keys(s).map(function (k) { return [k, s[k]]; }).sort(function (a, b) { return a[1].localeCompare(b[1]); });
+  }
+  function toolbar() {
+    var n = counts(), hasEnd = ITEMS.some(function (h) { return h.ends_at && h.kind === 'AUCTION'; });
+    var chip = function (k, l) { return '<button type="button" class="tb-chip" data-f="' + k + '" aria-pressed="' + !!F[k] + '">' + l + '</button>'; };
+    var sorts = [['new', 'Newest'], ['disc', 'Biggest discount'], ['low', 'Lowest price'], ['high', 'Highest price']].concat(hasEnd ? [['end', 'Ending soon']] : []);
+    var advN = ['set', 'gr', 'kind', 'min', 'max'].filter(function (k) { return F[k] !== ''; }).length;
+    return '<div class="tb"><input class="tb-q" id="tb-q" type="search" placeholder="Search card, number or set" aria-label="Search matches" value="' + esc(F.q) + '" autocomplete="off">' +
+      '<div class="tb-chips">' + (TAB === 'inbox' ? chip('avail', 'Available') : '') + (EST_OK && TAB === 'inbox' ? chip('below', 'Below market') : '') + (TAB === 'inbox' && n.unread ? chip('unread', 'Unread') : '') + '</div>' +
+      '<div class="tb-end"><button type="button" class="tb-chip" id="tb-more" aria-expanded="' + ADV + '" aria-controls="tb-adv">Filters' + (advN ? ' · ' + advN : '') + '</button>' +
+      '<select id="tb-sort" aria-label="Sort">' + sorts.map(function (s) { return '<option value="' + s[0] + '"' + (SORT === s[0] ? ' selected' : '') + '>' + s[1] + '</option>'; }).join('') + '</select></div></div>' +
+      '<div class="tb-adv" id="tb-adv"' + (ADV ? '' : ' hidden') + '>' +
+        '<label>Set<select data-a="set"><option value="">All sets</option>' + pickSets().map(function (s) { return '<option value="' + esc(s[0]) + '"' + (F.set === s[0] ? ' selected' : '') + '>' + esc(s[1]) + '</option>'; }).join('') + '</select></label>' +
+        '<label>Raw or graded<select data-a="gr"><option value="">Either</option><option value="raw"' + (F.gr === 'raw' ? ' selected' : '') + '>Raw</option><option value="slab"' + (F.gr === 'slab' ? ' selected' : '') + '>Graded</option></select></label>' +
+        '<label>Listing type<select data-a="kind"><option value="">Any</option><option value="BIN"' + (F.kind === 'BIN' ? ' selected' : '') + '>Buy It Now</option><option value="AUCTION"' + (F.kind === 'AUCTION' ? ' selected' : '') + '>Auction</option></select></label>' +
+        '<label>Price<span class="pr"><input data-a="min" type="number" min="0" inputmode="decimal" placeholder="Min $" value="' + esc(F.min) + '"><input data-a="max" type="number" min="0" inputmode="decimal" placeholder="Max $" value="' + esc(F.max) + '"></span></label>' +
+        (advN ? '<button type="button" class="al-link" id="tb-clear" style="margin-bottom:8px">Clear filters</button>' : '') + '</div>' +
+      '<p class="tb-sum" id="tb-sum" role="status" aria-live="polite"></p>';
+  }
+  function paintInbox() {
+    var p = $('#p-tab');
+    if (!ITEMS.length && TAB === 'inbox') { p.innerHTML = noteFromHistory() + emptyInbox(); wireEmpty(p); return; }
+    p.innerHTML = noteFromHistory() + toolbar() + '<div id="lr-list"></div>';
+    var q = $('#tb-q');
+    q.oninput = function () { F.q = q.value; list(); };
+    p.querySelectorAll('[data-f]').forEach(function (b) { b.onclick = function () { F[b.dataset.f] = !F[b.dataset.f]; b.setAttribute('aria-pressed', F[b.dataset.f]); list(); }; });
+    $('#tb-sort').onchange = function () { SORT = this.value; list(); };
+    $('#tb-more').onclick = function () { ADV = !ADV; this.setAttribute('aria-expanded', ADV); $('#tb-adv').hidden = !ADV; };
+    p.querySelectorAll('[data-a]').forEach(function (x) { x.onchange = x.oninput = function () { F[x.dataset.a] = x.value; if (x.tagName === 'SELECT') paintInbox(); else list(); }; });
+    var cl = $('#tb-clear'); if (cl) cl.onclick = function () { F.set = F.gr = F.kind = F.min = F.max = ''; paintInbox(); };
+    list();
+  }
+  function noteFromHistory() {
+    return FROM_HISTORY && TAB === 'inbox' ? '<div class="al-notice info"><span>Your site inbox is off, so this shows the alerts sent to your Discord or email.</span><button class="al-btn sm" data-prefs>Settings</button></div>' : '';
+  }
+  function emptyInbox() {
+    if (!DATA.alerts.length) return '<div class="al-empty"><b>Track your first card.</b><p>Pick a card, set the version, grade and price you want, and matching listings land here the minute they’re listed.</p><p><button class="al-btn pri" data-new>+ Create alert</button></p></div>';
+    return '<div class="al-empty"><b>No new matches yet.</b><p>We’ll ping you the minute a listing matches one of your ' + DATA.alerts.filter(function (a) { return a.active; }).length + ' active alerts. New eBay listings are checked every minute.</p><p><button class="al-btn" data-tab-go="alerts">Manage alerts</button></p></div>';
+  }
+  function wireEmpty(p) {
+    p.querySelectorAll('[data-new]').forEach(function (b) { b.onclick = createAlert; });
+    p.querySelectorAll('[data-tab-go]').forEach(function (b) { b.onclick = function () { go(b.dataset.tabGo); }; });
+    p.querySelectorAll('[data-prefs]').forEach(function (b) { b.onclick = openPrefs; });
+  }
+
+  function filtered() {
+    var t = F.q.trim().toLowerCase(), mn = F.min === '' ? null : +F.min, mx = F.max === '' ? null : +F.max;
+    var rows = ITEMS.filter(function (h) {
+      if (TAB === 'archived' ? !archived(h) : h.dismissed) return false;
+      if (TAB === 'inbox' && F.avail && !available(h)) return false;
+      if (TAB === 'inbox' && F.unread && !h.new) return false;
+      if (F.below && !(h.mv && h.mv.pct != null && h.mv.pct >= GOOD_PCT)) return false;
+      var c = card(h.card_id);
+      if (F.set && c.s !== F.set) return false;
+      if (F.gr === 'raw' && h.grader && h.grader !== 'Raw') return false;
+      if (F.gr === 'slab' && (!h.grader || h.grader === 'Raw')) return false;
+      if (F.kind === 'AUCTION' && h.kind !== 'AUCTION') return false;
+      if (F.kind === 'BIN' && (!h.kind || h.kind === 'AUCTION')) return false;
+      if (mn != null && !(h.price >= mn)) return false;
+      if (mx != null && !(h.price <= mx)) return false;
+      if (t && h._k.indexOf(t) < 0) return false;
+      return true;
+    });
+    var by = {
+      new: function (a, b) { return String(b.sent_at).localeCompare(String(a.sent_at)); },
+      disc: function (a, b) { var x = a.mv && a.mv.pct != null ? a.mv.pct : -1e9, y = b.mv && b.mv.pct != null ? b.mv.pct : -1e9; return y - x || by.new(a, b); },
+      low: function (a, b) { return (a.price == null ? 1e12 : a.price) - (b.price == null ? 1e12 : b.price); },
+      high: function (a, b) { return (b.price || 0) - (a.price || 0); },
+      end: function (a, b) { var x = a.ends_at && a.kind === 'AUCTION' && available(a) ? +new Date(a.ends_at) : 9e15, y = b.ends_at && b.kind === 'AUCTION' && available(b) ? +new Date(b.ends_at) : 9e15; return x - y || by.new(a, b); }
+    };
+    return rows.sort(by[SORT] || by.new);
+  }
+  function dayLabel(t) {
+    var d = new Date(t), now = new Date(), d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return d >= d0 ? 'Today' : d >= new Date(d0 - 864e5) ? 'Yesterday' : 'Earlier';
+  }
+  function list() {
+    var box = $('#lr-list'); if (!box) return;
+    var rows = filtered(), sum = $('#tb-sum'), any = ITEMS.some(function (h) { return TAB === 'archived' ? archived(h) : !h.dismissed; });
+    if (sum) sum.textContent = rows.length ? rows.length + (rows.length === 1 ? ' listing' : ' listings') : '';
+    if (!rows.length) {
+      var hiddenEnded = TAB === 'inbox' && F.avail && ITEMS.some(function (h) { return !h.dismissed && !available(h); });
+      box.innerHTML = !any ? (TAB === 'archived' ? '<div class="al-empty"><b>Nothing here yet.</b><p>Sold, ended and archived matches move here so your Inbox stays on what you can still buy.</p></div>'
+          : '<div class="al-empty"><b>You’re all caught up.</b><p>We’ll ping you when a new matching listing appears.</p></div>')
+        : (TAB === 'inbox' && F.avail && !F.q && !F.below && !F.unread && !F.set && !F.gr && !F.kind && F.min === '' && F.max === '' && hiddenEnded)
+          ? '<div class="al-empty"><b>You’re all caught up.</b><p>Every match so far has sold or ended. They’re in <button class="al-link" data-tab-go="archived">Archived</button>.</p></div>'
+          : '<div class="al-empty"><b>No listings match these filters.</b><p><button class="al-btn sm" id="lr-clear">Clear filters</button></p></div>';
+      var c = $('#lr-clear'); if (c) c.onclick = function () { F = { q: '', avail: TAB === 'inbox', below: false, unread: false, set: '', gr: '', kind: '', min: '', max: '' }; paintInbox(); };
+      wireEmpty(box); return;
+    }
+    var html = '', last = '';
+    rows.forEach(function (h) {
+      if (SORT === 'new') { var g = dayLabel(h.sent_at); if (g !== last) { html += '<h2 class="lg">' + g + '</h2>'; last = g; } }
+      html += row(h);
+    });
+    box.innerHTML = html;
+    box.querySelectorAll('[data-arch]').forEach(function (b) { b.onclick = function () { archive(+b.dataset.arch, b.dataset.on === '1'); }; });
+    box.querySelectorAll('[data-tab-go]').forEach(function (b) { b.onclick = function () { go(b.dataset.tabGo); }; });
+  }
+  function variant(h) {
+    var c = card(h.card_id), p = [];
+    if (known(h.edition)) p.push(h.edition);
+    if (known(h.printing)) p.push(h.printing);
+    else if (c.v.length > 1) p.push('Version not stated');
+    p.push(h.grader && h.grader !== 'Raw' ? h.grader + ' ' + (h.grade || '') : 'Raw' + (known(h.condition) ? ' ' + h.condition : ''));
+    return p.join(' · ');
+  }
+  function row(h) {
+    var c = card(h.card_id), st = SETS[c.s], live = available(h), url = okUrl(h.url) ? h.url : '';
+    var img = h.image_url && okUrl(h.image_url) ? h.image_url : thumbSrc(h.card_id);
+    var name = esc(c.name || h.title || h.card_id), num = c.n ? '<span class="lr-no">' + esc(c.n) + '</span>' : '';
+    var type = h.kind === 'AUCTION' ? 'Auction' + (h.bids ? ' · ' + h.bids + (h.bids === 1 ? ' bid' : ' bids') : '') + (live && h.ends_at ? ' · ' + left(h.ends_at) : '')
+      : h.kind ? 'Buy It Now' + (h.best_offer ? ' · Offers' : '') : '';
+    var status = !live ? '<span class="st">' + (h.state === 'sold' ? 'Sold' : 'Ended') + '</span>' : h.dismissed ? '<span class="st">Archived</span>' : '';
+    var mv = h.mv, mvh = '';
+    if (mv && mv.value) mvh = '<small>Market ' + money(mv.value) + (mv.pct == null ? '' : mv.pct >= GOOD_PCT ? ' · <span class="good">' + mv.pct + '% below</span>' : mv.pct > 0 ? ' · ' + mv.pct + '% below' : mv.pct < 0 ? ' · ' + (-mv.pct) + '% above' : ' · at market') + '</small>';
+    else if (mv && mv.limited) mvh = '<small>Limited market data</small>';
+    var src = h.source && h.source !== 'eBay' ? h.source : 'eBay';
+    var cta = live && url && !h.dismissed ? '<a class="al-btn pri" href="' + esc(url) + '" target="_blank" rel="noopener sponsored" data-jt="alert-inbox-click" aria-label="View listing on ' + esc(src) + ': ' + name + ' ' + esc(money(h.price)) + '">' + (h.kind === 'AUCTION' ? 'View auction' : 'View listing') + '</a>'
+      : url ? '<a class="al-link" href="' + esc(url) + '" target="_blank" rel="noopener sponsored">' + (live ? 'View listing' : 'See ended listing') + '</a>' : '';
+    var arch = CAN_ARCHIVE && h.id ? (h.dismissed ? '<button class="lr-x" data-arch="' + h.id + '" data-on="0" aria-label="Move back to Inbox" title="Move back to Inbox">' + ICO.undo + '</button>'
+      : live ? '<button class="lr-x" data-arch="' + h.id + '" data-on="1" aria-label="Archive this match" title="Archive">' + ICO.x + '</button>' : '') : '';
+    return '<article class="lr' + (h.new && !archived(h) ? ' new' : '') + (archived(h) ? ' off' : '') + '">' +
+      (url ? '<a class="lr-img" href="' + esc(url) + '" target="_blank" rel="noopener sponsored" tabindex="-1" aria-hidden="true">' : '<span class="lr-img">') +
+      '<img src="' + esc(img) + '" alt="" loading="lazy" decoding="async" width="60" height="84" onerror="this.onerror=null;this.src=\'' + esc(thumbSrc(h.card_id)) + '\'">' + (url ? '</a>' : '</span>') +
+      '<div class="lr-body"><h3 class="lr-name">' + (h.new && !archived(h) ? '<span class="sr-only" style="position:absolute;left:-9999px">New: </span>' : '') +
+        '<a href="/card/' + slug(h.card_id) + '/" title="Card page: prices and sales">' + name + '</a>' + num + '</h3>' +
+        '<p>' + (st ? esc(st.name) : '') + (c.r ? ' · ' + esc(c.r) : '') + '</p>' +
+        '<p class="lr-var">' + esc(variant(h)) + '</p>' +
+        '<p>' + status + esc([type, src + ' · found ' + ago(h.sent_at)].filter(Boolean).join(' · ')) + '</p></div>' +
+      '<div class="lr-buy"><div class="lr-px"><b>' + (money(h.price) || '—') + '</b>' + (h.kind === 'AUCTION' && live ? '<small>Current bid</small>' : '') + mvh + '</div>' +
+        '<div class="lr-act">' + cta + arch + '</div></div></article>';
+  }
+  function archive(id, on) {
+    var h = ITEMS.filter(function (x) { return x.id === id; })[0]; if (!h) return;
+    h.dismissed = on; paint();
+    rpc('my_alert_inbox_dismiss', { p_id: id, p_on: on }).then(function () { if (window.jtrack) jtrack(on ? 'alert-archive' : 'alert-unarchive', {}); })
+      .catch(function (e) { h.dismissed = !on; paint(); alert('Couldn’t update that: ' + e.message); });
+  }
+
+  /* ---------- My alerts tab ---------- */
   function summary(a) {
     var p = [];
     if (a.printings && a.printings.length) p.push(a.printings.join(' / '));
@@ -62,122 +348,61 @@
     if (a.min_price != null && a.max_price != null) p.push(money(a.min_price) + '–' + money(a.max_price));
     else if (a.max_price != null) p.push('Under ' + money(a.max_price));
     else if (a.min_price != null) p.push('Over ' + money(a.min_price));
-    return p.length ? p.join(' · ') : 'Every new listing';
+    return p.length ? p.join(' · ') : 'Any version, any price';
   }
-
-  function signedOut() {
-    app.innerHTML = '<div class="al-box"><h2>Sign in to set up alerts</h2><p class="mt">Alerts ping you on the site, by Discord DM or by email the moment a card you want is listed.</p>' +
-      '<p class="btns"><a class="al-btn pri" href="/#signin">Sign in</a> <a class="al-btn" href="/club/">What’s in Jonin Club</a></p></div>';
+  function deliveryLine() {
+    var p = PREFS, on = [p.site_on && 'Site', p.discord_on && 'Discord', p.email_on && 'Email'].filter(Boolean);
+    return on.length ? on.join(' · ') : 'Off everywhere';
   }
-  function notClub() {
-    var add = new URLSearchParams(location.search).get('add'), c = add && card(add);
-    app.innerHTML = '<div class="al-box"><h2>Alerts are part of Jonin Club</h2><p class="mt">Pick the cards you’re hunting, set your filters (version, edition, grade, condition, price) and get pinged on the site, by Discord DM or by email the moment one is listed.</p>' +
-      '<p class="al-note" style="margin:0 0 8px">$9.99 a month or $89 a year. Cancel anytime.</p>' +
-      '<p class="btns"><a class="al-btn pri" href="/club/' + (add ? '?card=' + encodeURIComponent(add) + '&name=' + encodeURIComponent(c.name || '') : '') + '#join" data-jt="alerts-join">Join Jonin Club</a> <a class="al-btn" href="/club/">What’s included</a></p></div>';
+  function rr(id, inner, act, cls) {
+    var c = card(id), st = SETS[c.s];
+    return '<div class="rr' + (cls ? ' ' + cls : '') + '"><img src="' + esc(thumbSrc(id)) + '" alt="" loading="lazy" width="40" height="56"><div style="min-width:0"><b><a href="/card/' + slug(id) + '/">' + esc(c.name) + '</a>' + (c.n ? ' <span>' + esc(c.n) + '</span>' : '') + '</b>' +
+      (st ? '<small>' + esc(st.name) + '</small>' : '') + inner + '</div><div class="act">' + act + '</div></div>';
   }
-
-  function delivery() {
-    var p = PREFS;
-    var on = p.site_on || p.discord_on || p.email_on;
-    return '<section class="al-box" id="al-del"><h2>Where alerts go</h2><p class="al-note" style="margin:0 0 6px">Pick as many as you like.</p>' +
-      '<label class="al-tog"><input type="checkbox" id="al-st"' + (p.site_on ? ' checked' : '') + '> 🔔 On jonin.cards <span class="al-off">(the bell at the top of the site)</span></label><br>' +
-      '<label class="al-tog"><input type="checkbox" id="al-dc"' + (p.discord_on ? ' checked' : '') + (p.discord_linked ? '' : ' disabled') + '> Discord DM</label>' +
-      (p.discord_linked ? '' : '<button type="button" class="al-btn" id="al-link">Connect Discord</button>') + '<br>' +
-      '<label class="al-tog"><input type="checkbox" id="al-em"' + (p.email_on ? ' checked' : '') + '> Email' + (p.email ? ' <span class="al-off">(' + esc(p.email) + ')</span>' : '') + '</label>' +
-      (p.discord_linked ? '<p class="al-note">Discord DMs come from the Jonin bot, so you need to be in the <a href="/club/#discord">Jonin Club Discord</a> for them to reach you.</p>'
-        : '<p class="al-note">To get Discord DMs, connect your Discord account first.</p>') +
-      (p.discord_failing ? '<p class="al-msg al-err">Your last Discord DM didn’t go through. Make sure you’re still in the <a href="/club/#discord">Jonin Club Discord</a> and that your DMs are open.</p>' : '') +
-      (!on ? '<p class="al-msg al-err">Everything is off, so your alerts won’t reach you. Turn one on.</p>' : '') +
-      '<p class="al-msg al-err" id="al-lerr"></p></section>';
-  }
-
-  function inbox(I) {
-    var n = I.filter(function (x) { return x.new; }).length;
-    return '<section class="al-box" id="inbox"><h2>🔔 New listings for you' + (n ? ' · <span style="color:#F2C14E">' + n + ' new</span>' : '') + '</h2>' +
-      (I.length ? I.map(function (h) {
-        var v = [h.printing && h.printing !== '?' ? h.printing : '', h.edition && h.edition !== '?' ? h.edition : '', h.grader && h.grader !== 'Raw' ? h.grader + ' ' + (h.grade || '') : 'Raw', h.kind === 'AUCTION' ? 'Auction' : 'Buy It Now'].filter(Boolean).join(' · ');
-        return '<div class="al-row"' + (h.new ? ' style="background:rgba(242,193,78,.07);border-radius:10px;padding-left:8px"' : '') + '>' + (h.image_url ? '<img src="' + esc(h.image_url) + '" alt="" loading="lazy">' : thumb(h.card_id)) +
-          '<div class="al-main"><b>' + (h.new ? '<span style="color:#F2C14E">● </span>' : '') + cardLine(h.card_id) + '</b><small>' + esc(v) + '</small><small><b style="display:inline">' + money(h.price) + '</b> · ' + ago(h.sent_at) + (h.state !== 'active' ? ' · <span class="al-off">ended or sold</span>' : '') + '</small></div>' +
-          '<div class="al-act">' + (h.state === 'active' && /^https:\/\//.test(h.url || '') ? '<a class="al-btn pri" href="' + esc(h.url) + '" target="_blank" rel="noopener sponsored" data-jt="alert-inbox-click">View on eBay</a>' : '') + '</div></div>';
-      }).join('') : '<p class="mt">Nothing yet. New listings that match your alerts show up here the minute they’re listed.</p>') + '</section>';
-  }
-
-  function alertRows() {
-    var A = DATA.alerts;
-    if (!A.length) return '<p class="mt">No alerts yet. Turn one on for a card you want below, or add any card.</p>';
-    return A.map(function (a) {
-      return '<div class="al-row" data-id="' + a.id + '">' + thumb(a.card_id) + '<div class="al-main"><b><a href="/card/' + slug(a.card_id) + '/">' + cardLine(a.card_id) + '</a></b>' +
-        '<small>' + esc(summary(a)) + '</small><small>' + (a.active ? '<span class="al-on">● On</span>' : '<span class="al-off">● Paused</span>') +
-        (a.sent ? ' · ' + a.sent + (a.sent === 1 ? ' alert' : ' alerts') + ' sent · last ' + ago(a.last_sent) : ' · nothing sent yet') + '</small></div>' +
-        '<div class="al-act"><button class="al-btn" data-edit="' + a.id + '">Edit</button><button class="al-btn" data-tog="' + a.id + '">' + (a.active ? 'Pause' : 'Turn on') + '</button>' +
-        '<button class="al-btn del" data-del="' + a.id + '" aria-label="Delete alert">✕</button></div></div>';
-    }).join('');
-  }
-
-  function wantKey(card_id, pr, ed) { return card_id + '|' + (pr || '') + '|' + (ed || ''); }
   var WLIST = [];
-
-  function history(H) {
-    if (!H.length) return '<p class="mt">No alerts sent yet.</p>';
-    return H.map(function (h) {
-      return '<div class="al-row">' + (h.image_url ? '<img src="' + esc(h.image_url) + '" alt="" loading="lazy">' : thumb(h.card_id)) +
-        '<div class="al-main"><b>' + cardLine(h.card_id) + '</b><small>' + esc(h.title || '') + '</small><small>' + money(h.price) + ' · ' + ago(h.sent_at) + (h.state !== 'active' ? ' · <span class="al-off">ended or sold</span>' : '') + '</small></div>' +
-        '<div class="al-act">' + (h.state === 'active' ? '<a class="al-btn" href="' + esc(h.url) + '" target="_blank" rel="noopener sponsored" data-jt="alert-history-click">View on eBay</a>' : '') + '</div></div>';
-    }).join('');
-  }
-
-  function paint(H) {
-    var w = DATA.wants, on = {};
-    DATA.alerts.forEach(function (a) {
+  function wantKey(card_id, pr, ed) { return card_id + '|' + (pr || '') + '|' + (ed || ''); }
+  function paintAlerts() {
+    var A = DATA.alerts, w = DATA.wants, on = {};
+    A.forEach(function (a) {
       on[wantKey(a.card_id, a.printings && a.printings.length === 1 ? a.printings[0] : '', a.editions && a.editions.length === 1 ? a.editions[0] : '')] = 1;
       if (!(a.printings && a.printings.length) && !(a.editions && a.editions.length)) on[a.card_id + '|any'] = 1;
     });
     WLIST = w.filter(function (x) { return !on[wantKey(x.card_id, x.printing, x.edition)] && !on[x.card_id + '|any']; });
-    DATA._w = WLIST;
-    app.innerHTML = (PREFS.site_on ? inbox(INBOX) : '') + '<div id="al-editor"></div>' + delivery() +
-      '<section class="al-box"><h2>My alerts · ' + DATA.alerts.filter(function (a) { return a.active; }).length + ' on</h2>' + alertRows() +
-      '<span class="al-lbl" style="margin-top:14px">Add an alert for any card</span><input class="al-q" id="al-q" type="search" placeholder="Card name or number, e.g. Itachi or PR-073" autocomplete="off"><div class="al-res" id="al-res"></div></section>' +
-      '<section class="al-box"><h2>My Wants</h2><p class="al-note" style="margin:0 0 8px">Cards you marked as Wants in your collection. Turn an alert on for any of them.</p>' + wantRows2() + '</section>' +
-      (PREFS.site_on ? '' : '<section class="al-box"><h2>Recent alerts</h2>' + history(H) + '</section>') +
-      '<p class="al-note">Alerts are for new listings on eBay, checked every minute. Listings that don’t say the version, edition or condition still alert unless you turn that off in an alert’s filters.</p>';
-    wire();
+    var p = $('#p-tab');
+    p.innerHTML = '<div id="al-editor"></div>' +
+      '<section class="al-sec"><div class="al-add"><input id="al-q" type="search" placeholder="Add a card: name or number (e.g. PR-073)" aria-label="Find a card to track" autocomplete="off"></div><div class="al-res" id="al-res"></div></section>' +
+      '<section class="al-sec"><h2>Tracking ' + A.length + (A.length === 1 ? ' card' : ' cards') + ' <small>Alerts go to: ' + esc(deliveryLine()) + ' · <button class="al-link" data-prefs>Change</button></small></h2>' +
+      (A.length ? A.map(function (a) {
+        return rr(a.card_id, '<small>' + esc(summary(a)) + '</small><small>' + (a.active ? '<span class="al-on">● On</span>' : '<span class="al-off">● Paused</span>') +
+          (a.sent ? ' · ' + a.sent + (a.sent === 1 ? ' match' : ' matches') + ' · last ' + ago(a.last_sent) : ' · no matches yet') + '</small>',
+          '<button class="al-btn sm" data-edit="' + a.id + '">Edit</button><button class="al-btn sm" data-tog="' + a.id + '">' + (a.active ? 'Pause' : 'Resume') + '</button>' +
+          '<button class="lr-x" data-del="' + a.id + '" aria-label="Delete alert" title="Delete">' + ICO.x + '</button>', a.active ? '' : 'paused');
+      }).join('') : '<p class="al-note">No alerts yet. Search for a card above, or turn one on for a Want below.</p>') + '</section>' +
+      '<section class="al-sec"><h2>From your Wants <small>Cards marked ♡ Want in your collection</small></h2>' + wantRows() + '</section>' +
+      '<p class="al-note">Alerts are for new eBay listings, checked every minute. Listings that don’t say the version, edition or condition still alert unless you turn that off in an alert’s filters.</p>';
+    wireAlerts();
+    if (EDIT) openEditor(EDIT);
   }
-  function wantRows2() {
+  function wantRows() {
     var W = WLIST;
-    if (!DATA.wants.length) return '<p class="mt">You haven’t marked any Wants yet. Tap ♡ Want on a card page or in <a href="/#mine">My collection</a>, and they’ll show here.</p>';
-    if (!W.length) return '<p class="mt">Every Want has an alert. 🎯</p>';
-    return (W.length > 1 ? '<p class="btns" style="margin:0 0 6px"><button class="al-btn pri" id="al-allw">🔔 Turn on alerts for all ' + W.length + ' Wants</button></p>' : '') +
-      W.map(function (x, i) {
-        return '<div class="al-row">' + thumb(x.card_id) + '<div class="al-main"><b>' + cardLine(x.card_id) + '</b><small>' + esc([x.printing, x.edition].filter(Boolean).join(' · ') || 'Any version') + '</small></div>' +
-          '<div class="al-act"><button class="al-btn pri" data-want="' + i + '">🔔 Alert me</button></div></div>';
-      }).join('');
+    if (!DATA.wants.length) return '<p class="al-note">You haven’t marked any Wants yet. Tap ♡ Want on a card page or in <a href="/#mine">My collection</a>.</p>';
+    if (!W.length) return '<p class="al-note">Every Want has an alert.</p>';
+    return (W.length > 1 ? '<p style="margin:4px 0 6px"><button class="al-btn sm" id="al-allw">Turn on alerts for all ' + W.length + ' Wants</button></p>' : '') +
+      W.map(function (x, i) { return rr(x.card_id, '<small>' + esc([x.printing, x.edition].filter(Boolean).join(' · ') || 'Any version') + '</small>', '<button class="al-btn sm pri" data-want="' + i + '">Alert me</button>'); }).join('');
   }
-
   function fromWant(x) { return { card_id: x.card_id, from_want: true, active: true, printings: x.printing ? [x.printing] : [], editions: x.edition ? [x.edition] : [] }; }
-
-  function wire() {
-    var em = $('#al-em'), dc = $('#al-dc'), stb = $('#al-st');
-    var savePrefs = function () { rpc('my_alert_prefs_save', { p_site_on: stb.checked, p_discord_on: dc.checked, p_email_on: em.checked }).then(function (p) { PREFS = p; reload(); }).catch(fail); };
-    em.onchange = savePrefs; dc.onchange = savePrefs; stb.onchange = savePrefs;
-    var lk = $('#al-link');
-    if (lk && AUTO_CONNECT) { AUTO_CONNECT = false; setTimeout(function () { lk.click(); }, 0); }
-    if (lk) lk.onclick = function () {
-      var s = session(); lk.disabled = true; lk.textContent = 'Opening Discord…';
-      fetch(SUPA + '/auth/v1/user/identities/authorize?provider=discord&skip_http_redirect=true&redirect_to=' + encodeURIComponent(location.origin + '/alerts/?linked=discord'),
-        { headers: { apikey: KEY, Authorization: 'Bearer ' + s.access_token } })
-        .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.url) throw new Error(j.msg || j.message || ('error ' + r.status)); return j.url; }); })
-        .then(function (u) { if (window.jtrack) jtrack('alert-connect-discord', {}); location.href = u; })
-        .catch(function (e) { lk.disabled = false; lk.textContent = 'Connect Discord'; $('#al-lerr').textContent = 'Couldn’t connect Discord: ' + e.message; });
-    };
-    app.querySelectorAll('[data-edit]').forEach(function (b) { b.onclick = function () { openEditor(DATA.alerts.filter(function (a) { return a.id === +b.dataset.edit; })[0]); }; });
-    app.querySelectorAll('[data-tog]').forEach(function (b) { b.onclick = function () { var a = DATA.alerts.filter(function (x) { return x.id === +b.dataset.tog; })[0]; b.disabled = true; save(Object.assign({}, a, { active: !a.active })); }; });
-    app.querySelectorAll('[data-del]').forEach(function (b) { b.onclick = function () { if (!confirm('Delete this alert?')) return; rpc('my_alert_delete', { p_id: +b.dataset.del }).then(reload).catch(fail); }; });
-    app.querySelectorAll('[data-want]').forEach(function (b) { b.onclick = function () { openEditor(fromWant(WLIST[+b.dataset.want])); }; });
+  function wireAlerts() {
+    var p = $('#p-tab');
+    p.querySelectorAll('[data-prefs]').forEach(function (b) { b.onclick = openPrefs; });
+    p.querySelectorAll('[data-edit]').forEach(function (b) { b.onclick = function () { openEditor(DATA.alerts.filter(function (a) { return a.id === +b.dataset.edit; })[0]); }; });
+    p.querySelectorAll('[data-tog]').forEach(function (b) { b.onclick = function () { var a = DATA.alerts.filter(function (x) { return x.id === +b.dataset.tog; })[0]; b.disabled = true; save(Object.assign({}, a, { active: !a.active })); }; });
+    p.querySelectorAll('[data-del]').forEach(function (b) { b.onclick = function () { if (!confirm('Delete this alert?')) return; rpc('my_alert_delete', { p_id: +b.dataset.del }).then(reload).catch(fail); }; });
+    p.querySelectorAll('[data-want]').forEach(function (b) { b.onclick = function () { openEditor(fromWant(WLIST[+b.dataset.want])); }; });
     var all = $('#al-allw');
     if (all) all.onclick = function () {
       if (!confirm('Turn on alerts for all ' + WLIST.length + ' Wants? Each uses the Want’s version and edition, with no other filters. You can edit any of them after.')) return;
       all.disabled = true; all.textContent = 'Turning on…';
-      WLIST.reduce(function (p, x) { return p.then(function () { return rpc('my_alert_save', { p: fromWant(x) }); }); }, Promise.resolve())
+      WLIST.reduce(function (pr, x) { return pr.then(function () { return rpc('my_alert_save', { p: fromWant(x) }); }); }, Promise.resolve())
         .then(function () { if (window.jtrack) jtrack('alert-all-wants', { n: WLIST.length }); reload(); }).catch(fail);
     };
     var q = $('#al-q'), res = $('#al-res');
@@ -185,9 +410,13 @@
       var t = q.value.trim().toLowerCase();
       if (t.length < 2) { res.innerHTML = ''; return; }
       var hits = LIST.filter(function (c) { return c._k.indexOf(t) > -1; }).slice(0, 8);
-      res.innerHTML = hits.length ? hits.map(function (c) { return '<div class="al-row">' + thumb(c.id) + '<div class="al-main"><b>' + cardLine(c.id) + '</b></div><div class="al-act"><button class="al-btn pri" data-add="' + esc(c.id) + '">🔔 Alert me</button></div></div>'; }).join('') : '<p class="al-msg">No cards match.</p>';
+      res.innerHTML = hits.length ? hits.map(function (c) { return rr(c.id, c.r ? '<small>' + esc(c.r) + '</small>' : '', '<button class="al-btn sm pri" data-add="' + esc(c.id) + '">Alert me</button>'); }).join('') : '<p class="al-msg">No cards match.</p>';
       res.querySelectorAll('[data-add]').forEach(function (b) { b.onclick = function () { openEditor({ card_id: b.dataset.add, active: true }); }; });
     };
+  }
+  function createAlert() {
+    if (TAB !== 'alerts') go('alerts');
+    var q = $('#al-q'); if (q) { q.focus(); q.scrollIntoView({ block: 'center' }); }
   }
 
   function chips(name, opts, sel) {
@@ -201,23 +430,24 @@
 
   function openEditor(a) {
     EDIT = a;
+    if (TAB !== 'alerts') { go('alerts'); return; }  // paintAlerts() reopens the editor
     var c = card(a.card_id), box = $('#al-editor');
-    var vers = (c.v || []).slice(), eds = (c.ed || []).slice();
+    var vers = (c.v || []).slice(), eds = (c.ed || []).filter(Boolean);
     (a.printings || []).forEach(function (v) { if (vers.indexOf(v) < 0) vers.push(v); });
     (a.editions || []).forEach(function (v) { if (eds.indexOf(v) < 0) eds.push(v); });
     var g = a.graded === true ? 'slab' : a.graded === false ? 'raw' : 'any';
-    box.innerHTML = '<section class="al-ed"><div class="al-row" style="border:0;padding-top:0">' + thumb(a.card_id) + '<div class="al-main"><h3>' + (a.id ? 'Edit alert' : 'New alert') + '</h3><b>' + cardLine(a.card_id) + '</b></div></div>' +
+    box.innerHTML = '<section class="al-ed" aria-labelledby="al-ed-h"><div class="rr" style="border:0;padding-top:0"><img src="' + esc(thumbSrc(a.card_id)) + '" alt="" width="40" height="56"><div style="min-width:0"><h3 id="al-ed-h">' + (a.id ? 'Edit alert' : 'New alert') + '</h3><b>' + esc(c.name) + (c.n ? ' <span>' + esc(c.n) + '</span>' : '') + '</b></div></div>' +
       '<p class="al-note" style="margin:0">Leave a group with nothing picked to match all of it.</p>' +
       (vers.length > 1 ? '<span class="al-lbl">Version</span>' + chips('pr', vers, a.printings) : '') +
       (eds.length > 1 ? '<span class="al-lbl">Edition</span>' + chips('ed', eds, a.editions) : '') +
       '<span class="al-lbl">Raw or graded</span>' + chips('gr', [['any', 'Either'], ['raw', 'Raw only'], ['slab', 'Graded only']], [g]) +
       '<div id="al-slab"><span class="al-lbl">Grading company</span>' + chips('gc', GRADERS, a.graders) +
-      '<span class="al-lbl">Lowest grade</span><select id="al-mg">' + GRADES.map(function (x) { return '<option value="' + x + '"' + (String(a.min_grade || '') === x ? ' selected' : '') + '>' + (x ? x + ' or higher' : 'Any grade') + '</option>'; }).join('') + '</select></div>' +
+      '<span class="al-lbl">Lowest grade</span><select id="al-mg" aria-label="Lowest grade">' + GRADES.map(function (x) { return '<option value="' + x + '"' + (String(a.min_grade || '') === x ? ' selected' : '') + '>' + (x ? x + ' or higher' : 'Any grade') + '</option>'; }).join('') + '</select></div>' +
       '<div id="al-raw"><span class="al-lbl">Condition (raw cards)</span>' + chips('cd', CONDS, a.conditions) + '</div>' +
       '<span class="al-lbl">Listing type</span>' + chips('fm', FORMATS, a.formats) +
-      '<span class="al-lbl">Price</span><div class="al-pr"><input id="al-min" type="number" min="0" step="1" inputmode="decimal" placeholder="Min $" value="' + (a.min_price != null ? a.min_price : '') + '"> to <input id="al-max" type="number" min="0" step="1" inputmode="decimal" placeholder="Max $" value="' + (a.max_price != null ? a.max_price : '') + '"></div>' +
+      '<span class="al-lbl">Price</span><div class="al-pr"><input id="al-min" type="number" min="0" step="1" inputmode="decimal" placeholder="Min $" aria-label="Minimum price" value="' + (a.min_price != null ? a.min_price : '') + '"> to <input id="al-max" type="number" min="0" step="1" inputmode="decimal" placeholder="Max $" aria-label="Maximum price" value="' + (a.max_price != null ? a.max_price : '') + '"></div>' +
       '<label class="al-tog" style="margin-top:12px"><input type="checkbox" id="al-unk"' + (a.include_unknown === false ? '' : ' checked') + '> Also alert when a listing doesn’t say the version, edition or condition</label>' +
-      '<p class="btns" style="margin-top:12px"><button class="al-btn pri" id="al-save">' + (a.id ? 'Save' : '🔔 Turn on alert') + '</button> <button class="al-btn" id="al-cancel">Cancel</button></p><p class="al-msg" id="al-emsg"></p></section>';
+      '<p style="margin:12px 0 0;display:flex;gap:8px"><button class="al-btn pri" id="al-save">' + (a.id ? 'Save' : 'Turn on alert') + '</button><button class="al-btn" id="al-cancel">Cancel</button></p><p class="al-msg" id="al-emsg" role="alert"></p></section>';
     var sync = function () { var m = picked(box, 'gr')[0] || 'any'; $('#al-slab').classList.toggle('al-hide', m === 'raw'); $('#al-raw').classList.toggle('al-hide', m === 'slab'); };
     box.querySelectorAll('.al-chips').forEach(function (grp) {
       var one = grp.dataset.g === 'gr';
@@ -234,6 +464,7 @@
     $('#al-save').onclick = function () {
       var m = picked(box, 'gr')[0] || 'any', mn = $('#al-min').value, mx = $('#al-max').value;
       if (mn !== '' && mx !== '' && +mn > +mx) { $('#al-emsg').textContent = 'Min price is above max price.'; return; }
+      this.disabled = true;
       save({ id: a.id || null, card_id: a.card_id, active: a.id ? a.active : true, from_want: !!a.from_want,
         printings: picked(box, 'pr'), editions: picked(box, 'ed'),
         graded: m === 'any' ? null : m === 'slab',
@@ -252,22 +483,37 @@
     return rpc('my_alert_save', { p: body }).then(function () {
       if (window.jtrack) jtrack(a.id ? 'alert-edit' : 'alert-create', { card: a.card_id, from_want: !!a.from_want });
       EDIT = null; reload();
-    }).catch(function (e) { if (fromEditor && $('#al-emsg')) { $('#al-emsg').textContent = e.message; $('#al-emsg').classList.add('al-err'); } else fail(e); });
+    }).catch(function (e) {
+      if (fromEditor && $('#al-emsg')) { $('#al-emsg').textContent = e.message; $('#al-emsg').classList.add('al-err'); var s = $('#al-save'); if (s) s.disabled = false; } else fail(e);
+    });
   }
-
   function fail(e) { alert(e && e.message ? e.message : 'Something went wrong. Try again.'); reload(); }
 
+  /* ---------- data ---------- */
+  function norm(h, i) {
+    var c = card(h.card_id), st = SETS[c.s];
+    h._k = [c.name, c.n, st && st.name, h.title, c.r].join(' ').toLowerCase();
+    if (FROM_HISTORY) { h.id = null; h.new = false; h.sent_at = h.sent_at || ''; }
+    h.mv = marketFor(h);
+    return h;
+  }
   function reload() {
-    return Promise.all([rpc('my_alerts'), rpc('my_alert_history', { p_limit: 20 }), rpc('my_alert_inbox', { p_limit: 50 })]).then(function (r) {
-      DATA = r[0] || { alerts: [], wants: [] }; INBOX = r[2] || []; paint(r[1] || []);
-      if (INBOX.some(function (x) { return x.new; })) rpc('my_alert_inbox_seen').then(function () { if (window.JoninAcct && JoninAcct.alerts) JoninAcct.alerts(0); }).catch(function () {});
-      if (location.hash === '#inbox' && !reload.jumped) { reload.jumped = true; var ib = $('#inbox'); if (ib) ib.scrollIntoView(); }
-      var add = new URLSearchParams(location.search).get('add');
-      if (add && CARDS[add] && !reload.done) {
-        reload.done = true;
-        var have = DATA.alerts.filter(function (a) { return a.card_id === add; })[0];
-        openEditor(have || { card_id: add, active: true });
-      }
+    return Promise.all([rpc('my_alerts'), PREFS.site_on ? rpc('my_alert_inbox', { p_limit: INBOX_LIMIT }) : rpc('my_alert_history', { p_limit: INBOX_LIMIT })]).then(function (r) {
+      DATA = r[0] || { alerts: [], wants: [] };
+      FROM_HISTORY = !PREFS.site_on;
+      var raw = r[1] || [];
+      CAN_ARCHIVE = !FROM_HISTORY && raw.length > 0 && Object.prototype.hasOwnProperty.call(raw[0], 'dismissed');
+      return loadMarket(raw.map(function (x) { return x.card_id; })).then(function () {
+        ITEMS = raw.map(norm);
+        var add = new URLSearchParams(location.search).get('add');
+        if (add && CARDS[add] && !reload.done) {
+          reload.done = true;
+          var have = DATA.alerts.filter(function (a) { return a.card_id === add; })[0];
+          EDIT = have || { card_id: add, active: true }; TAB = 'alerts';
+        }
+        paint();
+        if (ITEMS.some(function (x) { return x.new; })) rpc('my_alert_inbox_seen').then(function () { if (window.JoninAcct && JoninAcct.alerts) JoninAcct.alerts(0); }).catch(function () {});
+      });
     });
   }
 
@@ -279,35 +525,57 @@
         if (h.get('expires_at')) tgt.expires_at = +h.get('expires_at'); localStorage.setItem(TK, JSON.stringify(cur)); } catch (_) {}
     }
     if (h.get('access_token') || h.get('error') || /linked=/.test(location.search)) {
-      if (h.get('error_description')) setTimeout(function () { var e = $('#al-lerr'); if (e) e.textContent = 'Discord didn’t connect: ' + h.get('error_description'); }, 1500);
+      if (h.get('error_description')) LINK_ERR = 'Discord didn’t connect: ' + h.get('error_description');
+      OPEN_PREFS = true;  // back from Discord: show where alerts go so they can turn DMs on
       window.history.replaceState(null, '', '/alerts/');
     }
   }
+  var LINK_ERR = '', OPEN_PREFS = location.hash === '#prefs';
   // "Connect Discord" in the account menu opens /alerts/?connect=discord: start the link flow once the page is drawn.
   var AUTO_CONNECT = /[?&]connect=discord/.test(location.search);
   if (AUTO_CONNECT) window.history.replaceState(null, '', '/alerts/' + location.hash);
   takeLinkTokens();
+  var h0 = location.hash.slice(1); if (['inbox', 'alerts', 'archived'].indexOf(h0) > -1) TAB = h0;
 
   function start() {
+    if (hact) hact.hidden = true;
     if (!session()) { loadCards().then(signedOut); return; }
+    skeleton();
     Promise.all([loadCards(), rpc('my_alert_prefs')]).then(function (r) {
       PREFS = r[1];
       if (!PREFS || !PREFS.club) { notClub(); return; }
-      return reload();
-    }).catch(function (e) { app.innerHTML = '<div class="al-box"><p class="al-err">Couldn’t load your alerts: ' + esc(e.message) + '</p></div>'; });
+      return reload().then(function () {
+        if (hact) {
+          hact.hidden = false;
+          $('#al-new').onclick = createAlert;
+          var sb = $('#al-set'); sb.innerHTML = ICO.gear; sb.onclick = function () { history.replaceState(null, '', '/alerts/#prefs'); openPrefs(); };
+        }
+        if (OPEN_PREFS || AUTO_CONNECT) {
+          OPEN_PREFS = false; openPrefs();
+          if (LINK_ERR) { $('#al-lerr').textContent = LINK_ERR; LINK_ERR = ''; }
+          var lk = $('#al-link'); if (AUTO_CONNECT && lk) { AUTO_CONNECT = false; lk.click(); }
+        }
+      });
+    }).catch(loadError);
   }
 
   function loadCards() {
-    // alerts-cards.json: a small copy of the card list made by build_pages.py (names, versions, editions, thumbs)
+    if (LIST.length) return Promise.resolve();
+    // alerts-cards.json: a small copy of the card list made by build_pages.py (names, versions, editions, thumbs, rarity)
     return fetch('/alerts-cards.json').then(function (r) { return r.json(); }).then(function (d) {
       (d.sets || []).forEach(function (x) { SETS[x[0]] = { id: x[0], name: x[1] }; });
       LIST = (d.cards || []).map(function (x) {
-        var t = x[5] || '', c = { s: x[0], n: x[1], name: x[2], v: x[3] || [], ed: x[4] || [], th: t ? (/^https?:/.test(t) ? t : d.th + t) : '' };
+        var t = x[5] || '', c = { s: x[0], n: x[1], name: x[2], v: x[3] || [], ed: x[4] || [], r: x[6] || '', th: t ? (/^https?:/.test(t) ? t : d.th + t) : '' };
         c.id = c.s + ':' + c.n; c._k = (c.name + ' ' + c.n + ' ' + (SETS[c.s] ? SETS[c.s].name : '')).toLowerCase(); CARDS[c.id] = c; return c;
       });
     }).catch(function () {});
   }
 
+  window.addEventListener('hashchange', function () {
+    var t = location.hash.slice(1);
+    if (!DATA) return;
+    if (t === 'prefs') openPrefs(); else if (['inbox', 'alerts', 'archived'].indexOf(t) > -1 && t !== TAB) go(t, true);
+  });
   start();
   window.addEventListener('storage', function (e) { if (e.key === TK) start(); });
 })();
