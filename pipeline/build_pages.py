@@ -46,8 +46,43 @@ def set_slug(s):
 SYMV = '2'  # bump when symbol images change so browsers drop cached copies
 
 
+_SYM_DIMS = {}
+
+
+def sym_dims(url):
+    """SEO plan 3.4: the symbol PNG's real width/height, read from public/symbols/, so the browser reserves its space
+    (CSS still sets the shown height with width:auto). '' when the file isn't local."""
+    if url not in _SYM_DIMS:
+        _SYM_DIMS[url] = ''
+        m = re.match(r'^https://jonin\.cards/(symbols/[\w.-]+\.png)$', url or '')
+        p = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', m.group(1)) if m else ''
+        if p and os.path.exists(p):
+            try:
+                from PIL import Image
+                with Image.open(p) as im:
+                    _SYM_DIMS[url] = f' width="{im.width}" height="{im.height}"'
+            except Exception:
+                pass
+    return _SYM_DIMS[url]
+
+
 def sym_img(s):
-    return f'<img class="ssym" src="{e(s["symbol"])}?v={SYMV}" alt="" loading="lazy">' if s.get('symbol') else ''
+    return (f'<img class="ssym" src="{e(s["symbol"])}?v={SYMV}" alt=""{sym_dims(s["symbol"])} loading="lazy">'
+            if s.get('symbol') else '')
+
+
+def sec_head(title_html, sub=''):
+    """One section header for listing pages (SEO plan 3.3): the H2 holds only the heading; a count or note sits beside
+    it in .shs, not inside the heading. title_html is already escaped."""
+    return f'<div class="sh"><h2>{title_html}</h2>{f"<span class=\"shs\">{sub}</span>" if sub else ""}</div>'
+
+
+# The one sentence that says which sales count (prices.py counts_as_sale_price, David 2026-11-29). Used wherever a
+# page explains its prices, so every page says the same, true thing. Card Ladder imports go in approved without a
+# hand check (David, Dec 1), so pages no longer say every sale is checked by hand.
+SALES_RULE = ('Only completed sales count: final prices, accepted Best Offers and recorded private sales. '
+              'Asking prices never do.')
+WORTH_GUIDE = '/what-are-my-naruto-cards-worth/'
 
 
 def set_label(s):
@@ -519,9 +554,9 @@ def char_page(ch, cs, sets_by_id, chars, notes):
     key = sorted([c for c in cs if c['r'] in ('Alt Art /20', 'Super Rare', 'Promo')],
                  key=lambda c: (-(c.get('pb') if c.get('pb') is not None else -1), RANK.get(c['r'], 9)))[:8] if n >= 15 else []
     groups = ''.join(
-        f'<section class="cgroup"><h2><a href="/set/{set_slug(sets_by_id[sid])}/">{sym_img(sets_by_id[sid])}{e(sets_by_id[sid]["name"])}</a>'
-        f'<span>{e(set_label(sets_by_id[sid]))}{" · " + e(year(sets_by_id[sid].get("rel"))) if sets_by_id[sid].get("rel") else ""}</span></h2>'
-        f'<div class="grid">{"".join(tile(c, sets_by_id[sid]) for c in cs if c["s"] == sid)}</div></section>'
+        '<section class="cgroup">' + sec_head(f'<a href="/set/{set_slug(sets_by_id[sid])}/">{sym_img(sets_by_id[sid])}{e(sets_by_id[sid]["name"])}</a>',
+                                              f'{e(set_label(sets_by_id[sid]))}{" · " + e(year(sets_by_id[sid].get("rel"))) if sets_by_id[sid].get("rel") else ""}')
+        +         f'<div class="grid">{"".join(tile(c, sets_by_id[sid]) for c in cs if c["s"] == sid)}</div></section>'
         for sid in in_sets)
     art = f'/char-art/{ch["slug"]}.webp'
     mvlink = (f'<a class="ghostbtn" href="/character/{ch["slug"]}/most-valuable/">💰 Most valuable {e(ch["label"])} cards</a>'
@@ -537,10 +572,11 @@ def char_page(ch, cs, sets_by_id, chars, notes):
 <dl class="inline">{''.join(f'<dt>{k}</dt><dd>{v}</dd>' for k, v in facts)}</dl>
 <p class="btns"><a class="primary" href="/#quick={quote('char:' + '|'.join(ch['names']))}">Browse and filter {e(ch['label'])} cards</a>{mvlink}</p></section>
 <section class="spx" id="set-progress" data-char="{ch['slug']}" data-total="{n}" data-what="{e(ch['label'])} collection" data-add="/#quick={quote('char:' + '|'.join(ch['names']))}" aria-live="polite"></section>
-{newbie('character')}<section class="votetop" id="vote-top" data-character="{ch['slug']}" data-name="{e(ch['label'])}"><h2>Coolest {e(ch['label'])} cards<span>Top 3, voted by collectors</span></h2>
+{newbie('character')}<section class="votetop" id="vote-top" data-character="{ch['slug']}" data-name="{e(ch['label'])}">{sec_head(f"Coolest {e(ch['label'])} cards", 'Top 3, voted by collectors')}
 <p class="mt vxp">Your first vote on {e(ch['label'])} earns scrolls. <a href="/missions/">See all missions</a></p><p class="vbar" id="vote-bar"></p><p class="vnote" id="vote-note"></p><div class="grid" id="vote-grid"></div><p class="vtoast" id="vote-toast" role="status" hidden></p></section>
-{listing_strip('character-strip', ch['slug'], cs, q='naruto ccg ' + ch['name'], heading=ch['label'] + ' cards for sale now')}{f'<section class="cgroup"><h2>Key cards<span>Super Rares and promos</span></h2><div class="grid">{"".join(tile(c, sets_by_id[c["s"]]) for c in key)}</div></section>' if key else ''}
+{listing_strip('character-strip', ch['slug'], cs, q='naruto ccg ' + ch['name'], heading=ch['label'] + ' cards for sale now')}{f'<section class="cgroup">{sec_head("Key cards", "Super Rares and promos")}<div class="grid">{"".join(tile(c, sets_by_id[c["s"]]) for c in key)}</div></section>' if key else ''}
 {groups}
+<section class="others">{sec_head(f"{e(ch['label'])} card values")}<p class="mt">{char_value_line(ch)}</p></section>
 <section class="others"><h2>More characters</h2><div class="chips">{others}</div></section>
 <script src="/vote.js?v={file_version('vote.js')}" defer></script>
 <script src="/set-progress.js?v={file_version('set-progress.js')}" defer></script>
@@ -551,6 +587,14 @@ def char_page(ch, cs, sets_by_id, chars, notes):
          'about': {'@type': 'Thing', 'name': ch['name']}},
         crumbs(('Naruto CCG cards', SITE + '/'), ('Characters', SITE + '/characters/'), (ch['name'], url))]})
     return HEAD.format(title=e(title), desc=e(desc), url=url, img=e(img), tw='summary_large_image', ld=ld) + body + FOOT
+
+
+def char_value_line(ch):
+    """Character page -> the pages that answer "what are my <character> cards worth" (SEO plan 3.5)."""
+    li = ([f'<a href="/character/{ch["slug"]}/most-valuable/">Most valuable {e(ch["label"])} cards, by highest recorded sale</a>']
+          if ch.get('mv') else [])
+    li += ['<a href="/price-guide/">Naruto CCG price guide</a>', f'<a href="{WORTH_GUIDE}">How to tell what your cards are worth</a>']
+    return ' · '.join(li)
 
 
 def mv_live(cs):
@@ -666,10 +710,11 @@ def mv_page(ch, ranked, sets_by_id, mv_chars):
     body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › <a href="/characters/">Characters</a> › <a href="/character/{ch["slug"]}/">{e(ch["name"])}</a> › <a href="/most-valuable/">Most valuable</a></nav>
 <section class="sethead charhead"><h1><img class="face" src="/chars/{ch["slug"]}.webp" alt="" width="56" height="56">Most valuable {e(ch["name"])} cards</h1>
 <p class="lede">The top {n} {e(ch["name"])} cards in the original Bandai Naruto CCG, ranked by the highest price each card has sold for. Each card gets one spot, counted by its best-selling version (edition, foil or grade).</p>
-<p class="mt">Updates on its own as new sales come in{updated}.</p></section>
+<p class="mt">{SALES_RULE} Updates on its own as new sales come in{updated}.</p></section>
 <ol class="mvlist">{"".join(rows)}</ol>
 {listing_strip('list-strip', ch['slug'] + '-most-valuable', ranked, order='rank', q='naruto ccg ' + ch['name'], heading='Cards on this list for sale now', sub='Cheapest copy of each, in list order')}
 <p class="btns" style="margin-top:26px"><a class="primary" href="/character/{ch["slug"]}/">All {e(ch["label"])} cards</a><a class="ghostbtn" href="/most-valuable/">💰 Every most-valuable list</a></p>
+<p class="mt"><a href="/price-guide/">Naruto CCG price guide</a> · <a href="{WORTH_GUIDE}">How to tell what your cards are worth</a>{" · " + AB.guide_link("biggest-naruto-ccg-sales", "The 10 biggest Naruto CCG sales") if AB.guide_link("biggest-naruto-ccg-sales", "x") else ""}</p>
 {others_html}
 '''
     img = next((sale_photo(c) for c in ranked if sale_photo(c)), '') or next((c['img'] for c in ranked if re.match(r'^https://', c.get('img') or '')), SITE + '/og.png')
@@ -705,28 +750,38 @@ def mv_index(mv_chars, ranked, sets_by_id):
         r = ranked[ch['slug']]
         lu = f'/character/{ch["slug"]}/most-valuable/'
         blocks.append(
-            f'<section class="mvlistcard"><h2><a href="{lu}"><img class="face" src="/chars/{ch["slug"]}.webp" alt="" width="44" height="44">'
-            f'Most valuable {e(ch["name"])} cards</a><span>Top {len(r)}</span></h2>'
-            f'<div class="mvminis">{"".join(mini(c, i) for i, c in enumerate(r[:3]))}</div>'
+            '<section class="mvlistcard">'
+            + sec_head(f'<a href="{lu}"><img class="face" src="/chars/{ch["slug"]}.webp" alt="" width="44" height="44">'
+                       f'Most valuable {e(ch["name"])} cards</a>', f'Top {len(r)}')
+            + f'<div class="mvminis">{"".join(mini(c, i) for i, c in enumerate(r[:3]))}</div>'
             f'<p class="btns"><a class="primary" href="{lu}">See the full top {len(r)} →</a></p></section>')
     body = ('<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › <a href="/lists/">Rankings</a> › Most valuable</nav>\n'
             '<section class="sethead"><h1>Most valuable Naruto CCG cards</h1>\n'
             '<p class="lede">The most valuable and most expensive cards in the whole original Bandai Naruto card game (2006–2013), with one list per character, '
-            'ranked by the highest price each card has sold for. Lists update on their own as new sales come in.</p></section>\n'
+            'ranked by the highest price each card has sold for. Lists update on their own as new sales come in.</p>\n'
+            f'<p class="mt">{SALES_RULE}</p>\n'
+            + guide_line('biggest-naruto-ccg-sales', 'The 10 biggest Naruto CCG sales, and the stories behind them')
+            + '</section>\n'
             + ''.join(blocks)
             + listing_strip('list-strip', 'most-valuable', [c for ch in mv_chars for c in ranked[ch['slug']]], order='rank',
                             heading='Cards on these lists for sale now', sub='Cheapest copy of each, in list order')
-            + '\n<p class="mt" style="margin-top:22px">More characters are coming. <a href="/price-guide/">Naruto CCG price guide</a> · <a href="/characters/">Browse every character</a> · <a href="/most-popular/">Most popular cards</a> · <a href="/lists/">All card lists</a>.</p>\n')
+            + '\n<p class="mt" style="margin-top:22px">More characters are coming. <a href="/price-guide/">Naruto CCG price guide</a> · <a href="' + WORTH_GUIDE + '">What are my cards worth?</a> · <a href="/characters/">Browse every character</a> · <a href="/most-popular/">Most popular cards</a> · <a href="/lists/">All card lists</a>.</p>\n')
     img = next((sale_photo(c) for ch in mv_chars for c in ranked[ch['slug']] if sale_photo(c)), '') or \
         next((c['img'] for ch in mv_chars for c in ranked[ch['slug']] if re.match(r'^https://', c.get('img') or '')), SITE + '/og.png')
     ld = ld_json({'@context': 'https://schema.org', '@graph': [
         {'@type': 'ItemList', 'name': title, 'description': desc, 'url': url, 'numberOfItems': len(mv_chars),
          'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': f"Most valuable {ch['name']} cards",
                               'url': f'{SITE}/character/{ch["slug"]}/most-valuable/'} for i, ch in enumerate(mv_chars)]},
-        crumbs(('Naruto CCG cards', SITE + '/'), ('Lists', SITE + '/lists/'), ('Most valuable', url))]
+        crumbs(('Naruto CCG cards', SITE + '/'), ('Rankings', SITE + '/lists/'), ('Most valuable', url))]
         + [x for ch in mv_chars for i, c in enumerate(ranked[ch['slug']][:3])
            if (x := slab_ld(c, f"#{i + 1} most valuable {ch['name']} card: {c['name']} {c['n']}"))]})
     return HEAD.format(title=e(title), desc=e(desc), url=url, img=e(img), tw='summary_large_image', ld=ld) + body + FOOT
+
+
+def guide_line(slug, text):
+    """A '<p class="mt">' link to a published guide, or '' while it's a draft."""
+    link = AB.guide_link(slug, text + ' →')
+    return f'<p class="mt">{link}</p>' if link else ''
 
 
 def guide_more(slug, text):
@@ -748,8 +803,8 @@ def price_guide(cards, sets, sets_by_id, mv_chars):
     for b in range(len(BANDS) - 1, -1, -1):
         cs = sorted([c for c in priced if c['pb'] == b], key=order)
         if cs:
-            blocks.append(f'<section class="cgroup" id="band-{b}"><h2>{e(BANDS[b])}<span>{len(cs)} card{"s" if len(cs) != 1 else ""}</span></h2>'
-                          f'<div class="grid">{"".join(tile(c, sets_by_id[c["s"]]) for c in cs)}</div></section>')
+            blocks.append(f'<section class="cgroup" id="band-{b}">{sec_head(e(BANDS[b]), f"{len(cs)} card{"s" if len(cs) != 1 else ""}")}'
+                          f'<div class="grid">{"".join(guide_tile(c) for c in cs)}</div></section>')
     jump = ''.join(f'<a class="chip" href="#band-{b}">{e(BANDS[b])}</a>' for b in range(len(BANDS) - 1, -1, -1)
                    if any(c['pb'] == b for c in priced))
     mv = ''.join(f'<a class="chip" href="/character/{o["slug"]}/most-valuable/"><img src="/chars/{o["slug"]}.webp" alt="" width="24" height="24" loading="lazy">{e(o["label"])}</a>'
@@ -757,10 +812,11 @@ def price_guide(cards, sets, sets_by_id, mv_chars):
     setchips = ''.join(f'<a class="chip" href="/set/{set_slug(x)}/">{sym_img(x)}{e(x["name"])}</a>' for x in sets)
     body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › <a href="/lists/">Rankings</a> › Price guide</nav>
 <section class="sethead"><h1>Naruto CCG price guide</h1>
-<p class="lede">What original Bandai Naruto CCG cards (2006–2013) are worth, from real sold listings. Every sale is checked by hand before it counts. {n} cards have a recorded sale so far, and the guide updates on its own as new sales come in.</p>
-<p class="mt"><a href="/what-are-my-naruto-cards-worth/">How to tell what your Naruto cards are worth →</a></p>
+<p class="lede">What original Bandai Naruto CCG cards (2006–2013) are worth, from real sold listings. {n} cards have a recorded sale so far, and the guide updates on its own as new sales come in.</p>
+<p class="mt">{SALES_RULE}</p>
+<p class="mt"><a href="{WORTH_GUIDE}">How to tell what your Naruto cards are worth →</a></p>
 <p class="mt"><a href="/sealed/">Sealed booster boxes, packs, decks and tins: prices →</a></p>
-<p class="mt">Each card's price range is based on its highest recorded sale across every version. <a href="/club/">Jonin Club</a> shows exact prices by edition, foil and grade, with every sold listing.</p>
+<p class="mt">Cards are grouped by their highest recorded sale across every version. Each card shows that top sale, and what a copy of its most common version (raw or graded, as labelled) typically sells for. <a href="/club/">Jonin Club</a> shows exact prices by edition, foil and grade, with every sold listing.</p>
 <div class="chips">{jump}</div></section>
 <section class="mvlistcard"><h2>What makes a Naruto CCG card valuable</h2>
 <p><b>Rarity.</b> Look for the dots after the copyright line: none is Common, one Uncommon, two Rare and three Super Rare. Super Rares and promos are the cards most collectors chase.{guide_more('naruto-ccg-rarity-symbols', 'Rarity symbols guide')}</p>
@@ -769,13 +825,13 @@ def price_guide(cards, sets, sets_by_id, mv_chars):
 <p class="mt"><a href="/articles/">All Naruto CCG collector guides →</a></p>
 <p><b>Grade and condition.</b> Graded copies, especially PSA 10s, can sell for many times the price of a raw copy.</p></section>
 {"".join(blocks)}
-{f'<section class="others"><h2>Most valuable cards by character</h2><div class="chips">{mv}</div><p class="btns" style="margin-top:12px"><a class="primary" href="/most-valuable/">💰 Most valuable Naruto cards</a></p></section>' if mv else ''}
+{f'<section class="others"><h2>Most valuable cards by character</h2><div class="chips">{mv}</div><p class="btns" style="margin-top:12px"><a class="primary" href="/most-valuable/">💰 Most valuable Naruto cards</a></p>{guide_line("biggest-naruto-ccg-sales", "The 10 biggest Naruto CCG sales, and the stories behind them")}</section>' if mv else ''}
 <section class="others"><h2>Card lists by set</h2><div class="chips">{setchips}</div></section>
 '''
     img = next((c['img'] for c in sorted(priced, key=order) if re.match(r'^https://', c.get('img') or '')), SITE + '/og.png')
     ld = ld_json({'@context': 'https://schema.org', '@graph': [
         {'@type': 'CollectionPage', 'name': title, 'description': desc, 'url': url},
-        crumbs(('Naruto CCG cards', SITE + '/'), ('Lists', SITE + '/lists/'), ('Price guide', url))]})
+        crumbs(('Naruto CCG cards', SITE + '/'), ('Rankings', SITE + '/lists/'), ('Price guide', url))]})
     return HEAD.format(title=e(title), desc=e(desc), url=url, img=e(img), tw='summary_large_image', ld=ld) + body + FOOT
 
 
@@ -1074,13 +1130,14 @@ def related_rows(c, s, set_cards, char_lists, chars_by_name, skip=()):
         seen.add(ch['slug'])
         cs = pick(char_lists.get(ch['slug'], []))
         if cs:
-            out.append(f'<section class="cgroup related"><h2><a href="/character/{ch["slug"]}/">More {e(ch["label"])} cards</a>'
-                       f'<span>{len(char_lists[ch["slug"]])} in all</span></h2><div class="grid">{"".join(rel_tile(x) for x in cs)}</div>'
+            out.append(f'<section class="cgroup related">'
+                       + sec_head(f'<a href="/character/{ch["slug"]}/">More {e(ch["label"])} cards</a>', f'{len(char_lists[ch["slug"]])} in all')
+                       + f'<div class="grid">{"".join(rel_tile(x) for x in cs)}</div>'
                        f'<p class="btns"><a class="ghostbtn" href="/character/{ch["slug"]}/">All {e(ch["label"])} cards →</a></p></section>')
     cs = pick(set_cards)
     if cs:
-        out.append(f'<section class="cgroup related"><h2><a href="/set/{set_slug(s)}/">More from {e(s["name"])}</a><span>{len(set_cards)} cards</span></h2>'
-                   f'<div class="grid">{"".join(rel_tile(x) for x in cs)}</div>'
+        out.append(f'<section class="cgroup related">' + sec_head(f'<a href="/set/{set_slug(s)}/">More from {e(s["name"])}</a>', f'{len(set_cards)} cards')
+                   + f'<div class="grid">{"".join(rel_tile(x) for x in cs)}</div>'
                    f'<p class="btns"><a class="ghostbtn" href="/set/{set_slug(s)}/">Full {e(s["name"])} card list →</a></p></section>')
     return '\n'.join(out)
 
@@ -1574,6 +1631,11 @@ def grade_table(c):
     return (f'<section class="cpsec" id="prices"><h2>Prices by grade</h2>{out}<p class="mt fine">{note}</p></section>')
 
 
+# No-sales card pages (3,600-odd) point to the worth guide instead of promising a price (SEO plan 3.5).
+NO_SALES = ('<div class="pxfree" data-static><p class="mt">No sales recorded for this card yet. '
+            f'<a href="{WORTH_GUIDE}">How to work out what your card is worth →</a></p></div>')
+
+
 def sales_block(c):
     """Recent sales, built into the page for Google (last 5, any version). acct.js keeps its rules: signed-in members get
     their 10, Jonin Club gets the full breakdown in place of the a.pxt row. The edition picker filters the rows."""
@@ -1584,7 +1646,7 @@ def sales_block(c):
             '<span>Every sale by edition, foil and grade, with estimates</span><b>Jonin Club →</b></a>')
     return (f'<section class="cpsec px" id="sales"><h2>Recent sales</h2>'
             f'<p class="mt fine">{e(ps) + " " if ps else ""}Sold prices, not current asking prices.</p>'
-            f'{rb or "<div class=\"pxfree\" data-static><p class=\"mt\">No sales recorded for this card yet.</p></div>"}{lock}</section>')
+            f'{rb or NO_SALES}{lock}</section>')
 
 
 def rank_links(c, ranks, pops):
@@ -1617,7 +1679,8 @@ def records_block(c, ranks, pops):
 def club_box(c):
     """One Jonin Club box (replaces the blurred teaser and the repeated upgrade links). Only real, live benefits.
     Hidden for members (html.jmem)."""
-    return ('<aside class="clubbox"><div><h2>Jonin Club</h2><ul>'
+    # A <p> label, not an H2: the upsell isn't part of the card's content outline (SEO audit M4).
+    return ('<aside class="clubbox"><div><p class="clubh">Jonin Club</p><ul>'
             '<li>Alerts the moment a card you want is listed: on the site, by Discord DM or email</li>'
             '<li>Every sale of every card, by edition, foil and grade</li>'
             '<li>An estimate and average sold price for every version</li>'
@@ -1633,6 +1696,29 @@ def rel_tile(x):
     return t.replace('</a>', f'<span class="tpx">{e(rt)}</span></a>', 1) if rt else t
 
 
+DESC_MAX = 160   # Google shows about 155-160 characters (SEO audit M2)
+
+
+def desc_fit(parts, limit=DESC_MAX):
+    """Join description sentences in order. The first always goes in; each later one only if the whole still fits."""
+    out = parts[0].strip()
+    for p in parts[1:]:
+        if p and len(out) + 1 + len(p) <= limit:
+            out += ' ' + p
+    return out
+
+
+def guide_tile(c):
+    """Price guide tile. The guide groups cards by their best-ever sale (often a graded copy), while the free range is
+    for the card's most common version, so a "$200+" card can read "last sold about $12". Both lines are labelled so
+    they don't contradict each other: "Raw: $10–$15" and "Top sale $200+ · PSA 10 · Nov 2026"."""
+    t = tile(c, SETS_BY_ID[c['s']])
+    rt, tc = range_text(c), top_caption(c, exact=False)
+    extra = ((f'<span class="tpx">{"Graded" if c.get("prk") == "g" else "Raw"}: {e(rt)}</span>' if rt else '')
+             + (f'<span class="tpx tsub">{e(tc)}</span>' if tc else ''))
+    return t.replace('</a>', extra + '</a>', 1) if extra else t
+
+
 def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None, ranks=None, pops=None):
     img = c.get('img') if re.match(r'^https://', c.get('img') or '') else ''
     url = f'{SITE}/card/{slug(c)}/'
@@ -1644,17 +1730,21 @@ def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None
     y = set_year(s)
     rt = range_text(c)
     band = BANDS[c['pb']] if c.get('pb') is not None and 0 <= c['pb'] < len(BANDS) else ''
-    desc = ((f"What is the {y + ' ' if y else ''}{c['name']} {slab_num(c)} from {s['name']} worth? " if has_val else
-             f"The {y + ' ' if y else ''}{c['name']} {slab_num(c)} from {s['name']}: no recorded sales yet. ")
-            + (f"The only recorded sale of a {'graded' if c.get('prk') == 'g' else 'raw'} {ver_words(c) + ' ' if ver_words(c) else ''}copy was about {money(c['pr'][0])}"
-               f"{' on ' + sale_date(c.get('prd')) if c.get('prd') else ''}. " if one_sale(c) else
-               f"A typical {'graded' if c.get('prk') == 'g' else 'raw'} {ver_words(c) + ' ' if ver_words(c) else ''}copy sells for {rt}. " if rt else
-               f"Price range: {band}. " if band else '')
-            + f"{rar_word(c)}{(c['el'] + ' ') if c.get('el') else ''}{c['t']} card, {slab_set(s).split(':')[0]} of the Bandai Naruto CCG. "
-            f"Printings: {', '.join(c.get('v') or [])}{'; ' + ' and '.join(eds) if eds else ''}.")
+    # SEO plan 2.3: identity and the price sentence always lead; the card facts and printings follow only while the
+    # description stays within DESC_MAX, so Google doesn't cut it mid-sentence.
+    desc = desc_fit([
+        (f"What is the {y + ' ' if y else ''}{c['name']} {slab_num(c)} from {s['name']} worth? " if has_val else
+         f"The {y + ' ' if y else ''}{c['name']} {slab_num(c)} from {s['name']}: no recorded sales yet. ")
+        + (f"The only recorded sale of a {'graded' if c.get('prk') == 'g' else 'raw'} {ver_words(c) + ' ' if ver_words(c) else ''}copy was about {money(c['pr'][0])}"
+           f"{' on ' + sale_date(c.get('prd')) if c.get('prd') else ''}." if one_sale(c) else
+           f"A typical {'graded' if c.get('prk') == 'g' else 'raw'} {ver_words(c) + ' ' if ver_words(c) else ''}copy sells for {rt}." if rt else
+           f"Price range: {band}." if band else ''),
+        f"{rar_word(c)}{(c['el'] + ' ') if c.get('el') else ''}{c['t']} card, {slab_set(s).split(':')[0]} of the Bandai Naruto CCG.",
+        f"Printings: {', '.join(c.get('v') or [])}{'; ' + ' and '.join(eds) if eds else ''}."])
     psa = (f'<a href="{e(PSA_POP + PSA[c["s"]])}" target="_blank" rel="noopener">PSA pop report · {e(set_label(s))}</a>'
            if c['s'] in PSA else '<a href="https://www.psacard.com/pop/tcg-cards" target="_blank" rel="noopener">PSA pop report</a>')
-    art = (f'<img src="{e(img)}" alt="{e(card_alt(c, s))}" width="750" height="1050">'
+    # SEO plan 3.4: the scan is the card page's largest image above the fold, so it loads first.
+    art = (f'<img src="{e(img)}" alt="{e(card_alt(c, s))}" width="750" height="1050" fetchpriority="high">'
            if img else f'<div class="noimg"><b>{e(c["n"])}</b><span>{e(c["t"])} · scan coming soon</span></div>')
     cy = set_year(s)
     rows = [*([('Year', f'<a href="/year/{cy}/">{cy}</a>')] if cy else []),
@@ -1915,6 +2005,12 @@ def set_guides(s):
     return f'<p class="mt guides">Collector guides for {e(s["name"])}: {" · ".join(out)} · {hub}</p>\n'
 
 
+def set_h1_tail(s):
+    """SEO plan 2.7: the set H1 reads "Fateful Reunion – Naruto CCG Set 13". The tail is visually hidden because the
+    kicker right above already shows it (same pattern as the card number in card H1s)."""
+    return 'Naruto CCG ' + {'Main': set_label(s), 'Promo': 'cards'}.get(s.get('kind'), 'set')
+
+
 def set_page(s, cards, sets=(), chars=(), char_lists=None, by_set=None, votes=None, cards_by_key=None):
     url = f'{SITE}/set/{set_slug(s)}/'
     priced = any(c.get('pb') is not None or c.get('pr') for c in cards)   # SEO plan 2.7: no price promise without prices
@@ -2046,7 +2142,7 @@ def set_page(s, cards, sets=(), chars=(), char_lists=None, by_set=None, votes=No
     body = (
         f'<link rel="stylesheet" href="/sets.css?v={file_version("sets.css")}">\n'
         f'<div class="sx"><nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › <a href="/sets/">Sets</a> › {e(s["name"])}</nav>\n'
-        f'<section class="sethero{" has-art" if art else ""}">{art_html}<div class="htxt"><p class="kick">{kicker}</p><h1>{e(s["name"])}</h1>'
+        f'<section class="sethero{" has-art" if art else ""}">{art_html}<div class="htxt"><p class="kick">{kicker}</p><h1>{e(s["name"])}<span class="vh"> – {e(set_h1_tail(s))}</span></h1>'
         f'{note}<dl class="hfacts">{fact_html}</dl></div></section>\n'
         f'<nav class="jump snav" aria-label="On this page">{jump}</nav>\n'
         f'{newbie("set")}{panel}'

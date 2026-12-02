@@ -639,7 +639,7 @@ body.sbon .wtoast{bottom:84px}
 .alertlink{font-size:14px;font-weight:600;color:var(--ink);text-decoration:underline;text-decoration-color:var(--edge);text-underline-offset:3px}.alertlink:hover{text-decoration-color:var(--ink);color:var(--ink)}
 .disc{margin:0;font-size:12px;color:var(--mute)}
 .cp3 .cpsec{margin:0;padding:28px 0;border-bottom:1px solid var(--line);display:grid;gap:12px}
-.cp3 .cpsec>h2,.cp3 .fs>h2,.cp3 .recs summary h2,.clubbox h2{margin:0;font:800 24px/1.15 "Baloo 2",sans-serif;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.cp3 .cpsec>h2,.cp3 .fs>h2,.cp3 .recs summary h2,.clubbox .clubh{margin:0;font:800 24px/1.15 "Baloo 2",sans-serif;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
 .cp3 .fsn{font:400 13px Inter,sans-serif;color:var(--mute)}
 .cp3 .fine{margin:0;font-size:13px;color:var(--mute)}.cp3 .fine a{color:var(--mute)}
 /* Available to buy */
@@ -692,7 +692,7 @@ body.sbon .wtoast{bottom:84px}
 .cp3 .soldslab b{color:var(--ink)}.cp3 .recgrid .ph{margin:0}
 /* Jonin Club box: one box, one button */
 .clubbox{margin:28px 0;padding:22px 24px;border:1px solid var(--line);border-radius:16px;display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between}
-.clubbox h2{font-size:20px}.clubbox ul{margin:8px 0 0;padding-left:18px;color:var(--mute);font-size:14px;display:grid;gap:3px}
+.clubbox .clubh{font-size:20px}.clubbox ul{margin:8px 0 0;padding-left:18px;color:var(--mute);font-size:14px;display:grid;gap:3px}
 .clubgo{min-height:44px;display:inline-flex;align-items:center;padding:0 20px;border-radius:10px;border:1px solid #6B5520;color:#F2C14E;font:700 14px Inter,sans-serif;text-decoration:none;white-space:nowrap}
 .clubgo:hover{border-color:#F2C14E;color:#F2C14E}
 html.jmem .clubbox{display:none}
@@ -1061,3 +1061,10 @@ html.jmem .clubbox{display:none}
 /* SEO plan 2.2/2.5 (2026-12-01): the card number inside card-name headings makes each heading unique for search and
    screen readers. It is shown right below in the meta line already, so here it is visually hidden: the look is unchanged. */
 .hero h1 .h1n,.mvinfo h2 .h2n{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* SEO plan 3.3: one section header for listing pages (sec_head() in build_pages.py). The H2 holds only the heading;
+   counts and notes sit beside it in .shs. Each section keeps its own H2 size (.cgroup h2, .mvlistcard h2, …). */
+.sh{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;margin:0 0 14px}
+.sh>h2{margin:0}
+.shs{color:var(--mute);font:500 13px Inter,sans-serif}
+.votetop .sh{margin-bottom:6px}
+.tile .tpx.tsub{color:var(--mute);font-size:12px;font-weight:500}   /* price guide: the top sale, under the typical price */

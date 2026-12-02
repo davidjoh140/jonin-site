@@ -85,7 +85,7 @@ def year_page(y, ysets, cards, years, chars, sets_by_id):
                if sp else 'Prices fill in as sales are recorded.'))
     setrows = ''.join(f'<a class="chip" href="/set/{B.set_slug(s)}/">{B.sym_img(s)}{e(s["name"])}'
                       f'{" · " + e(s["rel"]) if s.get("rel") else ""}</a>' for s in ysets)
-    top = (f'<section class="cgroup"><h2>Most valuable {y} Naruto cards<span>by highest recorded sale</span></h2>'
+    top = (f'<section class="cgroup">{B.sec_head(f"Most valuable {y} Naruto cards", "by highest recorded sale")}'
            f'<div class="grid">{"".join(tile_px(c, sets_by_id[c["s"]]) for c in priced[:YEAR_TOP])}</div></section>') if priced else ''
     sections, qas = [], []
     for ch in chars:
@@ -96,7 +96,8 @@ def year_page(y, ysets, cards, years, chars, sets_by_id):
             continue
         csp = span_of(mine)
         sections.append(
-            f'<section class="cgroup" id="{e(ch["slug"])}"><h2>{y} {e(ch["name"])} cards<span>{len(mine)} card{"s" if len(mine) != 1 else ""}</span></h2>'
+            f'<section class="cgroup" id="{e(ch["slug"])}">'
+            + B.sec_head(f'{y} {e(ch["name"])} cards', f'{len(mine)} card{"s" if len(mine) != 1 else ""}')
             + (f'<p class="mt">Typical copies sell for {e(money_span(csp))} depending on the card.</p>' if csp else '')
             + f'<div class="grid">{"".join(tile_px(c, sets_by_id[c["s"]]) for c in mine[:YEAR_CHAR_CARDS])}</div>'
             + f'<p class="mt"><a href="/character/{e(ch["slug"])}/">Every {e(ch["name"])} card →</a>'

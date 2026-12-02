@@ -89,12 +89,13 @@ def pop_index(overall, all_voters, pop_chars, pop_ranked, chars, sets_by_id):
     desc = ('The best and coolest cards in the original Bandai Naruto CCG, voted by collectors on Jonin. '
             'An overall top list plus the most popular cards for each character.')
     vt = lambda n: f'{n} vote{"s" if n != 1 else ""}'
-    over = (f'<section class="mvlistcard"><h2>Most popular across the whole game<span>{all_voters} collectors voted</span></h2>'
-            f'<div class="mvminis">{"".join(mini(c, i, sets_by_id, vt(v)) for i, (c, v) in enumerate(overall[:6]))}</div></section>') if overall else ''
+    over = ('<section class="mvlistcard">' + B.sec_head('Most popular across the whole game', f'{all_voters} collectors voted')
+            + f'<div class="mvminis">{"".join(mini(c, i, sets_by_id, vt(v)) for i, (c, v) in enumerate(overall[:6]))}</div></section>') if overall else ''
     blocks = ''.join(
-        f'<section class="mvlistcard"><h2><a href="/character/{ch["slug"]}/most-popular/"><img class="face" src="/chars/{ch["slug"]}.webp" alt="" width="44" height="44">'
-        f'Most popular {e(ch["name"])} cards</a><span>Top {len(pop_ranked[ch["slug"]])}</span></h2>'
-        f'<div class="mvminis">{"".join(mini(c, i, sets_by_id, vt(v)) for i, (c, v) in enumerate(pop_ranked[ch["slug"]][:3]))}</div>'
+        '<section class="mvlistcard">'
+        + B.sec_head(f'<a href="/character/{ch["slug"]}/most-popular/"><img class="face" src="/chars/{ch["slug"]}.webp" alt="" width="44" height="44">'
+                     f'Most popular {e(ch["name"])} cards</a>', f'Top {len(pop_ranked[ch["slug"]])}')
+        + f'<div class="mvminis">{"".join(mini(c, i, sets_by_id, vt(v)) for i, (c, v) in enumerate(pop_ranked[ch["slug"]][:3]))}</div>'
         f'<p class="btns"><a class="primary" href="/character/{ch["slug"]}/most-popular/">See the full list →</a></p></section>' for ch in pop_chars)
     vote_chips = ''.join(f'<a class="chip" href="/character/{c["slug"]}/#vote-top"><img src="/chars/{c["slug"]}.webp" alt="" width="24" height="24" loading="lazy">{e(c["label"])}</a>' for c in chars)
     empty = '' if (over or blocks) else (f'<p class="lede">Voting is open. A character\'s list shows here once {VOTE_MIN_VOTERS} collectors have voted for their cards.</p>')
@@ -104,12 +105,12 @@ def pop_index(overall, all_voters, pop_chars, pop_ranked, chars, sets_by_id):
             f'{empty}{over}{blocks}\n'
             + B.listing_strip('list-strip', 'most-popular', [c for c, _ in overall], order='rank',
                               heading='Cards on this list for sale now', sub='Cheapest copy of each, in list order')
-            + f'<section class="others" id="vote"><h2>Vote for your favorites<span>Pick a character</span></h2><div class="chips">{vote_chips}</div></section>\n')
+            + f'<section class="others" id="vote">{B.sec_head("Vote for your favorites", "Pick a character")}<div class="chips">{vote_chips}</div></section>\n')
     ld = B.ld_json({'@context': 'https://schema.org', '@graph': [
         {'@type': 'ItemList', 'name': title, 'description': desc, 'url': url, 'numberOfItems': len(pop_chars),
          'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': f"Most popular {ch['name']} cards",
                               'url': f'{SITE}/character/{ch["slug"]}/most-popular/'} for i, ch in enumerate(pop_chars)]},
-        B.crumbs(('Naruto CCG cards', SITE + '/'), ('Lists', SITE + '/lists/'), ('Most popular', url))]})
+        B.crumbs(('Naruto CCG cards', SITE + '/'), ('Rankings', SITE + '/lists/'), ('Most popular', url))]})
     page = B.HEAD.format(title=e(title), desc=e(desc), url=url, img=e(SITE + '/og.png'), tw='summary_large_image', ld=ld) + body + B.FOOT
     if not (over or blocks):   # nothing to rank yet: keep it out of search until the first list is live
         page = page.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex">', 1)
@@ -240,7 +241,7 @@ def lists_index(chars, cards, sets_by_id, mv_chars, pop_chars, overall, all_vote
         sales = (f'<section class="lhsec" aria-labelledby="lh-sales"><div class="lhsh"><h2 id="lh-sales">Highest recorded sales</h2>'
                  f'<a href="/most-valuable/">View rankings →</a></div>'
                  f'<div class="lhcols">{cols}</div>'
-                 f'<p class="lhnote">Every sale is checked by hand before it counts. Each card takes one spot, at its highest approved sale (any edition, foil or grade).'
+                 f'<p class="lhnote">{B.SALES_RULE} Each card takes one spot, at its highest approved sale (any edition, foil or grade).'
                  f'{" " + art if art else ""}</p></section>\n')
 
     # ---- community favorites
@@ -302,14 +303,15 @@ def lists_index(chars, cards, sets_by_id, mv_chars, pop_chars, overall, all_vote
         B.AB.guide_link('naruto-ccg-1st-edition-vs-unlimited', '1st Edition vs Unlimited: how to tell'),
     ) if x]
     explore = ('<section class="lhsec" aria-labelledby="lh-more"><div class="lhsh"><h2 id="lh-more">Explore More Rankings</h2></div><div class="lhex">'
-               + (f'<div><h3>Cards by value</h3><ul class="lhlinks">{band_li}</ul></div>' if band_li else '')
-               + (f'<div><h3>Most valuable cards by year</h3><ul class="lhlinks lhyears">{year_li}</ul></div>' if year_li else '')
-               + f'<div><h3>Records and value guides</h3><ul class="lhlinks">{"".join(f"<li>{g}</li>" for g in guides)}</ul></div>'
+               + (f'<div><p class="lhexh">Cards by value</p><ul class="lhlinks">{band_li}</ul></div>' if band_li else '')
+               + (f'<div><p class="lhexh">Most valuable cards by year</p><ul class="lhlinks lhyears">{year_li}</ul></div>' if year_li else '')
+               + f'<div><p class="lhexh">Records and value guides</p><ul class="lhlinks">{"".join(f"<li>{g}</li>" for g in guides)}</ul></div>'
                + '</div></section>\n')
 
     # ---- how the lists work + quieter links
     about = ('<section class="lhsec lhabout" aria-labelledby="lh-how"><h2 id="lh-how">How Jonin ranks Naruto CCG cards</h2><div class="lhhow">'
-             '<p><b>Most valuable</b> lists rank each card by the highest price it has sold for, from eBay and private sales that are checked by hand. '
+             '<p><b>Most valuable</b> lists rank each card by the highest price it has sold for, from eBay and other marketplaces. '
+             + B.SALES_RULE + ' '
              'Each card takes one spot, counted by its best-selling version, so a card and its foil can’t both appear.</p>'
              f'<p><b>Most popular</b> lists rank cards by collector votes. Every signed-in collector gets 3 votes per character, and a character’s list goes live once {VOTE_MIN_VOTERS} collectors have voted.</p>'
              '<p><b>The price guide</b> groups every card with a recorded sale by value. Exact prices by edition, foil and grade, with every sold listing, are in <a href="/club/">Jonin Club</a>.</p>'
@@ -322,7 +324,7 @@ def lists_index(chars, cards, sets_by_id, mv_chars, pop_chars, overall, all_vote
         {'@type': 'CollectionPage', 'name': title, 'description': desc, 'url': url,
          'mainEntity': {'@type': 'ItemList', 'itemListElement': [
              {'@type': 'ListItem', 'position': i + 1, 'name': h, 'url': SITE + href} for i, (href, h, *_x) in enumerate(feats)]}},
-        B.crumbs(('Naruto CCG cards', SITE + '/'), ('Lists', url))]})
+        B.crumbs(('Naruto CCG cards', SITE + '/'), ('Rankings', url))]})
     og = next((c['img'] for c in records if re.match(r'^https://', c.get('img') or '')), SITE + '/og.png')
     page = B.HEAD.format(title=e(title), desc=e(desc), url=url, img=e(og), tw='summary_large_image', ld=ld) + body + B.FOOT
     return page.replace('<link rel="stylesheet" href="/themes.css', f'<link rel="stylesheet" href="/lists.css?v={B.file_version("lists.css")}"><link rel="stylesheet" href="/themes.css', 1)
