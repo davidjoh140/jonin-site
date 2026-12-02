@@ -50,6 +50,7 @@
 .igbtn{padding:5px 16px 5px 6px;font-size:14px}
 .igbtn svg{width:28px;height:28px;padding:4px;border-radius:8px}
 .dcbtn svg,.igbtn.dcbtn svg{background:#5865F2}   /* Join the Discord button (Dec 2) */
+.igbtn.fbbtn svg{background:#1877F2}   /* Follow on Facebook button (Dec 2) */
 .shdc{color:var(--ink);text-decoration:none;font-size:13px}.shdc:hover{text-decoration:underline}
 footer .igrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px}
 footer .igrow span{color:var(--ink);font-size:13.5px}
@@ -193,6 +194,13 @@ html body header .hw>.fbf{order:3;margin-left:-8px!important}
 html body header .hw>.igf>span{display:none}
 html body header .hw>.igf svg{width:22px;height:22px}
 html body header .hw>.fbf svg{width:21px;height:21px}
+/* Discord icon between Instagram and Facebook (David, Dec 2 2026): same socials as the footer, same round 34px button */
+html body header .hw>.dcf{order:3;flex:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:34px;height:34px;margin-left:-8px!important;border-radius:999px;border:1px solid var(--edge);background:var(--panel);text-decoration:none!important;transition:transform .15s,border-color .15s}
+html body header .hw>.dcf:hover,html body header .hw>.fbf:hover{transform:translateY(-1px);border-color:var(--acc)}
+html body header .hw>.dcf svg{width:21px;height:21px;display:block}
+/* theme.js adds .nosoc when the three icons don't fit; they're all in the footer */
+html body header.nosoc .hw>.igf,html body header.nosoc .hw>.dcf,html body header.nosoc .hw>.fbf{display:none!important}
+html body header.nosoc .hw>.sell{margin-left:auto!important}
 html body header .hw>.sell{order:4;margin-left:2px!important;height:36px}
 html body header .hw>.acct{order:5;flex:none;margin:0!important}
 html body header .hw .jbell{margin-right:2px}
@@ -217,9 +225,9 @@ html body header .hw .jat small{letter-spacing:0;font-size:10px}
   html body header .hw>.sell{order:4;margin-left:auto!important;font-size:0!important;padding:0 13px!important}
   html body header .hw>.sell::before{font-size:14px}
   html body header .hw>.sell::after{content:"Sell";font:700 14px Inter,sans-serif}
-  html body header .hw>nav{flex:1 1 calc(100% - 92px);order:9;gap:16px;padding-right:22px}
-  html body header .hw>.igf{order:10;margin-left:0!important;width:32px!important;height:32px!important}
-  html body header .hw>.fbf{order:11;margin-left:-2px!important;width:32px!important;height:32px!important}
+  html body header .hw>nav{flex:1 0 100%;order:9;gap:16px;padding-right:22px}
+  /* No room for three socials on phones (David, Dec 2 2026): they live in the footer here */
+  html body header .hw>.igf,html body header .hw>.dcf,html body header .hw>.fbf{display:none!important}
   html body header .hw .jbell{width:34px;height:34px;margin-right:0}
 }
 /* Right-edge fade while links are hidden off-screen (audit fixes, Dec 1). theme.js adds .more; 56px = about one short
