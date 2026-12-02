@@ -15,3 +15,8 @@
 # Giveaway taken down for now (David, 2026-12-01); temporary, so the address can be reused for the next giveaway.
 /giveaway /  302
 /giveaway/ /  302
+# Theme and starter decks share one page (David, 2026-12-01).
+/sealed/theme-decks /sealed/decks/ 301
+/sealed/theme-decks/ /sealed/decks/ 301
+/sealed/starter-decks /sealed/decks/ 301
+/sealed/starter-decks/ /sealed/decks/ 301
