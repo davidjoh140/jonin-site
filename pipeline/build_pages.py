@@ -1724,13 +1724,27 @@ def guide_tile(c):
     return t.replace('</a>', extra + '</a>', 1) if extra else t
 
 
+def card_has_value(c):
+    """A recorded sale, a price band or a last-sale price: the card page can answer "what is it worth"."""
+    return bool(card_sales(c)) or c.get('pb') is not None or bool(c.get('pr'))
+
+
+def card_indexable(c):
+    """Thin-page rule (David, 2026-12-02): a card page is shown to search engines once it has something of its own,
+    a sale/price (card_has_value) or its live card text (card_text table). Until then it stays on the site for
+    visitors but is noindex and out of the sitemap, so Google spends its crawl on the filled-out pages. Pages come
+    back on their own at the next Sync as sales and card text arrive. PLACEHOLDER rule for David to revisit."""
+    tx = c.get('tx') or []
+    return card_has_value(c) or bool(len(tx) > 2 and (tx[2] or '').strip())
+
+
 def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None, ranks=None, pops=None):
     img = c.get('img') if re.match(r'^https://', c.get('img') or '') else ''
     url = f'{SITE}/card/{slug(c)}/'
     eds = [x for x in (c.get('ed') or []) if x]
     # "value" in the title and the "worth?" question only when the card has sale data: a recorded sale, a price band or a
     # last-sale price (SEO plan 2.1, David 2026-12-01). The 3,600-odd cards with none don't promise a price.
-    has_val = bool(card_sales(c)) or c.get('pb') is not None or bool(c.get('pr'))
+    has_val = card_has_value(c)
     # Within ~70 characters (audit fixes, David Dec 1): "| Jonin" goes first, then the set name. PLACEHOLDER order.
     # Only main-set names are dropped: tournament packs and promos reuse card numbers, so they need the set to stay unique.
     y0 = set_year(s)
@@ -1823,6 +1837,9 @@ def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None
 <nav class="prevnext">{nav}</nav>
 {related_rows(c, s, set_cards, char_lists or {}, chars_by_name or {}, ())}
 '''
+    if not card_indexable(c):   # thin page: noindex (links still followed), no canonical, no structured data
+        return drop_canonical(HEAD.format(title=e(title), desc=e(desc), url=url, img=e(img or SITE + '/og.png'),
+                                          tw='summary_large_image', ld='<meta name="robots" content="noindex">') + body + FOOT)
     return HEAD.format(title=e(title), desc=e(desc), url=url, img=e(img or SITE + '/og.png'),
                        tw='summary_large_image', ld=ld) + body + FOOT
 
@@ -2619,7 +2636,7 @@ def main():
         'characters': [f'{SITE}/character/{ch["slug"]}/' for ch in chars],
         'sets': [f'{SITE}/set/{set_slug(s)}/' for s in sets],
         'sealed': sealed_urls,
-        'cards': [f'{SITE}/card/{slug(c)}/' for s in sets for c in by_set[s['id']]],
+        'cards': [f'{SITE}/card/{slug(c)}/' for s in sets for c in by_set[s['id']] if card_indexable(c)],
     }
     seen_u = set()
     for k in groups:   # each URL once, in the first group that lists it
