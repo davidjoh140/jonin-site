@@ -36,7 +36,7 @@ def test_front_matter_fields(tmp_path):
         ''', '## One\n\n### Two?\n\nAnswer.')
     assert a['category'] == 'identification' and a['tags'] == ['Diamond foil', 'Wavy foil'] and a['essential'] == 2
     assert a['tools'] == ['sets', 'price-guide', 'Every promo | /set/p/']
-    assert a['headings'] == ['One', 'Two?'] and a['author'] == 'Jonin'
+    assert a['headings'] == ['One', 'Two?'] and a['author'] == 'David'
     ids = AB.set_ids(a)
     assert ids[0] == '9' and '28' in ids and 'TP1' not in ids
 
@@ -102,7 +102,7 @@ def test_article_pages_structure():
         ld = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', h).group(1))
         a = ld['@graph'][0]
         assert a['@type'] == 'Article' and a['datePublished'] and a['dateModified'] >= a['datePublished']
-        assert a['author']['name'] == 'Jonin'
+        assert a['author'] == {'@type': 'Person', 'name': 'David', 'url': 'https://jonin.cards/about/'}
         for rel in re.findall(r'<section class="others arel".*?</section>', h, re.S):
             for sl in re.findall(r'href="/articles/([^/"]+)/"', rel):
                 assert sl in live_slugs(), (s, sl)

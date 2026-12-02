@@ -38,3 +38,11 @@ Not changed (already correct, see `SEO_AUDIT.md`): canonicals, robots.txt, sitem
 - JSON-LD breadcrumbs say "Rankings" (matching the visible breadcrumb) on the price guide, `/lists/`, `/most-valuable/` and `/most-popular/`.
 
 Not in this PR: 3.1 (server-rendered homepage tiles + LCP measurement; homepage only), Phase 4 (needs David).
+
+## Phase 4 — 2026-12-01 (PR #201: 4.1, 4.2, 4.3 footer, 4.5)
+- **/about/** (`pipeline/pages/about.html`): what Jonin is, run by David (first name only, David's choice), how it's paid for, independence from Bandai/Shueisha, contact. `AboutPage` JSON-LD with Jonin as the Organization and David as founder; no prices.
+- **/help/ → "How Jonin works"**: price sources, which sales count, matching to card/edition/foil/grade, auto-approve vs checked by hand, how to read Typical value / limited data / one sale / no sales, how to report a mistake. Rarity and foils kept. Linked as "How sales are counted" from card pages, the price guide and most-valuable pages. Wording is placeholder; the rules come from the pipeline code and David's decisions.
+- **Footer:** Sets · Prices · Rankings · Guides · About · How Jonin works · Privacy · Terms on every page.
+- **Author:** guides and news are credited to David (`Person`, url `/about/`); the guide byline links to About. Articles can still set `author: Jonin`.
+
+Next in Phase 4: guide "Bandai Naruto CCG vs Kayou vs Naruto Mythos" (4.4, needs David's photos). Fake-cards guide skipped (David, Dec 1). Still open: 3.1 homepage server-rendered tiles.

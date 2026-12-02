@@ -83,6 +83,7 @@ def sec_head(title_html, sub=''):
 SALES_RULE = ('Only completed sales count: final prices, accepted Best Offers and recorded private sales. '
               'Asking prices never do.')
 WORTH_GUIDE = '/what-are-my-naruto-cards-worth/'
+HOW_SALES = ' <a href="/help/#which-sales">How sales are counted</a>'   # SEO 4.2: links the rules page
 
 
 def set_label(s):
@@ -218,6 +219,8 @@ def card_q(c):
 
 IG_URL = 'https://www.instagram.com/jonin.cards/'
 FB_URL = 'https://www.facebook.com/profile.php?id=61597031673883'
+# SEO 4.5 (David, Dec 1): guides and news are credited to David (first name only), linked to the About page.
+AUTHOR = {'@type': 'Person', 'name': 'David', 'url': 'https://jonin.cards/about/'}
 IG_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.3" fill="currentColor"/></svg>'
 IG_HEADER = '<a class="igf" href="https://www.instagram.com/jonin.cards/" target="_blank" rel="noopener" aria-label="Follow Jonin on Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.3" fill="currentColor"/></svg><span>Follow<span class="h"> @jonin.cards</span></span></a><a class="fbf" href="https://www.facebook.com/profile.php?id=61597031673883" target="_blank" rel="noopener" aria-label="Follow Jonin on Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path fill="#fff" d="M13.4 23.9v-8.3h2.8l.4-3.3h-3.2v-2.1c0-.9.3-1.6 1.6-1.6h1.7V5.7c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.4H7.2v3.3H10v8.2a12 12 0 0 0 3.4.1z"/></svg></a><a class="sell" href="/sell/">Sell your cards</a><span class="acct" id="acct" data-auto></span><script src="/acct.js?v={acctv}"></script>'
 IG_FOOT = '<div class="igrow"><a class="igbtn" href="https://www.instagram.com/jonin.cards/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.3" fill="currentColor"/></svg><span>Follow <b class="h">@jonin.cards</b></span></a><span>New finds, top sales and set spotlights on Instagram.</span></div>'
@@ -250,7 +253,7 @@ HEAD = '''<!DOCTYPE html>
 <main>
 '''
 FOOT = '''</main>
-<footer>{igf}Jonin is a fan-made database for the original Bandai Naruto Collectible Card Game (2006–2013). Not affiliated with Bandai, Shueisha or Masashi Kishimoto. Some eBay links are affiliate links: Jonin may earn a small commission at no cost to you. <a href="/help/">How it works</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></footer>
+<footer>{igf}Jonin is a fan-made database for the original Bandai Naruto Collectible Card Game (2006–2013). Not affiliated with Bandai, Shueisha or Masashi Kishimoto. Some eBay links are affiliate links: Jonin may earn a small commission at no cost to you. <span class="flinks"><a href="/sets/">Sets</a> · <a href="/price-guide/">Prices</a> · <a href="/lists/">Rankings</a> · <a href="/articles/">Guides</a> · <a href="/about/">About</a> · <a href="/help/">How Jonin works</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></span></footer>
 <script src="/feedback.js?v={fbv}" defer></script>
 </body></html>
 '''.replace('{igf}', IG_FOOT)
@@ -710,7 +713,7 @@ def mv_page(ch, ranked, sets_by_id, mv_chars):
     body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › <a href="/characters/">Characters</a> › <a href="/character/{ch["slug"]}/">{e(ch["name"])}</a> › <a href="/most-valuable/">Most valuable</a></nav>
 <section class="sethead charhead"><h1><img class="face" src="/chars/{ch["slug"]}.webp" alt="" width="56" height="56">Most valuable {e(ch["name"])} cards</h1>
 <p class="lede">The top {n} {e(ch["name"])} cards in the original Bandai Naruto CCG, ranked by the highest price each card has sold for. Each card gets one spot, counted by its best-selling version (edition, foil or grade).</p>
-<p class="mt">{SALES_RULE} Updates on its own as new sales come in{updated}.</p></section>
+<p class="mt">{SALES_RULE}{HOW_SALES} Updates on its own as new sales come in{updated}.</p></section>
 <ol class="mvlist">{"".join(rows)}</ol>
 {listing_strip('list-strip', ch['slug'] + '-most-valuable', ranked, order='rank', q='naruto ccg ' + ch['name'], heading='Cards on this list for sale now', sub='Cheapest copy of each, in list order')}
 <p class="btns" style="margin-top:26px"><a class="primary" href="/character/{ch["slug"]}/">All {e(ch["label"])} cards</a><a class="ghostbtn" href="/most-valuable/">💰 Every most-valuable list</a></p>
@@ -759,7 +762,7 @@ def mv_index(mv_chars, ranked, sets_by_id):
             '<section class="sethead"><h1>Most valuable Naruto CCG cards</h1>\n'
             '<p class="lede">The most valuable and most expensive cards in the whole original Bandai Naruto card game (2006–2013), with one list per character, '
             'ranked by the highest price each card has sold for. Lists update on their own as new sales come in.</p>\n'
-            f'<p class="mt">{SALES_RULE}</p>\n'
+            f'<p class="mt">{SALES_RULE}{HOW_SALES}</p>\n'
             + guide_line('biggest-naruto-ccg-sales', 'The 10 biggest Naruto CCG sales, and the stories behind them')
             + '</section>\n'
             + ''.join(blocks)
@@ -813,7 +816,7 @@ def price_guide(cards, sets, sets_by_id, mv_chars):
     body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › <a href="/lists/">Rankings</a> › Price guide</nav>
 <section class="sethead"><h1>Naruto CCG price guide</h1>
 <p class="lede">What original Bandai Naruto CCG cards (2006–2013) are worth, from real sold listings. {n} cards have a recorded sale so far, and the guide updates on its own as new sales come in.</p>
-<p class="mt">{SALES_RULE}</p>
+<p class="mt">{SALES_RULE}{HOW_SALES}</p>
 <p class="mt"><a href="{WORTH_GUIDE}">How to tell what your Naruto cards are worth →</a></p>
 <p class="mt"><a href="/sealed/">Sealed booster boxes, packs, decks and tins: prices →</a></p>
 <p class="mt">Cards are grouped by their highest recorded sale across every version. Each card shows that top sale, and what a copy of its most common version (raw or graded, as labelled) typically sells for. <a href="/club/">Jonin Club</a> shows exact prices by edition, foil and grade, with every sold listing.</p>
@@ -1645,7 +1648,7 @@ def sales_block(c):
             'aria-label="Every sale by edition, foil and grade with Jonin Club">'
             '<span>Every sale by edition, foil and grade, with estimates</span><b>Jonin Club →</b></a>')
     return (f'<section class="cpsec px" id="sales"><h2>Recent sales</h2>'
-            f'<p class="mt fine">{e(ps) + " " if ps else ""}Sold prices, not current asking prices.</p>'
+            f'<p class="mt fine">{e(ps) + " " if ps else ""}Sold prices, not current asking prices.{HOW_SALES}</p>'
             f'{rb or NO_SALES}{lock}</section>')
 
 
@@ -2196,7 +2199,7 @@ def news_page(a):
     ld = ld_json({'@context': 'https://schema.org', '@graph': [
         {'@type': 'NewsArticle', 'headline': a['title'], 'description': a['description'], 'url': url,
          'image': a.get('image') or SITE + '/og.png', 'datePublished': a['published'], 'dateModified': a.get('updated') or a['published'],
-         'author': {'@type': 'Organization', 'name': 'Jonin', 'url': SITE + '/'},
+         'author': AUTHOR,
          'publisher': {'@type': 'Organization', 'name': 'Jonin', 'logo': {'@type': 'ImageObject', 'url': SITE + '/icon-512.png'}}},
         crumbs(('Naruto CCG cards', SITE + '/'), ('News', SITE + '/news/'), (a.get('short') or a['title'], url))]})
     upd = f" · Updated {fmt_date(a['updated'])}" if a.get('updated') and a['updated'] != a['published'] else ''
@@ -2238,10 +2241,17 @@ def load_pages():
 
 def plain_page(a):
     url = f"{SITE}/{a['slug']}/"
+    ld = ''
+    if a['slug'] == 'about':   # SEO 4.1: who runs Jonin, for search engines (no prices or offers)
+        ld = ld_json({'@context': 'https://schema.org', '@type': 'AboutPage', 'name': a['title'], 'url': url,
+                      'description': a['description'],
+                      'mainEntity': {'@type': 'Organization', 'name': 'Jonin', 'url': SITE + '/', 'logo': SITE + '/icon-512.png',
+                                     'sameAs': ['https://www.instagram.com/jonin.cards/', FB_URL],
+                                     'founder': {'@type': 'Person', 'name': 'David'}}})
     body = (f'<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › {e(a["title"])}</nav>\n'
             f'<article class="news"><h1>{e(a["title"])}</h1><p class="mt">Last updated {fmt_date(a["updated"])}</p>\n{a["body"]}</article>\n')
     return HEAD.format(title=e(a['title'] + ' | Jonin'), desc=e(a['description']), url=url, img=e(SITE + '/og.png'),
-                       tw='summary', ld='') + body + FOOT
+                       tw='summary', ld=ld) + body + FOOT
 
 
 def write(path, text):
