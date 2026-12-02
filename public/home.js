@@ -477,6 +477,13 @@ function paintAcct(){const n=ME?0:gCount(),el=$('#acct');if(el&&window.JoninAcct
   b.hidden=!!ME||off||hasSession();if(b.hidden)return;
   b.innerHTML=ctaHTML(n,offerOpen())}
 function openAuth(mode,msg,prog){const up=mode==='up',reset=mode==='reset';if(typeof getOauth==='function')getOauth();
+  // Password reset (Dec 2): the email link signs the member in, then this panel sets the new password (was a browser prompt() that some in-app browsers block).
+  if(mode==='newpw'){$('#authform').innerHTML=`<h2>Choose a new password</h2>
+  <p class="mt" style="margin:0">You’re signed in from your reset link. Pick a new password to finish.</p>
+  <label>New password<input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
+  <label>Type it again<input name="password2" type="password" autocomplete="new-password" minlength="8" required></label>
+  <button class="go" type="submit">Save new password</button>
+  <div class="msg" id="amsg">${esc(msg||'')}</div>`;$('#authform').dataset.mode=mode;$('#authov').hidden=false;const f=$('#authform').querySelector('input');if(f)f.focus();return}
   if(up&&!msg){const p=sentGet();if(p){showSent(p.email);$('#authov').hidden=false;return}}
   $('#authform').innerHTML=`<h2>${reset?'Reset password':up?'Create your Jonin account':'Sign in'}</h2>
   <p class="mt" style="margin:0">${reset?'We will email you a link to set a new password.':up&&gCount()?`Save the ${plural(gCount(),'card')} you’ve marked so you don’t lose ${gCount()===1?'it':'them'}. It’s free.`:'Track your haves, wants and slabs, vote for the coolest cards, and share your list. It’s free.'}</p>
@@ -534,13 +541,25 @@ function showSent(email){const f=$('#authform');f.dataset.mode='sent';clearInter
 // Clicking an old or expired email link lands here with an error in the address: explain and offer the next step.
 (()=>{const h=location.hash||'';if(!/error_code=|error=access_denied/.test(h))return;const q=new URLSearchParams(h.slice(1)),code=q.get('error_code')||'';
   history.replaceState(null,'',location.pathname+location.search);
+  // A used or expired reset link (Dec 2): signed in on this browser -> set the password now; otherwise send a fresh link.
+  let rs=null;try{rs=JSON.parse(localStorage.getItem('jreset')||'null')}catch(_){}
+  if(rs&&rs.email&&Date.now()-rs.at<864e5&&!(sentGet()&&sentGet().at>rs.at)){let n=0;const go=()=>{if(!AUTHREADY&&n++<25)return setTimeout(go,200);
+      if(ME){openAuth('newpw','That link was already used, but you’re signed in here, so you can set your new password now.');return}
+      openAuth('reset','That reset link was already used or expired. Send a new one below and open only the newest email.');const ie=$('#authform').querySelector('[name=email]');if(ie)ie.value=rs.email;const m=$('#amsg');if(m)m.className='msg err'};
+    setTimeout(go,400);return}
   setTimeout(()=>{if(ME)return;const p=sentGet();
     if(p&&/otp_expired|access_denied/.test(code+q.get('error'))){showSent(p.email);$('#authov').hidden=false;const m=$('#amsg');if(m){m.className='msg err';m.textContent='That link expired or was replaced by a newer email. Open the newest email, or resend below.'}}
     else openAuth('in',code==='otp_expired'?'That email link expired or was replaced by a newer one. If you already confirmed, sign in. Otherwise sign up again to get a fresh link.':'That link didn’t work. Try signing in, or sign up again for a fresh link.')},400)})();
 $('#authform').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,mode=f.dataset.mode,m=$('#amsg'),btn=f.querySelector('.go');
-  const email=f.email.value.trim(),pw=f.password?f.password.value:'',handle=f.handle?f.handle.value.trim():'';
+  const email=f.email?f.email.value.trim():'',pw=f.password?f.password.value:'',handle=f.handle?f.handle.value.trim():'';
   const err=t=>{m.className='msg err';m.textContent=t};m.className='msg';
   if(!sbc())return err('Could not reach the account service. Try again in a moment.');
+  if(mode==='newpw'){const pw=f.password.value,pw2=f.password2.value;
+    if(pw.length<8)return err('Password needs at least 8 characters.');if(pw!==pw2)return err('The two passwords don’t match.');
+    btn.disabled=true;m.textContent='Saving…';const r=await sb.auth.updateUser({password:pw});
+    if(r.error){btn.disabled=false;return err(/session|jwt|expired/i.test(r.error.message||'')?'Your reset session ran out. Use Forgot password to get a new link.':(r.error.message||'Could not save. Try again.'))}
+    try{localStorage.removeItem('jreset')}catch(_){}if(window.jtrack)jtrack('password-reset-done',{});
+    m.className='msg';m.textContent='Password updated. You’re signed in.';f.querySelectorAll('input').forEach(i=>i.disabled=true);setTimeout(()=>{$('#authov').hidden=true},1800);return}
   if(!/^\S+@\S+\.\S+$/.test(email))return err('Enter a valid email.');
   if(mode!=='reset'&&pw.length<8)return err('Password needs at least 8 characters.');
   if(mode==='up'&&handle&&!/^[A-Za-z0-9_]{3,24}$/.test(handle))return err('Username: 3–24 letters, numbers or _.');
@@ -552,7 +571,7 @@ $('#authform').addEventListener('submit',async e=>{e.preventDefault();const f=e.
         if(u&&Array.isArray(u.identities)&&!u.identities.length){btn.disabled=false;openAuth('in','That email already has an account. Sign in below, or use Forgot password.');const ie=$('#authform').querySelector('[name=email]');if(ie)ie.value=email;return}
         sentSet(email);showSent(email);if(window.jtrack)jtrack('signup-email-sent',{});return}}
     else if(mode==='in'){try{const v=JSON.parse(localStorage.getItem(NEXT_KEY)||'null');if(!(v&&/^\/club\/\?buy=/.test(v.p||'')))localStorage.removeItem(NEXT_KEY)}catch(_){}r=await sb.auth.signInWithPassword({email,password:pw});if(r.error)throw r.error}
-    else{r=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/#reset'});if(r.error)throw r.error;m.textContent='If that email has an account, a reset link is on its way.';btn.disabled=false;return}
+    else{r=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/#reset'});if(r.error)throw r.error;try{localStorage.setItem('jreset',JSON.stringify({email,at:Date.now()}))}catch(_){}m.textContent='If that email has an account, a reset link is on its way.';btn.disabled=false;return}
     $('#authov').hidden=true}
   catch(x){err(x.message||'Something went wrong.')}btn.disabled=false});
 async function setItem(c,p,ed,kind,qty,conds){const id=cid(c),k=ck(id,p,ed,kind),before=COLL.get(k),cbefore=CONDS.get(k);
@@ -909,7 +928,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.i
 // Refresh the open list (cards removed or added from the card panel) once the panel closes.
 new MutationObserver(()=>{if($('#ov').hidden&&LDIRTY&&VIEW==='mine'){LDIRTY=false;renderMine()}}).observe($('#ov'),{attributes:true,attributeFilter:['hidden']});
 document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='lname'&&/^Arrow/.test(e.key))e.stopImmediatePropagation()},true);
-gLoad();if(sbc()){sb.auth.getSession().then(async({data})=>{await setUser(data.session?data.session.user:null);AUTHREADY=true;paintAcct()}).catch(()=>{AUTHREADY=true;paintAcct()});sb.auth.onAuthStateChange((ev,ses)=>{setUser(ses?ses.user:null);if(ev==='PASSWORD_RECOVERY'){const pw=prompt('Choose a new password (at least 8 characters)');if(pw&&pw.length>=8)sb.auth.updateUser({password:pw})}})}
+gLoad();if(sbc()){sb.auth.getSession().then(async({data})=>{await setUser(data.session?data.session.user:null);AUTHREADY=true;paintAcct()}).catch(()=>{AUTHREADY=true;paintAcct()});sb.auth.onAuthStateChange((ev,ses)=>{setUser(ses?ses.user:null);if(ev==='PASSWORD_RECOVERY')setTimeout(()=>openAuth('newpw'),300)})}
 // Cards tracked ticker (homepage): every have, want and slab saved to an account adds 1. Count comes from
 // cards_tracked() in Supabase (db/017_cards_tracked.sql). Rolls up when it changes; re-checks every 5 minutes while the tab is open, and when you return to the tab.
 // Same card also shows "sales verified" = approved sales, on N cards (db/072_cards_tracked_sales.sql, David 2026-12-01).
