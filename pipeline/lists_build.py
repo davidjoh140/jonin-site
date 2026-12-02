@@ -232,7 +232,7 @@ def lists_index(chars, cards, sets_by_id, mv_chars, pop_chars, overall, all_vote
     if records:
         rec_rows = ''.join(sale_row(i, c, sets_by_id, *top_price(c), c['top'][2], c['top'][3]) for i, c in enumerate(records))
         cols = (f'<div class="lhcol"><h3>All-time record sales</h3><ol class="lhrows">{rec_rows}</ol>'
-                f'<p class="lhmore"><a href="/most-valuable/">Most valuable cards for every character →</a></p></div>')
+                f'<p class="lhmore"><a href="/top-100/">Top 100 most expensive cards, graded and raw →</a></p></div>')
         if recent:
             span = f'{B.sale_date(rec["from"])} – {B.sale_date(rec["to"])}'
             rows = ''.join(sale_row(i, c, sets_by_id, B.money(p), True, v, d, src) for i, (c, p, v, d, src) in enumerate(recent))
@@ -240,7 +240,7 @@ def lists_index(chars, cards, sets_by_id, mv_chars, pop_chars, overall, all_vote
                      f'<p class="lhmore"><a href="/price-guide/">Every card with a recorded sale, in the price guide →</a></p></div>')
         art = B.AB.guide_link('biggest-naruto-ccg-sales', 'The biggest Naruto CCG sales, and the stories behind them →')
         sales = (f'<section class="lhsec" aria-labelledby="lh-sales"><div class="lhsh"><h2 id="lh-sales">Highest recorded sales</h2>'
-                 f'<a href="/most-valuable/">View rankings →</a></div>'
+                 f'<a href="/top-100/">Top 100 →</a></div>'
                  f'<div class="lhcols">{cols}</div>'
                  f'<p class="lhnote">{B.SALES_RULE} Each card takes one spot, at its highest approved sale (any edition, foil or grade).'
                  f'{" " + art if art else ""}</p></section>\n')
