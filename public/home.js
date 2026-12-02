@@ -660,11 +660,14 @@ let MISS='',LAST=null;
 // filters are search, set, rarity, card type, plus version (foil / 1st Edition) on Haves & Wants and grader on Slabs.
 // Set and rarity menus only list what's in the tab. Choices stay put while you move around the site, until a reload.
 let CF={q:'',set:'',rar:'',type:'',ver:'',sort:'',tab:''},MCTX=null;
+// Foil test for a saved printing, shared by the overview count and the Foil/Non-foil filter (David, Dec 2): Full art Super Rares are foil.
+// Promos are left as non-foil for now (printing "Promo" says nothing about foil; David to review).
+const isFoilP=p=>/foil|Super Rare|Gold|Full art/i.test(p||'');
 const CVER=[['fo','Foil'],['nf','Non-foil'],['st','1st Edition'],['un','Unlimited']];
 function cfSorts(){const a=[['','Set & number'],['px-d','Market value: high to low'],['px','Market value: low to high'],['name','Name A–Z'],['name-d','Name Z–A'],['rar-d','Rarity: high to low'],['rar','Rarity: low to high'],['set-d','Newest sets first']];
   if(MTAB==='have')a.push(['qty-d','Most copies']);if(MTAB==='slab')a.push(['grade-d','Highest grade']);return a}
 function cfInfo(src){const kind=MTAB==='want'?'want':'have',m=new Map();for(const [k,q] of src){const a=k.split('|');if(a[3]!==kind||(kind==='have'&&!q))continue;
-  const o=m.get(a[0])||{fo:0,nf:0,st:0,un:0,q:0},n=kind==='have'?q:1;if(/foil|Super Rare|Gold/i.test(a[1]))o.fo+=n;else o.nf+=n;if(/1st/.test(a[2]))o.st+=n;else o.un+=n;o.q+=n;m.set(a[0],o)}return m}
+  const o=m.get(a[0])||{fo:0,nf:0,st:0,un:0,q:0},n=kind==='have'?q:1;if(isFoilP(a[1]))o.fo+=n;else o.nf+=n;if(/1st/.test(a[2]))o.st+=n;else o.un+=n;o.q+=n;m.set(a[0],o)}return m}
 const gradeNum=g=>{const v=parseFloat(String(g||'').replace(/[^\d.]/g,''));return isNaN(v)?-1:v};
 function cfApply(items,src,SL){const f=CF,info=MTAB==='slab'?null:cfInfo(src);const ws=f.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   let out=items.filter(c=>{if(f.set&&c.s!==f.set)return false;if(f.rar&&c.src!==f.rar)return false;if(f.type&&c.t!==f.type)return false;
@@ -731,7 +734,7 @@ function exportColl(){if(!MEMBER)return;const byId=new Map(D.cards.map(c=>[cid(c
   const blob=new Blob(['﻿'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='jonin-collection-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 function collStats(src){let copies=0,first=0,foil=0;const have=new Set(),want=new Set();
-  for(const [k,q] of src){const a=k.split('|');if(a[3]==='have'){have.add(a[0]);copies+=q;if(/1st/.test(a[2]))first+=q;if(/foil|Super Rare|Gold/i.test(a[1]))foil+=q}else if(a[3]==='want')want.add(a[0])}
+  for(const [k,q] of src){const a=k.split('|');if(a[3]==='have'){have.add(a[0]);copies+=q;if(/1st/.test(a[2]))first+=q;if(isFoilP(a[1]))foil+=q}else if(a[3]==='want')want.add(a[0])}
   const per=D.sets.map(s=>{const all=D.cards.filter(c=>c.s===s.id);const n=all.filter(c=>have.has(cid(c))).length;return {s,n,t:all.length,miss:all.filter(c=>!have.has(cid(c)))}}).filter(x=>x.n);
   return {have,want,copies,first,foil,per,done:per.filter(x=>x.n>=x.t).length}}
 function listView(el,title,src,ro){LAST=[el,title,src,ro];const st=collStats(src);const ms=MISS&&MTAB==='have'?st.per.find(x=>x.s.id===MISS):null;if(!ms)MISS='';
