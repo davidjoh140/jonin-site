@@ -49,3 +49,24 @@ def test_broken_site_is_caught(tmp_path):
                  'link to missing page /nope/', 'noindex page has a canonical', 'is a chain', 'sitemap: https://jonin.cards/c/ is noindex',
                  'gone/ has no page'):
         assert want in out, (want, out)
+
+
+def test_heading_and_length_warnings(tmp_path):
+    """SEO plan 1.4: grouped warnings (never errors) for H1 problems and long titles / descriptions."""
+    p = tmp_path
+    (p / 'cards.json').write_text(json.dumps({'sets': [{'id': '1'}], 'cards': [{'s': '1', 'n': 'N-1'}]}))
+    sm = ('<?xml version="1.0"?><urlset>' + ''.join(f'<url><loc>https://jonin.cards/{x}</loc></url>' for x in ('', 'a/', 'b/', 'c/'))
+          + '</urlset>')
+    (p / 'sitemap.xml').write_text(sm)
+    (p / 'index.html').write_text(page('Home', 'https://jonin.cards/').replace('<main>x', '<main><h1>Home</h1>'))
+    for d, body in (('a', '<h1>One</h1><h1>Two</h1>'), ('b', '<h4>Menu</h4><h1>Late</h1>'),
+                    ('c', '<h1>Fine</h1><script>x="<h1>not on the page</h1>"</script>')):
+        (p / d).mkdir()
+        title = 'T ' + d + ('x' * 80 if d == 'c' else '')
+        (p / d / 'index.html').write_text(page(title, f'https://jonin.cards/{d}/').replace('<main>x', f'<main>{body}'))
+    code, out = run(p)
+    assert code == 0, out
+    assert '1 pages with 2 <h1> tags (need exactly 1) (/a/)' in out
+    assert '1 pages with a heading before the <h1> (/b/)' in out
+    assert '1 titles over 70 characters (/c/)' in out
+    assert '/c/' not in out.split('heading before')[1].split('\n')[0]   # an <h1> inside a script doesn't count

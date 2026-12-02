@@ -11,6 +11,8 @@ Checks every page under public/ and the sitemaps:
   - _redirects: no rule redirects to itself or into a loop, and no rule hides a page that exists
   - card images have real alt text (not empty, not just a number)
   - JSON-LD parses, and carries no Offer, price or AggregateOffer (plan: no made-up offers or prices)
+  - warnings (SEO plan 1.4, 2026-12-01), grouped with a count and examples: indexable pages without exactly one <h1>,
+    a heading before the <h1>, titles over TITLE_MAX characters, meta descriptions over DESC_MAX characters
 
 usage: python pipeline/seo_check.py            exit 1 on any error
        python pipeline/seo_check.py --warn     print problems, always exit 0
@@ -22,11 +24,31 @@ from urllib.parse import urlsplit, unquote
 ROOT = os.environ.get('SEO_ROOT') or os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public'))
 SITE = 'https://jonin.cards'
 # Pages that are app shells for signed-in members (noindex on purpose) or tools: not expected in a sitemap.
-NOT_IN_SITEMAP = ('/admin/', '/alerts/', '/u/', '/join/', '/welcome/', '/email/')
+NOT_IN_SITEMAP = ('/admin/', '/alerts/', '/u/', '/join/', '/welcome/', '/email/', '/battle/', '/leaderboard/')
 # Folders of static files, not pages.
 ASSET_DIRS = ('/img/', '/scans/', '/symbols/', '/icons/', '/chars/', '/char-art/', '/theme-faces/')
 
+# Soft limits for the grouped warnings: Google cuts titles at about 60-70 characters and descriptions at about 155-160.
+TITLE_MAX = 70
+DESC_MAX = 170
+
 errors, warnings = [], []
+soft = {}   # warning kind -> list of paths, printed as one grouped line each
+
+
+def soft_warn(kind, path):
+    soft.setdefault(kind, []).append(path)
+
+
+def check_headings(path, html):
+    """One <h1> per page, and nothing above it. Scripts are skipped: their HTML strings aren't on the page until run."""
+    body = re.sub(r'<script\b.*?</script>|<!--.*?-->', ' ', html, flags=re.S)
+    levels = [int(x) for x in re.findall(r'<h([1-6])\b', body)]
+    n1 = levels.count(1)
+    if n1 != 1:
+        soft_warn(f'pages with {n1} <h1> tags (need exactly 1)' if n1 else 'pages with no <h1>', path)
+    elif levels[0] != 1:
+        soft_warn('pages with a heading before the <h1>', path)
 
 
 def err(msg):
@@ -147,6 +169,11 @@ def main():
             dm = re.search(r'<meta name="description" content="([^"]*)"', html)
             if dm:
                 descs.setdefault(dm.group(1), []).append(path)
+                if len(unescape(dm.group(1))) > DESC_MAX:
+                    soft_warn(f'meta descriptions over {DESC_MAX} characters', path)
+            if len(title) > TITLE_MAX:
+                soft_warn(f'titles over {TITLE_MAX} characters', path)
+            check_headings(path, html)
         check_ld(path, html)
         # Card images need a real description.
         for im in re.finditer(r'<img\b[^>]*>', html):
@@ -226,6 +253,8 @@ def main():
             continue
         if u not in seen:
             warn(f'not in any sitemap: {path}')
+    for kind, ps in sorted(soft.items()):
+        warn(f'{len(ps)} {kind} ({", ".join(ps[:3])}{"…" if len(ps) > 3 else ""})')
     for m in warnings:
         print('warning:', m)
     for m in errors:

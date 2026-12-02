@@ -18,7 +18,7 @@
 .pdd{position:absolute;right:-14px;top:100%;padding-top:8px;width:304px;white-space:normal;z-index:40;visibility:hidden;opacity:0;transform:translateY(-4px);transition:opacity .15s,transform .15s,visibility 0s .15s}
 .rod{display:none}
 .pad{padding:14px 18px 14px;text-align:left;background:#F5EAD0;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
-.pdd h4{margin:0 0 8px;font:700 17px "Baloo 2",sans-serif;color:#2A1C12}
+.pdd h4,.pdd .pdh{margin:0 0 8px;font:700 17px "Baloo 2",sans-serif;color:#2A1C12}
 .pdd ul{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:7px}
 .pdd li{display:flex;gap:8px;font:500 13px/1.35 Inter,sans-serif;color:#3B2A1C}
 .pdd li::before{content:"✓";color:#C8372D;font-weight:800;flex:none}
