@@ -9,11 +9,11 @@
   var PID = box.dataset.product, sb, me, have = 0, want = false, busy = false;
 
   function guest() {
-    box.innerHTML = '<h4>Your sealed collection</h4><p class="mt">Track the sealed packs, boxes and decks you have and want, each art on its own. ' +
+    box.innerHTML = '<p class="sct">Your sealed collection</p><p class="mt">Track the sealed packs, boxes and decks you have and want, each art on its own. ' +
       '<a href="/#signup" data-jt="signup-click" data-jt-from="sealed-page">Sign up free</a> or <a href="/#signin">sign in</a>.</p>';
   }
   function paint() {
-    box.innerHTML = '<h4>Your sealed collection</h4><div class="scrow">' +
+    box.innerHTML = '<p class="sct">Your sealed collection</p><div class="scrow">' +
       '<span class="sclbl">Have</span><button type="button" class="scb" data-d="-1" aria-label="One less"' + (have ? '' : ' disabled') + '>−</button>' +
       '<b class="scn" aria-live="polite">' + have + '</b><button type="button" class="scb" data-d="1" aria-label="One more">+</button>' +
       '<button type="button" class="scw' + (want ? ' on' : '') + '" aria-pressed="' + want + '">' + (want ? '★ Wanted' : '☆ Want') + '</button></div>' +

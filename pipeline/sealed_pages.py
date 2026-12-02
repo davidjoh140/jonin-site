@@ -620,7 +620,7 @@ def live_block(p):
     q = 'https://www.ebay.com/sch/i.html?_nkw=' + B.quote('naruto ccg ' + p['name'] + ' sealed') + B.epn('sealed-search', p['slug'])
     ll = p.get('live') or []
     if not ll:
-        return (f'<section class="fs empty"><h3>For sale now</h3><p class="none">Nothing listed right now. '
+        return (f'<section class="fs empty"><h2>For sale now</h2><p class="none">Nothing listed right now. '
                 f'<a href="{e(q)}" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="sealed-search">Search eBay →</a></p></section>')
     rows = ''
     for x in ll:
@@ -632,7 +632,7 @@ def live_block(p):
                  f'<span class="fsm"><span class="fst">{e(x["t"])}</span><small>{e(ed_word(x.get("ed")))}<span class="fsk">{e(kind)}</span></small></span>'
                  f'<b>{B.money(x["p"])}</b></a>')
     n = p.get('live_n') or len(ll)
-    return (f'<section class="fs"><h3>For sale now <span class="fsn">{n} on eBay · from <b>{B.money(p.get("live_from") or min(x["p"] for x in ll))}</b></span></h3>'
+    return (f'<section class="fs"><h2>For sale now <span class="fsn">{n} on eBay · from <b>{B.money(p.get("live_from") or min(x["p"] for x in ll))}</b></span></h2>'
             f'<div class="fsl0">{rows}</div><p class="none">Most expensive first · updates about every hour · Jonin may earn a commission. '
             f'<a href="{e(q)}" target="_blank" rel="sponsored noopener">See all on eBay →</a></p></section>')
 
@@ -654,7 +654,7 @@ def price_block(p):
         recent += (f'<{tag}><span>{e(B.sale_date(d))}</span><span class="pvty">{e(ed_word(ed))}</span><b>{B.money(price)}</b>'
                    f'<span class="pvl">{"eBay ↗" if eb else ""}</span></{tag.split()[0]}>')
     recent = f'<div class="pxfree"><h4 class="pxfh">Recent sales</h4><div class="pvsl">{recent}</div></div>' if recent else ''
-    return (f'<section class="px" id="prices"><h3>Price range<span>sealed, by edition</span></h3>{top}{recent}'
+    return (f'<section class="px" id="prices"><h2>Price range<span>sealed, by edition</span></h2>{top}{recent}'
             '<p class="mt pgl">Each range comes from sold listings in the last 6 months (or the 3 newest if there are none), checked by hand. Opened, resealed and multi-item lots are left out.</p>'
             '<p class="mt pgl sellnote"><a href="/sell/" data-jt="sell-click" data-jt-from="sealed-page">Have this sealed? Sell to Jonin or a trusted buyer →</a></p></section>')
 
@@ -767,9 +767,12 @@ def product_page(p, ps, sets_by_id):
     s = sets_by_id.get(p['set'])
     sp = span(p)
     yr = B.set_year(s) if s else ''
-    title = f'{p["name"]} (sealed) price · Naruto CCG{" " + yr if yr else ""} | Jonin'
-    desc = (f'What a sealed {p["name"]} from the Bandai Naruto CCG is worth' + (f': {span_text(sp)} from real sold listings' if sp else '')
-            + '. Price by edition, recent sales and what is listed now.')
+    # SEO plan 2.8: the title and description only promise a price when there are recorded sales.
+    title = f'{p["name"]}{" Price" if sp else ""} – Sealed Naruto CCG{" " + yr if yr else ""} | Jonin'
+    desc = ((f'What a sealed {p["name"]} from the Bandai Naruto CCG is worth: {span_text(sp)} from real sold listings. '
+             'Price by edition, recent sales and what is listed now.') if sp else
+            (f'Sealed {p["name"]} from the Bandai Naruto CCG{" (" + yr + ")" if yr else ""}: what it is, what is listed now, '
+             'and sold prices by edition as sales are recorded.'))
     facts = [('Product', KIND.get(p['kind'], p['kind']))]
     if s:
         facts.append(('Set', f'<a href="/set/{e(B.set_slug(s))}/">{e(s["name"])}</a>'))
@@ -826,7 +829,7 @@ def product_page(p, ps, sets_by_id):
 <div class="info"><h1>{e(p["name"])}</h1>
 <p class="mt">Sealed {e(KIND.get(p["kind"], "product").lower())} · Bandai Naruto CCG{" · " + e(yr) if yr else ""}</p>
 {val}<dl class="sfacts">{facts_html}</dl>{note}
-<section class="scoll" id="scoll" data-product="{e(p["id"])}" data-name="{e(p["name"])}"><h4>Your sealed collection</h4><p class="mt">Sign in to mark this as one you have or want.</p></section>
+<section class="scoll" id="scoll" data-product="{e(p["id"])}" data-name="{e(p["name"])}"><p class="sct">Your sealed collection</p><p class="mt">Sign in to mark this as one you have or want.</p></section>
 {live_block(p)}</div></section>
 {stats_block(p)}
 <section class="market one">{price_block(p)}</section>

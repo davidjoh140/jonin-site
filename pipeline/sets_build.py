@@ -259,8 +259,8 @@ def index_page(sets, by_set, chars=()):
     years = sorted({B.set_year(s) for s in sets if B.set_year(s)})
     span = f'{years[0]}–{years[-1]}' if years else ''
     title = f'Naruto CCG Sets & Complete Card Checklists ({span}) | Jonin'
-    desc = (f'Explore all {len(mains)} original Bandai Naruto CCG sets, plus tournament packs, collector tins and promo cards. '
-            f'Browse complete card checklists ({fmt(n_cards)} cards, {fmt(n_prints)} printings), sealed products and your collection progress.')
+    desc = (f'All {len(mains)} original Bandai Naruto CCG sets plus tournament packs, tins and promos: complete checklists of '
+            f'{fmt(n_cards)} cards, sealed products and your set progress.')
     ordered = release_order(sets)
 
     # Library: one list, year headings between the sets (the timeline), every set a plain link.

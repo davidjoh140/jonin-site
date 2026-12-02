@@ -50,7 +50,7 @@ def pop_page(ch, ranked, voters, sets_by_id, pop_chars):
             f"#1: {lead['name']} {lead['n']} ({sets_by_id[lead['s']]['name']}).")
     rows = ''.join(
         f'<li class="mvrow"><span class="mvn">{i + 1}</span><a class="mvart" href="/card/{B.slug(c)}/">{art(c, i == 0)}</a>'
-        f'<div class="mvinfo"><h2><a href="/card/{B.slug(c)}/">{e(c["name"])}</a></h2>'
+        f'<div class="mvinfo"><h2><a href="/card/{B.slug(c)}/">{e(c["name"])} <span class="h2n">{e(c["n"])}</span></a></h2>'
         f'<p class="mt"><span class="stag">{B.sym_img(sets_by_id[c["s"]])}{e(sets_by_id[c["s"]]["name"])}</span> · {e(c["n"])} · {e(c["r"])}</p>'
         f'<dl><dt>Votes</dt><dd><b class="band">{v}</b></dd></dl></div></li>' for i, (c, v) in enumerate(ranked))
     others = ''.join(f'<a class="chip" href="/character/{o["slug"]}/most-popular/"><img src="/chars/{o["slug"]}.webp" alt="" width="24" height="24" loading="lazy">{e(o["label"])}</a>'
@@ -85,7 +85,7 @@ def mini(c, i, sets_by_id, extra):
 def pop_index(overall, all_voters, pop_chars, pop_ranked, chars, sets_by_id):
     e, SITE = B.e, B.SITE
     url = f'{SITE}/most-popular/'
-    title = 'Most popular Naruto CCG cards: the best cards in the Naruto card game, voted by collectors | Jonin'
+    title = 'Most Popular Naruto CCG Cards, Voted by Collectors | Jonin'
     desc = ('The best and coolest cards in the original Bandai Naruto CCG, voted by collectors on Jonin. '
             'An overall top list plus the most popular cards for each character.')
     vt = lambda n: f'{n} vote{"s" if n != 1 else ""}'
@@ -180,7 +180,7 @@ def lists_index(chars, cards, sets_by_id, mv_chars, pop_chars, overall, all_vote
     e, SITE = B.e, B.SITE
     from settings import LISTS_PREVIEW_N, LISTS_RECENT_DAYS
     url = f'{SITE}/lists/'
-    title = 'Naruto CCG Card Rankings, Price Guide & Most Valuable Cards | Jonin'
+    title = 'Naruto CCG Card Rankings & Collector Lists | Jonin'
     desc = ('Explore Naruto CCG card rankings, the most expensive cards ever sold, collector favorites, rare cards and price '
             'guides for the original Bandai Naruto card game.')
     by_key = {c['s'] + ':' + c['n']: c for c in cards}
@@ -203,7 +203,7 @@ def lists_index(chars, cards, sets_by_id, mv_chars, pop_chars, overall, all_vote
         f'<b>{all_voters}</b> collectors voting' if popular_live and all_voters else '',
         f'Latest sale {e(B.sale_date(latest))}' if latest else '') if x)
     head = (f'<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › Lists</nav>\n'
-            f'<section class="lhhead"><h1>Naruto CCG Card Lists</h1>\n'
+            f'<section class="lhhead"><h1>Naruto CCG Card Rankings</h1>\n'
             f'<p class="lede">Discover the most valuable, most popular, and most sought-after cards in Naruto CCG history.</p>\n'
             + (f'<ul class="lhstats">{stats}</ul>' if stats else '') + '</section>\n')
 
