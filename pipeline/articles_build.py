@@ -43,6 +43,7 @@ Notes: {{tip TEXT}} = a collector tip; {{note TEXT}} = something unconfirmed or 
 """
 import datetime, html, json, os, re, shutil
 from urllib.parse import quote
+import titles as T
 
 ARTICLES = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'articles')
 INSTAGRAM = 'https://www.instagram.com/jonin.cards/'
@@ -654,7 +655,7 @@ def article_page(a, arts, cards_by_key, sets_by_id):
         graph.append({'@type': 'FAQPage', 'url': url + '#faq', 'mainEntity': [
             {'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': ans}} for q, ans in faq]})
     ld = B.ld_json({'@context': 'https://schema.org', '@graph': graph})
-    page = B.HEAD.format(title=e((a.get('seo_title') or title) + ' | Jonin'), desc=e(desc), url=url, img=e(img), tw='summary_large_image', ld=ld) + body + B.FOOT
+    page = B.HEAD.format(title=e(T.branded(a.get('seo_title') or title)), desc=e(desc), url=url, img=e(img), tw='summary_large_image', ld=ld) + body + B.FOOT
     page = page.replace('<meta property="og:type" content="website">', '<meta property="og:type" content="article">', 1)
     page = page.replace('<meta name="twitter:card"', og_extra(img_w, img_h, img_alt, pub, mod) + '\n<meta name="twitter:card"', 1)
     page = page.replace('</head>', f'<link rel="stylesheet" href="/articles.css?v={B.file_version("articles.css")}">\n</head>', 1)

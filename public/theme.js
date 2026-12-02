@@ -129,3 +129,13 @@
     if(active>=30&&!sent.a){sent.a=1;jtrack('read-30s',{})}
     if(active>=120&&!sent.b){sent.b=1;jtrack('read-2m',{})}},5000);
 })();
+
+/* Phone/tablet menu (audit fixes, David Dec 1: "fade at the right edge"). When the links row is wider than the screen,
+   it gets class "more", which fades its right edge so Sealed / News / Guides read as "swipe for more". The fade goes
+   once the row is scrolled to the end, or when everything fits. */
+(function(){
+  function hook(){var nav=document.querySelector('header .hw>nav');if(!nav)return;
+    var upd=function(){var more=nav.scrollWidth>nav.clientWidth+2&&nav.scrollLeft+nav.clientWidth<nav.scrollWidth-2;nav.classList.toggle('more',more)};
+    nav.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize',upd);upd()}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hook);else hook();
+})();

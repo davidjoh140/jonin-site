@@ -73,7 +73,6 @@ def year_page(y, ysets, cards, years, chars, sets_by_id):
     cs = [c for c in cards if c['s'] in ids]
     priced = sorted([c for c in cs if c.get('pb') is not None], key=top_order)
     main = [s for s in ysets if s.get('kind') == 'Main']
-    names = ', '.join(s['name'] for s in ysets)
     title = f'{y} Naruto CCG Cards: Sets, Values & Most Valuable | Jonin'
     # content pass (Dec 1): each year names its own sets and its own count of cards with recorded sales, instead of
     # one sentence shared by all eight year pages. Set names drop to a count while it runs over 160 characters.

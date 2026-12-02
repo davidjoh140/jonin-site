@@ -8,6 +8,8 @@ import os
 import re
 import shutil
 
+import titles as T
+
 B = None   # build_pages module, set by setup()
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sealed.json')
 # customid per spot and product (plan v2 step 2, 2026-11-30): same format as build_pages.epn().
@@ -252,7 +254,7 @@ def sx_tile(p, sets_by_id, i, in_family=False, eager=False):
     attrs = ' '.join(f'data-{k}="{e(v)}"' for k, v in data.items())
     title = variant_label(p) if in_family else short(p)
     setline = p['set_name'] + (' · ' + p['year'] if p.get('year') else '')
-    return (f'<article class="sxt" {attrs}><a class="sxa" href="/sealed/{e(p["slug"])}/" aria-label="{e(p["name"])}">'
+    return (f'<article class="sxt" {attrs}><a class="sxa" href="/sealed/{e(p["slug"])}/" data-label="{e(p["name"])}">'
             f'<span class="sxim">{sx_pic(p, eager)}</span>'
             f'<span class="sxk">{e(KIND.get(p["kind"], "Sealed"))}</span><b class="sxn">{e(title)}</b><span class="sxs">{e(setline)}</span></a>'
             f'{market_line(p)}<div class="sxact" data-p="{e(p["id"])}"></div></article>')
@@ -515,7 +517,6 @@ def head_stats(ps):
     sets = {p['set'] for p in ps}
     kinds = {p['kind'] for p in ps}
     variants = sum(1 for p in ps if p.get('parent'))
-    fam_n = len({p['parent'] for p in ps if p.get('parent')})
     cells = [(f'{len(ps)}', 'sealed products'), (f'{len(kinds)}', 'product types'), (f'{len(sets)}', 'sets & series'),
              ('2006–2013', 'original release era')]
     if variants:
@@ -654,7 +655,7 @@ def price_block(p):
                if u.startswith('https://') else 'span class="pvsr pvfr"')
         recent += (f'<{tag}><span>{e(B.sale_date(d))}</span><span class="pvty">{e(ed_word(ed))}</span><b>{B.money(price)}</b>'
                    f'<span class="pvl">{"eBay ↗" if eb else ""}</span></{tag.split()[0]}>')
-    recent = f'<div class="pxfree"><h4 class="pxfh">Recent sales</h4><div class="pvsl">{recent}</div></div>' if recent else ''
+    recent = f'<div class="pxfree"><h3 class="pxfh">Recent sales</h3><div class="pvsl">{recent}</div></div>' if recent else ''
     return (f'<section class="px" id="prices"><h2>Price range<span>sealed, by edition</span></h2>{top}{recent}'
             '<p class="mt pgl">Each range comes from sold listings in the last 6 months (or the 3 newest if there are none), checked by hand. Opened, resealed and multi-item lots are left out.</p>'
             '<p class="mt pgl sellnote"><a href="/sell/" data-jt="sell-click" data-jt-from="sealed-page">Have this sealed? Sell to Jonin or a trusted buyer →</a></p></section>')
@@ -793,7 +794,8 @@ def product_page(p, ps, sets_by_id):
     sp = span(p)
     yr = B.set_year(s) if s else ''
     # SEO plan 2.8: the title and description only promise a price when there are recorded sales.
-    title = f'{p["name"]}{" Price" if sp else ""} – Sealed Naruto CCG{" " + yr if yr else ""} | Jonin'
+    # Within ~70 characters (audit fixes, David Dec 1): "| Jonin" goes first, then the year, then "Price". PLACEHOLDER order.
+    title = T.fit([(p["name"], None), (" Price" if sp else "", 3), (" – Sealed Naruto CCG", None), (" " + yr if yr else "", 2), (T.BRAND, 1)])
     desc = ((f'What a sealed {p["name"]} from the Bandai Naruto CCG is worth: {span_text(sp)} from real sold listings. '
              'Price by edition, recent sales and what is listed now.') if sp else
             no_sale_desc(p, ps, yr))

@@ -264,7 +264,7 @@ def index_page(sets, by_set, chars=()):
     ordered = release_order(sets)
 
     # Library: one list, year headings between the sets (the timeline), every set a plain link.
-    lib, cur, first = '', None, True
+    lib, cur = '', None
     groups = {}
     for s in ordered:
         groups.setdefault(group_of(s), []).append(s)
@@ -287,7 +287,6 @@ def index_page(sets, by_set, chars=()):
             lib += (f'<li class="yh" id="y{y or "other"}" data-g="{y}"><h3>{y or "Collector tins and promos"}</h3>'
                     f'<span class="yh-n">{" · ".join(bits)}</span>{yl}</li>')
         lib += tile(s, by_set[s['id']], stats[s['id']], i, eager=i < 4)
-        first = False
 
     # Timeline strip: one stop per year, jumping to its heading in the library.
     tl = ''
@@ -351,7 +350,7 @@ def index_page(sets, by_set, chars=()):
         g('naruto-ccg-rarity-symbols', 'Rarity dots and set symbols'),
         g('naruto-ccg-alt-art-20', 'The Alt Art /20 cards'),
         g('biggest-naruto-ccg-sales', 'Biggest Naruto CCG sales')) if x]
-    res = (f'<section class="shres" aria-labelledby="res-h"><h2 id="res-h">Collector resources</h2><div class="resg">'
+    res = ('<section class="shres" aria-labelledby="res-h"><h2 id="res-h">Collector resources</h2><div class="resg">'
            + (f'<div><h3>Guides</h3><ul>{"".join(f"<li>{x}</li>" for x in guides)}<li><a href="/articles/">All collector guides</a></li></ul></div>' if guides else '')
            + '<div><h3>Across Jonin</h3><ul><li><a href="/sealed/">Sealed booster boxes, packs and tins</a></li>'
              '<li><a href="/characters/">Cards by character</a></li><li><a href="/lists/">Most valuable and most popular lists</a></li>'
@@ -362,10 +361,10 @@ def index_page(sets, by_set, chars=()):
     lede = ('Explore the complete history of the original Bandai Naruto card game. Discover every release, browse complete card '
             'checklists, and work toward completing your collection.')
     stat_html = (f'<dl class="shst">'
-                 f'<div><dt>Main sets</dt><dd>{len(mains)}</dd><small>{span}</small></div>'
-                 f'<div><dt>Unique cards</dt><dd>{fmt(n_cards)}</dd><small>One of each card</small></div>'
-                 f'<div><dt>Printings</dt><dd>{fmt(n_prints)}</dd><small>Every foil and edition</small></div>'
-                 f'<div><dt>Special releases</dt><dd>{len(special)}</dd><small>Packs, tins, promos</small></div></dl>')
+                 f'<div><dt>Main sets</dt><dd>{len(mains)}</dd><dd class="shsub">{span}</dd></div>'
+                 f'<div><dt>Unique cards</dt><dd>{fmt(n_cards)}</dd><dd class="shsub">One of each card</dd></div>'
+                 f'<div><dt>Printings</dt><dd>{fmt(n_prints)}</dd><dd class="shsub">Every foil and edition</dd></div>'
+                 f'<div><dt>Special releases</dt><dd>{len(special)}</dd><dd class="shsub">Packs, tins, promos</dd></div></dl>')
     body = (
         f'<link rel="stylesheet" href="/sets.css?v={B.file_version("sets.css")}">\n'
         '<script>try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k)||'

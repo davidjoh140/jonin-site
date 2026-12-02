@@ -200,7 +200,7 @@ def epn():
         rows = epn_rows(rng)
         spot, card = defaultdict(lambda: [0, 0.0]), defaultdict(lambda: [0, 0.0])
         for x in rows:
-            e, s = num(x.get("Earnings")), num(x.get("Sales"))
+            e = num(x.get("Earnings"))
             sp, cd = split_customid(x.get("CustomId"))
             spot[sp][0] += 1; spot[sp][1] += e
             if cd and cd != "site":

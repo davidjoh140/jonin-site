@@ -212,10 +212,15 @@ html body header .hw .jat small{letter-spacing:0;font-size:10px}
   html body header .hw>.sell{order:4;margin-left:auto!important;font-size:0!important;padding:0 13px!important}
   html body header .hw>.sell::before{font-size:14px}
   html body header .hw>.sell::after{content:"Sell";font:700 14px Inter,sans-serif}
-  html body header .hw>nav{flex:1 1 calc(100% - 92px);order:9;gap:16px;padding-right:22px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent)}
+  html body header .hw>nav{flex:1 1 calc(100% - 92px);order:9;gap:16px;padding-right:22px}
   html body header .hw>.igf{order:10;margin-left:0!important;width:32px!important;height:32px!important}
   html body header .hw>.fbf{order:11;margin-left:-2px!important;width:32px!important;height:32px!important}
   html body header .hw .jbell{width:34px;height:34px;margin-right:0}
+}
+/* Right-edge fade while links are hidden off-screen (audit fixes, Dec 1). theme.js adds .more; 56px = about one short
+   link, so the cut-off word reads as "more this way". PLACEHOLDER width. */
+@media (max-width:1199px){
+  html body header .hw>nav.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent)}
 }
 /* Menu with Prices / Rankings / Guides (David, 2026-12-01): slightly tighter links on wide screens so signed-in headers
    (bell + profile) still fit on one row. */

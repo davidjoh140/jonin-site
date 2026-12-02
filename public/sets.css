@@ -15,7 +15,7 @@
 .shst div{padding:4px 14px;border-right:1px solid var(--line)}
 .shst dt{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 .shst dd{margin:2px 0 0;font:800 28px/1.05 "Baloo 2",sans-serif;color:var(--ink)}
-.shst small{display:block;color:var(--mute);font-size:12px;line-height:1.3}
+.shst dd.shsub{display:block;margin:0;font:400 12px/1.3 Inter,sans-serif;color:var(--mute)}   /* was <small>: a <dl> may only hold dt/dd (audit fixes, Dec 1) */
 .shcta{margin:0 0 18px;padding:10px 14px;border-left:3px solid var(--acc);background:var(--panel);border-radius:0 10px 10px 0;color:var(--mute);font-size:14px}
 .has-coll .shcta{display:none}
 

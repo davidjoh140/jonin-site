@@ -13,6 +13,7 @@ the same rule as the live Top 3 on character pages. Until then the page doesn't 
 import json, os, re, shutil
 
 from settings import VOTE_MIN_VOTERS, POPULAR_TOP
+import titles as T
 
 VOTES_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'votes.json')
 B = None
@@ -44,7 +45,7 @@ def pop_page(ch, ranked, voters, sets_by_id, pop_chars):
     e, SITE = B.e, B.SITE
     url = f'{SITE}/character/{ch["slug"]}/most-popular/'
     n = len(ranked)
-    title = f"Most popular {ch['name']} cards in the Naruto CCG (top {n}) | Jonin"
+    title = T.branded(f"Most popular {ch['name']} cards in the Naruto CCG (top {n})")
     lead = ranked[0][0]
     desc = (f"The {n} most popular {ch['name']} cards in the original Bandai Naruto CCG, voted by {voters} collectors. "
             f"#1: {lead['name']} {lead['n']} ({sets_by_id[lead['s']]['name']}).")
@@ -203,9 +204,9 @@ def lists_index(chars, cards, sets_by_id, mv_chars, pop_chars, overall, all_vote
         f'<b>{e(rec_px[0])}</b> record sale' if rec_px[1] else '',
         f'<b>{all_voters}</b> collectors voting' if popular_live and all_voters else '',
         f'Latest sale {e(B.sale_date(latest))}' if latest else '') if x)
-    head = (f'<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › Rankings</nav>\n'
-            f'<section class="lhhead"><h1>Naruto CCG Card Rankings</h1>\n'
-            f'<p class="lede">Discover the most valuable, most popular, and most sought-after cards in Naruto CCG history.</p>\n'
+    head = ('<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › Rankings</nav>\n'
+            '<section class="lhhead"><h1>Naruto CCG Card Rankings</h1>\n'
+            '<p class="lede">Discover the most valuable, most popular, and most sought-after cards in Naruto CCG history.</p>\n'
             + (f'<ul class="lhstats">{stats}</ul>' if stats else '') + '</section>\n')
 
     # ---- featured lists: art picked from the real rankings
