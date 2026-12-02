@@ -168,8 +168,8 @@ const compsFor=(list,p,e,cond)=>list.filter(x=>(x.grader||'Raw')==='Raw'&&x.prin
 const cardUrl=c=>'/card/'+encodeURIComponent((c.s+'-'+c.n).toLowerCase())+'/';
 // Back from a card page puts the grid back where it was (2026-11-26): search/filters live in the hash, scroll + how many were shown here.
 function saveGrid(){try{sessionStorage.setItem('jgrid',JSON.stringify({h:location.hash,y:scrollY,n:shown,v:VIEW}))}catch(_){}}
-function tile(c,i,extra){const sr=c.src==='SR'||c.src==='UR';const fl=foilsOf(c);
-  return `<a class="card in" href="${cardUrl(c)}" style="--k:${Math.min(i%PAGE,24)}" data-i="${i}" aria-label="${esc(c.name)}, ${esc(setName(c.s))} ${esc(c.n)}, ${esc(RNAME[c.src]||c.r)}${fl.length?', foils: '+esc(fl.map(f=>f[1]).join(', ')):''}"><div class="art${sr?' sr':''}">${/^https:\/\//.test(c.img||'')?`<img src="${esc(c.th||c.img)}" alt="${esc(c.name)} ${esc(c.n)} Naruto CCG card, ${esc(setName(c.s))}" loading="lazy" decoding="async">`:''}<span class="num">${esc(c.n)}</span><span class="ty">${esc(c.t)}</span>${marks(c)}${fl.length?`<span class="fchips">${fl.map(f=>`<span class="fx f-${f[0]}" title="${f[1]}"></span>`).join('')}</span>`:''}</div>${tpx(c)}<div class="nm">${esc(c.name)}</div><div class="mt">${setTag(c.s)}</div><div class="mt tmeta">${esc(c.n)} · ${rsym(c.src)}${c.el?dIcon('el',c.el,'tic'):''}${c.tc!=null?dIcon('tc',c.tc,'tic'):''}</div>${extra||''}</a>`}
+function tile(c,i,extra,qa){const sr=c.src==='SR'||c.src==='UR';const fl=foilsOf(c);
+  return `<a class="card in" href="${cardUrl(c)}" style="--k:${Math.min(i%PAGE,24)}" data-i="${i}" aria-label="${esc(c.name)}, ${esc(setName(c.s))} ${esc(c.n)}, ${esc(RNAME[c.src]||c.r)}${fl.length?', foils: '+esc(fl.map(f=>f[1]).join(', ')):''}"><div class="art${sr?' sr':''}">${/^https:\/\//.test(c.img||'')?`<img src="${esc(c.th||c.img)}" alt="${esc(c.name)} ${esc(c.n)} Naruto CCG card, ${esc(setName(c.s))}" loading="lazy" decoding="async">`:''}<span class="num">${esc(c.n)}</span><span class="ty">${esc(c.t)}</span>${marks(c)}${fl.length?`<span class="fchips">${fl.map(f=>`<span class="fx f-${f[0]}" title="${f[1]}"></span>`).join('')}</span>`:''}${qa?qaHtml(c):''}</div>${tpx(c)}<div class="nm">${esc(c.name)}</div><div class="mt">${setTag(c.s)}</div><div class="mt tmeta">${esc(c.n)} · ${rsym(c.src)}${c.el?dIcon('el',c.el,'tic'):''}${c.tc!=null?dIcon('tc',c.tc,'tic'):''}</div>${extra||''}</a>`}
 // Sort options. PLACEHOLDER choices for David to confirm: rarity order (UR > SR > R > U > C, then Promo, Starter, unknown),
 // "Newest sets first" = main sets 28 down to 1, then packs/tins/promos; "market value" = the price band (free data only); cards with no sales always go last.
 // Default sort (David, 2026-11-26): market value high to low, so visitors see the big cards first. 'num' = set & number.
@@ -211,7 +211,7 @@ function paintChars(){const rows=[...document.querySelectorAll('#clist .crow')];
 function renderCards(reset){
   {const k=S.rars.length+(S.type?1:0)+DETAILS.filter(([d])=>S[d]).length;$('#fn').textContent=k?'· '+k:''}
   if(reset){QNOF=false;list=sorted(D.cards.filter(match));if(!list.length&&S.q&&qPrep().fk){QNOF=true;list=sorted(D.cards.filter(match))}SUGG=null;if(!list.length&&S.q){const t=typoFix(S.q);if(t){const q0=S.q;S.q=t;const alt=sorted(D.cards.filter(match));S.q=q0;if(alt.length){list=alt;SUGG=t}}}shown=0;const g=$('#grid');if(g.dataset.r)g.classList.add('quick');g.dataset.r='1';g.innerHTML=''}
-  const next=list.slice(shown,shown+PAGE);$('#grid').insertAdjacentHTML('beforeend',next.map((c,j)=>tile(c,shown+j)).join(''));shown+=next.length;
+  const next=list.slice(shown,shown+PAGE);$('#grid').insertAdjacentHTML('beforeend',next.map((c,j)=>tile(c,shown+j,'',true)).join(''));shown+=next.length;
   {const ct=$('#count'),txt=list.length.toLocaleString()+(list.length===1?' card':' cards');if(ct.textContent!==txt){ct.textContent=txt;if(reset){ct.classList.remove('bump');void ct.offsetWidth;ct.classList.add('bump')}}}$('#more').hidden=shown>=list.length;
   $('#clear').hidden=!active();
   if(reset&&SUGG)$('#grid').insertAdjacentHTML('afterbegin',`<p class="empty sugg" style="grid-column:1/-1;margin:0 0 4px">No cards for “${esc(S.q)}”. Showing <b>${esc(tcase(SUGG))}</b> instead. <button class="clear" data-usesugg="${esc(SUGG)}">Search “${esc(tcase(SUGG))}”</button></p>`);
@@ -414,7 +414,44 @@ const cid=c=>c.s+':'+c.n;
 const ck=(id,p,e,k)=>id+'|'+p+'|'+e+'|'+k;
 function qtyOf(c,kind){let n=0;for(const [k,v] of COLL)if(k.startsWith(cid(c)+'|')&&k.endsWith('|'+kind))n+=v;return n}
 function marks(c){if(!ME&&!COLL.size&&!SLABS.length)return '<span class="mk"></span>';const h=qtyOf(c,'have'),w=qtyOf(c,'want');const sl=SLABS.filter(x=>x.card_id===cid(c));return `<span class="mk">${h?`<span class="h" title="You have ${h}">✓ ${h}</span>`:''}${w?'<span class="w" title="On your wants">♡</span>':''}${sl.length?`<span class="sl" title="${esc(sl.map(x=>x.grader+' '+x.grade).join(', '))}">▣ ${esc(sl[0].grader+' '+sl[0].grade)}${sl.length>1?' +'+(sl.length-1):''}</span>`:''}</span>`}
-function refreshMarks(){if(VIEW==='sets'&&D)renderSets();document.querySelectorAll('.card[data-i]').forEach(b=>{const c=list[+b.dataset.i];const m=b.querySelector('.mk');if(c&&m)m.outerHTML=marks(c)})}
+function refreshMarks(){if(VIEW==='sets'&&D)renderSets();document.querySelectorAll('.card[data-i]').forEach(b=>{const c=list[+b.dataset.i];const m=b.querySelector('.mk');if(c&&m)m.outerHTML=marks(c);const q=b.querySelector('.qa3');if(c&&q)q.outerHTML=qaHtml(c)})}
+/* Quick actions on each card in the main grid (David, Dec 1): ＋ collection, ♡ want, 🔔 alert. Hidden until you hover the
+   card on a computer, always shown on phones/touch. Signed out: the sign-up box. ＋ and ♡ save in one tap when the card has
+   one version; with more (1st Edition / Unlimited, foils) a small menu asks which. 🔔 opens the quick alert popup
+   (quick-alert.js), whose version/edition/raw-or-graded choices each start on Either. */
+const QAI={have:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  want:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="var(--qf,none)" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+  alert:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0" fill="var(--qf,none)" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>'};
+function qaHtml(c){const h=qtyOf(c,'have'),w=qtyOf(c,'want'),a=!!(window.JoninQA&&JoninQA.has(cid(c)));
+  const b=(k,on,l)=>`<button type="button" class="qab" data-qa="${k}" aria-pressed="${on}" aria-label="${esc(l)}" title="${esc(l)}">${QAI[k]}</button>`;
+  return `<span class="qa3">${b('have',!!h,h?`In your collection (${h}). Add another`:'Add to collection')}${b('want',!!w,w?'On your wants':'Add to wants')}${b('alert',a,a?'Alerting. Edit alert':'Alert me when one is listed')}</span>`}
+function qaMenu(btn,c,kind){qaMenuClose();const cs=combos(c),r=btn.getBoundingClientRect();
+  const m=document.createElement('div');m.className='qamenu';m.setAttribute('role','menu');
+  m.innerHTML=`<p>${kind==='have'?'Which one do you have?':'Which one do you want?'}</p>`+cs.map(([p,e],j)=>{const on=kind==='want'&&COLL.has(ck(cid(c),p,e,'want')),n=kind==='have'?COLL.get(ck(cid(c),p,e,'have'))||0:0;
+    return `<button type="button" role="menuitem" data-qm="${j}">${esc(p)}${e?' · '+esc(e):''}${on?' <b>♥</b>':''}${n?` <b>✓ ${n}</b>`:''}</button>`}).join('')+(cs.length>1?`<a href="${cardUrl(c)}">More on the card page →</a>`:'');
+  document.body.appendChild(m);const mw=m.offsetWidth,mh=m.offsetHeight;
+  m.style.left=Math.max(8,Math.min(innerWidth-mw-8,r.left+r.width/2-mw/2))+'px';m.style.top=(r.bottom+6+mh>innerHeight?Math.max(8,r.top-mh-6):r.bottom+6)+'px';
+  m.addEventListener('click',e=>{const x=e.target.closest('[data-qm]');if(!x)return;const [p,ed]=cs[+x.dataset.qm];qaMenuClose();qaDo(c,kind,p,ed)});
+  setTimeout(()=>{const f=m.querySelector('[data-qm]');if(f)f.focus()},0)}
+function qaMenuClose(){document.querySelectorAll('.qamenu').forEach(x=>x.remove())}
+function qaDo(c,kind,p,ed){const k=ck(cid(c),p,ed,kind),before=COLL.get(k)||0,label=esc(p)+(ed?' · '+esc(ed):'');
+  if(kind==='have'){setItem(c,p,ed,'have',before+1);qaToast(`Added to your collection: ${label}${before?` (now ${before+1})`:''}`,()=>setItem(c,p,ed,'have',before))}
+  else{const on=!before;setItem(c,p,ed,'want',on?1:0);qaToast(on?`Added to your wants: ${label}`:`Removed from your wants: ${label}`,()=>setItem(c,p,ed,'want',on?0:1))}
+  jt('home-quick',{kind,card:cid(c)})}
+function qaToast(msg,undo){document.querySelectorAll('.gtoast.qat').forEach(x=>x.remove());const t=document.createElement('div');t.className='gtoast qat';t.setAttribute('role','status');
+  t.innerHTML='<span>'+msg+'</span><button class="clear" data-qundo>Undo</button><button class="x" aria-label="Dismiss">×</button>';
+  t.querySelector('[data-qundo]').onclick=()=>{t.remove();undo()};t.querySelector('.x').onclick=()=>t.remove();document.body.appendChild(t);setTimeout(()=>t.remove(),6000)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-qa]');if(!b){if(!e.target.closest('.qamenu'))qaMenuClose();return}
+  const card=b.closest('.card[data-i]');if(!card)return;e.preventDefault();e.stopPropagation();const c=list[+card.dataset.i];if(!c)return;const kind=b.dataset.qa;
+  if(!ME){qaMenuClose();openAuth('up','',kind==='alert'?'Make a free account to set alerts and save cards as you browse.':'Make a free account to save cards as you browse.');jt('home-quick-signup',{kind});return}
+  if(kind==='alert'){qaMenuClose();if(window.JoninQA)JoninQA.open(cid(c),{name:c.name,n:c.n,v:c.v||[],ed:c.ed||[],th:c.th||c.img||''});return}
+  const cs=combos(c);if(cs.length===1){qaMenuClose();qaDo(c,kind,cs[0][0],cs[0][1]);return}
+  if(document.querySelector('.qamenu'))return qaMenuClose();qaMenu(b,c,kind)},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')qaMenuClose()});
+addEventListener('scroll',()=>{if(document.querySelector('.qamenu'))qaMenuClose()},{passive:true});
+// Bell state follows the member's alerts (loaded by quick-alert.js); the homepage's own sign-up box handles its sign-up.
+document.addEventListener('jonin:alerts',()=>refreshMarks());
+if(window.JoninQA)JoninQA.signup=m=>openAuth(m==='in'?'in':'up');else document.addEventListener('DOMContentLoaded',()=>{if(window.JoninQA)JoninQA.signup=m=>openAuth(m==='in'?'in':'up')});
 function sbc(){if(!sb&&window.supabase)sb=window.supabase.createClient(SUPA,SUPA_KEY);return sb}
 async function setUser(u){if((u&&u.id)===(ME&&ME.id))return;if(u)sentClear();const guest=!ME?{items:[...COLL],conds:new Map(CONDS),slabs:SLABS.slice(),slabsHave:GSH}:null;ME=u;COLL.clear();CONDS.clear();COMPS.clear();SLABS=[];SLABFORM='';MYP=null;MEMBER=false;MYBADGE=null;NMNEXT=undefined;NMEDIT=false;LISTS=[];LITEMS=new Map();OPENL='';
   if(u){const [p,it,mb,sl]=await Promise.all([sb.from('profiles').select('*').eq('id',u.id).maybeSingle(),sb.from('collection_items').select('card_id,printing,edition,kind,qty,conds').limit(20000),sb.from('memberships').select('active,until,founding').eq('user_id',u.id).maybeSingle(),sb.from('collection_slabs').select('id,card_id,printing,edition,grader,grade,cert,counted,psa_status,psa_front').order('created_at').limit(5000)]);MYP=p.data;(it.data||[]).forEach(i=>{const k=ck(i.card_id,i.printing,i.edition,i.kind);COLL.set(k,i.qty);if(Array.isArray(i.conds))CONDS.set(k,i.conds)});SLABS=sl.data||[];const m=mb.data;MEMBER=!!(m&&m.active&&(!m.until||new Date(m.until)>new Date()));MYBADGE=MEMBER?(m.founding?'founding':'premium'):null;loadFbPts();loadLists();
