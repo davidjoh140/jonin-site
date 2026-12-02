@@ -137,6 +137,13 @@ def span_text(lohi):
     return B.money(lo) if round(lo) == round(hi) else f'{B.money(lo)}–{B.money(hi)}'
 
 
+# David (Dec 2): you can never tell 1st Edition from Unlimited from the outside of sealed product; only opening it shows.
+# Wording is a PLACEHOLDER for David.
+EDITION_FACT = "Can't be told from the outside. 1st Edition or Unlimited only shows once it's opened."
+EDITION_NOTE = ("Sealed product never shows its edition on the outside; 1st Edition or Unlimited is only known once it's opened. "
+                "Editions here are what the seller's listing says.")
+
+
 def ed_word(ed):
     return ed or 'Edition not stated'
 
@@ -478,6 +485,7 @@ def market_block(ps, fams):
              f'since {e(B.sale_date(first))}. ' if n_sales else 'No verified sealed sales yet. ')
     return (f'<section class="sxmarket" id="market" aria-labelledby="sxmarket-h"><div class="sxsh"><h2 id="sxmarket-h">Sealed Market</h2>'
             f'<p class="mt">{cover}A sale counts only once a completed listing is checked by hand; opened, resealed and multi-item lots are left out. '
+            f'{e(EDITION_NOTE)} '
             'Highest-sale rankings and price charts appear here once there are enough verified sales to mean something.</p></div>'
             f'<div class="sxmkrow">{sold}{listed}</div></section>')
 
@@ -676,6 +684,7 @@ def price_block(p):
     recent = f'<div class="pxfree"><h3 class="pxfh">Recent sales</h3><div class="pvsl">{recent}</div></div>' if recent else ''
     return (f'<section class="px" id="prices"><h2>Price range<span>sealed, by edition</span></h2>{top}{recent}'
             '<p class="mt pgl">Each range comes from sold listings in the last 6 months (or the 3 newest if there are none), checked by hand. Opened, resealed and multi-item lots are left out.</p>'
+            f'<p class="mt pgl">{e(EDITION_NOTE)}</p>'
             '<p class="mt pgl sellnote"><a href="/sell/" data-jt="sell-click" data-jt-from="sealed-page">Have this sealed? Sell to Jonin or a trusted buyer →</a></p></section>')
 
 
@@ -826,6 +835,7 @@ def product_page(p, ps, sets_by_id):
         facts.append(('Contents', e(p['contents'])))
     if p.get('msrp') is not None:
         facts.append(('Original price', B.money(p['msrp'])))
+    facts.append(('Edition', e(EDITION_FACT)))
     facts_html = ''.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in facts)
     note = '' if p.get('confirmed') else '<p class="mt snote">Product details are still being checked. Know what came in it? <button class="linkbtn" type="button" data-fb>Tell us</button>.</p>'
     val = (f'<a class="valline" href="#prices"><span>Sealed value</span><b>{e(span_text(sp))}</b><small>all editions · sales ↓</small></a>' if sp else '')
