@@ -3,6 +3,10 @@
    build_pages.py updates the ?v= in index.html whenever this file changes. */
 {
 // Old address jonin.cards/#sets (the homepage set list) now forwards to the new /sets/ page (2026-12-01).
+// Supabase adds its sign-in details after the redirect's own hash, so a link back to /#reset or /#mine arrives as
+// "#reset#access_token=…". The sign-in library can't read that (no session, no reset box), so keep only the part
+// after the second # before the library looks at the address (Dec 2).
+(()=>{const h=location.hash,i=h.indexOf('#',1);if(i>0&&/^#(access_token|error|error_code)=/.test(h.slice(i)))history.replaceState(null,'',location.pathname+location.search+h.slice(i))})();
 // Reset-password link (Dec 2): note it before the sign-in library clears the address, so the new-password box still opens
 // even if the PASSWORD_RECOVERY event is missed, and so no sign-in redirect (/welcome/, back-to-page) runs first.
 if(/(^#|&)type=recovery(&|$)/.test(location.hash)){try{sessionStorage.setItem('jrecover',String(Date.now()))}catch(_){}}
