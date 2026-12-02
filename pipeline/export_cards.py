@@ -329,6 +329,43 @@ def reveal_top_prices(data, sales, fetch=None):
     return shown
 
 
+def top100_lists(sales, n=None):
+    """/top-100/ (David, Dec 2 2026): {"g": [...], "r": [...]}, each card's highest approved graded sale and highest raw
+    sale, most expensive first, top n of each. One spot per card per list. Same sale rules as best_sales."""
+    from settings import TOP100_N
+    n = n or TOP100_N
+    best = {"g": {}, "r": {}}
+    for x in sales:
+        cid, price = x.get("card_id"), float(x.get("price") or 0)
+        if not cid or price <= 0 or x.get("status") != "approved":
+            continue
+        if (x.get("printing") or "") == "?" or (x.get("edition") or "") == "?":
+            continue
+        kind = "r" if (x.get("grader") or "Raw") == "Raw" else "g"
+        k = (price, x.get("sold_at") or "", x.get("id") or 0)
+        if cid not in best[kind] or k > best[kind][cid][0]:
+            best[kind][cid] = (k, x)
+    return {kind: [v[1] for v in sorted(b.values(), key=lambda v: (-v[0][0], v[1]["card_id"]))[:n]] for kind, b in best.items()}
+
+
+def attach_top100(data, sales, fetch=None):
+    """Adds "t100": {"g"|"r": [rank, price, version, date, url, source, photo]} to the cards on /top-100/.
+    Graded rows get the sold copy's photo (the slab) when we still have it; raw rows use the card scan."""
+    cards = {c["s"] + ":" + c["n"]: c for c in data["cards"]}
+    shown = 0
+    for kind, rows in top100_lists(sales).items():
+        for i, x in enumerate(rows):
+            c = cards.get(x["card_id"])
+            if not c:
+                continue
+            url = x.get("url") or ""
+            c.setdefault("t100", {})[kind] = [i + 1, _num(x["price"]), version_label(x), (x.get("sold_at") or "")[:10],
+                                             url if url.startswith("https://") else "", x.get("source") or "",
+                                             sale_photo(x, fetch, c) if kind == "g" else ""]
+            shown += 1
+    return shown
+
+
 ARTICLE_SALES = Path(__file__).resolve().parent / "article_sales.json"
 CARD_SALES = Path(__file__).resolve().parent / "card_recent_sales.json"
 CARD_PAGE_SALES = 5   # PLACEHOLDER (David, 2026-11-27): recent sales built into every card page, so Google sees them
@@ -678,6 +715,7 @@ def main():
                      supa.select("card_attrs", {"select": "card_id,field,value,status", "status": "eq.approved"}),
                      decks)
         revealed = reveal_top_prices(data, sales)
+        top100 = attach_top100(data, sales)
         write_article_sales(sales)
         write_card_sales(sales)
         write_recent_big_sales(sales, approved)
@@ -752,7 +790,7 @@ def main():
         run.stats = {"sets": len(data["sets"]), "cards": len(data["cards"]),
                      "with_image": sum(1 for c in data["cards"] if "img" in c),
                      "with_prices": sum(1 for c in data["cards"] if "pb" in c),
-                     "with_top_sale": sum(1 for c in data["cards"] if "top" in c), "top_prices_shown": revealed}
+                     "with_top_sale": sum(1 for c in data["cards"] if "top" in c), "top_prices_shown": revealed, "top100_rows": top100}
         same = OUT.exists() and OUT.read_text() == text
         run.stats["changed"] = not same
         if "--check" in sys.argv:

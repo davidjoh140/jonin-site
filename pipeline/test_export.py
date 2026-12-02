@@ -122,3 +122,20 @@ def test_lists_sale_cards_uses_the_one_count(tmp_path, monkeypatch):
     counted = [sale(1, "A", 10), sale(2, "A", 20), sale(3, "B", 5, printing="?"), sale(4, None, 9), sale(5, "C", 7)]
     ec.write_recent_big_sales(counted, counted)
     assert json.loads((tmp_path / "r.json").read_text())["sale_cards"] == ec.price_stats(counted)["cards"] == 2
+
+
+def test_top100_lists_split_graded_and_raw():
+    import export_cards as ex
+    s = [dict(id=1, card_id="a:1", price=500, status="approved", grader="PSA", grade="10", printing="Normal", edition="1st", sold_at="2026-11-01"),
+         dict(id=2, card_id="a:1", price=900, status="approved", grader="PSA", grade="9", printing="Normal", edition="1st", sold_at="2026-11-02"),
+         dict(id=3, card_id="a:1", price=200, status="approved", grader="Raw", printing="Normal", edition="1st", sold_at="2026-11-03"),
+         dict(id=4, card_id="b:2", price=300, status="approved", grader="", printing="Normal", edition="1st", sold_at="2026-11-04"),
+         dict(id=5, card_id="c:3", price=999, status="pending", grader="PSA", grade="10", printing="Normal", edition="1st"),
+         dict(id=6, card_id="d:4", price=50, status="approved", grader="BGS", grade="9.5", printing="?", edition="1st")]
+    t = ex.top100_lists(s, n=10)
+    assert [x["id"] for x in t["g"]] == [2]          # one spot per card, its best graded sale; pending and unknown printing out
+    assert [x["id"] for x in t["r"]] == [4, 3]       # blank grader counts as raw
+    data = {"cards": [{"s": "a", "n": "1"}, {"s": "b", "n": "2"}]}
+    assert ex.attach_top100(data, s, fetch=lambda u, d: None) == 3
+    assert data["cards"][0]["t100"]["g"][:3] == [1, 900, "1st · Normal · PSA 9"]
+    assert data["cards"][0]["t100"]["r"][0] == 2

@@ -434,6 +434,7 @@ from settings import MOST_VALUABLE_CHARACTERS, MOST_VALUABLE_TOP, MOST_VALUABLE_
 from settings import STRIP_FOIL_CHARACTERS, STRIP_HOME_N, STRIP_PAGE_N, STRIP_HOME_MIN
 import articles_build as AB
 import lists_build as LB
+import top100 as T100
 import value_pages as VP
 import sealed_pages as SP
 import sets_build as SB
@@ -818,7 +819,8 @@ def mv_index(mv_chars, ranked, sets_by_id, cards=()):
             + guide_line('biggest-naruto-ccg-sales', 'The 10 biggest Naruto CCG sales, and the stories behind them')
             + '</section>\n'
             + (f'<section class="mvtop">{sec_head(f"The {n_all} most expensive Naruto CCG cards ever sold", "All characters · highest recorded sale")}'
-               f'<ol class="mvtlist">{"".join(top_row(c, i) for i, c in enumerate(overall))}</ol></section>\n' if overall else '')
+               f'<ol class="mvtlist">{"".join(top_row(c, i) for i, c in enumerate(overall))}</ol>'
+               f'<p class="btns" style="margin-top:12px"><a class="primary" href="/top-100/">See the full Top 100, graded and raw →</a></p></section>\n' if overall else '')
             + (sec_head('Most valuable cards by character') if overall else '')
             + ''.join(blocks)
             + listing_strip('list-strip', 'most-valuable', [c for ch in mv_chars for c in ranked[ch['slug']]], order='rank',
@@ -2664,6 +2666,13 @@ def main():
         changed += write(os.path.join(mvidx, 'index.html'), mv_index(mv_chars, ranked, sets_by_id, d['cards']))
     elif os.path.isdir(mvidx):
         shutil.rmtree(mvidx)
+    T100.setup(sys.modules[__name__])   # /top-100/ (David, Dec 2 2026): graded and raw top 100
+    t100_html = T100.page(d['cards'], sets_by_id)
+    t100_dir = os.path.join(ROOT, T100.SLUG)
+    if t100_html:
+        changed += write(os.path.join(t100_dir, 'index.html'), t100_html)
+    elif os.path.isdir(t100_dir):
+        shutil.rmtree(t100_dir)
     changed += write(os.path.join(ROOT, 'price-guide', 'index.html'), price_guide(d['cards'], sets, sets_by_id, mv_chars))
     SP.setup(sys.modules[__name__])
     schanged, sealed_urls = SP.build(sets_by_id)
@@ -2729,7 +2738,8 @@ def main():
                  + [f'{SITE}/year/{y}/' for y in years] + [f"{SITE}/{pg['slug']}/" for pg in load_pages()],
         'guides': ([SITE + '/news/'] + [f"{SITE}/news/{a['slug']}/" for a in arts] if arts else []) + [SITE + '/articles/']
                   + [f'{SITE}/articles/{a["slug"]}/' for a in articles if not a['draft']],
-        'lists': [u for u in list_urls if u != SITE + '/lists/'] + ([SITE + '/most-valuable/'] if mv_chars else [])
+        'lists': [u for u in list_urls if u != SITE + '/lists/'] + ([f'{SITE}/{T100.SLUG}/'] if t100_html else [])
+                 + ([SITE + '/most-valuable/'] if mv_chars else [])
                  + [f'{SITE}/character/{ch["slug"]}/most-valuable/' for ch in mv_chars],
         'characters': [f'{SITE}/character/{ch["slug"]}/' for ch in chars],
         'sets': [f'{SITE}/set/{set_slug(s)}/' for s in sets],
