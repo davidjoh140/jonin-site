@@ -20,6 +20,24 @@ KIND_PLURAL = {'booster_box': 'Booster boxes', 'booster_pack': 'Booster packs', 
                'blister_3pack': '3-pack blisters', 'blister_box': 'Blister boxes', 'theme': 'Theme decks',
                'starter': 'Starter decks', 'tin': 'Tins', 'tournament_pack': 'Tournament packs'}
 KIND_ORDER = ['booster_box', 'booster_pack', 'blister_box', 'blister_3pack', 'blister_pack', 'theme', 'starter', 'tin', 'tournament_pack']
+# Product types that share one page and one filter (David, 2026-12-01): Bandai called the same preconstructed decks
+# "starter" on some boxes and "theme" on others, so they're listed together. Each product keeps its box wording.
+GROUP_OF = {'starter': 'theme'}
+GROUP_PLURAL = {'theme': 'Theme & starter decks'}
+GROUP_ONE = {'theme': 'theme or starter deck'}
+
+
+def grp(kind):
+    return GROUP_OF.get(kind, kind)
+
+
+GROUP_ORDER = [k for k in KIND_ORDER if k not in GROUP_OF]
+
+
+def gplural(k):
+    return GROUP_PLURAL.get(k) or KIND_PLURAL[k]
+
+
 ICON = {'booster_box': '📦', 'booster_pack': '🎴', 'blister_box': '📦', 'blister_3pack': '🎴', 'blister_pack': '🎴', 'theme': '🃏', 'starter': '🃏', 'tin': '🥫', 'tournament_pack': '🏆'}
 
 
@@ -160,10 +178,9 @@ CATEGORY = {
     'blister_pack': ('blister-packs', 'Naruto CCG Blister Packs',
                      'Single booster packs sold in a retail blister (a plastic shell on a card backing). Like loose packs, '
                      'each documented pack art is its own entry.'),
-    'theme': ('theme-decks', 'Naruto CCG Theme Decks',
-              'Ready-to-play theme decks released alongside the main sets. Where Jonin has the deck list, the product page shows every card inside.'),
-    'starter': ('starter-decks', 'Naruto CCG Starter Decks',
-                'Starter decks made to get new players into the game, including the different versions some sets came in.'),
+    'theme': ('decks', 'Naruto CCG Theme & Starter Decks',
+              'Ready-to-play preconstructed decks released alongside the main sets. Bandai called them starter decks on '
+              'some boxes and theme decks on others. Where Jonin has the deck list, the product page shows every card inside.'),
     'tin': ('tins', 'Naruto CCG Collector Tins', 'Collector tins with packs and exclusive cards.'),
     'tournament_pack': ('tournament-packs', 'Naruto CCG Tournament Packs', 'Packs given out at official tournaments.'),
     'blister_box': ('blister-boxes', 'Naruto CCG Blister Boxes', 'Display boxes of blister packs, as shipped to stores.'),
@@ -177,7 +194,7 @@ def category_pages(ps):
     """{kind: (slug, h1, intro)} for types with a page of their own."""
     n = {}
     for p in ps:
-        n[p['kind']] = n.get(p['kind'], 0) + 1
+        n[grp(p['kind'])] = n.get(grp(p['kind']), 0) + 1
     return {k: v for k, v in CATEGORY.items() if n.get(k, 0) >= CATEGORY_MIN}
 
 
@@ -247,7 +264,7 @@ def search_text(p, s):
 def sx_tile(p, sets_by_id, i, in_family=False, eager=False):
     s = sets_by_id.get(p['set'])
     ls = last_sale(p)
-    data = {'id': p['id'], 'kind': p['kind'], 'set': p['set'], 'year': p.get('year', ''), 'i': str(i),
+    data = {'id': p['id'], 'kind': grp(p['kind']), 'set': p['set'], 'year': p.get('year', ''), 'i': str(i),
             'live': str(p.get('live_n') or 0), 'photo': '1' if p.get('img') and p.get('photo') != 'listing' else '0',
             'sold': f'{ls[0]:.2f}' if ls else '', 'soldat': ls[1] if ls else '', 'q': search_text(p, s),
             'name': ((p.get('family') or '') + ' ' + p['name']).strip().lower()}
@@ -375,7 +392,7 @@ def toolbar(ps, sets_by_id, kinds, scope=''):
 
     type_sel = ('' if scope or len(kinds) < 2 else
                 '<label class="sxf"><span>Product type</span><select name="type"><option value="">All types</option>'
-                + ''.join(opt(k, KIND_PLURAL[k]) for k in kinds) + '</select></label>')
+                + ''.join(opt(k, gplural(k)) for k in kinds) + '</select></label>')
     set_sel = ('<label class="sxf"><span>Set or series</span><select name="set"><option value="">All sets</option>'
                + ''.join(opt(sid, f'{set_number(sid)}: {(sets_by_id.get(sid) or {}).get("name") or groups[sid][0]["set_name"]}') for sid in order)
                + '</select></label>')
@@ -487,7 +504,7 @@ def help_block(ps):
 
 
 def resources_block(cats, current=''):
-    links = [f'<a href="/sealed/{e(cats[k][0])}/">{e(KIND_PLURAL[k])}</a>' for k in KIND_ORDER if k in cats and k != current]
+    links = [f'<a href="/sealed/{e(cats[k][0])}/">{e(gplural(k))}</a>' for k in GROUP_ORDER if k in cats and k != current]
     if current:
         links.insert(0, '<a href="/sealed/">All sealed products</a>')
     links += ['<a href="/sets/">Every Naruto CCG set</a>', '<a href="/price-guide/">Card price guide</a>',
@@ -499,8 +516,8 @@ def resources_block(cats, current=''):
 def category_nav(ps, cats, active=''):
     """'Browse by Product Type': one tile per type, with a hand-picked photo of a product of that type."""
     tiles = ''
-    for k in KIND_ORDER:
-        items = [p for p in ps if p['kind'] == k]
+    for k in GROUP_ORDER:
+        items = [p for p in ps if grp(p['kind']) == k]
         if not items:
             continue
         rep = next((p for p in items if p.get('img') and p.get('photo') == 'picked'), None)
@@ -510,13 +527,13 @@ def category_nav(ps, cats, active=''):
         href = f'/sealed/{cats[k][0]}/' if k in cats else f'/sealed/?type={k}#catalog'
         cur = ' aria-current="page"' if k == active else ''
         tiles += (f'<a class="sxcat" href="{e(href)}" data-kind="{e(k)}"{cur}><span class="sxci">{img}</span>'
-                  f'<span class="sxct"><b>{e(KIND_PLURAL[k])}</b><span>{len(items)} product{"s" if len(items) != 1 else ""}</span></span></a>')
+                  f'<span class="sxct"><b>{e(gplural(k))}</b><span>{len(items)} product{"s" if len(items) != 1 else ""}</span></span></a>')
     return f'<nav class="sxcats" aria-labelledby="sxcats-h"><h2 id="sxcats-h">Browse by Product Type</h2><div class="sxcatrow">{tiles}</div></nav>'
 
 
 def head_stats(ps):
     sets = {p['set'] for p in ps}
-    kinds = {p['kind'] for p in ps}
+    kinds = {grp(p['kind']) for p in ps}
     variants = sum(1 for p in ps if p.get('parent'))
     cells = [(f'{len(ps)}', 'sealed products'), (f'{len(kinds)}', 'product types'), (f'{len(sets)}', 'sets & series'),
              ('2006–2013', 'original release era')]
@@ -548,7 +565,7 @@ def index_page(ps, sets_by_id):
     # content pass (Dec 1): no "historical market data from 2006–2013"; Jonin's sealed sales are recent ones only
     desc = (f'All {len(ps)} original Bandai Naruto CCG sealed products (2006–2013): booster boxes, packs, decks, tins '
             f'and packaging variants, with live listings{" and recorded sales" if priced else ""}.')
-    kinds = [k for k in KIND_ORDER if any(p['kind'] == k for p in ps)]
+    kinds = [k for k in GROUP_ORDER if any(grp(p['kind']) == k for p in ps)]
     body = (
         '<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › Sealed</nav>\n'
         '<div class="sxpage" data-sx="index">\n'
@@ -576,17 +593,17 @@ def index_page(ps, sets_by_id):
 
 def category_page(kind, ps_all, sets_by_id, cats):
     slug, h1, intro = cats[kind]
-    ps = [p for p in ps_all if p['kind'] == kind]
+    ps = [p for p in ps_all if grp(p['kind']) == kind]
     url = f'{B.SITE}/sealed/{slug}/'
-    fams = {f['id']: f for f in load_families() if f['kind'] == kind}
+    fams = {f['id']: f for f in load_families() if grp(f['kind']) == kind}
     sets = {p['set'] for p in ps}
     years = sorted({p['year'] for p in ps if p.get('year')})
     photos = sum(1 for p in ps if p.get('img') and p.get('photo') == 'picked')
     live = sum(p.get('live_n') or 0 for p in ps)
     variants = sum(1 for p in ps if p.get('parent'))
     span_y = f'{years[0]}–{years[-1]}' if len(years) > 1 else (years[0] if years else '')
-    plural = KIND_PLURAL[kind].lower()
-    one = KIND[kind].lower()
+    plural = gplural(kind).lower()
+    one = GROUP_ONE.get(kind) or KIND[kind].lower()
     title = f'{h1}: Every Sealed Release{" (" + span_y + ")" if span_y else ""} | Jonin'
     desc = (f'All {len(ps)} documented sealed {plural} from the original Bandai Naruto CCG'
             + (f' ({span_y})' if span_y else '') + ', in release order: photos, pack arts, what\'s listed now and verified sales.')
@@ -598,9 +615,9 @@ def category_page(kind, ps_all, sets_by_id, cats):
     facts.append((f'{photos} of {len(ps)}', 'with a product photo'))
     if live:
         facts.append((str(live), 'listed for sale now'))
-    stats = '<dl class="sxstats">' + ''.join(f'<div><dt>{t}</dt><dd>{v}</dd></div>' for v, t in facts) + '</dl>'
+    stats = '<dl class="sxstats">' + ''.join(f'<div><dt>{e(t)}</dt><dd>{e(v)}</dd></div>' for v, t in facts) + '</dl>'
     body = (
-        f'<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › <a href="/sealed/">Sealed</a> › {e(KIND_PLURAL[kind])}</nav>\n'
+        f'<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › <a href="/sealed/">Sealed</a> › {e(gplural(kind))}</nav>\n'
         f'<div class="sxpage" data-sx="category" data-kind="{e(kind)}">\n'
         f'<div class="sxhead"><div><h1>{e(h1)}</h1><p class="lede">{e(intro)}</p></div>{stats}</div>\n'
         f'{category_nav(ps_all, cats, active=kind)}\n{mine_block()}\n'
@@ -614,7 +631,7 @@ def category_page(kind, ps_all, sets_by_id, cats):
     img = next((p['img'] for p in ps if p.get('photo') == 'picked'), B.SITE + '/og.png')
     ld = B.ld_json({'@context': 'https://schema.org', '@graph': [
         {'@type': 'CollectionPage', 'name': h1, 'description': desc, 'url': url, 'mainEntity': item_list_ld(ps, h1)},
-        B.crumbs(('Naruto CCG cards', B.SITE + '/'), ('Sealed', B.SITE + '/sealed/'), (KIND_PLURAL[kind], url))]})
+        B.crumbs(('Naruto CCG cards', B.SITE + '/'), ('Sealed', B.SITE + '/sealed/'), (gplural(kind), url))]})
     return (B.HEAD.format(title=e(title), desc=e(desc), url=url, img=e(img), tw='summary_large_image', ld=ld)
             + body + catalog_scripts() + B.FOOT)
 
@@ -850,7 +867,8 @@ def product_page(p, ps, sets_by_id):
                f'{"Contribute a product photo" if need else "Add more packaging photos (front, back)"}</button> · '
                f'<button type="button" class="linkbtn" data-scontrib data-product="{e(p["id"])}" data-kind="correction">Suggest a correction</button></p>')
     cats = category_pages(ps)
-    kcrumb = f'<a href="/sealed/{cats[p["kind"]][0]}/">{e(KIND_PLURAL[p["kind"]])}</a> › ' if p['kind'] in cats else ''
+    pg = grp(p['kind'])
+    kcrumb = f'<a href="/sealed/{cats[pg][0]}/">{e(gplural(pg))}</a> › ' if pg in cats else ''
     body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › <a href="/sealed/">Sealed</a> › {kcrumb}{e(p["name"])}</nav>
 <section class="cardpage sealpage"><div class="art">{pic(p, "sbig", eager=True)}{credit}{contrib}</div>
 <div class="info"><h1>{e(p["name"])}</h1>
@@ -868,8 +886,8 @@ def product_page(p, ps, sets_by_id):
 {B.AB.sealed_guides(p)}<section class="others"><h2>All sealed</h2><p class="mt"><a href="/sealed/">Every Naruto CCG sealed product and its price →</a></p></section>
 '''
     cr = [('Naruto CCG cards', B.SITE + '/'), ('Sealed', B.SITE + '/sealed/')]
-    if p['kind'] in cats:
-        cr.append((KIND_PLURAL[p['kind']], f'{B.SITE}/sealed/{cats[p["kind"]][0]}/'))
+    if pg in cats:
+        cr.append((gplural(pg), f'{B.SITE}/sealed/{cats[pg][0]}/'))
     graph = [B.crumbs(*cr, (p['name'], url))]
     # F07 (plan v2): no offers or prices in search markup. The old Product + AggregateOffer was built from other people's
     # eBay listings, which Google reads as Jonin selling the item. Describe the item itself instead, on every page.

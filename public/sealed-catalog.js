@@ -9,11 +9,11 @@
   var SUPA = 'https://cfzpayanhvvqtkuqfgof.supabase.co', KEY = 'sb_publishable_ZR1zggWL9FxxwfwoIASwSg_YDV3Nvfe';
   var LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js';
   var VIEW_KEY = 'jonin_sealed_view';
-  var KIND_ORDER = ['booster_box', 'booster_pack', 'blister_box', 'blister_3pack', 'blister_pack', 'theme', 'starter', 'tin', 'tournament_pack'];
+  var KIND_ORDER = ['booster_box', 'booster_pack', 'blister_box', 'blister_3pack', 'blister_pack', 'theme', 'tin', 'tournament_pack'];
   var KIND_PLURAL = { booster_box: 'Booster boxes', booster_pack: 'Booster packs', blister_pack: 'Blister packs', blister_3pack: '3-pack blisters',
-    blister_box: 'Blister boxes', theme: 'Theme decks', starter: 'Starter decks', tin: 'Tins', tournament_pack: 'Tournament packs' };
+    blister_box: 'Blister boxes', theme: 'Theme & starter decks', tin: 'Tins', tournament_pack: 'Tournament packs' };
   var GOAL = { booster_box: 'Every booster box', booster_pack: 'Every booster pack art', blister_pack: 'Every blister pack art',
-    blister_3pack: 'Every 3-pack blister', blister_box: 'Every blister box', theme: 'Every theme deck', starter: 'Every starter deck',
+    blister_3pack: 'Every 3-pack blister', blister_box: 'Every blister box', theme: 'Every theme & starter deck',
     tin: 'Every collector tin', tournament_pack: 'Every tournament pack' };
 
   var page = document.querySelector('.sxpage'); if (!page) return;
@@ -48,6 +48,7 @@
       if (v == null) return;
       F[k] = (k === 'live' || k === 'sold') ? v === '1' : v;
     });
+    if (F.type === 'starter') F.type = 'theme';   // starter and theme decks share one filter (2026-12-01)
     if (scope) F.type = '';
   }
   function writeUrl() {
