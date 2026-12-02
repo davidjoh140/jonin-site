@@ -240,8 +240,9 @@
       var p=r[0]&&r[0][0],m=r[1]&&r[1][0];
       if(p){base.handle=p.handle||base.handle;base.fav=p.fav_character||null;base.avatar=p.avatar||null}
       var on=false;if(r[1]){on=!!(m&&m.active&&(!m.until||new Date(m.until)>new Date()));base.badge=on?(m.founding?'founding':'premium'):null}
-      if(r[2]){base.pts=r[2];rankCheck(s.user.id,r[2])}
-      paint(base);cache(base);if(r[1]&&!on)freeUI(true);if(!(on&&m.upgrade_notice&&upgradeShow(m.upgrade_notice,tok)))introMaybe(base);
+      var up=on&&m.upgrade_notice&&upgradeShow(m.upgrade_notice,tok,m.until);
+      if(r[2]){base.pts=r[2];rankCheck(s.user.id,r[2],up&&m.upgrade_notice==='reward')}
+      paint(base);cache(base);if(r[1]&&!on)freeUI(true);if(!up)introMaybe(base);
     });
   }
   // ---- Rank-up popups (David, 2026-11-27) ----
@@ -250,10 +251,11 @@
   // earned before this existed). Scroll-earning actions fire a 'jonin:xp' event (battle.js) so it can show right away.
   // PLACEHOLDER wording for David.
   var RK='jonin_rank_v1';
-  function rankCheck(uid,pts){
+  function rankCheck(uid,pts,quietJonin){
     if(!pts||pts.rank==null)return;var at=+pts.prev_at||0,old=ls(RK);
     try{localStorage.setItem(RK,JSON.stringify({uid:uid,rank:pts.rank,at:at}))}catch(_){}
     if(!old||old.uid!==uid||!(at>(+old.at||0)))return;
+    if(quietJonin&&pts.rank==='Jonin')return; // the free-month popup already covers reaching Jonin
     rankPopup(pts);
   }
   function rankPopup(p){
@@ -268,7 +270,7 @@
     d.addEventListener('click',function(e){if(e.target===d||e.target.closest('.jmx,.jsl'))d.remove()});
   }
   window.addEventListener('jonin:xp',function(){var s=session();if(!s)return;
-    rest('/rest/v1/rpc/my_xp',s.access_token,{}).then(function(x){if(!x)return;rankCheck(s.user.id,x);var c=ls(CK);if(c&&c.uid===s.user.id){c.pts=x;try{localStorage.setItem(CK,JSON.stringify(c))}catch(_){}}LAST='';load()}).catch(function(){})});
+    rest('/rest/v1/rpc/my_xp',s.access_token,{}).then(function(x){if(!x)return;var c=ls(CK);if(c&&c.uid===s.user.id){c.pts=x;try{localStorage.setItem(CK,JSON.stringify(c))}catch(_){}}LAST='';load()}).catch(function(){})});
   // ---- delete account (plan v2, B12): type DELETE, then the delete-account edge function does the rest ----
   function openDelete(){
     var s=session();if(!s||!s.access_token)return;
@@ -373,15 +375,19 @@
   // The next page they open while signed in shows this once; dismiss_upgrade_notice clears it as soon as it shows.
   // PLACEHOLDER wording for David to change.
   var UPG={founding:{h:'<svg class="jstar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.5l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg> You’re a Founding member',p:'You’ve been made one of Jonin’s founding members. Jonin Club is yours free, forever, and your profile now shows the founding ring.'},
-           premium:{h:'You’re in Jonin Club',p:'You’ve been upgraded to Jonin Club. Everything below is unlocked on your account now.'}};
-  function upgradeShow(kind,tok){var u=UPG[kind];if(!u||upgradeShow.on||/^\/admin\//.test(location.pathname))return false;upgradeShow.on=1;
+           premium:{h:'You’re in Jonin Club',p:'You’ve been upgraded to Jonin Club. Everything below is unlocked on your account now.'},
+           // Free month earned at Jonin rank (check_reward_50 sets 'reward'; db/078). Wording approved by David 2026-12-01.
+           reward:{h:'You earned a free month of Jonin Club',p:'You reached Jonin rank, so Jonin Club is yours free{until}. Here’s what you’ve unlocked:',
+             x:'<p class="jsr"><b>Want to know the moment a card you’re hunting gets listed?</b> Open Alerts and switch on the cards you want. You can get pings on the site, by Discord DM, or by email.</p>',
+             go:['/alerts/','Set up alerts']}};
+  function upgradeShow(kind,tok,until){var u=UPG[kind];if(!u||upgradeShow.on||/^\/admin\//.test(location.pathname))return false;upgradeShow.on=1;
     rest('/rest/v1/rpc/dismiss_upgrade_notice',tok,{}).catch(function(){});
     var d=document.createElement('div');d.className='jmo jsi jup';
     d.innerHTML='<div class="jmbox" role="dialog" aria-modal="true" aria-labelledby="juph"><button class="jmx" type="button" aria-label="Close">×</button>'+
-      '<h2 id="juph">'+u.h+'</h2><p class="jsr">'+u.p+'</p><ul>'+
+      '<h2 id="juph">'+u.h+'</h2><p class="jsr">'+u.p.replace('{until}',until?' until <b>'+new Date(until).toLocaleDateString('en-US',{month:'short',day:'numeric'})+'</b>':'')+'</p><ul>'+
       ['Alerts for the cards you’re hunting','Alt Art /20 sniper alerts','Buy and sell posts from the marketplaces','Average sale price and a live estimate for every version','Every sale, by edition, foil and grade','A spreadsheet export and a badge']
         .map(function(t){return '<li><span>'+t+'</span><b>✓</b></li>'}).join('')+
-      '</ul><div class="jsb"><a class="jmgo" href="/#mine">See my collection</a><button type="button" class="jsl">Close</button></div></div>';
+      '</ul>'+(u.x||'')+'<div class="jsb"><a class="jmgo" href="'+(u.go?u.go[0]:'/#mine')+'">'+(u.go?u.go[1]:'See my collection')+'</a><button type="button" class="jsl">Close</button></div></div>';
     var go=function(){if(!document.body)return setTimeout(go,50);document.body.appendChild(d);if(window.jtrack)jtrack('upgrade-popup',{kind:kind})};go();
     var close=function(){d.remove()};d.addEventListener('click',function(e){if(e.target===d||e.target.closest('.jmx,.jsl'))close()});
     document.addEventListener('keydown',function f(e){if(e.key==='Escape'){close();document.removeEventListener('keydown',f)}});
