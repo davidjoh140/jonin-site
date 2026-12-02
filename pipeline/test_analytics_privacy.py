@@ -25,3 +25,13 @@ def test_no_private_fields_in_tracked_events():
             s = open(os.path.join(root, f), encoding="utf-8", errors="ignore").read()
             for m in re.finditer(r"(?:jtrack|umami\.track)\(\s*['\"][\w-]+['\"]\s*,\s*\{([^}]*)\}", s):
                 assert not bad.search(m.group(1)), f"{f}: private field in tracked event: {m.group(0)[:120]}"
+
+
+def test_site_events_page_view_sends_path_only():
+    """theme.js logs one site_events "view" per page with location.pathname only (no ? or #), skips "/" and /admin/."""
+    s = read("theme.js")
+    i = s.index("kind:'view'")
+    block = s[s.rfind("(function(){", 0, i):i + 200]
+    assert "location.pathname" in block
+    assert "location.search" not in block and "location.hash" not in block and "location.href" not in block
+    assert "p==='/'" in block and "admin" in block
