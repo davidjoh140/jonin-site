@@ -56,6 +56,8 @@
   function ver(x){return [x.edition,x.printing&&x.printing!=='?'?x.printing:''].filter(Boolean).join(' · ')}
   // Dec 1 redesign: "Available to buy" opens compact (COMPACT rows for the picked edition, no filters); "Browse all
   // listings" opens the full panel (grade ladder, filters, sort) that was here before, so nothing is lost.
+  // Join the Discord link under the listings (step 5 of the Discord growth list, David Dec 2 2026). PLACEHOLDER wording.
+  var DCL='<a class="shdc" href="https://discord.gg/BarT4ePfHx" target="_blank" rel="noopener" data-jt="discord-click" data-jt-placement="card-listings">💬 Free big-card alerts on Discord</a>';
   var sec=document.createElement('section');sec.className='fs sh cpsec';sec.id='buy';sec.innerHTML='<h2>Available to buy</h2><div class="shlist" aria-busy="true" aria-label="Loading listings"><span class="shr sk"></span><span class="shr sk"></span><span class="shr sk"></span></div>';
   var slot=document.querySelector('[data-fsslot]');
   if(slot)slot.appendChild(sec);else{var px=info.querySelector('section.px');if(px)info.insertBefore(sec,px);else info.appendChild(sec)}
@@ -188,7 +190,7 @@
             if(ca.length)body+='<p class="shgrp shgb">Auctions · ending soonest <span>'+cnt(ca)+'</span></p>'+ca.slice(0,cb.length?2:COMPACT).map(row).join('')}
           h+='<div class="shlist">'+(body||'<p class="none">No '+esc(st.ed)+' copies listed right now. <a href="'+esc(q)+'" target="_blank" rel="sponsored noopener">Search eBay</a></p>')+'</div>';
           h+='<div class="shfoot">'+(all.length>1?'<button class="shmore shall" type="button">Browse all '+plural(cnt(all),'listing')+'</button>':'')+
-            '<a class="shsrch" href="'+esc(q)+'" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-placement="listings-search" data-jt-card="'+cslug+'">Search eBay ↗</a>'+alertLink('listings-foot')+'</div>';
+            '<a class="shsrch" href="'+esc(q)+'" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-placement="listings-search" data-jt-card="'+cslug+'">Search eBay ↗</a>'+alertLink('listings-foot')+DCL+'</div>';
           sec.innerHTML=h;return}
         if(ladder.length>1)h+='<div class="shl" role="group" aria-label="Filter by grade">'+ladder.map(function(b){var on=st.bucket===b.label;
           return '<button type="button" class="sht1'+(on?' on':'')+(/g-gold/.test(b.cls)?' gold':'')+'" data-k="bucket" data-v="'+esc(b.label)+'" aria-pressed="'+on+'"><span class="'+b.cls+'">'+esc(b.label)+'</span><b>'+(b.min!=null?'from '+money(b.min):'bid '+money(b.bid))+'</b><small>'+b.n+' listed</small>'+(sold[b.label]?'<small class="shsold" title="Rough sold range from '+sold[b.label][2]+' sale'+(sold[b.label][2]===1?'':'s')+'">Sold '+band(sold[b.label])+'</small>':'')+'</button>'}).join('')+'</div>';
@@ -209,7 +211,7 @@
           body+=(bins.length&&aucs.length?'<p class="shgrp">'+g[0]+' <span>'+g[1].length+'</span></p>':'')+part.map(row).join('')});
         h+='<div class="shlist">'+(list.length?body:'<p class="none">No listings match. <button type="button" class="shclr">Clear filters</button></p>')+'</div>';
         if(!st.all&&list.length>SHOW)h+='<button class="shmore" type="button">Show all '+list.length+' listings</button>';
-        h+='<p class="none">Not finding it? '+alertLink('listings-all')+' · <a href="'+esc(q)+'" target="_blank" rel="sponsored noopener">Search eBay →</a> · Jonin may earn a commission.</p>';
+        h+='<p class="none">Not finding it? '+alertLink('listings-all')+' · '+DCL+' · <a href="'+esc(q)+'" target="_blank" rel="sponsored noopener">Search eBay →</a> · Jonin may earn a commission.</p>';
         var foc=document.activeElement&&sec.contains(document.activeElement)?document.activeElement.getAttribute('data-k'):null;
         sec.innerHTML=h;
         if(foc==='min'||foc==='max'){var el=sec.querySelector('input[data-k="'+foc+'"]');if(el){el.focus();var v=el.value;el.value='';el.value=v}}
