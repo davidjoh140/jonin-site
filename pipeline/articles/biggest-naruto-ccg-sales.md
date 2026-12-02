@@ -99,4 +99,4 @@ Prices on the list are final sale prices. For Best Offer sales, we use the accep
 
 ## See more
 
-Top 5s by character: [Naruto](/character/naruto/most-valuable/), [Sasuke](/character/sasuke/most-valuable/), [Itachi](/character/itachi/most-valuable/), or browse every [most valuable list](/lists/). To see where each set came from, start with the [full Naruto CCG set list](/articles/naruto-ccg-set-list/).
+Top 5s by character: [Naruto](/character/naruto/most-valuable/), [Sasuke](/character/sasuke/most-valuable/), [Itachi](/character/itachi/most-valuable/), or browse every [most valuable list](/most-valuable/). To see where each set came from, start with the [full Naruto CCG set list](/articles/naruto-ccg-set-list/).
