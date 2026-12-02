@@ -182,10 +182,9 @@ footer{border-top:1px solid var(--line2);color:var(--mute);font-size:12px;text-a
   <section class="blk" id="discord">
     <h2>The Jonin Club Discord</h2>
     <p class="lede">The Alt Art /20 sniper and the buy and sell posts go to members-only channels, and alert DMs come from the Jonin bot, so it's worth joining.</p>
-    <div class="free">
-      <div class="col"><h3>1 · Join the server</h3><ul><li><a href="https://discord.gg/BarT4ePfHx" target="_blank" rel="noopener">Open the Jonin Discord invite</a></li></ul></div>
-      <div class="col"><h3>2 · Connect Discord on Jonin</h3><ul><li>On <a href="/alerts/">your alerts page</a>, press <b>Connect Discord</b></li><li>The Club channels unlock on their own within a few minutes</li><li>Tick <b>Discord DM</b> under "Where alerts go" to get alerts there</li></ul></div>
-    </div>
+    <!-- One-click join (2026-12-02): one button links Discord, joins the server and unlocks Club channels. PLACEHOLDER wording. -->
+    <p><a class="btn" href="/discord/?go=1&amp;next=%2Fclub%2F%23discord" data-jt="discord-click" data-jt-placement="club">Connect Discord &amp; join</a></p>
+    <p class="small">One click: we connect your Discord to your Jonin account, add you to the server and unlock the Club channels. Then tick <b>Discord DM</b> on <a href="/alerts/">your alerts page</a> to get alerts there. Prefer an invite? <a href="https://discord.gg/BarT4ePfHx" target="_blank" rel="noopener">Open the invite link</a>.</p>
   </section>
 
   <section class="blk">
@@ -242,7 +241,7 @@ if(CHECKOUT_ON||p.get('checkout')==='test'||p.get('joined')){
   join.innerHTML='<div class="fbtns"><button class="btn" id="buyM" type="button">Join for $9.99/month</button><button class="btn ghost" id="buyY" type="button">$89/year</button></div><span class="small">Secure checkout by Stripe. Renews until you cancel; cancel anytime. Payments are final, no refunds. By joining you agree to the <a href="/terms/">Terms</a>. Then turn on alerts on <a href="/alerts/">your alerts page</a>.</span>'+(ses?'':'<span class="small">New here? You\'ll make a free account first, then come straight back to checkout.</span>');
   $('#buyM').onclick=e=>go('club-checkout',{plan:'month'},e.currentTarget);
   $('#buyY').onclick=e=>go('club-checkout',{plan:'year'},e.currentTarget);
-  if(p.get('joined'))msg('You\'re in! Jonin Club is unlocking now. It can take a minute to show up.');
+  if(p.get('joined'))msg('You\'re in! Jonin Club is unlocking now. It can take a minute to show up. Next: press Connect Discord & join below.');
   // Back from sign-up with a plan picked: open checkout right away (once; the address is cleaned so a reload doesn't repeat it).
   const buy=p.get('buy');
   if(buy==='month'||buy==='year'){history.replaceState(null,'',location.pathname);

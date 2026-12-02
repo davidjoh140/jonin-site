@@ -1025,6 +1025,23 @@ def alerts_page():
     return drop_canonical(page)
 
 
+def discord_page():
+    """/discord/: one-click Discord join (David 2026-12-02). Static shell; /discord.js links the member's Discord (or signs
+    in with it again), then the discord-join Edge Function adds them to the Jonin Club server with the Club role if
+    they have Club. noindex, not in a sitemap."""
+    title = 'Join the Jonin Discord | Jonin'
+    desc = 'Connect your Discord to Jonin and join the Jonin Club Discord in one click.'
+    body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › Discord</nav>
+<style>.dj{{max-width:560px;margin:24px auto 48px;text-align:center}}.dj h1{{margin-bottom:8px}}.dj p{{margin:8px 0}}.dj .al-btn{{margin:14px 6px 0}}.dj .err{{color:#ff8a80}}</style>
+<div class="dj" id="dj"><h1>Jonin Club Discord</h1><p class="mt">Loading…</p></div>
+<script src="/discord.js?v={file_version('discord.js')}" defer></script>
+'''
+    page = HEAD.format(title=e(title), desc=e(desc), url=SITE + '/discord/', img=e(SITE + '/og.png'), tw='summary', ld='<meta name="robots" content="noindex">') + body + FOOT
+    css = '<link rel="stylesheet" href="/alerts.css?v=' + file_version('alerts.css') + '">\n</head>'
+    page = page.replace('</head>', css, 1)
+    return drop_canonical(page)
+
+
 def leaderboard_page():
     """/leaderboard/: members ranked by scrolls. Static shell; /leaderboard.js reads scroll_leaderboard() from Supabase
     (db/029_scroll_leaderboard.sql). Rules (David approved 2026-11-26): top 25, members with 1+ scroll, ties share a place."""
@@ -2557,6 +2574,7 @@ def main():
         changed += 1
     changed += write(os.path.join(ROOT, 'leaderboard', 'index.html'), leaderboard_page())
     changed += write(os.path.join(ROOT, 'alerts', 'index.html'), alerts_page())
+    changed += write(os.path.join(ROOT, 'discord', 'index.html'), discord_page())
     changed += write(os.path.join(ROOT, 'battle', 'index.html'), battle_page())
     changed += write(os.path.join(ROOT, '404.html'), not_found_page(chars))
     # Character list for the /welcome/ setup page (same order as the homepage sidebar).
