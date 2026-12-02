@@ -575,13 +575,13 @@ def char_page(ch, cs, sets_by_id, chars, notes):
 <dl class="inline">{''.join(f'<dt>{k}</dt><dd>{v}</dd>' for k, v in facts)}</dl>
 <p class="btns"><a class="primary" href="/#quick={quote('char:' + '|'.join(ch['names']))}">Browse and filter {e(ch['label'])} cards</a>{mvlink}</p></section>
 <section class="spx" id="set-progress" data-char="{ch['slug']}" data-total="{n}" data-what="{e(ch['label'])} collection" data-add="/#quick={quote('char:' + '|'.join(ch['names']))}" aria-live="polite"></section>
-{newbie('character')}<section class="votetop" id="vote-top" data-character="{ch['slug']}" data-name="{e(ch['label'])}">{sec_head(f"Coolest {e(ch['label'])} cards", 'Top 3, voted by collectors')}
+<section class="votetop" id="vote-top" data-character="{ch['slug']}" data-name="{e(ch['label'])}">{sec_head(f"Coolest {e(ch['label'])} cards", 'Top 3, voted by collectors')}
 <p class="mt vxp">Your first vote on {e(ch['label'])} earns scrolls. <a href="/missions/">See all missions</a></p><p class="vbar" id="vote-bar"></p><p class="vnote" id="vote-note"></p><div class="grid" id="vote-grid"></div><p class="vtoast" id="vote-toast" role="status" hidden></p></section>
 {listing_strip('character-strip', ch['slug'], cs, q='naruto ccg ' + ch['name'], heading=ch['label'] + ' cards for sale now')}{f'<section class="cgroup">{sec_head("Key cards", "Super Rares and promos")}<div class="grid">{"".join(tile(c, sets_by_id[c["s"]]) for c in key)}</div></section>' if key else ''}
 {groups}
 <section class="others">{sec_head(f"{e(ch['label'])} card values")}<p class="mt">{char_value_line(ch)}</p></section>
 <section class="others"><h2>More characters</h2><div class="chips">{others}</div></section>
-<script src="/vote.js?v={file_version('vote.js')}" defer></script>
+{newbie('character')}<script src="/vote.js?v={file_version('vote.js')}" defer></script>
 <script src="/set-progress.js?v={file_version('set-progress.js')}" defer></script>
 '''
     img = next((c['img'] for c in key + cs if re.match(r'^https://', c.get('img') or '')), SITE + '/og.png')
@@ -2148,12 +2148,12 @@ def set_page(s, cards, sets=(), chars=(), char_lists=None, by_set=None, votes=No
         f'<section class="sethero{" has-art" if art else ""}">{art_html}<div class="htxt"><p class="kick">{kicker}</p><h1>{e(s["name"])}<span class="vh"> – {e(set_h1_tail(s))}</span></h1>'
         f'{note}<dl class="hfacts">{fact_html}</dl></div></section>\n'
         f'<nav class="jump snav" aria-label="On this page">{jump}</nav>\n'
-        f'{newbie("set")}{panel}'
+        f'{panel}'
         f'{highlights}\n{cards_html}{sealed}\n{value}\n'
         f'{listing_strip("set-strip", set_slug(s), cards, q="naruto ccg " + s["name"], heading=s["name"] + " cards for sale now") if n else ""}'
         + (f'<section class="setsec" id="breakdown"><div class="sechd"><h2>What’s in {e(s["name"])}</h2>'
            f'<span class="mt0">Tap a row to filter the checklist</span></div><div class="bds">{bds}</div></section>\n' if bds else '')
-        + f'{intel}\n{chars_html}</div>\n'
+        + f'{intel}\n{chars_html}{newbie("set")}</div>\n'
         + (f'<script src="/set-coll.js?v={file_version("set-coll.js")}" defer></script>\n'
            f'<script src="/set-page.js?v={file_version("set-page.js")}" defer></script>\n' if n else ''))
     ld_main = {'@type': 'CollectionPage', 'name': title, 'description': desc, 'url': url, 'numberOfItems': n,

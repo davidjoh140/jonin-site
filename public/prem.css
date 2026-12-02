@@ -223,3 +223,25 @@ html body header .hw .jat small{letter-spacing:0;font-size:10px}
 /* Footer directory links (SEO 4.3, Dec 1): their own line under the disclaimer, wrapping on phones. */
 footer .flinks{display:block;margin-top:10px;line-height:2}
 footer .flinks a{white-space:nowrap}
+/* ===== Shared type scale and spacing (SEO 3.3 full pass, David Dec 1) =====
+   One set of sizes for every page, in place of the per-stylesheet copies. Fonts and theme colours unchanged.
+   ":not(#_)" lifts these above the per-page rules (pages/sets/lists/articles.css) without !important.
+   Left alone on purpose: the Club and "What are my cards worth" landing heroes (section.hero, .vg), tile and row titles. */
+:root{--th1:36px;--th1c:40px;--tlede:17px;--th2:24px;--th3:18px;--tgap:48px}
+@media (max-width:600px){:root{--th1:28px;--th1c:30px;--tlede:16px;--th2:21px;--th3:17px;--tgap:36px}}
+main h1:not(#_):not(section.hero *):not(.vg *){font-size:var(--th1);line-height:1.15}
+main .cardpage .hero h1:not(#_){font-size:var(--th1c)}
+main .lede:not(#_):not(section.hero *):not(.vg *){font-size:var(--tlede);line-height:1.55;color:var(--mute)}
+main h2:not(#_):not(.vh):not(section.hero *):not(section.blk *):not(.vg *):not(.mvinfo *):not(.acorr *):not(.mtop *){font-size:var(--th2);line-height:1.2}
+main :is(.post h3,.sxgrp>h3,.setsec h3,.lhcol>h3,.mtop>h2):not(#_){font-size:var(--th3);line-height:1.25}
+main .mtop>h2:not(#_){font-family:"Baloo 2",sans-serif}
+/* Small section labels ("About this card", "Recent sales"): one style everywhere */
+main :is(.cpdet h3,h3.resh,.mvrs h3):not(#_){font:700 12.5px/1.3 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+/* Space between top-level sections */
+:is(main,.sx,.sxpage,.shub,.chx,.apage)>section:not(:empty)+section:not(:empty):not(#_){margin-top:var(--tgap)}
+/* Fewer boxes: sealed product families and the set-progress panel sit on the page, not in a box */
+.sxfam:not(#_){border:0;background:none;padding:0;border-radius:0}
+.setcoll:not(#_){padding:0;border:0;background:none;border-radius:0}
+.newbie:not(#_){margin:var(--tgap) 0 0}
+/* Phone: most-valuable rows were 6px wider than the screen (long card names / sale rows) */
+@media (max-width:600px){.mvrow:not(#_){grid-template-columns:32px 96px minmax(0,1fr)}.mvinfo:not(#_){min-width:0;overflow-wrap:anywhere}}
