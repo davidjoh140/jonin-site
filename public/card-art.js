@@ -89,8 +89,10 @@
           hl.innerHTML='<i aria-hidden="true"></i><span><b>'+r.length+'</b> listing'+(r.length===1?'':'s')+' now'+(ed?' ('+esc(ed)+')':'')+' · '+lead+'</span><span class="hlgo">See listings ↓</span>';hl.hidden=false}
         var multi=!!document.querySelector('.cp3 .vtabs');upd(multi&&window.joninEd?window.joninEd():'');
         document.addEventListener('jonin:ed',function(e){upd(multi?e.detail:'')})})();
+      // Quick alert popup (public/quick-alert.js), also when copies are listed (David, Dec 1). href = fallback to /alerts/.
+      function alertLink(pl){return '<a class="shalert" href="/alerts/?add='+encodeURIComponent(id)+'" data-qalert="'+esc(id)+'" data-jt="alerts-click" data-jt-placement="'+pl+'">🔔 Alert me when a new one is listed</a>'}
       var q='https://www.ebay.com/sch/i.html?_nkw='+encodeURIComponent(('naruto ccg '+name+' '+id.split(':')[1]).trim())+'&'+EPNS;
-      if(!rows.length){sec.classList.add('empty');sec.innerHTML='<h2>Available to buy</h2><p class="none">No copies listed right now. <a href="'+esc(q)+'" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-placement="listings-empty" data-jt-card="'+cslug+'">Search eBay</a> · <a href="/alerts/?add='+encodeURIComponent(id)+'" data-jt="alerts-click">Get an alert when one is listed</a></p>';return}
+      if(!rows.length){sec.classList.add('empty');sec.innerHTML='<h2>Available to buy</h2><p class="none">No copies listed right now. <a href="'+esc(q)+'" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-placement="listings-empty" data-jt-card="'+cslug+'">Search eBay</a> · <a href="/alerts/?add='+encodeURIComponent(id)+'" data-qalert="'+esc(id)+'" data-jt="alerts-click" data-jt-placement="listings-empty">🔔 Alert me when one is listed</a></p>';return}
       var hasCond=rows.some(function(x){return 'condition' in x}),newCut=Date.now()-NEW_DAYS*864e5;
       // Repeat listings (David, 2026-11-29): same title, price, type, edition, printing and grade = one row, "N available".
       var grp={},all=[];
@@ -186,7 +188,7 @@
             if(ca.length)body+='<p class="shgrp shgb">Auctions · ending soonest <span>'+cnt(ca)+'</span></p>'+ca.slice(0,cb.length?2:COMPACT).map(row).join('')}
           h+='<div class="shlist">'+(body||'<p class="none">No '+esc(st.ed)+' copies listed right now. <a href="'+esc(q)+'" target="_blank" rel="sponsored noopener">Search eBay</a></p>')+'</div>';
           h+='<div class="shfoot">'+(all.length>1?'<button class="shmore shall" type="button">Browse all '+plural(cnt(all),'listing')+'</button>':'')+
-            '<a class="shsrch" href="'+esc(q)+'" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-placement="listings-search" data-jt-card="'+cslug+'">Search eBay ↗</a></div>';
+            '<a class="shsrch" href="'+esc(q)+'" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-placement="listings-search" data-jt-card="'+cslug+'">Search eBay ↗</a>'+alertLink('listings-foot')+'</div>';
           sec.innerHTML=h;return}
         if(ladder.length>1)h+='<div class="shl" role="group" aria-label="Filter by grade">'+ladder.map(function(b){var on=st.bucket===b.label;
           return '<button type="button" class="sht1'+(on?' on':'')+(/g-gold/.test(b.cls)?' gold':'')+'" data-k="bucket" data-v="'+esc(b.label)+'" aria-pressed="'+on+'"><span class="'+b.cls+'">'+esc(b.label)+'</span><b>'+(b.min!=null?'from '+money(b.min):'bid '+money(b.bid))+'</b><small>'+b.n+' listed</small>'+(sold[b.label]?'<small class="shsold" title="Rough sold range from '+sold[b.label][2]+' sale'+(sold[b.label][2]===1?'':'s')+'">Sold '+band(sold[b.label])+'</small>':'')+'</button>'}).join('')+'</div>';
@@ -207,7 +209,7 @@
           body+=(bins.length&&aucs.length?'<p class="shgrp">'+g[0]+' <span>'+g[1].length+'</span></p>':'')+part.map(row).join('')});
         h+='<div class="shlist">'+(list.length?body:'<p class="none">No listings match. <button type="button" class="shclr">Clear filters</button></p>')+'</div>';
         if(!st.all&&list.length>SHOW)h+='<button class="shmore" type="button">Show all '+list.length+' listings</button>';
-        h+='<p class="none">Not finding it? <a href="'+esc(q)+'" target="_blank" rel="sponsored noopener">Search eBay →</a> · Jonin may earn a commission.</p>';
+        h+='<p class="none">Not finding it? '+alertLink('listings-all')+' · <a href="'+esc(q)+'" target="_blank" rel="sponsored noopener">Search eBay →</a> · Jonin may earn a commission.</p>';
         var foc=document.activeElement&&sec.contains(document.activeElement)?document.activeElement.getAttribute('data-k'):null;
         sec.innerHTML=h;
         if(foc==='min'||foc==='max'){var el=sec.querySelector('input[data-k="'+foc+'"]');if(el){el.focus();var v=el.value;el.value='';el.value=v}}
@@ -277,7 +279,8 @@
   if(mq.addEventListener)mq.addEventListener('change',upd);
 })();
 /* ♡ Want under the scan (Dec 1 redesign; moved from the old phone bar): adds this card to the want list in one tap, for
-   the edition picked, through the collection editor (card-coll.js joninWant), with Undo and an alert offer. */
+   the edition picked, through the collection editor (card-coll.js joninWant), with Undo. (The "also alert me" offer in the
+   toast went when the 🔔 Alert button joined it, Dec 1.) */
 (function(){
   var wb=document.querySelector('[data-wantgo]');if(!wb)return;
   var id=(document.getElementById('coll')||{}).getAttribute?document.getElementById('coll').getAttribute('data-card'):'';
@@ -286,6 +289,13 @@
     window.joninWant(window.joninEd?window.joninEd():'',function(on,undo){wb.disabled=false;if(on==null){var c=document.getElementById('coll');if(c)c.scrollIntoView({behavior:'smooth',block:'center'});return}
       wb.textContent=on?'♥ Wanted':'♡ Want';wb.setAttribute('aria-pressed',on?'true':'false');toast(on?'Added to your want list':'Removed from your want list',undo,on)})});
   function toast(msg,undo,on){var o=document.querySelector('.wtoast');if(o)o.remove();var t=document.createElement('p');t.className='vtoast wtoast';t.setAttribute('role','status');
-    t.innerHTML=esc(msg)+' · <button type="button">Undo</button>'+(on?' · <a class="jqa" href="/alerts/?add='+encodeURIComponent(id)+'" data-jt="alerts-click">Also alert me when one is listed</a>':'');
+    t.innerHTML=esc(msg)+' · <button type="button">Undo</button>';
     t.querySelector('button').onclick=function(){t.remove();undo&&undo();wb.textContent=on?'♡ Want':'♥ Wanted'};document.body.appendChild(t);setTimeout(function(){t.remove()},6000)}
+})();
+/* 🔔 Alert under the scan (David, Dec 1): opens the quick alert popup (quick-alert.js, via data-qalert). Shows
+   "🔔 Alerting" once the member's alerts load and one is on for this card. */
+(function(){
+  var b=document.querySelector('[data-alertgo]');if(!b)return;var id=b.getAttribute('data-qalert');
+  document.addEventListener('jonin:alerts',function(e){var n=(e.detail&&e.detail.ids||{})[id]||0;
+    b.textContent=n?'🔔 Alerting':'🔔 Alert';b.setAttribute('aria-pressed',n?'true':'false');b.title=n?'You have '+n+' alert'+(n===1?'':'s')+' on this card':''});
 })();

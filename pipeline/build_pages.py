@@ -1542,7 +1542,7 @@ def hero_block(c, s):
     shop = (f'<a class="shopbtn" href="{e(shop_url(c, ped, "card-shop"))}" target="_blank" rel="sponsored noopener" '
             f'data-jt="ebay-click" data-jt-kind="shop" data-jt-placement="hero" data-jt-edition="{e(ped)}" data-jt-card="{slug(c)}"'
             f'{hrefs} data-eds="{e("|".join(eds))}">{e(shop_label(c, ped))}<span aria-hidden="true"> ↗</span></a>')
-    alert = (f'<a class="alertlink" href="/alerts/?add={quote(c["s"] + ":" + c["n"])}" data-jt="alerts-click">'
+    alert = (f'<a class="alertlink" href="/alerts/?add={quote(c["s"] + ":" + c["n"])}" data-qalert="{e(c["s"] + ":" + c["n"])}" data-jt="alerts-click">'
              'Get an alert when one is listed</a>')
     # "11 listings now · cheapest raw $X total" (Week 1 trust stops, Dec 1): filled by card-art.js from the same listings
     # as Available to buy, and placed before the generic eBay search, which is now a secondary link.
@@ -1795,8 +1795,8 @@ def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None
     body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › <a href="/sets/">Sets</a> › <a href="/set/{set_slug(s)}/">{e(s["name"])}</a> › {e(c["n"])}</nav>
 <article class="cardpage cp3">
 <div class="side"><div class="art" data-card="{e(c["s"] + ":" + c["n"])}" data-alt="{e(card_alt(c, s))}">{art}</div><script src="/card-art.js?v={file_version('card-art.js')}" defer></script>
-<div class="cacts"><button type="button" class="cact" data-collgo data-jt="track-click">＋ Add to collection</button><button type="button" class="cact" data-wantgo data-jt="want-click">♡ Want</button></div>
-<section class="coll" id="coll" data-card="{e(c["s"] + ":" + c["n"])}" data-name="{e(c["name"] + " · " + c["n"])}"></section><script src="/card-coll.js?v={file_version('card-coll.js')}" defer></script>
+<div class="cacts"><button type="button" class="cact" data-collgo data-jt="track-click">＋ Add to collection</button><button type="button" class="cact" data-wantgo data-jt="want-click">♡ Want</button><button type="button" class="cact" data-qalert="{e(c["s"] + ":" + c["n"])}" data-alertgo data-jt="alert-click">🔔 Alert</button></div>
+<section class="coll" id="coll" data-card="{e(c["s"] + ":" + c["n"])}" data-name="{e(c["name"] + " · " + c["n"])}"></section><script src="/card-coll.js?v={file_version('card-coll.js')}" defer></script><script src="/quick-alert.js?v={file_version('quick-alert.js')}" defer></script>
 </div>
 <div class="info">
 <div class="cnav">{f'<a href="/card/{slug(prev)}/" aria-label="Previous card: {e(prev["name"])} {e(prev["n"])}" data-key="prev">‹</a>' if prev else ''}{f'<a href="/card/{slug(nxt)}/" aria-label="Next card: {e(nxt["name"])} {e(nxt["n"])}" data-key="next">›</a>' if nxt else ''}</div>
@@ -2593,6 +2593,8 @@ def main():
     hs2 = re.sub(r'<!--strip-home-->.*?<!--/strip-home-->', lambda m: home_strip, hs2, flags=re.S)
     # Homepage app code lives in /home.js (audit fix 2026-11-27); keep its ?v= in step so browsers never run a stale copy.
     hs2 = re.sub(r'/home\.js\?v=[0-9a-f]+', '/home.js?v=' + file_version('home.js'), hs2)
+    # Quick alert popup (public/quick-alert.js) for the 🔔 on grid cards; keep its ?v= in step too.
+    hs2 = re.sub(r'/quick-alert\.js\?v=[0-9a-f]+', '/quick-alert.js?v=' + file_version('quick-alert.js'), hs2)
     # Collector-guide hint under the homepage search (public/guide-search.js, reads /articles/search.json).
     gs = f'<script src="/guide-search.js?v={file_version("guide-search.js")}" defer></script>'
     hs2 = re.sub(r'<script src="/guide-search\.js\?v=[0-9a-f]+" defer></script>', gs, hs2) if '/guide-search.js' in hs2 \
