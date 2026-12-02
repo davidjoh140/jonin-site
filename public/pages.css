@@ -3,7 +3,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif}
 a{color:var(--acc)}a:hover{color:var(--acc2)}
-header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line2)}
+body>header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line2)}
 .hw{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:22px}
 .logo{display:flex;align-items:center;gap:.06em;font:800 28px/1 "Baloo 2",sans-serif;color:var(--ink);text-decoration:none}
 .logo .jc{height:1.3em;width:1.544em;flex:none;margin:0 .22em 0 0;background:url(/logo-mark.png) center/contain no-repeat}.logo .jc i{display:none}[data-theme=gaara] .logo .jc{background-image:url(/logo/gaara.png)}[data-theme=hinata] .logo .jc{background-image:url(/logo/hinata.png)}[data-theme=itachi] .logo .jc{background-image:url(/logo/itachi.png)}[data-theme=kakashi] .logo .jc{background-image:url(/logo/kakashi.png)}[data-theme=leaf] .logo .jc{background-image:url(/logo/leaf.png)}[data-theme=naruto] .logo .jc{background-image:url(/logo/naruto.png)}[data-theme=sakura] .logo .jc{background-image:url(/logo/sakura.png)}[data-theme=sasuke] .logo .jc{background-image:url(/logo/sasuke.png)}.logo>span:last-child{text-box:trim-both cap alphabetic}@media(max-width:430px){header .logo{font-size:21px}}
