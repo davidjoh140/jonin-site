@@ -10,6 +10,8 @@
 
    Market value in the inbox comes from price_estimates / price_estimates_cond (Club members can read them), and is only
    shown when the listing's version, edition and grade are known and match a row exactly (see marketFor()).
+   Sealed alerts (db/081, 2026-12-02): sealed matches come in the same inbox (h.sealed, no card_id, no archive) and the
+   My alerts tab lists them; they're created and edited on each /sealed/<item>/ page (sealed-alert.js).
    db/077 (archive + auction end times) is optional: without it the page hides Archive buttons and auction end times. */
 (function () {
   var SUPA = 'https://cfzpayanhvvqtkuqfgof.supabase.co', KEY = 'sb_publishable_ZR1zggWL9FxxwfwoIASwSg_YDV3Nvfe';
@@ -163,7 +165,7 @@
   function counts() {
     var inbox = 0, unread = 0, arch = 0;
     ITEMS.forEach(function (h) { if (archived(h)) arch++; else { inbox++; if (h.new) unread++; } });
-    return { inbox: inbox, unread: unread, arch: arch, on: DATA.alerts.filter(function (a) { return a.active; }).length };
+    return { inbox: inbox, unread: unread, arch: arch, on: (DATA.alerts.concat(DATA.sealed || [])).filter(function (a) { return a.active; }).length };
   }
   function available(h) { return !h.state || h.state === 'active'; }  // no state = unknown, never assume sold
   function archived(h) { return !!h.dismissed || !available(h); }
@@ -198,7 +200,7 @@
 
   /* ---------- inbox + archived ---------- */
   function pickSets() {
-    var s = {}; ITEMS.forEach(function (h) { var c = card(h.card_id); if (c.s && SETS[c.s]) s[c.s] = SETS[c.s].name; });
+    var s = {}; ITEMS.forEach(function (h) { var k = h.sealed ? h.set_id : card(h.card_id).s; if (k && SETS[k]) s[k] = SETS[k].name; });
     return Object.keys(s).map(function (k) { return [k, s[k]]; }).sort(function (a, b) { return a[1].localeCompare(b[1]); });
   }
   function toolbar() {
@@ -236,9 +238,9 @@
   }
   function emptyInbox() {
     var nw = (DATA.wants || []).length;
-    if (!DATA.alerts.length) return '<div class="al-empty"><b>Track your first card.</b><p>Pick a card, set the version, grade and price you want, and matching listings land here the minute they’re listed.</p><p>' +
+    if (!DATA.alerts.length && !(DATA.sealed || []).length) return '<div class="al-empty"><b>Track your first card.</b><p>Pick a card, set the version, grade and price you want, and matching listings land here the minute they’re listed.</p><p>' +
       (nw ? '<button class="al-btn pri" data-allw>🔔 Alert me on ' + (nw === 1 ? 'my Want' : 'all ' + nw + ' Wants') + '</button> ' : '') + '<button class="al-btn' + (nw ? '' : ' pri') + '" data-new>+ Create alert</button></p></div>';
-    return '<div class="al-empty"><b>No new matches yet.</b><p>We’ll ping you the minute a listing matches one of your ' + DATA.alerts.filter(function (a) { return a.active; }).length + ' active alerts. New eBay listings are checked every minute.</p><p><button class="al-btn" data-tab-go="alerts">Manage alerts</button></p></div>';
+    return '<div class="al-empty"><b>No new matches yet.</b><p>We’ll ping you the minute a listing matches one of your ' + (DATA.alerts.concat(DATA.sealed || [])).filter(function (a) { return a.active; }).length + ' active alerts. New eBay listings are checked every minute.</p><p><button class="al-btn" data-tab-go="alerts">Manage alerts</button></p></div>';
   }
   function wireEmpty(p) {
     p.querySelectorAll('[data-new]').forEach(function (b) { b.onclick = createAlert; });
@@ -255,7 +257,7 @@
       if (TAB === 'inbox' && F.unread && !h.new) return false;
       if (F.below && !(h.mv && h.mv.pct != null && h.mv.pct >= GOOD_PCT)) return false;
       var c = card(h.card_id);
-      if (F.set && c.s !== F.set) return false;
+      if (F.set && (h.sealed ? h.set_id : c.s) !== F.set) return false;
       if (F.gr === 'raw' && h.grader && h.grader !== 'Raw') return false;
       if (F.gr === 'slab' && (!h.grader || h.grader === 'Raw')) return false;
       if (F.kind === 'AUCTION' && h.kind !== 'AUCTION') return false;
@@ -309,7 +311,28 @@
     p.push(h.grader && h.grader !== 'Raw' ? h.grader + ' ' + (h.grade || '') : 'Raw' + (known(h.condition) ? ' ' + h.condition : ''));
     return p.join(' · ');
   }
+  function sealedRow(h) {
+    var st = SETS[h.set_id], live = available(h), url = okUrl(h.url) ? h.url : '';
+    var fb = okUrl(h.product_img) ? h.product_img : '/og.png', img = h.image_url && okUrl(h.image_url) ? h.image_url : fb;
+    var name = esc(h.product_name || h.title || 'Sealed product');
+    var type = h.kind === 'AUCTION' ? 'Auction' + (h.bids ? ' · ' + h.bids + (h.bids === 1 ? ' bid' : ' bids') : '') + (live && h.ends_at ? ' · ' + left(h.ends_at) : '')
+      : h.kind ? 'Buy It Now' + (h.best_offer ? ' · Offers' : '') : '';
+    var status = !live ? '<span class="st">' + (h.state === 'sold' ? 'Sold' : 'Ended') + '</span>' : '';
+    var cta = live && url ? '<a class="al-btn pri" href="' + esc(url) + '" target="_blank" rel="noopener sponsored" data-jt="alert-inbox-click" data-jt-kind="sealed" aria-label="View listing on eBay: ' + name + ' ' + esc(money(h.price)) + '">' + (h.kind === 'AUCTION' ? 'View auction' : 'View listing') + '</a>'
+      : url ? '<a class="al-link" href="' + esc(url) + '" target="_blank" rel="noopener sponsored">' + (live ? 'View listing' : 'See ended listing') + '</a>' : '';
+    return '<article class="lr' + (h.new && !archived(h) ? ' new' : '') + (archived(h) ? ' off' : '') + '">' +
+      (url ? '<a class="lr-img" href="' + esc(url) + '" target="_blank" rel="noopener sponsored" tabindex="-1" aria-hidden="true">' : '<span class="lr-img">') +
+      '<img src="' + esc(img) + '" alt="" loading="lazy" decoding="async" width="60" height="84" onerror="this.onerror=null;this.src=\'' + esc(fb) + '\'">' + (url ? '</a>' : '</span>') +
+      '<div class="lr-body"><h3 class="lr-name">' + (h.new && !archived(h) ? '<span class="sr-only" style="position:absolute;left:-9999px">New: </span>' : '') +
+        (h.product_slug ? '<a href="/sealed/' + esc(h.product_slug) + '/" title="Sealed page: prices and sales">' + name + '</a>' : name) + '<span class="lr-no">Sealed</span></h3>' +
+        '<p>' + (st ? esc(st.name) : '') + '</p>' +
+        '<p class="lr-var">' + esc(h.edition || 'Edition not stated') + '</p>' +
+        '<p>' + status + esc([type, 'eBay · found ' + ago(h.sent_at)].filter(Boolean).join(' · ')) + '</p></div>' +
+      '<div class="lr-buy"><div class="lr-px"><b>' + (money(h.price) || '—') + '</b>' + (h.kind === 'AUCTION' && live ? '<small>Current bid</small>' : '') + '</div>' +
+        '<div class="lr-act">' + cta + '</div></div></article>';
+  }
   function row(h) {
+    if (h.sealed) return sealedRow(h);
     var c = card(h.card_id), st = SETS[c.s], live = available(h), url = okUrl(h.url) ? h.url : '';
     var img = h.image_url && okUrl(h.image_url) ? h.image_url : thumbSrc(h.card_id);
     var name = esc(c.name || h.title || h.card_id), num = c.n ? '<span class="lr-no">' + esc(c.n) + '</span>' : '';
@@ -384,10 +407,30 @@
           '<button class="al-btn sm" data-edit="' + a.id + '">Edit</button><button class="al-btn sm" data-tog="' + a.id + '">' + (a.active ? 'Pause' : 'Resume') + '</button>' +
           '<button class="lr-x" data-del="' + a.id + '" aria-label="Delete alert" title="Delete">' + ICO.x + '</button>', a.active ? '' : 'paused');
       }).join('') : '<p class="al-note">No alerts yet. Search for a card above, or turn one on for a Want below.</p>') + '</section>' +
+      sealedSec() +
       '<section class="al-sec" id="wants"><h2>From your Wants <small>Cards marked ♡ Want in your collection</small></h2>' + wantRows() + '</section>' +
       '<p class="al-note">Alerts are for new eBay listings, checked every minute. Listings that don’t say the version, edition or condition still alert unless you turn that off in an alert’s filters.</p>';
     wireAlerts();
     if (EDIT) openEditor(EDIT);
+  }
+  function sealedSec() {
+    var S = DATA.sealed;
+    return '<section class="al-sec" id="sealed"><h2>Sealed ' + (S.length ? '<small>' + S.length + (S.length === 1 ? ' product' : ' products') + ' · checked about hourly</small>' : '') + '</h2>' +
+      (S.length ? S.map(function (a) {
+        var p = [];
+        if (a.has_arts) p.push('Any art or deck');
+        p.push(a.editions && a.editions.length ? a.editions.join(' / ') : 'Any edition');
+        if (a.formats && a.formats.length) p.push(a.formats.map(function (f) { return { BIN: 'Buy It Now', AUCTION: 'Auction', OFFER: 'Offers' }[f]; }).join(' / '));
+        if (a.min_price != null && a.max_price != null) p.push(money(a.min_price) + '–' + money(a.max_price));
+        else if (a.max_price != null) p.push('Up to ' + money(a.max_price));
+        else if (a.min_price != null) p.push(money(a.min_price) + ' and up');
+        var img = okUrl(a.image_url) ? a.image_url : '/og.png', href = '/sealed/' + esc(a.slug) + '/';
+        return '<div class="rr' + (a.active ? '' : ' paused') + '"><img src="' + esc(img) + '" alt="" loading="lazy" width="40" height="56" style="object-fit:contain"><div style="min-width:0"><b><a href="' + href + '">' + esc(a.name) + '</a></b>' +
+          '<small>' + esc(p.join(' · ')) + '</small><small>' + (a.active ? '<span class="al-on">● On</span>' : '<span class="al-off">● Paused</span>') +
+          (a.sent ? ' · ' + a.sent + (a.sent === 1 ? ' match' : ' matches') + ' · last ' + ago(a.last_sent) : ' · no matches yet') + '</small></div>' +
+          '<div class="act"><a class="al-btn sm" href="' + href + '#salert">Edit</a><button class="al-btn sm" data-stog="' + a.id + '">' + (a.active ? 'Pause' : 'Resume') + '</button>' +
+          '<button class="lr-x" data-sdel="' + a.id + '" aria-label="Delete alert" title="Delete">' + ICO.x + '</button></div></div>';
+      }).join('') : '<p class="al-note">No sealed alerts yet. Open any product on the <a href="/sealed/">sealed page</a> and tap 🔔 Alert me.</p>') + '</section>';
   }
   function wantRows() {
     var W = WLIST;
@@ -415,6 +458,12 @@
     p.querySelectorAll('[data-prefs]').forEach(function (b) { b.onclick = openPrefs; });
     p.querySelectorAll('[data-edit]').forEach(function (b) { b.onclick = function () { openEditor(DATA.alerts.filter(function (a) { return a.id === +b.dataset.edit; })[0]); }; });
     p.querySelectorAll('[data-tog]').forEach(function (b) { b.onclick = function () { var a = DATA.alerts.filter(function (x) { return x.id === +b.dataset.tog; })[0]; b.disabled = true; save(Object.assign({}, a, { active: !a.active })); }; });
+    p.querySelectorAll('[data-stog]').forEach(function (b) { b.onclick = function () {
+      var a = DATA.sealed.filter(function (x) { return x.id === +b.dataset.stog; })[0]; b.disabled = true;
+      rpc('my_sealed_alert_save', { p: { id: a.id, product_id: a.product_id, active: !a.active, editions: a.editions || [], formats: a.formats || [],
+        min_price: a.min_price == null ? '' : a.min_price, max_price: a.max_price == null ? '' : a.max_price, include_unknown: a.include_unknown } }).then(reload).catch(fail);
+    }; });
+    p.querySelectorAll('[data-sdel]').forEach(function (b) { b.onclick = function () { if (!confirm('Delete this alert?')) return; rpc('my_sealed_alert_delete', { p_id: +b.dataset.sdel }).then(reload).catch(fail); }; });
     p.querySelectorAll('[data-del]').forEach(function (b) { b.onclick = function () { if (!confirm('Delete this alert?')) return; rpc('my_alert_delete', { p_id: +b.dataset.del }).then(reload).catch(fail); }; });
     p.querySelectorAll('[data-want]').forEach(function (b) { b.onclick = function () { openEditor(fromWant(WLIST[+b.dataset.want])); }; });
     var all = $('#al-allw');
@@ -505,19 +554,22 @@
 
   /* ---------- data ---------- */
   function norm(h, i) {
-    var c = card(h.card_id), st = SETS[c.s];
-    h._k = [c.name, c.n, st && st.name, h.title, c.r].join(' ').toLowerCase();
-    h.url = epn(h.url, 'card-alert', h.card_id ? slug(h.card_id) : '');   // every inbox / history link carries the affiliate tag
+    var c = card(h.card_id), st = SETS[h.sealed ? h.set_id : c.s];
+    h._k = (h.sealed ? [h.product_name, 'sealed', st && st.name, h.title] : [c.name, c.n, st && st.name, h.title, c.r]).join(' ').toLowerCase();
+    // every inbox / history link carries the affiliate tag: jonin_card-alert_<card> or jonin_sealed-alert_<product>
+    h.url = h.sealed ? epn(h.url, 'sealed-alert', h.product_id) : epn(h.url, 'card-alert', h.card_id ? slug(h.card_id) : '');
+    if (h.sealed) h.id = null;
     if (FROM_HISTORY) { h.id = null; h.new = false; h.sent_at = h.sent_at || ''; }
     h.mv = marketFor(h);
     return h;
   }
   function reload() {
     return Promise.all([rpc('my_alerts'), PREFS.site_on ? rpc('my_alert_inbox', { p_limit: INBOX_LIMIT }) : rpc('my_alert_history', { p_limit: INBOX_LIMIT })]).then(function (r) {
-      DATA = r[0] || { alerts: [], wants: [] };
+      DATA = r[0] || { alerts: [], wants: [] }; DATA.sealed = DATA.sealed || [];
       FROM_HISTORY = !PREFS.site_on;
       var raw = r[1] || [];
-      CAN_ARCHIVE = !FROM_HISTORY && raw.length > 0 && Object.prototype.hasOwnProperty.call(raw[0], 'dismissed');
+      var firstCard = raw.filter(function (x) { return !x.sealed; })[0];
+      CAN_ARCHIVE = !FROM_HISTORY && !!firstCard && Object.prototype.hasOwnProperty.call(firstCard, 'dismissed');
       return loadMarket(raw.map(function (x) { return x.card_id; })).then(function () {
         ITEMS = raw.map(norm);
         var add = new URLSearchParams(location.search).get('add');

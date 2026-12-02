@@ -34,7 +34,7 @@
     else return;
     busy = true; paint();
     (b.dataset.d ? save('have', have) : save('want', want ? 1 : 0))
-      .then(function () { msg(b.dataset.d ? (have ? 'Saved: you have ' + have + '.' : 'Removed from your sealed.') : (want ? 'Added to your wants.' : 'Removed from your wants.')); })
+      .then(function () { if (!b.dataset.d) document.dispatchEvent(new CustomEvent('jonin:sealed-want', { detail: { want: want } })); msg(b.dataset.d ? (have ? 'Saved: you have ' + have + '.' : 'Removed from your sealed.') : (want ? 'Added to your wants.' : 'Removed from your wants.')); })
       .catch(function () { have = before[0]; want = before[1]; paint(); msg("Couldn't save. Try again."); })
       .then(function () { busy = false; });
   });

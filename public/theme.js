@@ -53,6 +53,20 @@
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
 })();
+/* Jonin's own visitor counter (site_events, read by the Jonin Hub Traffic tab): one anonymous "view" per page load,
+   with the page's path. Before this (Dec 2) only the homepage app logged views, so the Hub saw 4 pages.
+   The homepage ("/") still logs its own view from home.js (page = cards / mine / user), so it's skipped here.
+   D04 privacy: path only, never anything after ? or #. Admin pages and embedded frames aren't counted. */
+(function(){
+  if(window.top!==window)return;
+  var p=location.pathname.replace(/index\.html$/,'');
+  if(p==='/'||/^\/admin(\/|$)/.test(p))return;
+  var VID='';try{VID=localStorage.getItem('jv')||'';if(!VID){VID=Math.random().toString(36).slice(2,12);localStorage.setItem('jv',VID)}}catch(_){}
+  var rf='';try{rf=document.referrer?new URL(document.referrer).hostname:''}catch(_){}
+  try{fetch('https://cfzpayanhvvqtkuqfgof.supabase.co/rest/v1/site_events',{method:'POST',keepalive:true,
+    headers:{apikey:'sb_publishable_ZR1zggWL9FxxwfwoIASwSg_YDV3Nvfe','Content-Type':'application/json',Prefer:'return=minimal'},
+    body:JSON.stringify({kind:'view',page:p.slice(0,120),ref:rf.slice(0,80)||null,visitor:VID})}).catch(function(){})}catch(_){}
+})();
 /* Umami visitor analytics (cloud.umami.is, Jonin site). theme.js loads on every public page, so this covers the whole site. */
 (function(){
   if(document.querySelector('script[data-website-id]'))return;
