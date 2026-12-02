@@ -21,7 +21,7 @@ Articles live in pipeline/articles/<slug>.md: a front-matter block, then the bod
   tools: rarity, sets   (optional; "Put this guide to use" links, keys of TOOLS below or "Label | /path")
   sources: Label | https://... ;; Label | https://...   (optional; real sources only, listed under "Sources")
   corrections: ...      (optional; article-specific line for the "Spot something wrong?" box)
-  author: Jonin         (optional; defaults to Jonin. Only ever a real person or Jonin itself)
+  author: David         (optional; defaults to David, linked to /about/. Only ever a real person or Jonin itself)
   cover: P:PR088        (card whose scan is the cover image; defaults to the first card mentioned)
   draft: true           (built at its URL but hidden: noindex, not listed, not in the sitemap, search, related
                          articles or any link from the rest of the site)
@@ -117,7 +117,7 @@ def parse_article(path):
     meta['tools'] = [t.strip() for part in meta.get('tools', '').split(';;')
                      for t in ([part] if '|' in part else part.split(',')) if t.strip()]
     meta['essential'] = int(meta['essential']) if str(meta.get('essential', '')).isdigit() else 0
-    meta['author'] = meta.get('author') or 'Jonin'
+    meta['author'] = meta.get('author') or 'David'   # SEO 4.5 (David, Dec 1): default byline
     keys = []
     for kind, grp, inl in re.findall(r'\{\{(cards?|sales?)\s+([^}]+)\}\}|\[\[([^\]]+)\]\]', body):
         for k in (grp or inl).split(','):
@@ -627,7 +627,7 @@ def article_page(a, arts, cards_by_key, sets_by_id):
     toc = toc_html(body_html)
     draft = '<p class="draftnote">Draft: only people with this link can see it. Not listed or indexed yet.</p>' if a['draft'] else ''
     upd = f' · Updated <time datetime="{e(mod)}">{e(nice_date(mod))}</time>' if mod and mod != pub else ''
-    by = e(a['author'])
+    by = '<a href="/about/">David</a>' if a['author'] == 'David' else e(a['author'])
     body = (f'<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › <a href="/articles/">Guides</a> › {e(a.get("short") or title)}</nav>\n'
             f'<div class="apage" data-article="{e(a["slug"])}">\n<header class="ahead">{draft}'
             f'<p class="akicker"><a href="/articles/#{cat_key}">{e(cat_name)}</a></p>\n<h1>{e(title)}</h1>\n'
@@ -640,7 +640,7 @@ def article_page(a, arts, cards_by_key, sets_by_id):
            'image': {'@type': 'ImageObject', 'url': img, 'width': img_w, 'height': img_h},
            'datePublished': pub, 'dateModified': mod, 'articleSection': cat_name,
            'author': ({'@type': 'Organization', 'name': 'Jonin', 'url': SITE} if a['author'] == 'Jonin'
-                      else {'@type': 'Person', 'name': a['author']}),
+                      else B.AUTHOR if a['author'] == 'David' else {'@type': 'Person', 'name': a['author']}),
            'publisher': {'@type': 'Organization', 'name': 'Jonin', 'url': SITE, 'sameAs': [INSTAGRAM, B.FB_URL]},
            'mentions': [{'@type': 'Thing', 'name': f"{c['name']} ({c['n']})", 'url': f'{SITE}/card/{B.slug(c)}/'} for c in mentioned]}
     if a['tags']:
