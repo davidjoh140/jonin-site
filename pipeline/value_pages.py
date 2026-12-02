@@ -75,8 +75,15 @@ def year_page(y, ysets, cards, years, chars, sets_by_id):
     main = [s for s in ysets if s.get('kind') == 'Main']
     names = ', '.join(s['name'] for s in ysets)
     title = f'{y} Naruto CCG Cards: Sets, Values & Most Valuable | Jonin'
-    desc = (f'Every Bandai Naruto CCG card released in {y}: {len(cs)} cards from {len(ysets)} '
-            f'{"product" if len(ysets) == 1 else "sets and products"}, what they are worth from real sales, and the most valuable {y} cards.')
+    # content pass (Dec 1): each year names its own sets and its own count of cards with recorded sales, instead of
+    # one sentence shared by all eight year pages. Set names drop to a count while it runs over 160 characters.
+    what = 'product' if len(ysets) == 1 else 'sets and products'
+    sold = (f' {len(priced)} have recorded sales; see the most valuable.' if priced else ' No recorded sales yet.')
+    for k in range(len(ysets), -1, -1):   # name as many sets as fit, then "and N more"
+        listed = ', '.join(x['name'] for x in ysets[:k]) + (f' and {len(ysets) - k} more' if k < len(ysets) else '')
+        desc = f'Every Bandai Naruto CCG card from {y}: {len(cs)} cards from {listed if k else f"{len(ysets)} {what}"}.{sold}'
+        if len(desc) <= 160:
+            break
     sp = span_of(cs)
     lede = (f'Bandai released {len(ysets)} Naruto CCG product{"s" if len(ysets) != 1 else ""} in {y}'
             + (f', including {len(main)} main set{"s" if len(main) != 1 else ""}' if main and len(main) != len(ysets) else '')
@@ -149,7 +156,8 @@ def guide_page(cards, years, mv_chars, sets_by_id):
          'It depends which one. Find it in <a href="/character/sasuke/">all Sasuke cards</a>, or see '
          '<a href="/character/sasuke/most-valuable/">the most valuable Sasuke cards</a>.'),
         ('Are Kayou Naruto cards covered?',
-         'No. Jonin covers the original Bandai Naruto cards from 2006–2013. Kayou cards are a different game.'),
+         'No. Jonin covers the original Bandai Naruto cards from 2006–2013. Kayou cards are a different game. '
+         '<a href="/articles/bandai-naruto-ccg-vs-kayou-vs-mythos/">How to tell Bandai, Kayou and Mythos cards apart</a>.'),
         ('Can I sell my Naruto cards to Jonin?',
          'Yes. Sell to Jonin or a trusted buyer: <a href="/sell/">get an offer</a> for single cards, slabs or a whole collection.'),
     ]
@@ -175,10 +183,10 @@ def guide_page(cards, years, mv_chars, sets_by_id):
 <li><b>Card type</b><span>Top left: Ninja, Jutsu or Mission. It's the N, J or M in the card number.</span></li>
 <li><b>Card number</b><span>Bottom left. This one is 085, so it's N-085.</span></li>
 <li><b>Set symbol</b><span>Right after the number. Each set has its own. This gourd means Curse of the Sand.</span></li>
-<li><b>Rarity dots</b><span>After the copyright line.</span><span class="rar"><em><span class="rs rs-C">C</span>Common</em><em><span class="rs"><i></i></span>Uncommon</em><em><span class="rs"><i></i><i></i></span>Rare</em><em><span class="rs rs-SR"><i></i><i></i><i></i></span>Super Rare</em></span></li>
-<li><b>Foil</b><span>Does it shine? Foils sell for more than normal copies.</span><span class="rar"><em><span class="fx f-flat"></span>Flat</em><em><span class="fx f-diamond"></span>Diamond</em><em><span class="fx f-wavy"></span>Wavy</em><em><span class="fx f-spiral"></span>Spiral</em><em><span class="fx f-prism"></span>Prism</em></span></li>
+<li><b>Rarity dots</b><span>After the copyright line. <a href="/articles/naruto-ccg-rarity-symbols/">Rarity symbols, explained</a>.</span><span class="rar"><em><span class="rs rs-C">C</span>Common</em><em><span class="rs"><i></i></span>Uncommon</em><em><span class="rs"><i></i><i></i></span>Rare</em><em><span class="rs rs-SR"><i></i><i></i><i></i></span>Super Rare</em></span></li>
+<li><b>Foil</b><span>Does it shine? Foils sell for more than normal copies. <a href="/articles/naruto-ccg-foil-types/">Tell the foil types apart</a>.</span><span class="rar"><em><span class="fx f-flat"></span>Flat</em><em><span class="fx f-diamond"></span>Diamond</em><em><span class="fx f-wavy"></span>Wavy</em><em><span class="fx f-spiral"></span>Spiral</em><em><span class="fx f-prism"></span>Prism</em></span></li>
 </ol></div>
-<div class="also"><div><b>Edition</b><span>1st Edition or Unlimited. Each card page shows which editions it came in.</span></div>
+<div class="also"><div><b>Edition</b><span>1st Edition or Unlimited. Each card page shows which editions it came in. <a href="/articles/naruto-ccg-1st-edition-vs-unlimited/">Where to find the stamp</a>.</span></div>
 <div><b>Condition</b><span>Raw (not graded) or graded, like PSA 10. High grades sell for much more.</span></div></div>
 </section>"""
     # 2. How to comp: search -> match the version -> compare sold prices
@@ -195,7 +203,7 @@ def guide_page(cards, years, mv_chars, sets_by_id):
 <span class="farr" aria-hidden="true">→</span>
 <div class="fstep"><span class="no">3</span><h3>Check sold prices</h3>
 <div class="mock msold"><div><span>Sold · 1st Ed · Foil · Raw</span><b>$•••</b></div><div><span>Sold · 1st Ed · Foil · Raw</span><b>$•••</b></div><div class="x"><span>Listed · PSA 10</span><b>skip</b></div></div>
-<p>Look at what it sold for, not what people are asking. Newer sales count most.</p></div>
+<p>Look at what it sold for, not what people are asking. Newer sales count most. <a href="/help/#which-sales">Which sales count</a>.</p></div>
 </div>
 <p class="btns"><a class="primary" href="/">Look up your card</a></p></section>"""
     faq = ('<section class="vsec"><p class="eyebrow">Questions</p><h2>Naruto card values, answered</h2><div class="faqs">'

@@ -543,8 +543,9 @@ def index_page(ps, sets_by_id):
         title = 'Naruto CCG Sealed Products, Booster Boxes & Price Guide | Jonin'
     else:   # not enough verified sales to call it a price guide yet
         title = 'Naruto CCG Sealed Products: Booster Boxes, Packs, Decks & Tins | Jonin'
-    desc = ('Explore the original Bandai Naruto CCG sealed product catalog. Browse booster boxes, packs, starter decks, tins, '
-            'packaging variants, and historical market data from 2006–2013.')
+    # content pass (Dec 1): no "historical market data from 2006–2013"; Jonin's sealed sales are recent ones only
+    desc = (f'All {len(ps)} original Bandai Naruto CCG sealed products (2006–2013): booster boxes, packs, decks, tins '
+            f'and packaging variants, with live listings{" and recorded sales" if priced else ""}.')
     kinds = [k for k in KIND_ORDER if any(p['kind'] == k for p in ps)]
     body = (
         '<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › Sealed</nav>\n'
@@ -762,6 +763,30 @@ def fam_market(fam, word):
             f'not for this {word}, so this page\'s own numbers stay exact.</p>{sold}{live}</section>')
 
 
+def no_sale_desc(p, ps, yr=''):
+    """Description for a sealed product with no recorded sales (content pass, Dec 1): built from the product's own
+    facts (year or release date, how many arts or decks its family has, its deck list size, confirmed contents), so
+    the 100+ no-sale pages stop sharing one sentence, and it no longer promises sold prices the page doesn't have.
+    Optional facts are dropped from the end while it runs over 160 characters."""
+    kind = KIND.get(p['kind'], 'product').lower()
+    when = p.get('released') or yr
+    head = f'Sealed {p["name"]}{" (" + when + ")" if when else ""}, original Bandai Naruto CCG.'
+    extra = []
+    sib = [x for x in ps if p.get('parent') and x.get('parent') == p['parent'] and x['kind'] == p['kind']]
+    if len(sib) > 1 and p.get('set_name'):
+        what = 'pack arts' if p['kind'] in ('booster_pack', 'blister_pack') else f'{kind}s'
+        extra.append(f'One of {len(sib)} {what} for this set.')
+    n = sum(int(c[2] or 0) for _, cs in (p.get('inside') or {}).get('secs', []) for c in cs)
+    if n:
+        extra.insert(0, f'Full {n}-card deck list.')
+    elif p.get('confirmed') and p.get('contents'):
+        extra.append(p['contents'][0].upper() + p['contents'][1:].rstrip('.') + '.')
+    tail = 'No sales yet; see live listings.'
+    while extra and len(' '.join([head] + extra + [tail])) > 160:
+        extra.pop()
+    return ' '.join([head] + extra + [tail])
+
+
 def product_page(p, ps, sets_by_id):
     url = f'{B.SITE}/sealed/{p["slug"]}/'
     s = sets_by_id.get(p['set'])
@@ -771,8 +796,7 @@ def product_page(p, ps, sets_by_id):
     title = f'{p["name"]}{" Price" if sp else ""} – Sealed Naruto CCG{" " + yr if yr else ""} | Jonin'
     desc = ((f'What a sealed {p["name"]} from the Bandai Naruto CCG is worth: {span_text(sp)} from real sold listings. '
              'Price by edition, recent sales and what is listed now.') if sp else
-            (f'Sealed {p["name"]} from the Bandai Naruto CCG{" (" + yr + ")" if yr else ""}: what it is, what is listed now, '
-             'and sold prices by edition as sales are recorded.'))
+            no_sale_desc(p, ps, yr))
     facts = [('Product', KIND.get(p['kind'], p['kind']))]
     if s:
         facts.append(('Set', f'<a href="/set/{e(B.set_slug(s))}/">{e(s["name"])}</a>'))

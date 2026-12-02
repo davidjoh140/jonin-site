@@ -70,7 +70,7 @@ Based on the sales Jonin has checked by hand (as of December 1, 2026), the sets 
 - **[Weapons of War](/set/22/):** $14,500 for a 1st Edition Sasuke Uchiha PSA 10.
 - **[Ultimate Ninja Storm 3](/set/28/):** $14,000 for Naruto Uzumaki (9 Tails Cloak) in a PSA 10.
 
-Almost all of the money is in PSA 10 Super Rares of the main characters. The full ranking is in [the 10 biggest Naruto CCG sales](/articles/biggest-naruto-ccg-sales/).
+Almost all of the money is in PSA 10 Super Rares of the main characters. The full ranking is in [the 10 biggest Naruto CCG sales](/articles/biggest-naruto-ccg-sales/). For which sales count, see [How Jonin works](/help/#which-sales).
 
 ## Not the new 2027 Naruto Card Game
 

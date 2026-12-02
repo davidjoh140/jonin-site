@@ -2038,13 +2038,19 @@ def set_page(s, cards, sets=(), chars=(), char_lists=None, by_set=None, votes=No
     mp = f", {tot['master']:,} printings for the master set" if tot['master'] != n else ''
     kind_word = {'Main': 'main set', 'Tournament pack': 'tournament pack', 'Tin': 'collector tin', 'Promo': 'promo collection'}.get(s.get('kind'), 'release')
     if n:
-        desc = (f"{s['name']} ({set_label(s)}{', ' + s['rel'] if s.get('rel') else ''}), a Bandai Naruto CCG {kind_word}: "
-                f"checklist of all {n} cards{' (' + rar_txt + ')' if rar_txt else ''}"
-                f"{mp}"
-                f", sealed products, values and release history.")
+        # content pass (Dec 1): ~160 chars, and "values" only when the set has cards with recorded sales.
+        # Optional parts drop in order (master-set printings, then the rarity breakdown) while it runs long.
+        n_priced = sum(1 for c in cards if c.get('pb') is not None)
+        tail = (f". {n_priced} have recorded sales." if n_priced else ". Sealed products and characters too.")
+        lead = f"{s['name']} ({set_label(s)}{', ' + s['rel'] if s.get('rel') else ''}) Bandai Naruto CCG {kind_word} checklist: all {n} cards"
+        sr = next((c for k, _l, c in rar_rows if k == 'SR'), 0)
+        for rt, m in ((rar_txt, mp), (rar_txt, ''), (f'{sr} Super Rare{"s" if sr != 1 else ""}' if sr else '', ''), ('', '')):
+            desc = f"{lead}{' (' + rt + ')' if rt else ''}{m}{tail}"
+            if len(desc) <= 160:
+                break
     else:
         desc = (f"{s['name']} ({set_label(s)}{', ' + s['rel'] if s.get('rel') else ''}), a Bandai Naruto CCG {kind_word}. "
-                "Its card list isn't documented on Jonin yet: what is known, and where to find its sealed product.")
+                "Its card list isn't on Jonin yet: what is known, and its sealed product.")
     tcn = cnt('t')
     type_rows = [(k, e(k), tcn[k]) for k in TYPE_ORDER if tcn.get(k)] + \
                 [(k, e(k), v) for k, v in tcn.items() if k and k not in TYPE_ORDER]
@@ -2241,8 +2247,37 @@ def load_pages():
     return out
 
 
+COVERAGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sales_coverage.json')
+SOURCE_NAMES = {'eBay': 'eBay', 'Fanatics': 'Fanatics Collect (via Card Ladder)', 'Alt': 'Alt (via Card Ladder)'}
+
+
+def coverage_block(cov=None):
+    """/help/ "What the data covers" (content pass, Dec 1): the counts from pipeline/sales_coverage.json
+    (export_cards.sales_coverage), so the methodology page states how much data the prices rest on and since when.
+    Empty when the file is missing, so the page never shows made-up numbers."""
+    if cov is None:
+        cov = json.load(open(COVERAGE, encoding='utf-8')) if os.path.exists(COVERAGE) else {}
+    if not cov.get('sales') or not cov.get('first'):
+        return ''
+    src = '; '.join(f'{SOURCE_NAMES.get(k, e(k))}: {v:,}' for k, v in cov.get('sources', {}).items())
+    pct = round(100 * cov['cards'] / cov['total_cards']) if cov.get('total_cards') else None
+    first = fmt_date(cov['first']); last = fmt_date(cov['last'])
+    pend = (f'<li><b>{cov["pending"]:,}</b> more recorded sales are waiting to be checked. They don\'t count until they are.</li>'
+            if cov.get('pending') else '')
+    return ('<h2 id="coverage">What the data covers</h2>\n'
+            f'<p>As of the latest recorded sale ({last}):</p>\n<ul>\n'
+            f'<li><b>{cov["sales"]:,}</b> sales count toward prices ({src}).</li>\n'
+            f'<li>They cover <b>{cov["cards"]:,}</b> of the {cov["total_cards"]:,} cards in the database'
+            + (f' (about {pct}%)' if pct is not None else '') + '. The rest show "No sales yet".</li>\n'
+            f'<li><b>{cov["graded"]:,}</b> are graded copies and <b>{cov["raw"]:,}</b> are raw.</li>\n'
+            f'<li>The earliest sale on Jonin is from <b>{first}</b>. Jonin has no sales from when the cards were in print (2006–2013), so prices show what copies sell for now, not what they cost new.</li>\n'
+            f'{pend}</ul>\n')
+
+
 def plain_page(a):
     url = f"{SITE}/{a['slug']}/"
+    if '<!--coverage-->' in a['body']:
+        a = dict(a, body=a['body'].replace('<!--coverage-->', coverage_block()))
     ld = ''
     if a['slug'] == 'about':   # SEO 4.1: who runs Jonin, for search engines (no prices or offers)
         ld = ld_json({'@context': 'https://schema.org', '@type': 'AboutPage', 'name': a['title'], 'url': url,
