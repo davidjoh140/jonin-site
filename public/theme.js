@@ -139,3 +139,17 @@
     nav.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize',upd);upd()}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hook);else hook();
 })();
+
+/* Header socials (David, Dec 2 2026: "when icons don't fit just move them to footer"). Instagram, Discord and Facebook
+   sit in the top bar; if they would squeeze the menu (one-row screens) or push the account button off the first row
+   (two-row screens), the header gets class "nosoc" and they hide. The footer always has all three. Phones hide them in CSS. */
+(function(){
+  function hook(){var hw=document.querySelector('header .hw'),nav=hw&&hw.querySelector(':scope>nav'),logo=hw&&hw.querySelector(':scope>.logo'),
+      acct=hw&&hw.querySelector(':scope>.acct');if(!nav||!logo||!hw.querySelector(':scope>.igf'))return;var h=hw.parentNode;
+    var fits=function(){var a=acct&&acct.getBoundingClientRect(),l=logo.getBoundingClientRect(),r=hw.getBoundingClientRect();
+      var lc=nav.lastElementChild;if(window.innerWidth>=1200)return(!lc||lc.getBoundingClientRect().right<=nav.getBoundingClientRect().right+1)&&(!a||a.right<=r.right+1);
+      return !a||!a.width||(Math.abs((a.top+a.bottom)/2-(l.top+l.bottom)/2)<16&&a.right<=r.right+1)};
+    var busy=0,upd=function(){if(busy)return;busy=1;h.classList.remove('nosoc');if(!fits())h.classList.add('nosoc');busy=0};
+    window.addEventListener('resize',upd);if(window.ResizeObserver&&acct)new ResizeObserver(upd).observe(acct);upd()}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hook);else hook();
+})();
