@@ -33,7 +33,7 @@
   function paint(rules, ranks, me) {
     document.querySelectorAll('[data-xp]').forEach(function (el) {
       var n = rules[el.getAttribute('data-xp')];
-      if (n != null) el.textContent = '+' + n + (n===1?' scroll':' scrolls') + ({ vote_character: ' each', invite_signup: ' per friend', cards_100: ' once', daily_battle: ' a day' }[el.getAttribute('data-xp')] || ' per note');
+      if (n != null) el.textContent = '+' + n + (n===1?' scroll':' scrolls') + ({ vote_character: ' each', invite_signup: ' per friend', cards_100: ' once', first_alert: ' once', daily_battle: ' a day' }[el.getAttribute('data-xp')] || ' per note');
     });
     var xp = me ? me.xp || 0 : 0;
     $('#mladder').innerHTML = ranks.map(function (r, i) {
@@ -61,6 +61,8 @@
     $('#m-vote .mcount').textContent = done + ' / ' + total;
     var cc = Math.min(100, me.cards || 0), cb = $('#m-cards');
     if (cb) { cb.querySelector('.mbar i').style.width = cc + '%'; cb.querySelector('.mcount').textContent = me.cards_100 ? 'Done ✓' : cc + ' / 100'; if (me.cards_100) cb.classList.add('done'); }
+    var ab = $('#m-alert');
+    if (ab && me.first_alert) { ab.classList.add('done'); ab.querySelector('.malert').textContent = 'Done ✓'; }
     var n = me.feedback || 0;
     $('#m-fb .mfb').textContent = n + ' note' + (n === 1 ? '' : 's') + ' used so far';
   }

@@ -248,7 +248,7 @@
     open: open,
     has: function (id) { return !!(ALERTS && ALERTS.some(function (a) { return a.card_id === id && a.active; })); },
     counts: counts,
-    load: function () { return loadAlerts().catch(function () {}); },
+    load: function (force) { return loadAlerts(!!force).catch(function () {}); },
     signup: null
   };
 
