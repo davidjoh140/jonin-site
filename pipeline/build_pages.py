@@ -975,6 +975,10 @@ def missions_page(chars):
 <p class="btns"><a class="ghostbtn" href="/leaderboard/">📜 See the leaderboard</a></p></section>
 <section class="mhero" id="mhero"><p class="mt">Loading your rank…</p></section>
 <section class="mlist">
+<article class="mcard" id="m-alert"><div class="mtop"><h2>Set your first alert</h2><span class="mxp" data-xp="first_alert">+📜</span></div>
+<p class="mt">Jonin Club members: pick a card you’re hunting and get a Discord DM or email the minute one is listed. Already have Wants? Turn them all into alerts in one tap. One-time scrolls.</p>
+<div class="mprog"><b class="malert">Not done yet</b></div>
+<p class="btns"><a class="primary" href="/alerts/#wants">🔔 Set an alert</a></p></article>
 <article class="mcard" id="m-inv"><div class="mtop"><h2>Invite friends</h2><span class="mxp" data-xp="invite_signup">+📜</span></div>
 <p class="mt">Share your invite link. When a friend signs up through it and adds a card to their collection or casts a vote, you earn scrolls.</p>
 <div class="minv"><p class="mt" style="margin:0">Sign in to get your invite link.</p></div></article>

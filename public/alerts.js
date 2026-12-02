@@ -232,11 +232,14 @@
     return FROM_HISTORY && TAB === 'inbox' ? '<div class="al-notice info"><span>Your site inbox is off, so this shows the alerts sent to your Discord or email.</span><button class="al-btn sm" data-prefs>Settings</button></div>' : '';
   }
   function emptyInbox() {
-    if (!DATA.alerts.length) return '<div class="al-empty"><b>Track your first card.</b><p>Pick a card, set the version, grade and price you want, and matching listings land here the minute they’re listed.</p><p><button class="al-btn pri" data-new>+ Create alert</button></p></div>';
+    var nw = (DATA.wants || []).length;
+    if (!DATA.alerts.length) return '<div class="al-empty"><b>Track your first card.</b><p>Pick a card, set the version, grade and price you want, and matching listings land here the minute they’re listed.</p><p>' +
+      (nw ? '<button class="al-btn pri" data-allw>🔔 Alert me on ' + (nw === 1 ? 'my Want' : 'all ' + nw + ' Wants') + '</button> ' : '') + '<button class="al-btn' + (nw ? '' : ' pri') + '" data-new>+ Create alert</button></p></div>';
     return '<div class="al-empty"><b>No new matches yet.</b><p>We’ll ping you the minute a listing matches one of your ' + DATA.alerts.filter(function (a) { return a.active; }).length + ' active alerts. New eBay listings are checked every minute.</p><p><button class="al-btn" data-tab-go="alerts">Manage alerts</button></p></div>';
   }
   function wireEmpty(p) {
     p.querySelectorAll('[data-new]').forEach(function (b) { b.onclick = createAlert; });
+    p.querySelectorAll('[data-allw]').forEach(function (b) { b.onclick = function () { allWants(b); }; });
     p.querySelectorAll('[data-tab-go]').forEach(function (b) { b.onclick = function () { go(b.dataset.tabGo); }; });
     p.querySelectorAll('[data-prefs]').forEach(function (b) { b.onclick = openPrefs; });
   }
@@ -359,7 +362,7 @@
     return '<div class="rr' + (cls ? ' ' + cls : '') + '"><img src="' + esc(thumbSrc(id)) + '" alt="" loading="lazy" width="40" height="56"><div style="min-width:0"><b><a href="/card/' + slug(id) + '/">' + esc(c.name) + '</a>' + (c.n ? ' <span>' + esc(c.n) + '</span>' : '') + '</b>' +
       (st ? '<small>' + esc(st.name) + '</small>' : '') + inner + '</div><div class="act">' + act + '</div></div>';
   }
-  var WLIST = [];
+  var WLIST = [], FLASH = '';
   function wantKey(card_id, pr, ed) { return card_id + '|' + (pr || '') + '|' + (ed || ''); }
   function paintAlerts() {
     var A = DATA.alerts, w = DATA.wants, on = {};
@@ -378,7 +381,7 @@
           '<button class="al-btn sm" data-edit="' + a.id + '">Edit</button><button class="al-btn sm" data-tog="' + a.id + '">' + (a.active ? 'Pause' : 'Resume') + '</button>' +
           '<button class="lr-x" data-del="' + a.id + '" aria-label="Delete alert" title="Delete">' + ICO.x + '</button>', a.active ? '' : 'paused');
       }).join('') : '<p class="al-note">No alerts yet. Search for a card above, or turn one on for a Want below.</p>') + '</section>' +
-      '<section class="al-sec"><h2>From your Wants <small>Cards marked ♡ Want in your collection</small></h2>' + wantRows() + '</section>' +
+      '<section class="al-sec" id="wants"><h2>From your Wants <small>Cards marked ♡ Want in your collection</small></h2>' + wantRows() + '</section>' +
       '<p class="al-note">Alerts are for new eBay listings, checked every minute. Listings that don’t say the version, edition or condition still alert unless you turn that off in an alert’s filters.</p>';
     wireAlerts();
     if (EDIT) openEditor(EDIT);
@@ -386,11 +389,24 @@
   function wantRows() {
     var W = WLIST;
     if (!DATA.wants.length) return '<p class="al-note">You haven’t marked any Wants yet. Tap ♡ Want on a card page or in <a href="/#mine">My collection</a>.</p>';
-    if (!W.length) return '<p class="al-note">Every Want has an alert.</p>';
-    return (W.length > 1 ? '<p style="margin:4px 0 6px"><button class="al-btn sm" id="al-allw">Turn on alerts for all ' + W.length + ' Wants</button></p>' : '') +
+    var fl = FLASH; FLASH = '';
+    if (!W.length) return fl + '<p class="al-note">Every Want has an alert.</p>';
+    return fl + '<p style="margin:4px 0 6px"><button class="al-btn pri" id="al-allw">🔔 Alert me on ' + (W.length === 1 ? 'my Want' : 'all ' + W.length + ' Wants') + '</button></p>' +
       W.map(function (x, i) { return rr(x.card_id, '<small>' + esc([x.printing, x.edition].filter(Boolean).join(' · ') || 'Any version') + '</small>', '<button class="al-btn sm pri" data-want="' + i + '">Alert me</button>'); }).join('');
   }
   function fromWant(x) { return { card_id: x.card_id, from_want: true, active: true, printings: x.printing ? [x.printing] : [], editions: x.edition ? [x.edition] : [] }; }
+  function allWants(all) {
+    // One click, no confirm (David, 2026-12-02). my_alerts_from_wants uses each Want's version and edition, no other filters.
+    all.disabled = true; all.textContent = 'Turning on…';
+    rpc('my_alerts_from_wants', {}).then(function (r) {
+      r = r || {}; var n = r.added || 0;
+      FLASH = '<p class="al-note al-ok">🔔 Alerts on for ' + n + (n === 1 ? ' Want' : ' Wants') + (r.scrolls ? ' · <b>+' + r.scrolls + ' scrolls</b> for your first alert' : '') + '. Each one uses that Want’s version and edition. Tap Edit on any of them to add a max price or other filters.</p>';
+      if (window.jtrack) jtrack('alert-all-wants', { n: n });
+      if (r.scrolls) try { window.dispatchEvent(new Event('jonin:xp')); } catch (_) {}
+      if (TAB !== 'alerts') TAB = 'alerts';
+      reload();
+    }).catch(fail);
+  }
   function wireAlerts() {
     var p = $('#p-tab');
     p.querySelectorAll('[data-prefs]').forEach(function (b) { b.onclick = openPrefs; });
@@ -399,12 +415,7 @@
     p.querySelectorAll('[data-del]').forEach(function (b) { b.onclick = function () { if (!confirm('Delete this alert?')) return; rpc('my_alert_delete', { p_id: +b.dataset.del }).then(reload).catch(fail); }; });
     p.querySelectorAll('[data-want]').forEach(function (b) { b.onclick = function () { openEditor(fromWant(WLIST[+b.dataset.want])); }; });
     var all = $('#al-allw');
-    if (all) all.onclick = function () {
-      if (!confirm('Turn on alerts for all ' + WLIST.length + ' Wants? Each uses the Want’s version and edition, with no other filters. You can edit any of them after.')) return;
-      all.disabled = true; all.textContent = 'Turning on…';
-      WLIST.reduce(function (pr, x) { return pr.then(function () { return rpc('my_alert_save', { p: fromWant(x) }); }); }, Promise.resolve())
-        .then(function () { if (window.jtrack) jtrack('alert-all-wants', { n: WLIST.length }); reload(); }).catch(fail);
-    };
+    if (all) all.onclick = function () { allWants(all); };
     var q = $('#al-q'), res = $('#al-res');
     q.oninput = function () {
       var t = q.value.trim().toLowerCase();
@@ -512,6 +523,7 @@
           EDIT = have || { card_id: add, active: true }; TAB = 'alerts';
         }
         paint();
+        if (location.hash === '#wants' && !reload.sw) { reload.sw = true; var ws = document.getElementById('wants'); if (ws) ws.scrollIntoView({ block: 'start' }); }
         if (ITEMS.some(function (x) { return x.new; })) rpc('my_alert_inbox_seen').then(function () { if (window.JoninAcct && JoninAcct.alerts) JoninAcct.alerts(0); }).catch(function () {});
       });
     });
@@ -536,6 +548,7 @@
   if (AUTO_CONNECT) window.history.replaceState(null, '', '/alerts/' + location.hash);
   takeLinkTokens();
   var h0 = location.hash.slice(1); if (['inbox', 'alerts', 'archived'].indexOf(h0) > -1) TAB = h0;
+  if (h0 === 'wants') TAB = 'alerts';  // Next mission link (2026-12-02): open the Alerts tab at the Wants list
 
   function start() {
     if (hact) hact.hidden = true;

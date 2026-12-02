@@ -355,6 +355,8 @@
   function nextMission(s){var p=s&&s.pts;if(!p)return null;var R=p.rules||{},v={},i,L=chars()||[];(p.voted||[]).forEach(function(c){v[c]=1});
     var nm=function(sl){for(var j=0;j<L.length;j++)if(L[j][0]===sl)return L[j][1];return sl.charAt(0).toUpperCase()+sl.slice(1).replace(/-./g,function(m){return ' '+m.charAt(1).toUpperCase()})};
     var has=function(sl){if(!L.length)return true;for(var j=0;j<L.length;j++)if(L[j][0]===sl)return true;return false};
+    // First alert (David, 2026-12-02): Club members with no alert yet see this before anything else. Free members never do.
+    if(s.badge&&R.first_alert&&!p.first_alert)return p.wants_open>0?{href:'/alerts/#wants',t:'Turn on alerts for your '+p.wants_open+(p.wants_open===1?' Want':' Wants'),n:R.first_alert,al:1}:{href:'/alerts/',t:'Set your first alert',n:R.first_alert,al:1};
     var pick=s.fav&&!v[s.fav]&&has(s.fav)?s.fav:null;
     if(!pick)for(i=0;i<L.length;i++)if(!v[L[i][0]]){pick=L[i][0];break}
     if(pick&&R.vote_character)return {href:'/character/'+pick+'/#vote-top',t:'Vote for '+nm(pick)+'’s coolest cards',n:R.vote_character,ch:pick,name:nm(pick)};
@@ -405,10 +407,11 @@
         '<h2 id="jsih">📜 Earn scrolls, rank up</h2><p class="jsr">You’re <b>'+esc(p.rank||'')+'</b> with '+xp+(xp===1?' scroll':' scrolls')+(p.next?'. '+(p.next_at-xp)+' more to reach <b>'+esc(p.next)+'</b>.':'.')+'</p>'+
         '<p>Scrolls show your rank next to your name. Here’s how to earn them:</p><ul>'+
         '<li><span>Vote for each character’s coolest cards<small>3 votes per character, '+nC+' characters</small></span><b>'+scr(R.vote_character)+' each</b></li>'+
+        (st.badge&&R.first_alert&&!p.first_alert?'<li><span>Set your first alert<small>Get a DM or email when a card you want is listed</small></span><b>'+scr(R.first_alert)+'</b></li>':'')+
         (R.cards_100?'<li><span>Log 100 cards in your collection<small>'+Math.min(100,p.cards||0)+' of 100 so far</small></span><b>'+scr(R.cards_100)+'</b></li>':'')+
         (R.invite_signup?'<li><span>Invite a friend who joins</span><b>'+scr(R.invite_signup)+' each</b></li>':'')+
         (R.feedback_accepted?'<li><span>Send feedback we use<small>Fixes, missing cards, ideas</small></span><b>'+scr(R.feedback_accepted)+' each</b></li>':'')+
-        '</ul><div class="jsb">'+(m&&m.ch?'<a class="jmgo" href="'+esc(m.href)+'">Vote on '+esc(m.name)+'’s cards</a>':'')+'<a class="jmgo" style="background:var(--panel,#241E2D);border:1px solid var(--edge,#3A3046)" href="/missions/">All missions</a><button type="button" class="jsl">Later</button></div></div>';
+        '</ul><div class="jsb">'+(m&&m.al?'<a class="jmgo" href="'+esc(m.href)+'">'+esc(m.t)+'</a>':m&&m.ch?'<a class="jmgo" href="'+esc(m.href)+'">Vote on '+esc(m.name)+'’s cards</a>':'')+'<a class="jmgo" style="background:var(--panel,#241E2D);border:1px solid var(--edge,#3A3046)" href="/missions/">All missions</a><button type="button" class="jsl">Later</button></div></div>';
       document.body.appendChild(d);if(window.jtrack)jtrack('scrolls-intro',{});
       var close=function(){d.remove()};d.addEventListener('click',function(e){if(e.target===d||e.target.closest('.jmx,.jsl'))close();else if(e.target.closest('a')&&window.jtrack)jtrack('scrolls-intro-click',{to:e.target.closest('a').getAttribute('href')})});
       document.addEventListener('keydown',function f(e){if(e.key==='Escape'){close();document.removeEventListener('keydown',f)}});
