@@ -18,7 +18,7 @@ Below are the 10 biggest sales in the Jonin database, one spot per card, so a ca
 
 ## 1. Pain (Deva Path) & Itachi Uchiha: $26,000
 
-The top sale we've checked is a 1st Edition full art Super Rare from Tales of the Gallant Sage, the game's 20th set (2011). It's also the most-sold card at the top end: we've tracked four PSA 10 sales since August, from $13,500 for an Unlimited copy up to this $26,000 accepted Best Offer.
+The top sale we've checked is a 1st Edition full art Super Rare from Tales of the Gallant Sage, the game's 20th set (2011). It also has the most recorded sales of any card on this list, 19 across all versions as of December 1, 2026, including four PSA 10s of $10,000 or more since August, from $13,500 for an Unlimited copy up to this $26,000 accepted Best Offer.
 
 {{sale 275}}
 
@@ -30,7 +30,7 @@ The Super Rare from The Chosen (2008), the only set with prism and spiral foils.
 
 ## 3. Susano'o (Sasuke): $19,000
 
-From Avenger's Wrath (2012). With 15 checked sales across all versions, it's the most-traded card on this list. This PSA 10 sold at auction.
+From Avenger's Wrath (2012). As of December 1, 2026, no card had more sales of $10,000 or more: seven, all Unlimited PSA 10s since mid-September. This PSA 10 sold at auction.
 
 {{sale 258}}
 
