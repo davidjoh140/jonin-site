@@ -389,6 +389,32 @@ def write_recent_big_sales(sales, approved=()):
         LISTS_RECENT.write_text(text, encoding="utf-8")
 
 
+COVERAGE = Path(__file__).resolve().parent / "sales_coverage.json"
+
+
+def sales_coverage(sales, total_cards, pending=0):
+    """What the price data covers, for the "What the data covers" box on /help/ (content pass, Dec 1): the counted
+    sales (same filter as price_stats), the cards they are on, sales per source, raw vs graded, the first and latest
+    sale date, and how many sales are still waiting for review. Counts only; no prices or links."""
+    ok = [x for x in sales if x.get("card_id") and x.get("status") == "approved" and float(x.get("price") or 0) > 0
+          and (x.get("printing") or "") != "?" and (x.get("edition") or "") != "?"]
+    src = {}
+    for x in ok:
+        k = x.get("source") or "Other"
+        src[k] = src.get(k, 0) + 1
+    dates = sorted((x.get("sold_at") or "")[:10] for x in ok if x.get("sold_at"))
+    graded = sum(1 for x in ok if (x.get("grader") or "Raw") not in ("Raw", ""))
+    return {"sales": len(ok), "cards": len({x["card_id"] for x in ok}), "total_cards": total_cards,
+            "sources": dict(sorted(src.items(), key=lambda kv: -kv[1])), "graded": graded, "raw": len(ok) - graded,
+            "first": dates[0] if dates else None, "last": dates[-1] if dates else None, "pending": pending}
+
+
+def write_coverage(sales, total_cards, pending=0):
+    text = json.dumps(sales_coverage(sales, total_cards, pending), indent=1) + "\n"
+    if not COVERAGE.exists() or COVERAGE.read_text(encoding="utf-8") != text:
+        COVERAGE.write_text(text, encoding="utf-8")
+
+
 def write_card_sales(sales, n=CARD_PAGE_SALES):
     """{card_id: [[price, version, date, url, source], ...]} newest first, for the static card pages.
     Kept out of cards.json so the homepage download stays small."""
@@ -647,6 +673,11 @@ def main():
         write_recent_big_sales(sales, approved)
         write_card_history(sales)
         write_grade_ranges(sales)
+        try:                                   # /help/ "What the data covers" (counts only)
+            pend = len(supa.select("sales", {"select": "id", "status": "eq.pending"}))
+            write_coverage(sales, len(data["cards"]), pend)
+        except Exception as ex:
+            print("coverage skipped:", ex)
         run.stats["sale_photos_removed"] = prune_sale_photos(sales)
         write_votes(supa.select("card_votes", {"select": "character,card_id,user_id"}))
         try:                                   # sealed products (sealed_export.py) -> pipeline/sealed.json

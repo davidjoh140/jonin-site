@@ -400,7 +400,7 @@ def topsales_block(keys, cards_by_key, sets_by_id):
                  f'<span class="mt"> {B.e(c["top"][2] if len(c["top"]) > 2 else "")}'
                  f'{" · " + B.e(c["top"][3]) if len(c["top"]) > 3 and c["top"][3] else ""}</span></li>' for c in sold)
     return (f'<div class="livebox"><p>{LIVE_NOTE}</p><p>Top recorded sale for {len(sold)} of these {len(cs)} cards:</p>'
-            f'<ol>{li}</ol></div>')
+            f'<ol>{li}</ol><p class="mt"><a href="/help/#which-sales">How sales are counted</a></p></div>')
 
 
 def sealed_block(ids):
