@@ -2360,12 +2360,14 @@ def lastmods(urls):
     return new
 
 
-HOME_TOP_CARDS = 24   # PLACEHOLDER: how many of the most valuable cards get a plain link on the homepage
+HOME_TOP_CARDS = 8    # PLACEHOLDER: how many of the most valuable cards get a plain link on the homepage (rest via /most-valuable/)
 
 
 def set_links(sets, chars=(), top_cards=(), articles=(), news=(), years=(), mv_chars=(), has_pop=False):
     """'Explore the Naruto CCG database' directory at the foot of the homepage: plain links to sets, characters,
     rankings and guides, so visitors (and search engines, without running JavaScript) reach every section in one click.
+    Short links show as chips, long titles (guides, news) as a list. Per-character most-valuable pages are not
+    repeated here: each character page and /most-valuable/ link them.
     Kept between <!--setlinks--> markers (the old name) so older copies of index.html still get replaced."""
     groups, order = {}, []
     for s in sets:
@@ -2375,7 +2377,10 @@ def set_links(sets, chars=(), top_cards=(), articles=(), news=(), years=(), mv_c
             order.append(k)
         groups[k].append(f'<a href="/set/{set_slug(s)}/">{e(s["name"])}</a>')
     names = {'Main': 'Main sets', 'Promo': 'Promos', 'Tournament pack': 'Tournament packs', 'Tin': 'Collector tins'}
-    row = lambda label, links: f'<p><b>{e(label)}</b> {" · ".join(x for x in links if x)}</p>' if any(links) else ''
+    row = lambda label, links: (f'<div class="exrow"><b>{e(label)}</b><div class="chips">{"".join(x for x in links if x)}</div></div>'
+                                if any(links) else '')
+    lst = lambda label, links: (f'<div class="exrow"><b>{e(label)}</b><ul class="exlist">{"".join(f"<li>{x}</li>" for x in links if x)}</ul></div>'
+                                if any(links) else '')
     sets_col = (''.join(row(names.get(k, k), groups[k]) for k in order)
                 + (row('Release years', [f'<a href="/year/{y}/">{y}</a>' for y in years]) if years else ''))
     chars_col = row('Character collections', [f'<a href="/character/{ch["slug"]}/">{e(ch["label"])} cards</a>' for ch in chars]) if chars else ''
@@ -2386,11 +2391,11 @@ def set_links(sets, chars=(), top_cards=(), articles=(), news=(), years=(), mv_c
         '<a href="/lists/">All card lists</a>',
         '<a href="/what-are-my-naruto-cards-worth/">What are my Naruto cards worth?</a>',
         '<a href="/sealed/">Sealed product prices</a>'])
-    market += row('Most valuable by character', [f'<a href="/character/{ch["slug"]}/most-valuable/">{e(ch["label"])}</a>' for ch in mv_chars]) if mv_chars else ''
-    market += (row('Most valuable cards', [f'<a href="/card/{slug(c)}/">{e(c["name"])} {e(c["n"])}</a>' for c in top_cards]) if top_cards else '')
-    guides = row('Collector guides', [f'<a href="/articles/{a["slug"]}/">{e(a["title"])}</a>' for a in articles if not a.get('draft')]
-                 + ['<a href="/articles/">All articles</a>'])
-    guides += row('News', [f'<a href="/news/{a["slug"]}/">{e(a["title"])}</a>' for a in list(news)[:3]] + ['<a href="/news/">All news</a>']) if news else ''
+    market += (row('Most valuable cards', [f'<a href="/card/{slug(c)}/">{e(c["name"])} {e(c["n"])}</a>' for c in top_cards]
+                   + (['<a class="exmore" href="/most-valuable/">See all →</a>'] if mv_chars else [])) if top_cards else '')
+    guides = lst('Collector guides', [f'<a href="/articles/{a["slug"]}/">{e(a["title"])}</a>' for a in articles if not a.get('draft')]
+                 + ['<a class="exmore" href="/articles/">All articles →</a>'])
+    guides += lst('News', [f'<a href="/news/{a["slug"]}/">{e(a["title"])}</a>' for a in list(news)[:3]] + ['<a class="exmore" href="/news/">All news →</a>']) if news else ''
     guides += row('Collector tools', ['<a href="/#mine" data-v="mine">My collection</a>', '<a href="/alerts/">Listing alerts</a>',
                                       '<a href="/club/">Jonin Club</a>', '<a href="/sell/">Sell your cards</a>'])
     col = lambda h, href, body: f'<section><h3><a href="{href}">{e(h)}</a></h3>{body}</section>' if body else ''
