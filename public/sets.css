@@ -234,3 +234,7 @@
   #setgrid.lv .tile{grid-template-columns:34px 70px minmax(0,1fr) auto}#setgrid.lv .tmeta{display:none}#setgrid.lv .tart{width:34px}
   .snav{top:57px}}
 @media (prefers-reduced-motion:reduce){.stl,.stl-img,.cm-bar i,.tl a::before{transition:none}.stl:hover .stl-img{transform:none}}
+/* "On this page" strip on set pages vs the site menu (David, Dec 2 2026): under 1200px the menu is two rows (~105px), so top:61px hid
+   the strip behind it. Tablets pin it just under the menu; phones let it scroll away to keep screen room for the sets. */
+@media (max-width:1199px){.snav{top:105px}}
+@media (max-width:600px){.snav{position:static}}
