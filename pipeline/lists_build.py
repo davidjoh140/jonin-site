@@ -98,7 +98,7 @@ def pop_index(overall, all_voters, pop_chars, pop_ranked, chars, sets_by_id):
         f'<p class="btns"><a class="primary" href="/character/{ch["slug"]}/most-popular/">See the full list →</a></p></section>' for ch in pop_chars)
     vote_chips = ''.join(f'<a class="chip" href="/character/{c["slug"]}/#vote-top"><img src="/chars/{c["slug"]}.webp" alt="" width="24" height="24" loading="lazy">{e(c["label"])}</a>' for c in chars)
     empty = '' if (over or blocks) else (f'<p class="lede">Voting is open. A character\'s list shows here once {VOTE_MIN_VOTERS} collectors have voted for their cards.</p>')
-    body = (f'<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › <a href="/lists/">Lists</a> › Most popular</nav>\n'
+    body = (f'<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › <a href="/lists/">Rankings</a> › Most popular</nav>\n'
             f'<section class="sethead"><h1>Most popular Naruto CCG cards</h1>\n'
             f'<p class="lede">The best cards in the whole original Bandai Naruto card game (2006–2013), as voted by collectors: one list across every character, then a list for each character. Every signed-in collector gets 3 votes per character, and the lists update as votes come in.</p></section>\n'
             f'{empty}{over}{blocks}\n'
@@ -202,7 +202,7 @@ def lists_index(chars, cards, sets_by_id, mv_chars, pop_chars, overall, all_vote
         f'<b>{e(rec_px[0])}</b> record sale' if rec_px[1] else '',
         f'<b>{all_voters}</b> collectors voting' if popular_live and all_voters else '',
         f'Latest sale {e(B.sale_date(latest))}' if latest else '') if x)
-    head = (f'<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › Lists</nav>\n'
+    head = (f'<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › Rankings</nav>\n'
             f'<section class="lhhead"><h1>Naruto CCG Card Rankings</h1>\n'
             f'<p class="lede">Discover the most valuable, most popular, and most sought-after cards in Naruto CCG history.</p>\n'
             + (f'<ul class="lhstats">{stats}</ul>' if stats else '') + '</section>\n')

@@ -211,7 +211,7 @@ HEAD = '''<!DOCTYPE html>
 </head>
 <body>
 <header><div class="hw"><a class="logo" href="/" aria-label="Jonin home"><span class="jc" aria-hidden="true"><i></i><i><b>J</b></i></span><span aria-hidden="true">JONIN</span></a>
-<nav><a href="/">Cards</a><a href="/sets/">Sets</a><a href="/characters/">Characters</a><a href="/lists/">Lists</a><a href="/sealed/">Sealed</a><a href="/news/">News</a><a href="/articles/">Articles</a><div class="pn"><a class="pnb" href="/club/"><svg class="lk" viewBox="0 0 14 17" aria-hidden="true"><defs><linearGradient id="lkn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE99A"/><stop offset=".45" stop-color="#F2C14E"/><stop offset="1" stop-color="#B07A1C"/></linearGradient></defs><g class="lift"><path class="sh" d="M4 8.5V5.5a3 3 0 0 1 6 0v3" fill="none" stroke="#E0B045" stroke-width="2.1" stroke-linecap="round"/></g><g class="bd"><rect x="1" y="8" width="12" height="9" rx="2.2" fill="url(#lkn)" stroke="#8C5F14" stroke-width=".6"/><circle cx="7" cy="11.7" r="1.35" fill="#5C3D0A"/><rect x="6.4" y="12" width="1.2" height="2.6" rx=".55" fill="#5C3D0A"/></g></svg>Jonin Club</a><div class="pdd"><div class="scr"><i class="rod"></i><div class="paper"><div class="in"><div class="pad"><p class="pdh">What Jonin Club unlocks</p><ul><li>Alerts for the cards you&#39;re hunting, on the site, by Discord DM or by email</li><li>Alt Art /20 sniper: a ping the moment a limited alt art is listed</li><li>Buy and sell posts from the Naruto CCG marketplaces</li><li>Average sold price and an estimate for every version</li><li>Every sale, by edition, foil and grade</li><li>Collection spreadsheet export and a Jonin Club badge</li></ul><a class="go" href="/club/">See Jonin Club →</a></div></div></div><i class="rod"></i></div></div></div></nav>{igh}</div></header>
+<nav><a href="/sets/">Sets</a><a href="/characters/">Characters</a><a href="/price-guide/">Prices</a><a href="/lists/">Rankings</a><a href="/sealed/">Sealed</a><a href="/news/">News</a><a href="/articles/">Guides</a><div class="pn"><a class="pnb" href="/club/"><svg class="lk" viewBox="0 0 14 17" aria-hidden="true"><defs><linearGradient id="lkn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE99A"/><stop offset=".45" stop-color="#F2C14E"/><stop offset="1" stop-color="#B07A1C"/></linearGradient></defs><g class="lift"><path class="sh" d="M4 8.5V5.5a3 3 0 0 1 6 0v3" fill="none" stroke="#E0B045" stroke-width="2.1" stroke-linecap="round"/></g><g class="bd"><rect x="1" y="8" width="12" height="9" rx="2.2" fill="url(#lkn)" stroke="#8C5F14" stroke-width=".6"/><circle cx="7" cy="11.7" r="1.35" fill="#5C3D0A"/><rect x="6.4" y="12" width="1.2" height="2.6" rx=".55" fill="#5C3D0A"/></g></svg>Jonin Club</a><div class="pdd"><div class="scr"><i class="rod"></i><div class="paper"><div class="in"><div class="pad"><p class="pdh">What Jonin Club unlocks</p><ul><li>Alerts for the cards you&#39;re hunting, on the site, by Discord DM or by email</li><li>Alt Art /20 sniper: a ping the moment a limited alt art is listed</li><li>Buy and sell posts from the Naruto CCG marketplaces</li><li>Average sold price and an estimate for every version</li><li>Every sale, by edition, foil and grade</li><li>Collection spreadsheet export and a Jonin Club badge</li></ul><a class="go" href="/club/">See Jonin Club →</a></div></div></div><i class="rod"></i></div></div></div></nav>{igh}</div></header>
 <main>
 '''
 FOOT = '''</main>
@@ -709,7 +709,7 @@ def mv_index(mv_chars, ranked, sets_by_id):
             f'Most valuable {e(ch["name"])} cards</a><span>Top {len(r)}</span></h2>'
             f'<div class="mvminis">{"".join(mini(c, i) for i, c in enumerate(r[:3]))}</div>'
             f'<p class="btns"><a class="primary" href="{lu}">See the full top {len(r)} →</a></p></section>')
-    body = ('<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › <a href="/lists/">Lists</a> › Most valuable</nav>\n'
+    body = ('<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › <a href="/lists/">Rankings</a> › Most valuable</nav>\n'
             '<section class="sethead"><h1>Most valuable Naruto CCG cards</h1>\n'
             '<p class="lede">The most valuable and most expensive cards in the whole original Bandai Naruto card game (2006–2013), with one list per character, '
             'ranked by the highest price each card has sold for. Lists update on their own as new sales come in.</p></section>\n'
@@ -755,7 +755,7 @@ def price_guide(cards, sets, sets_by_id, mv_chars):
     mv = ''.join(f'<a class="chip" href="/character/{o["slug"]}/most-valuable/"><img src="/chars/{o["slug"]}.webp" alt="" width="24" height="24" loading="lazy">{e(o["label"])}</a>'
                  for o in mv_chars)
     setchips = ''.join(f'<a class="chip" href="/set/{set_slug(x)}/">{sym_img(x)}{e(x["name"])}</a>' for x in sets)
-    body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › <a href="/lists/">Lists</a> › Price guide</nav>
+    body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › <a href="/lists/">Rankings</a> › Price guide</nav>
 <section class="sethead"><h1>Naruto CCG price guide</h1>
 <p class="lede">What original Bandai Naruto CCG cards (2006–2013) are worth, from real sold listings. Every sale is checked by hand before it counts. {n} cards have a recorded sale so far, and the guide updates on its own as new sales come in.</p>
 <p class="mt"><a href="/what-are-my-naruto-cards-worth/">How to tell what your Naruto cards are worth →</a></p>
@@ -1637,11 +1637,15 @@ def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None
     img = c.get('img') if re.match(r'^https://', c.get('img') or '') else ''
     url = f'{SITE}/card/{slug(c)}/'
     eds = [x for x in (c.get('ed') or []) if x]
-    title = f"{title_name(c, s)} value | Jonin"
+    # "value" in the title and the "worth?" question only when the card has sale data: a recorded sale, a price band or a
+    # last-sale price (SEO plan 2.1, David 2026-12-01). The 3,600-odd cards with none don't promise a price.
+    has_val = bool(card_sales(c)) or c.get('pb') is not None or bool(c.get('pr'))
+    title = f"{title_name(c, s)}{' value' if has_val else ''} | Jonin"
     y = set_year(s)
     rt = range_text(c)
     band = BANDS[c['pb']] if c.get('pb') is not None and 0 <= c['pb'] < len(BANDS) else ''
-    desc = (f"What is the {y + ' ' if y else ''}{c['name']} {slab_num(c)} from {s['name']} worth? "
+    desc = ((f"What is the {y + ' ' if y else ''}{c['name']} {slab_num(c)} from {s['name']} worth? " if has_val else
+             f"The {y + ' ' if y else ''}{c['name']} {slab_num(c)} from {s['name']}: no recorded sales yet. ")
             + (f"The only recorded sale of a {'graded' if c.get('prk') == 'g' else 'raw'} {ver_words(c) + ' ' if ver_words(c) else ''}copy was about {money(c['pr'][0])}"
                f"{' on ' + sale_date(c.get('prd')) if c.get('prd') else ''}. " if one_sale(c) else
                f"A typical {'graded' if c.get('prk') == 'g' else 'raw'} {ver_words(c) + ' ' if ver_words(c) else ''}copy sells for {rt}. " if rt else
@@ -2237,7 +2241,7 @@ def set_links(sets, chars=(), top_cards=(), articles=(), news=(), years=(), mv_c
 def home_stats(sets, cards):
     """Short line under the homepage title, counted from cards.json at build time (no layout jump, no made-up numbers)."""
     mains = sum(1 for s in sets if s.get('kind') == 'Main')
-    return (f'<!--homestats--><p class="hsub"><span class="hs1">Search, research, price and collect the original Naruto trading cards. </span>'
+    return (f'<!--homestats--><p class="hsub"><span class="hs1">Every card in the original Bandai Naruto CCG: search, price and collect the original Naruto trading cards. </span>'
             f'<span class="hst">Bandai · 2006–2013 · {len(cards):,} cards · {mains} main sets</span></p><!--/homestats-->')
 
 
@@ -2381,7 +2385,11 @@ def main():
     # Fetched only by visitors who have marked cards, so the public page stays light.
     changed += write(os.path.join(ROOT, 'char-cards.json'), json.dumps(char_ids, ensure_ascii=False, separators=(',', ':')) + '\n')
     changed += write(os.path.join(ROOT, 'missions', 'index.html'), missions_page(chars))
-    changed += write(os.path.join(ROOT, 'giveaway', 'index.html'), giveaway_page())
+    # Giveaway taken down for now (David, 2026-12-01): giveaway_page() is kept for the next one. /giveaway/ redirects
+    # to the homepage (302 in _redirects, so it can come back).
+    if os.path.exists(os.path.join(ROOT, 'giveaway', 'index.html')):
+        os.remove(os.path.join(ROOT, 'giveaway', 'index.html'))
+        changed += 1
     changed += write(os.path.join(ROOT, 'leaderboard', 'index.html'), leaderboard_page())
     changed += write(os.path.join(ROOT, 'alerts', 'index.html'), alerts_page())
     changed += write(os.path.join(ROOT, 'battle', 'index.html'), battle_page())
@@ -2452,7 +2460,7 @@ def main():
     # reports indexing per kind. Only built, indexable pages go in (seo_check.py enforces it).
     groups = {
         'pages': [SITE + '/', SITE + '/sets/', SITE + '/characters/', SITE + '/lists/', SITE + '/price-guide/', f'{SITE}/{VP.GUIDE_SLUG}/',
-                  SITE + '/club/', SITE + '/sell/', SITE + '/missions/', SITE + '/giveaway/']
+                  SITE + '/club/', SITE + '/sell/', SITE + '/missions/']
                  + [f'{SITE}/year/{y}/' for y in years] + [f"{SITE}/{pg['slug']}/" for pg in load_pages()],
         'guides': ([SITE + '/news/'] + [f"{SITE}/news/{a['slug']}/" for a in arts] if arts else []) + [SITE + '/articles/']
                   + [f'{SITE}/articles/{a["slug"]}/' for a in articles if not a['draft']],

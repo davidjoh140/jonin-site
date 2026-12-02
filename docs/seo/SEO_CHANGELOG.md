@@ -20,3 +20,9 @@ Not changed (already correct, see `SEO_AUDIT.md`): canonicals, robots.txt, sitem
 - **Set pages:** "Card List & Prices" only when the set has priced cards.
 - **Sealed product pages:** "Price" in the title only when there are recorded sales, plus a matching description. "For sale now" and "Price range" go H3 → H2, and the collection box title goes H4 → `<p class="sct">` (same CSS, checked by computed style).
 - Not done (needs David): plan item 2.1, "value" in the titles of card pages with no sales.
+
+## David's decisions — 2026-12-01
+- **Card titles:** "value" (and the "…worth?" opening of the description) only on the 727 cards with sale data: a recorded sale, a price band or a last sale. The other 3,609 read `2009 Naruto CCG Foretold Prophecy Member List #M530 | Jonin`, and their description says "no recorded sales yet".
+- **Homepage H1:** "Naruto CCG Card Database". The old line moved into the subtitle.
+- **Menu:** Sets · Characters · Prices · Rankings · Sealed · News · Guides · Jonin Club. "Cards" was dropped (the JONIN logo goes to the database), "Prices" added (→ /price-guide/), Lists → Rankings, Articles → Guides (breadcrumbs too). Links are 10px apart (was 13) on screens 1200px+, so a signed-in header (bell + profile) still fits on one row: 13px to spare, checked in headless Chrome at 1200–1440.
+- **Giveaway:** taken down for now. The build deletes `/giveaway/`; `/giveaway/` → `/` is a 302 (temporary, so the address can be reused). `giveaway_page()` and `giveaway.js` are kept for the next one.
