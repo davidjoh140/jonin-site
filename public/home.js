@@ -3,6 +3,11 @@
    build_pages.py updates the ?v= in index.html whenever this file changes. */
 {
 // Old address jonin.cards/#sets (the homepage set list) now forwards to the new /sets/ page (2026-12-01).
+// Reset-password link (Dec 2): note it before the sign-in library clears the address, so the new-password box still opens
+// even if the PASSWORD_RECOVERY event is missed, and so no sign-in redirect (/welcome/, back-to-page) runs first.
+if(/(^#|&)type=recovery(&|$)/.test(location.hash)){try{sessionStorage.setItem('jrecover',String(Date.now()))}catch(_){}}
+function recoverPending(){try{const t=+sessionStorage.getItem('jrecover');return t&&Date.now()-t<9e5}catch(_){return false}}
+function recoverOpen(msg){try{sessionStorage.removeItem('jrecover')}catch(_){}if(!$('#authov').hidden&&$('#authform').dataset.mode==='newpw')return;openAuth('newpw',msg)}
 if(location.hash==='#sets')location.replace('/sets/');
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -465,8 +470,8 @@ async function setUser(u){if((u&&u.id)===(ME&&ME.id))return;if(u)sentClear();con
     if(MYP&&MYP.theme&&window.joninSetTheme){let cur='';try{cur=localStorage.getItem('jtheme')||''}catch(_){}if(cur!==MYP.theme)joninSetTheme(MYP.theme)}
     // One-time setup page after sign-up (favorite characters, a few questions, theme). Finishing or skipping sets setup_done_at.
     const inFrame=document.documentElement.classList.contains('embed');
-    if(MYP&&!MYP.setup_done_at){try{sessionStorage.setItem('jret',nx||safePath(topPath())||'/')}catch(_){}(inFrame?window.top:window).location.href='/welcome/';return}
-    if(nx&&!inFrame&&nx!==location.pathname+location.hash){location.replace(nx);return}}else gLoad();
+    if(MYP&&!MYP.setup_done_at&&!recoverPending()){try{sessionStorage.setItem('jret',nx||safePath(topPath())||'/')}catch(_){}(inFrame?window.top:window).location.href='/welcome/';return}
+    if(nx&&!inFrame&&!recoverPending()&&nx!==location.pathname+location.hash){location.replace(nx);return}}else gLoad();
   EST=null;if(MEMBER)await loadEstimates();if(VIEW==='cards'&&D&&D.byId)renderCards(true);
   paintAcct();favFirst();refreshMarks();if(sel>=0&&list[sel])renderMyColl(list[sel]);if(VIEW==='mine'){if(ME||gCount())renderMine();else{history.replaceState(null,'',location.pathname);view('cards')}}}
 let AUTHREADY=false;
@@ -544,7 +549,7 @@ function showSent(email){const f=$('#authform');f.dataset.mode='sent';clearInter
   // A used or expired reset link (Dec 2): signed in on this browser -> set the password now; otherwise send a fresh link.
   let rs=null;try{rs=JSON.parse(localStorage.getItem('jreset')||'null')}catch(_){}
   if(rs&&rs.email&&Date.now()-rs.at<864e5&&!(sentGet()&&sentGet().at>rs.at)){let n=0;const go=()=>{if(!AUTHREADY&&n++<25)return setTimeout(go,200);
-      if(ME){openAuth('newpw','That link was already used, but you’re signed in here, so you can set your new password now.');return}
+      if(ME){recoverOpen('That link was already used, but you’re signed in here, so you can set your new password now.');return}
       openAuth('reset','That reset link was already used or expired. Send a new one below and open only the newest email.');const ie=$('#authform').querySelector('[name=email]');if(ie)ie.value=rs.email;const m=$('#amsg');if(m)m.className='msg err'};
     setTimeout(go,400);return}
   setTimeout(()=>{if(ME)return;const p=sentGet();
@@ -928,7 +933,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.i
 // Refresh the open list (cards removed or added from the card panel) once the panel closes.
 new MutationObserver(()=>{if($('#ov').hidden&&LDIRTY&&VIEW==='mine'){LDIRTY=false;renderMine()}}).observe($('#ov'),{attributes:true,attributeFilter:['hidden']});
 document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='lname'&&/^Arrow/.test(e.key))e.stopImmediatePropagation()},true);
-gLoad();if(sbc()){sb.auth.getSession().then(async({data})=>{await setUser(data.session?data.session.user:null);AUTHREADY=true;paintAcct()}).catch(()=>{AUTHREADY=true;paintAcct()});sb.auth.onAuthStateChange((ev,ses)=>{setUser(ses?ses.user:null);if(ev==='PASSWORD_RECOVERY')setTimeout(()=>openAuth('newpw'),300)})}
+gLoad();if(sbc()){sb.auth.getSession().then(async({data})=>{await setUser(data.session?data.session.user:null);AUTHREADY=true;paintAcct();if(ME&&recoverPending())setTimeout(()=>recoverOpen(),300)}).catch(()=>{AUTHREADY=true;paintAcct()});sb.auth.onAuthStateChange((ev,ses)=>{setUser(ses?ses.user:null);if(ev==='PASSWORD_RECOVERY'){try{sessionStorage.setItem('jrecover',String(Date.now()))}catch(_){}setTimeout(()=>{if(ME)recoverOpen()},300)}})}
 // Cards tracked ticker (homepage): every have, want and slab saved to an account adds 1. Count comes from
 // cards_tracked() in Supabase (db/017_cards_tracked.sql). Rolls up when it changes; re-checks every 5 minutes while the tab is open, and when you return to the tab.
 // Same card also shows "sales verified" = approved sales, on N cards (db/072_cards_tracked_sales.sql, David 2026-12-01).
