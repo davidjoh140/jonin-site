@@ -266,7 +266,7 @@
 
   function paintTile(t) {
     var id = t.dataset.id, box = t.querySelector('.sxact'); if (!box) return;
-    var h = mine.have[id] || 0, w = !!mine.want[id], nm = (t.querySelector('.sxa') || {}).getAttribute ? t.querySelector('.sxa').getAttribute('aria-label') : '';
+    var h = mine.have[id] || 0, w = !!mine.want[id], nm = (t.querySelector('.sxa') || {}).getAttribute ? t.querySelector('.sxa').getAttribute('data-label') : '';   // the link is named by its visible text (audit fixes, Dec 1)
     box.innerHTML = '<button type="button" class="sxab h" data-act="have" aria-pressed="' + (h > 0) + '" aria-label="' + esc((h ? 'Owned' : 'Mark as owned') + ': ' + nm) + '">' + (h ? '✓ Owned' : '+ Have') + '</button>' +
       '<button type="button" class="sxab w" data-act="want" aria-pressed="' + w + '" aria-label="' + esc((w ? 'On your wishlist' : 'Add to wishlist') + ': ' + nm) + '">' + (w ? '★ Wanted' : '☆ Want') + '</button>';
     var b = t.querySelector('.sxown'); if (b) b.remove();

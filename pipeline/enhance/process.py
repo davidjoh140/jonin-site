@@ -6,7 +6,7 @@ No extra sharpening, so letters stay clean and full.
 """
 import os, sys, time
 import numpy as np
-import cv2
+import cv2  # noqa: F401  kept: loaded before torch on purpose? Not checked (audit fixes, Dec 1), so left in place
 import torch
 from PIL import Image
 

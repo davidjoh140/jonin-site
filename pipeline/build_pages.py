@@ -244,7 +244,7 @@ HEAD = '''<!DOCTYPE html>
 <meta name="twitter:card" content="{tw}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/pages.css?v={cssv}"><link rel="stylesheet" href="/themes.css?v=2"><link rel="stylesheet" href="/prem.css?v={premv}"><script src="/theme.js?v=7"></script>
+<link rel="stylesheet" href="/pages.css?v={cssv}"><link rel="stylesheet" href="/themes.css?v=3"><link rel="stylesheet" href="/prem.css?v={premv}"><script src="/theme.js?v=8"></script>
 {ld}
 </head>
 <body>
@@ -435,6 +435,7 @@ import lists_build as LB
 import value_pages as VP
 import sealed_pages as SP
 import sets_build as SB
+import titles as T
 featured_in = lambda c: AB.featured_in(c)
 
 NOTES = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'character_notes.json')
@@ -682,7 +683,7 @@ def sold_slab(c):
 def mv_page(ch, ranked, sets_by_id, mv_chars):
     url = f'{SITE}/character/{ch["slug"]}/most-valuable/'
     n = len(ranked)
-    title = f"Most Valuable {ch['name']} Cards – Top {n} Naruto CCG Sales | Jonin"
+    title = T.branded(f"Most Valuable {ch['name']} Cards – Top {n} Naruto CCG Sales")
     lead = ranked[0]
     desc = (f"The {n} most valuable {ch['name']} cards in the original Bandai Naruto CCG, ranked by their highest recorded sale. "
             f"#1: {lead['name']} {lead['n']} ({sets_by_id[lead['s']]['name']}).")
@@ -735,7 +736,6 @@ def mv_page(ch, ranked, sets_by_id, mv_chars):
 def mv_index(mv_chars, ranked, sets_by_id):
     """/most-valuable/: every character's most-valuable list on one page (a list of lists), for search."""
     url = f'{SITE}/most-valuable/'
-    names = ', '.join(c['label'] for c in mv_chars)
     title = 'Most Valuable Naruto CCG Cards – Highest Recorded Sales | Jonin'
     desc = (f'The most valuable and most expensive cards in the original Bandai Naruto CCG, ranked by highest recorded sale, '
             f'with a top {MOST_VALUABLE_TOP} for {len(mv_chars)} characters. Updated as new sales come in.')
@@ -1032,11 +1032,8 @@ def leaderboard_page():
 <p class="mt" id="lbfoot"></p>
 <script src="/leaderboard.js?v={file_version('leaderboard.js')}" defer></script>
 '''
-    ld = ld_json({'@context': 'https://schema.org', '@graph': [
-        {'@type': 'WebPage', 'name': title, 'description': desc, 'url': url},
-        crumbs(('Naruto CCG cards', SITE + '/'), ('Missions', SITE + '/missions/'), ('Leaderboard', url))]})
     # SEO plan 1.5 (2026-12-01): thin page filled in by JavaScript, so noindex (links still followed), no canonical,
-    # no sitemap entry. The BreadcrumbList is dropped with it: structured data on a noindex page does nothing.
+    # no sitemap entry, and no structured data: it does nothing on a noindex page.
     page = HEAD.format(title=e(title), desc=e(desc), url=url, img=e(SITE + '/og.png'), tw='summary_large_image', ld='<meta name="robots" content="noindex">') + body + FOOT
     return drop_canonical(page)
 
@@ -1074,11 +1071,8 @@ def battle_page():
 <p class="mt"><a href="/missions/">More ways to earn scrolls →</a></p>
 <script src="/battle.js?v={file_version('battle.js')}" defer></script>
 '''
-    ld = ld_json({'@context': 'https://schema.org', '@graph': [
-        {'@type': 'WebPage', 'name': title, 'description': desc, 'url': url},
-        crumbs(('Naruto CCG cards', SITE + '/'), ('Missions', SITE + '/missions/'), ('Daily battle', url))]})
     # SEO plan 1.5 (2026-12-01): thin page filled in by JavaScript, so noindex (links still followed), no canonical,
-    # no sitemap entry. The BreadcrumbList is dropped with it: structured data on a noindex page does nothing.
+    # no sitemap entry, and no structured data: it does nothing on a noindex page.
     page = HEAD.format(title=e(title), desc=e(desc), url=url, img=e(SITE + '/og.png'), tw='summary_large_image', ld='<meta name="robots" content="noindex">') + body + FOOT
     return drop_canonical(page)
 
@@ -1135,13 +1129,13 @@ def related_rows(c, s, set_cards, char_lists, chars_by_name, skip=()):
         seen.add(ch['slug'])
         cs = pick(char_lists.get(ch['slug'], []))
         if cs:
-            out.append(f'<section class="cgroup related">'
+            out.append('<section class="cgroup related">'
                        + sec_head(f'<a href="/character/{ch["slug"]}/">More {e(ch["label"])} cards</a>', f'{len(char_lists[ch["slug"]])} in all')
                        + f'<div class="grid">{"".join(rel_tile(x) for x in cs)}</div>'
                        f'<p class="btns"><a class="ghostbtn" href="/character/{ch["slug"]}/">All {e(ch["label"])} cards →</a></p></section>')
     cs = pick(set_cards)
     if cs:
-        out.append(f'<section class="cgroup related">' + sec_head(f'<a href="/set/{set_slug(s)}/">More from {e(s["name"])}</a>', f'{len(set_cards)} cards')
+        out.append('<section class="cgroup related">' + sec_head(f'<a href="/set/{set_slug(s)}/">More from {e(s["name"])}</a>', f'{len(set_cards)} cards')
                    + f'<div class="grid">{"".join(rel_tile(x) for x in cs)}</div>'
                    f'<p class="btns"><a class="ghostbtn" href="/set/{set_slug(s)}/">Full {e(s["name"])} card list →</a></p></section>')
     return '\n'.join(out)
@@ -1731,7 +1725,12 @@ def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None
     # "value" in the title and the "worth?" question only when the card has sale data: a recorded sale, a price band or a
     # last-sale price (SEO plan 2.1, David 2026-12-01). The 3,600-odd cards with none don't promise a price.
     has_val = bool(card_sales(c)) or c.get('pb') is not None or bool(c.get('pr'))
-    title = f"{title_name(c, s)}{' value' if has_val else ''} | Jonin"
+    # Within ~70 characters (audit fixes, David Dec 1): "| Jonin" goes first, then the set name. PLACEHOLDER order.
+    # Only main-set names are dropped: tournament packs and promos reuse card numbers, so they need the set to stay unique.
+    y0 = set_year(s)
+    st = s['name'] if s.get('kind') == 'Main' else slab_set(s)
+    title = T.fit([(f"{y0} " if y0 else '', None), ('Naruto CCG ', None), (f"{st} ", 2 if s.get('kind') == 'Main' else None),
+                   (f"{c['name']} {slab_num(c)}", None), (' value' if has_val else '', None), (T.BRAND, 1)])
     y = set_year(s)
     rt = range_text(c)
     band = BANDS[c['pb']] if c.get('pb') is not None and 0 <= c['pb'] < len(BANDS) else ''
@@ -2019,7 +2018,7 @@ def set_h1_tail(s):
 def set_page(s, cards, sets=(), chars=(), char_lists=None, by_set=None, votes=None, cards_by_key=None):
     url = f'{SITE}/set/{set_slug(s)}/'
     priced = any(c.get('pb') is not None or c.get('pr') for c in cards)   # SEO plan 2.7: no price promise without prices
-    title = f"{s['name']} Card List{' & Prices' if priced else ''} · Naruto CCG {set_label(s)} | Jonin"
+    title = T.branded(f"{s['name']} Card List{' & Prices' if priced else ''} · Naruto CCG {set_label(s)}")
     n = len(cards)
     by_set = by_set or {s['id']: cards}
     st = SB.set_stats(s, cards, SP.for_set(s['id']))
@@ -2203,7 +2202,7 @@ def load_news():
 
 def news_page(a):
     url = f"{SITE}/news/{a['slug']}/"
-    title = a['title'] + ' | Jonin'
+    title = T.branded(a['title'])
     ld = ld_json({'@context': 'https://schema.org', '@graph': [
         {'@type': 'NewsArticle', 'headline': a['title'], 'description': a['description'], 'url': url,
          'image': a.get('image') or SITE + '/og.png', 'datePublished': a['published'], 'dateModified': a.get('updated') or a['published'],
@@ -2287,7 +2286,7 @@ def plain_page(a):
                                      'founder': {'@type': 'Person', 'name': 'David'}}})
     body = (f'<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › {e(a["title"])}</nav>\n'
             f'<article class="news"><h1>{e(a["title"])}</h1><p class="mt">Last updated {fmt_date(a["updated"])}</p>\n{a["body"]}</article>\n')
-    return HEAD.format(title=e(a['title'] + ' | Jonin'), desc=e(a['description']), url=url, img=e(SITE + '/og.png'),
+    return HEAD.format(title=e(T.branded(a['title'])), desc=e(a['description']), url=url, img=e(SITE + '/og.png'),
                        tw='summary', ld=ld) + body + FOOT
 
 
@@ -2429,7 +2428,7 @@ def main():
     lite = {'th': TH_BASE, 'sets': [[st['id'], st['name']] for st in d['sets']],
             'cards': [[c['s'], c['n'], c['name'], c.get('v', []), c.get('ed', []),
                        (c.get('th') or c.get('img') or '').replace(TH_BASE, ''), c.get('r', '')] for c in d['cards']]}
-    changed_lite = write(os.path.join(ROOT, 'alerts-cards.json'), json.dumps(lite, separators=(',', ':'), ensure_ascii=False) + '\n')
+    write(os.path.join(ROOT, 'alerts-cards.json'), json.dumps(lite, separators=(',', ':'), ensure_ascii=False) + '\n')
     global BANDS
     BANDS = d.get('bands') or BANDS
     sets = d['sets']

@@ -283,7 +283,6 @@ def main():
         typed = json.load(open(a.typed))
         types = {r["id"]: r["ty"] for r in typed}
         idx = json.load(open(os.path.join(a.local, "index.json")))["cards"]
-        names = {}
         test_typed = []
         waiting = [(cid, os.path.join(a.local, p)) for cid, p in idx.items()]
         load = lambda p: Image.open(p)

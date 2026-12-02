@@ -28,7 +28,7 @@ import prices
 import sealed
 import settings as cfg
 import supa
-from ebay_psa import EBAY, PSA, Budget, OutOfCalls, PsaBudget, big, ebay_token, fetch_image, psa_cert
+from ebay_psa import EBAY, PSA, Budget, OutOfCalls, PsaBudget, big, ebay_token, fetch_image
 from match import Matcher
 
 TRADING = "https://api.ebay.com/ws/api.dll"

@@ -9,7 +9,6 @@ export_cards.py then points each card's "img" at https://img.jonin.cards/site/sc
 and falls back to the Supabase URL when it isn't (yet). Runs in the "Sync card list" workflow before the export.
 """
 import concurrent.futures as cf
-from pathlib import Path
 
 import requests
 

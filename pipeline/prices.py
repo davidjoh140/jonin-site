@@ -5,7 +5,7 @@ ONE COPY: this file is the price parser for both jonin-site (pipeline/prices.py)
 scanner (jonin/prices.py). Edit it in jonin-site, then copy it to the scanner unchanged. Both repos
 run the same real cases in price_cases.json (test_price_cases.py), so a copy that drifts fails its tests."""
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 
 import settings as cfg
 

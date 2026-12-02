@@ -8,8 +8,7 @@ Pass = final_url is the card page, upserted_cards has P:PR058, signup_source_rpc
 import json
 import os
 import sys
-import time
-from urllib.parse import urlparse, parse_qs
+from urllib.parse import urlparse
 
 from playwright.sync_api import sync_playwright
 
@@ -170,7 +169,6 @@ def run(mode):
             fr.locator("#authform .go").click()
             page.wait_for_timeout(1500)
             s = log["signup"][-1] if log["signup"] else {}
-            redirect = s.get("gotrue_meta_security") and None
             # emailRedirectTo is sent as ?redirect_to= on the request; we captured the body only, so read it from the page
             res = {"signup_body_keys": sorted(s.keys()), "signup_data": s.get("data")}
             # Simulate clicking the email link: either in this browser or a different one (phone mail app).
@@ -180,8 +178,6 @@ def run(mode):
                 page = ctx2.new_page()
                 page.on("pageerror", lambda e: errs.append(str(e)))
             sess = session()
-            frag = "access_token={}&expires_at=9999999999&expires_in=3600&refresh_token=r&token_type=bearer&type=signup".format(sess["access_token"])
-            target = res.get("redirect_to") or (BASE + "/#mine")
             # The email link's code exchange is supabase-js's job; we start from its result (a saved session) and
             # load the page the link returns to.
             rt = [x for x in log["paths"] if x.startswith("POST /auth/v1/signup")][-1].split("redirect_to=")[-1]
