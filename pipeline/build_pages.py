@@ -1008,12 +1008,14 @@ def alerts_page():
     title = 'My alerts | Jonin'
     desc = 'Jonin Club alerts: get pinged on the site, by Discord DM or by email the moment a Naruto CCG card you want is listed.'
     body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › My alerts</nav>
-<section class="sethead"><h1>My alerts</h1>
-<p class="lede">Get pinged the moment a card you want is listed. Set the version, edition, grade, condition and price you’re after.</p></section>
+<div class="alh"><div><h1>My Alerts</h1><p>Find the cards you’re hunting.</p></div>
+<div class="alh-act" id="al-hact" hidden><button type="button" class="al-btn pri" id="al-new" aria-label="Create alert">+<span class="t"> Create alert</span></button><button type="button" class="al-ico" id="al-set" aria-label="Notification settings" title="Where alerts go"></button></div></div>
 <div id="alerts"><p class="mt">Loading your alerts…</p></div>
 <script src="/alerts.js?v={file_version('alerts.js')}" defer></script>
 '''
     page = HEAD.format(title=e(title), desc=e(desc), url=SITE + '/alerts/', img=e(SITE + '/og.png'), tw='summary', ld='<meta name="robots" content="noindex">') + body + FOOT
+    css = '<link rel="stylesheet" href="/alerts.css?v=' + file_version('alerts.css') + '">\n</head>'
+    page = page.replace('</head>', css, 1)
     return drop_canonical(page)
 
 
@@ -2386,12 +2388,12 @@ def main():
     FOOT = FOOT.replace('{fbv}', file_version('feedback.js'))
     HEAD = HEAD.replace('{igh}', IG_HEADER).replace('{cssv}', css_version()).replace('{premv}', file_version('prem.css')).replace('{fbv}', file_version('feedback.js')).replace('{acctv}', file_version('acct.js'))
     d = json.load(open(os.path.join(ROOT, 'cards.json'), encoding='utf-8'))
-    # Small card list for /alerts/ (David, Dec 1 alerts cleanup): set names + [set, number, name, versions, editions, thumb],
+    # Small card list for /alerts/ (David, Dec 1 alerts cleanup): set names + [set, number, name, versions, editions, thumb, rarity],
     # thumbs shortened to their file name under TH_BASE. ~100 KB gzipped instead of the 250 KB cards.json.
     TH_BASE = 'https://img.jonin.cards/site/t/'
     lite = {'th': TH_BASE, 'sets': [[st['id'], st['name']] for st in d['sets']],
             'cards': [[c['s'], c['n'], c['name'], c.get('v', []), c.get('ed', []),
-                       (c.get('th') or c.get('img') or '').replace(TH_BASE, '')] for c in d['cards']]}
+                       (c.get('th') or c.get('img') or '').replace(TH_BASE, ''), c.get('r', '')] for c in d['cards']]}
     changed_lite = write(os.path.join(ROOT, 'alerts-cards.json'), json.dumps(lite, separators=(',', ':'), ensure_ascii=False) + '\n')
     global BANDS
     BANDS = d.get('bands') or BANDS
