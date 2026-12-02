@@ -490,6 +490,8 @@ def main():
             sb = list(srows.values())
             for i in range(0, len(sb), 500):
                 supa.upsert("sealed_listings", sb[i:i + 500], "external_id")
+            if srows:                                         # Club sealed alerts (db/081), new listings only
+                stats["sealed_alerts"] = supa.rpc("jonin_queue_sealed_alerts", {"p_external_ids": list(srows)})
         except Exception as e:
             stats["sealed_error"] = f"listings: {e}"[:200]
 

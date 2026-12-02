@@ -1086,3 +1086,7 @@ html.jmem .clubbox{display:none}
 .votetop .sh{margin-bottom:6px}
 .tile .tpx.tsub{color:var(--mute);font-size:12px;font-weight:500}   /* price guide: the top sale, under the typical price */
 .pxfree .pxfh:not(#_){font:700 15px/23.25px Inter,system-ui,sans-serif;margin:1.33em 0}   /* "Recent sales" became an h3 (was h4, audit fixes Dec 1): keep its old size */
+/* sealed alert box (sealed-alert.js, 2026-12-02) */
+.salert .sa-row{margin-top:8px}.salert a.scw{text-decoration:none}.salert .sa-lbl{margin:10px 0 4px;font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.sa-chips{display:flex;flex-wrap:wrap;gap:6px}.sa-chip{all:unset;box-sizing:border-box;cursor:pointer;height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--edge);background:var(--bg);color:var(--ink);font-size:13px;font-weight:600;display:inline-flex;align-items:center}.sa-chip[aria-pressed=true]{border-color:var(--acc);color:var(--acc);background:var(--panel)}.sa-chip:focus-visible{outline:2px solid var(--acc)}
+.salert input[type=number]{width:96px;height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--edge);background:var(--bg);color:var(--ink);font:inherit}.sa-unk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px}.sa-on{color:var(--good,#2e9e5b)}.sa-off{color:var(--mute)}
