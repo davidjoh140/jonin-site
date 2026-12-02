@@ -130,7 +130,7 @@
     d.innerHTML = '<div class="hd"><h2 id="al-dlg-h">Where alerts go</h2><button class="lr-x" id="al-dlg-x" aria-label="Close">' + ICO.x + '</button></div><div class="bd">' +
       '<label class="ch"><span>On jonin.cards<small>Your Inbox here and the bell at the top of the site</small></span><input type="checkbox" id="al-st"' + (p.site_on ? ' checked' : '') + '></label>' +
       '<label class="ch"><span>Discord DM<small>' + (p.discord_linked ? 'From the Jonin bot. You need to be in the <a href="/club/#discord">Jonin Club Discord</a>.' : 'Connect your Discord account first.') + '</small></span>' +
-        (p.discord_linked ? '<input type="checkbox" id="al-dc"' + (p.discord_on ? ' checked' : '') + '>' : '<button type="button" class="al-btn sm" id="al-link">Connect Discord</button>') + '</label>' +
+        (p.discord_linked ? '<input type="checkbox" id="al-dc"' + (p.discord_on ? ' checked' : '') + '>' : '<button type="button" class="al-btn sm" id="al-link">Connect Discord &amp; join</button>') + '</label>' +
       '<label class="ch"><span>Email' + (p.email ? '<small>' + esc(p.email) + '</small>' : '') + '</span><input type="checkbox" id="al-em"' + (p.email_on ? ' checked' : '') + '></label>' +
       (p.discord_failing ? '<p class="al-msg al-err">Your last Discord DM didn’t go through. Make sure you’re still in the <a href="/club/#discord">Jonin Club Discord</a> and that your DMs are open.</p>' : '') +
       (!(p.site_on || p.discord_on || p.email_on) ? '<p class="al-msg al-err">Everything is off, so your alerts won’t reach you. Turn one on.</p>' : '') +
@@ -146,14 +146,11 @@
     };
     [em, dc, st].forEach(function (x) { if (x) x.onchange = save; });
     var lk = $('#al-link');
+    // One-click join (2026-12-02): Connect Discord now also adds them to the Jonin Club server (/discord/).
     if (lk) lk.onclick = function (e) {
-      e.preventDefault();
-      var s = session(); lk.disabled = true; lk.textContent = 'Opening Discord…';
-      fetch(SUPA + '/auth/v1/user/identities/authorize?provider=discord&skip_http_redirect=true&redirect_to=' + encodeURIComponent(location.origin + '/alerts/?linked=discord'),
-        { headers: { apikey: KEY, Authorization: 'Bearer ' + s.access_token } })
-        .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.url) throw new Error(j.msg || j.message || ('error ' + r.status)); return j.url; }); })
-        .then(function (u) { if (window.jtrack) jtrack('alert-connect-discord', {}); location.href = u; })
-        .catch(function (e) { lk.disabled = false; lk.textContent = 'Connect Discord'; $('#al-lerr').textContent = 'Couldn’t connect Discord: ' + e.message; });
+      e.preventDefault(); lk.disabled = true; lk.textContent = 'Opening Discord…';
+      if (window.jtrack) jtrack('alert-connect-discord', {});
+      location.href = '/discord/?go=1&next=' + encodeURIComponent('/alerts/#prefs');
     };
   }
 
