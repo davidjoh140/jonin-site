@@ -18,6 +18,8 @@ e = lambda s: html.escape(str(s or ''), quote=True)
 
 PSA_POP = 'https://www.psacard.com/pop/tcg-cards/'
 PSA = json.loads(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'psa_sets.json')).read())
+# CGC's Naruto CCG pop report (feedback #25, Dec 4). One page for the whole game: CGC has no per-set links we can map yet.
+CGC_POP = 'https://www.cgccards.com/population-report/tcg/naruto-ccg/80/'
 SOLD = 'https://www.ebay.com/sch/i.html?LH_Sold=1&LH_Complete=1&_sop=13&_nkw='
 NOT_KO = ' -kayou -mythos -proxy -custom -orica -fan'
 # eBay Partner Network tracking (campaign 5339262225). Plan v2 step 2 (David, 2026-11-30): every eBay link's customid
@@ -1858,6 +1860,7 @@ def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None
         f"Printings: {', '.join(c.get('v') or [])}{'; ' + ' and '.join(eds) if eds else ''}."])
     psa = (f'<a href="{e(PSA_POP + PSA[c["s"]])}" target="_blank" rel="noopener">PSA pop report · {e(set_label(s))}</a>'
            if c['s'] in PSA else '<a href="https://www.psacard.com/pop/tcg-cards" target="_blank" rel="noopener">PSA pop report</a>')
+    psa += f'<a href="{CGC_POP}" target="_blank" rel="noopener">CGC pop report</a>'
     # SEO plan 3.4: the scan is the card page's largest image above the fold, so it loads first.
     art = (f'<img src="{e(img)}" alt="{e(card_alt(c, s))}" width="750" height="1050" fetchpriority="high">'
            if img else f'<div class="noimg"><b>{e(c["n"])}</b><span>{e(c["t"])} · scan coming soon</span></div>')
