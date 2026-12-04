@@ -1,0 +1,25 @@
+# Photos waiting to be cut (Hub -> Review -> Scans): find each card's corners by matching it to the card's clean
+# scan, so the Hub cutter opens already lined up (db/088, pipeline/autocut_match.py). No AI, no Claude usage.
+name: Autocut corners
+on:
+  schedule: [{ cron: "23 * * * *" }]   # PLACEHOLDER: hourly
+  workflow_dispatch:
+    inputs:
+      all: { description: "Do every waiting photo (backfill)", type: boolean, default: false }
+concurrency: { group: autocut-match, cancel-in-progress: false }
+jobs:
+  match:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -c pipeline/requirements.txt requests numpy opencv-python-headless pytest
+      - run: cd pipeline && python -m pytest -q test_autocut_match.py
+        env: { SUPABASE_URL: "test", SUPABASE_SERVICE_KEY: "test" }
+      - name: Match photos to scans
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: cd pipeline && python autocut_match.py ${{ inputs.all && '--all' || '' }}
