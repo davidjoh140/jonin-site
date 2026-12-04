@@ -1419,6 +1419,11 @@ def activity_line(c):
     return f'<p class="actline" data-jt="activity-line">{" · ".join(bits)}</p>\n'
 
 
+def kw_links(traits):
+    """Each keyword on the trait line links to the card search filtered by it (David, Dec 4 2026: clickable keywords)."""
+    return ' | '.join(f'<a href="/#kw={quote(k)}">{e(k)}</a>' for k in (x.strip() for x in traits.split('|')) if k)
+
+
 def card_text(c):
     """The card's printed text, typed from the scan (card_text table). Trait line, ability name, rules text, flavor quote."""
     t = c.get('tx')
@@ -1427,7 +1432,7 @@ def card_text(c):
     traits, ability, body, flavor = (list(t) + [''] * 4)[:4]
     lines = ''.join(f'<p>{re.sub(r"^(Valid|Requirements|Target|Effect|Continuous|Instant|Trigger|Cost):", r"<b>\1:</b>", e(x))}</p>' for x in body.split('\n') if x.strip())
     return ('<section class="ctext"><h3>Card text</h3>'
-            + (f'<p class="tr">{e(traits)}</p>' if traits else '')
+            + (f'<p class="tr">{kw_links(traits)}</p>' if traits else '')
             + (f'<p class="ab">[{e(ability)}]</p>' if ability else '')
             + lines + (f'<p class="fl">{e(flavor)}</p>' if flavor else '') + '</section>\n')
 

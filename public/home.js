@@ -28,9 +28,13 @@ const psaFrag=c=>{const num=c.n.replace(/-/g,''),nm=c.name.replace(/\s*[\[(].*?[
 const TYPES=['','Ninja','Jutsu','Mission','Client'];
 const RARS=[['','All rarities'],['C','Common'],['U','Uncommon'],['R','Rare'],['SR','Super Rare'],['ALT','Alt Art /20'],['P','Promo']];
 // PLACEHOLDER character list (fan favorites that have cards); David to confirm. 'A|B' = either name, e.g. Minato also printed as The Fourth Hokage
-const S0=()=>({q:'',set:'',type:'',chars:[],rars:[],sort:'',el:'',tc:'',hc:'',vil:''});
+const S0=()=>({q:'',set:'',type:'',chars:[],rars:[],sort:'',el:'',tc:'',hc:'',vil:'',kw:''});
 // Card details read off the scans and approved by David (cards.json el/tc/hc/vil). Each dropdown only shows once some cards have that detail.
-const DETAILS=[['el','Element'],['tc','Turn cost'],['hc','Hand cost'],['vil','Village']];
+const DETAILS=[['el','Element'],['tc','Turn cost'],['hc','Hand cost'],['vil','Village'],['kw','Keyword']];
+// Keywords (David, Dec 4 2026): the trait line typed from each card's scan (cards.json tx[0], e.g. "Leaf | Akatsuki | Male").
+// A card has several, so the Keyword filter matches any one of them. Card pages link each keyword to /#kw=<keyword>.
+const kwOf=c=>c._kw||(c._kw=((c.tx||[])[0]||'').split('|').map(x=>x.trim()).filter(Boolean));
+const dVals=(k,c)=>k==='kw'?kwOf(c):(c[k]!=null&&c[k]!==''?[c[k]]:[]);
 const EL_ORDER=['Fire','Water','Wind','Lightning','Earth','Void'];
 // Icons redrawn as vectors (pipeline/icons_build.py -> public/icons). Values without an icon get a plain number badge.
 const VIL_ICON={'Leaf':'leaf','Sand':'sand','Sound':'sound','Mist':'mist','Rain':'rain','Rock':'rock','Cloud':'cloud','Rogue Ninja':'rogue'};
@@ -41,8 +45,8 @@ function dIcon(k,v,cls){cls=cls||'dic';if(v==null||v==='')return '';
   if((k==='tc'||k==='hc')&&ICON_HAVE[k].includes(+v))return `<img class="${cls}" src="/icons/${k}-${+v}.png" alt="" width="22" height="22">`;
   if(k==='tc'||k==='hc')return `<span class="${cls} dnum ${k}">${esc(String(v))}</span>`;return ''}
 const dLabel=(k,v)=>k==='tc'||k==='hc'?(v===''?'Any':String(v)):(v||'Any');
-function buildDetails(){const box=$('#details');if(!box||document.documentElement.classList.contains('embed'))return;box.innerHTML=DETAILS.map(([k,l])=>{const cnt=new Map();D.cards.forEach(c=>{const v=c[k];if(v!=null&&v!=='')cnt.set(v,(cnt.get(v)||0)+1)});if(!cnt.size)return '';
-  const vals=[...cnt.keys()].sort((a,b)=>k==='el'?EL_ORDER.indexOf(a)-EL_ORDER.indexOf(b):typeof a==='number'?a-b:String(a).localeCompare(String(b)));
+function buildDetails(){const box=$('#details');if(!box||document.documentElement.classList.contains('embed'))return;box.innerHTML=DETAILS.map(([k,l])=>{const cnt=new Map();D.cards.forEach(c=>dVals(k,c).forEach(v=>cnt.set(v,(cnt.get(v)||0)+1)));if(!cnt.size)return '';
+  const vals=[...cnt.keys()].sort((a,b)=>k==='kw'?cnt.get(b)-cnt.get(a)||String(a).localeCompare(String(b)):k==='el'?EL_ORDER.indexOf(a)-EL_ORDER.indexOf(b):typeof a==='number'?a-b:String(a).localeCompare(String(b)));
   return `<div class="dd" data-dk="${k}"><button type="button" class="pill ddb" aria-haspopup="listbox" aria-expanded="false"><span class="ddl">${l}</span><span class="ddv"></span><span class="chev" aria-hidden="true">▾</span></button>
   <ul class="ddp" role="listbox" aria-label="${l}" hidden><li role="option" class="ddo" data-v=""><span class="dic dany">✕</span><span>Any ${l.toLowerCase()}</span></li>${vals.map(v=>`<li role="option" class="ddo" data-v="${esc(String(v))}">${dIcon(k,v)}<span>${k==='tc'?'Turn cost '+v:k==='hc'?'Hand cost '+v:esc(String(v))}</span><span class="ddn">${cnt.get(v).toLocaleString()}</span></li>`).join('')}</ul></div>`}).join('');
   box.hidden=!box.innerHTML;paintDetails()}
@@ -84,6 +88,12 @@ const flatOf=c=>(c.name+' '+c.n+' '+setName(c.s)+' '+(D.byId[c.s]?.code||'')+' '
 // once per query (qPrep), instead of for every card on every click and keystroke.
 const hayOf=c=>c._hay||(c._hay=(c.name+' '+c.n+' '+setName(c.s)+' '+(D.byId[c.s]?.code||'')+' '+(c.src==='ALT'?c.r:'')+' '+(c.note||'')+' '+(c.deck||'')+' '+(c.t||'')+' '+(c.el||'')+' '+(c.vil||'')).toLowerCase());
 const flatC=c=>c._flat||(c._flat=flatOf(c));
+// Card text in search (David, Dec 4 2026): keywords, ability name and rules text (tx[0..2]; not the flavor quote).
+// Left out when the search is a character name, so "Sasuke" still means Sasuke's cards, not every card whose text names him.
+const txOf=c=>c._tx!=null?c._tx:(c._tx=((c.tx||[]).slice(0,3).join(' ')).toLowerCase());
+const hayT=c=>c._hayT||(c._hayT=hayOf(c)+' '+txOf(c));
+const flatT=c=>c._flatT||(c._flatT=flatC(c)+txOf(c).replace(/[\s'’.-]/g,''));
+const flatQ=c=>qPrep().ch?flatC(c):flatT(c);
 const namesOf=c=>c._nm||(c._nm=c.name.split(/\s*&\s*/).map(baseName));
 let QP={q:null},QNOF=false,SI=null;
 // Collector words in a search (2026-12-01): rarity, edition, foil and "set N" act as filters, so "itachi super rare",
@@ -121,9 +131,10 @@ function relScore(c){const P=qPrep(),cn=numKey(c.n);if(P.one&&cn===P.one)return 
   if(P.wre.test(nm))return 650;
   if(P.ch&&namesOf(c).some(n=>P.ch.includes(n)))return 600;
   if(P.ws.every(o=>nm.includes(o.w)))return 500;if((c.note||'').toLowerCase().includes(t))return 400;
-  const st=(setName(c.s)+' '+(D.byId[c.s]?.code||'')).toLowerCase();if(st.includes(t)||P.ws.every(o=>st.includes(o.w)))return 300;return 100}
+  const st=(setName(c.s)+' '+(D.byId[c.s]?.code||'')).toLowerCase();if(st.includes(t)||P.ws.every(o=>st.includes(o.w)))return 300;
+  if(kwOf(c).some(k=>k.toLowerCase()===t))return 250;if(((c.tx||[])[1]||'').toLowerCase().includes(t))return 200;return 100}
 let PH={q:null,k:'',on:false};
-const phraseOn=()=>{const P=qPrep(),id=S.q+'|'+QNOF;if(PH.q!==id){const k=P.flat;PH={q:id,k,on:k.length>2&&D.cards.some(c=>flatC(c).includes(k))}}return PH.on};
+const phraseOn=()=>{const P=qPrep(),id=S.q+'|'+QNOF;if(PH.q!==id){const k=P.flat;PH={q:id,k,on:k.length>2&&D.cards.some(c=>flatQ(c).includes(k))}}return PH.on};
 // Typo help (audit fix 2026-11-27): when a search finds nothing, each word of 4+ letters that appears in no card is swapped
 // for the closest word from card, character and set names (1 letter off, or 2 for longer words), e.g. "kakshi" → "kakashi".
 let SUGG=null,VOCAB=null;const tcase=t=>t.replace(/\b[a-z]/g,m=>m.toUpperCase());
@@ -137,10 +148,10 @@ function match(c){
   if(S.set&&c.s!==S.set)return false;
   if(S.rars.length&&!S.rars.includes(c.src))return false;
   if(S.type&&c.t!==S.type)return false;
-  for(const [k] of DETAILS)if(S[k]&&String(c[k]??'')!==S[k])return false;
+  for(const [k] of DETAILS)if(S[k]&&(k==='kw'?!kwOf(c).includes(S.kw):String(c[k]??'')!==S[k]))return false;
   if(S.chars.length){const names=namesOf(c);if(!S.chars.some(v=>v.split('|').some(w=>names.includes(w))))return false}
   if(S.q){const P=qPrep(),ws=P.ws;if(P.fk&&!facetHit(c,P.f))return false;
-    if(ws.length&&!(P.ch&&namesOf(c).some(n=>P.ch.includes(n)))){if(ws.length>1&&phraseOn()){if(!flatC(c).includes(PH.k))return false}else{const hay=hayOf(c);if(!ws.every(o=>numHit(o.w,c.n)||(!o.num&&!o.cn&&(o.re?o.re.test(hay):hay.includes(o.w)))))return false}}}
+    if(ws.length&&!(P.ch&&namesOf(c).some(n=>P.ch.includes(n)))){if(ws.length>1&&phraseOn()){if(!flatQ(c).includes(PH.k))return false}else{const hay=P.ch?hayOf(c):hayT(c);if(!ws.every(o=>numHit(o.w,c.n)||(!o.num&&!o.cn&&(o.re?o.re.test(hay):hay.includes(o.w)))))return false}}}
   return true}
 // Price band on each grid tile (free). Exact prices are Jonin Club only.
 const BANDS0=['Under $10','$10–50','$50–200','$200+'],money0=v=>'$'+(v>=100?Math.round(v).toLocaleString('en-US'):String(v)),one=c=>!!(c.pr&&c.prn===1),band=c=>{if(c.pr&&c.pr.length===2)return one(c)?'Last sold ~'+money0(c.pr[0]):c.pr[0]===c.pr[1]?'about '+money0(c.pr[0]):money0(c.pr[0])+'–'+money0(c.pr[1]);const b=(D&&D.bands)||BANDS0;return c.pb==null?null:b[c.pb]??null};
