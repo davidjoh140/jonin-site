@@ -28,12 +28,13 @@ const psaFrag=c=>{const num=c.n.replace(/-/g,''),nm=c.name.replace(/\s*[\[(].*?[
 const TYPES=['','Ninja','Jutsu','Mission','Client'];
 const RARS=[['','All rarities'],['C','Common'],['U','Uncommon'],['R','Rare'],['SR','Super Rare'],['ALT','Alt Art /20'],['P','Promo']];
 // PLACEHOLDER character list (fan favorites that have cards); David to confirm. 'A|B' = either name, e.g. Minato also printed as The Fourth Hokage
-const S0=()=>({q:'',set:'',type:'',chars:[],rars:[],sort:'',el:'',tc:'',hc:'',vil:'',kw:''});
+const S0=()=>({q:'',set:'',type:'',chars:[],rars:[],sort:'',el:'',tc:'',hc:'',vil:'',kw:[]});
 // Card details read off the scans and approved by David (cards.json el/tc/hc/vil). Each dropdown only shows once some cards have that detail.
 const DETAILS=[['el','Element'],['tc','Turn cost'],['hc','Hand cost'],['vil','Village'],['kw','Keyword']];
 // Keywords (David, Dec 4 2026): the trait line typed from each card's scan (cards.json tx[0], e.g. "Leaf | Akatsuki | Male").
 // A card has several, so the Keyword filter matches any one of them. Card pages link each keyword to /#kw=<keyword>.
 const kwOf=c=>c._kw||(c._kw=((c.tx||[])[0]||'').split('|').map(x=>x.trim()).filter(Boolean));
+const dOn=k=>Array.isArray(S[k])?S[k].length:(S[k]?1:0);   // how many picks a game filter has on
 const dVals=(k,c)=>k==='kw'?kwOf(c):(c[k]!=null&&c[k]!==''?[c[k]]:[]);
 const EL_ORDER=['Fire','Water','Wind','Lightning','Earth','Void'];
 // Icons redrawn as vectors (pipeline/icons_build.py -> public/icons). Values without an icon get a plain number badge.
@@ -45,19 +46,35 @@ function dIcon(k,v,cls){cls=cls||'dic';if(v==null||v==='')return '';
   if((k==='tc'||k==='hc')&&ICON_HAVE[k].includes(+v))return `<img class="${cls}" src="/icons/${k}-${+v}.png" alt="" width="22" height="22">`;
   if(k==='tc'||k==='hc')return `<span class="${cls} dnum ${k}">${esc(String(v))}</span>`;return ''}
 const dLabel=(k,v)=>k==='tc'||k==='hc'?(v===''?'Any':String(v)):(v||'Any');
-function buildDetails(){const box=$('#details');if(!box||document.documentElement.classList.contains('embed'))return;box.innerHTML=DETAILS.map(([k,l])=>{const cnt=new Map();D.cards.forEach(c=>dVals(k,c).forEach(v=>cnt.set(v,(cnt.get(v)||0)+1)));if(!cnt.size)return '';
+// Game filters (David, Dec 4 2026): Element, Turn cost, Hand cost, Village and Keyword sit in one section that folds away
+// for collectors who don't play. Open/closed is remembered in this browser (localStorage jonin.gamefilters). PLACEHOLDER:
+// starts closed for new visitors, and opens on its own when a link or search has a game filter on.
+const GF_KEY='jonin.gamefilters';let GF_OPEN=false;try{GF_OPEN=localStorage.getItem(GF_KEY)==='1'}catch(_){}
+function gfPaint(){const box=$('#details');if(!box)return;const n=DETAILS.reduce((a,[k])=>a+dOn(k),0),open=GF_OPEN;box.classList.toggle('gfopen',open);
+  const t=$('#gftog');if(t){t.setAttribute('aria-expanded',open);t.classList.toggle('on',n>0);t.querySelector('.gfn').textContent=n?'· '+n:''}}
+function buildDetails(){const box=$('#details');if(!box||document.documentElement.classList.contains('embed'))return;box.innerHTML='<button type="button" class="pill gftog" id="gftog" aria-expanded="false">Game filters<span class="gfn"></span><span class="chev" aria-hidden="true">▾</span></button>'+DETAILS.map(([k,l])=>{const cnt=new Map();D.cards.forEach(c=>dVals(k,c).forEach(v=>cnt.set(v,(cnt.get(v)||0)+1)));if(!cnt.size)return '';
   const vals=[...cnt.keys()].sort((a,b)=>k==='kw'?cnt.get(b)-cnt.get(a)||String(a).localeCompare(String(b)):k==='el'?EL_ORDER.indexOf(a)-EL_ORDER.indexOf(b):typeof a==='number'?a-b:String(a).localeCompare(String(b)));
   return `<div class="dd" data-dk="${k}"><button type="button" class="pill ddb" aria-haspopup="listbox" aria-expanded="false"><span class="ddl">${l}</span><span class="ddv"></span><span class="chev" aria-hidden="true">▾</span></button>
-  <ul class="ddp" role="listbox" aria-label="${l}" hidden><li role="option" class="ddo" data-v=""><span class="dic dany">✕</span><span>Any ${l.toLowerCase()}</span></li>${vals.map(v=>`<li role="option" class="ddo" data-v="${esc(String(v))}">${dIcon(k,v)}<span>${k==='tc'?'Turn cost '+v:k==='hc'?'Hand cost '+v:esc(String(v))}</span><span class="ddn">${cnt.get(v).toLocaleString()}</span></li>`).join('')}</ul></div>`}).join('');
-  box.hidden=!box.innerHTML;paintDetails()}
-function paintDetails(){document.querySelectorAll('#details .dd').forEach(dd=>{const k=dd.dataset.dk,v=S[k]||'';dd.querySelector('.ddv').innerHTML=v?dIcon(k,k==='tc'||k==='hc'?+v:v,'dic sm')+`<b>${esc(dLabel(k,v))}</b>`:'<span class="ddany">Any</span>';
-  dd.querySelector('.ddb').classList.toggle('on',!!v);dd.querySelectorAll('.ddo').forEach(o=>o.setAttribute('aria-selected',o.dataset.v===v))})}
+  <ul class="ddp${k==='kw'?' ddmulti':''}" role="listbox" aria-label="${l}"${k==='kw'?' aria-multiselectable="true"':''} hidden>${k==='kw'?'<li class="ddsrch"><input type="search" placeholder="Find a keyword…" aria-label="Find a keyword" autocomplete="off" spellcheck="false"></li>':''}<li role="option" class="ddo" data-v=""><span class="dic dany">✕</span><span>Any ${l.toLowerCase()}</span></li>${vals.map(v=>`<li role="option" class="ddo" data-v="${esc(String(v))}">${k==='kw'?'<span class="ddck" aria-hidden="true"></span>':''}${dIcon(k,v)}<span>${k==='tc'?'Turn cost '+v:k==='hc'?'Hand cost '+v:esc(String(v))}</span><span class="ddn">${cnt.get(v).toLocaleString()}</span></li>`).join('')}</ul></div>`}).join('');
+  box.hidden=!box.querySelector('.dd');paintDetails()}
+function paintDetails(){document.querySelectorAll('#details .dd').forEach(dd=>{const k=dd.dataset.dk;
+  if(k==='kw'){const a=S.kw;dd.querySelector('.ddv').innerHTML=a.length?`<b>${esc(a.length===1?a[0]:a.length+' picked')}</b>`:'<span class="ddany">Any</span>';
+    dd.querySelector('.ddb').classList.toggle('on',a.length>0);dd.querySelectorAll('.ddo').forEach(o=>o.setAttribute('aria-selected',o.dataset.v?a.includes(o.dataset.v):!a.length));return}
+  const v=S[k]||'';dd.querySelector('.ddv').innerHTML=v?dIcon(k,k==='tc'||k==='hc'?+v:v,'dic sm')+`<b>${esc(dLabel(k,v))}</b>`:'<span class="ddany">Any</span>';
+  dd.querySelector('.ddb').classList.toggle('on',!!v);dd.querySelectorAll('.ddo').forEach(o=>o.setAttribute('aria-selected',o.dataset.v===v))});gfPaint()}
 function ddClose(){document.querySelectorAll('#details .ddp').forEach(p=>{p.hidden=true;p.previousElementSibling.setAttribute('aria-expanded','false')})}
 document.addEventListener('click',e=>{const b=e.target.closest('#details .ddb'),o=e.target.closest('#details .ddo');
+  if(e.target.closest('#gftog')){GF_OPEN=!GF_OPEN;try{localStorage.setItem(GF_KEY,GF_OPEN?'1':'0')}catch(_){}ddClose();gfPaint();return}
+  if(e.target.closest('#details .ddsrch'))return;
   if(b){const p=b.nextElementSibling,open=p.hidden;ddClose();if(open){p.hidden=false;b.setAttribute('aria-expanded','true')}return}
-  if(o){const k=o.closest('.dd').dataset.dk;S[k]=o.dataset.v;ddClose();writeHash();renderCards(true);return}
+  if(o){const k=o.closest('.dd').dataset.dk;
+    // Keyword picks stack (David, Dec 4 2026). PLACEHOLDER: a card must have every keyword picked (Leaf + Genin = Leaf Genin).
+    if(k==='kw'){const v=o.dataset.v;S.kw=v?(S.kw.includes(v)?S.kw.filter(x=>x!==v):[...S.kw,v]):[];writeHash();renderCards(true);jt('home-filter',{kind:'keyword'});return}
+    S[k]=o.dataset.v;ddClose();writeHash();renderCards(true);return}
   if(!e.target.closest('#details'))ddClose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')ddClose()});
+document.addEventListener('input',e=>{const i=e.target.closest('#details .ddsrch input');if(!i)return;const q=i.value.trim().toLowerCase();
+  i.closest('.ddp').querySelectorAll('.ddo[data-v]').forEach(o=>{if(o.dataset.v)o.hidden=!!q&&!o.dataset.v.toLowerCase().includes(q)})});
 let VIEW='cards',D=null,S=S0(),list=[],shown=0,sel=-1;
 const PAGE=48;   // tiles per batch; more load as you scroll (was 120, 2026-11-26 speed-up)
 const setName=id=>D.byId[id]?.name||id;
@@ -66,7 +83,7 @@ const SYMV='2';const symUrl=u=>u?u+(u.includes('?')?'&':'?')+'v='+SYMV:'';
 const setTag=id=>{const s=D.byId[id]||{id,name:id};return `<span class="stag">${s.symbol?`<img class="ssym" src="${esc(symUrl(s.symbol))}" alt="" loading="lazy">`:''}<span>${esc(s.name||id)}</span></span>`};
 const baseName=n=>n.replace(/\s*\(.*?\)\s*/g,'').trim();
 function readHash(){const h=location.hash.slice(1);if(h==='sets'){location.replace('/sets/');return 'cards'}if(h==='mine')return 'mine';if(h==='lists'){MTAB='lists';return 'mine'}if(h.startsWith('u='))return 'user';S=S0();h.split('&').forEach(p=>{const i=p.indexOf('=');if(i<0)return;const k=p.slice(0,i),v=decodeURIComponent(p.slice(i+1));if(!v)return;
-  if(k==='chars'||k==='rars')S[k]=v.split(',').filter(Boolean);else if(k==='rar')S.rars=[v];else if(k==='quick'){const[a,b]=v.split(':');if(a==='char')S.chars=[b];if(a==='rar')S.rars=[b]}else if(k in S)S[k]=v});return 'cards'}
+  if(k==='chars'||k==='rars'||k==='kw')S[k]=v.split(',').filter(Boolean);else if(k==='rar')S.rars=[v];else if(k==='quick'){const[a,b]=v.split(':');if(a==='char')S.chars=[b];if(a==='rar')S.rars=[b]}else if(k in S)S[k]=v});return 'cards'}
 function writeHash(){const h=Object.entries(S).filter(([k,v])=>Array.isArray(v)?v.length:v).map(([k,v])=>k+'='+encodeURIComponent(Array.isArray(v)?v.join(','):v)).join('&');history.replaceState(null,'',h?'#'+h:location.pathname)}
 const active=()=>Object.values(S).some(v=>Array.isArray(v)?v.length:v);
 const tog=(a,v)=>a.includes(v)?a.filter(x=>x!==v):[...a,v];
@@ -148,7 +165,7 @@ function match(c){
   if(S.set&&c.s!==S.set)return false;
   if(S.rars.length&&!S.rars.includes(c.src))return false;
   if(S.type&&c.t!==S.type)return false;
-  for(const [k] of DETAILS)if(S[k]&&(k==='kw'?!kwOf(c).includes(S.kw):String(c[k]??'')!==S[k]))return false;
+  for(const [k] of DETAILS)if(k==='kw'?S.kw.length&&!S.kw.every(w=>kwOf(c).includes(w)):S[k]&&String(c[k]??'')!==S[k])return false;
   if(S.chars.length){const names=namesOf(c);if(!S.chars.some(v=>v.split('|').some(w=>names.includes(w))))return false}
   if(S.q){const P=qPrep(),ws=P.ws;if(P.fk&&!facetHit(c,P.f))return false;
     if(ws.length&&!(P.ch&&namesOf(c).some(n=>P.ch.includes(n)))){if(ws.length>1&&phraseOn()){if(!flatQ(c).includes(PH.k))return false}else{const hay=P.ch?hayOf(c):hayT(c);if(!ws.every(o=>numHit(o.w,c.n)||(!o.num&&!o.cn&&(o.re?o.re.test(hay):hay.includes(o.w)))))return false}}}
@@ -229,13 +246,13 @@ function paintChars(){const rows=[...document.querySelectorAll('#clist .crow')];
   {const cl=$('#clist'),ord=rows.map((b,i)=>[b,n[i],i]).sort((a,b)=>(+b[0].classList.contains('fav'))-(+a[0].classList.contains('fav'))||b[1]-a[1]||a[2]-b[2]);if(ord.some(([b],i)=>cl.children[i]!==b))ord.forEach(([b])=>cl.appendChild(b))}
   rows.forEach((b,i)=>{b.setAttribute('aria-pressed',S.chars.includes(b.dataset.q));b.classList.toggle('zero',!n[i]);b.querySelector('.cnum').textContent=n[i];b.querySelector('.cbar i').style.width=(n[i]/mx*100).toFixed(1)+'%';b.title=n[i]+' card'+(n[i]===1?'':'s')})}
 function renderCards(reset){
-  {const k=S.rars.length+(S.type?1:0)+DETAILS.filter(([d])=>S[d]).length;$('#fn').textContent=k?'· '+k:''}
+  {const k=S.rars.length+(S.type?1:0)+DETAILS.reduce((a,[d])=>a+dOn(d),0);$('#fn').textContent=k?'· '+k:''}
   if(reset){QNOF=false;list=sorted(D.cards.filter(match));if(!list.length&&S.q&&qPrep().fk){QNOF=true;list=sorted(D.cards.filter(match))}SUGG=null;if(!list.length&&S.q){const t=typoFix(S.q);if(t){const q0=S.q;S.q=t;const alt=sorted(D.cards.filter(match));S.q=q0;if(alt.length){list=alt;SUGG=t}}}shown=0;const g=$('#grid');if(g.dataset.r)g.classList.add('quick');g.dataset.r='1';g.innerHTML=''}
   const next=list.slice(shown,shown+PAGE);$('#grid').insertAdjacentHTML('beforeend',next.map((c,j)=>tile(c,shown+j,'',true)).join(''));shown+=next.length;
   {const ct=$('#count'),txt=list.length.toLocaleString()+(list.length===1?' card':' cards');if(ct.textContent!==txt){ct.textContent=txt;if(reset){ct.classList.remove('bump');void ct.offsetWidth;ct.classList.add('bump')}}}$('#more').hidden=shown>=list.length;
   $('#clear').hidden=!active();
   if(reset&&SUGG)$('#grid').insertAdjacentHTML('afterbegin',`<p class="empty sugg" style="grid-column:1/-1;margin:0 0 4px">No cards for “${esc(S.q)}”. Showing <b>${esc(tcase(SUGG))}</b> instead. <button class="clear" data-usesugg="${esc(SUGG)}">Search “${esc(tcase(SUGG))}”</button></p>`);
-  if(!list.length){const fk=S.rars.length+(S.type?1:0)+DETAILS.filter(([d])=>S[d]).length+(S.set?1:0)+S.chars.length;
+  if(!list.length){const fk=S.rars.length+(S.type?1:0)+DETAILS.reduce((a,[d])=>a+dOn(d),0)+(S.set?1:0)+S.chars.length;
     $('#grid').innerHTML=`<p class="empty">No cards match${S.q?' “'+esc(S.q)+'”':''}${fk?' with the '+fk+' filter'+(fk===1?'':'s')+' you have on':''}. ${fk&&S.q?'<button class="clear" data-keepq>Clear filters, keep search</button> ':''}<button class="clear" data-clear>↺ Reset</button></p>`}
   if(reset)paintChars();
   document.querySelectorAll('#rars .pill').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r?S.rars.includes(b.dataset.r):!S.rars.length));
@@ -1104,6 +1121,6 @@ fetch('cards.json').then(r=>r.json()).then(async d=>{D=d;setTimeout(liveFill,150
   {const d=$('#quick');d.addEventListener('toggle',()=>{try{localStorage.setItem('jq',d.open?'0':'1')}catch(_){}})}
   $('#rars').innerHTML=RARS.map(([k,l])=>`<button class="pill" data-r="${k}" aria-pressed="false">${k?rsym(k)+' ':''}${l}</button>`).join('');$('#types').innerHTML=TYPES.map(k=>`<button class="pill" data-ty="${k}" aria-pressed="false">${k||'All types'}</button>`).join('');
   buildSetList();buildDetails();
-  if(EMBED){embedBoot();return}renderSets();searchBoot();const v=readHash();view(v);renderCards(true);restoreGrid(v);let rf='';try{rf=document.referrer?new URL(document.referrer).hostname:''}catch(_){}track('view',{page:v,ref:rf.slice(0,80)||null})}).catch(()=>{$('#count').textContent='Could not load cards'});
+  if(EMBED){embedBoot();return}renderSets();searchBoot();const v=readHash();if(DETAILS.some(([k])=>dOn(k)))GF_OPEN=true;view(v);renderCards(true);restoreGrid(v);let rf='';try{rf=document.referrer?new URL(document.referrer).hostname:''}catch(_){}track('view',{page:v,ref:rf.slice(0,80)||null})}).catch(()=>{$('#count').textContent='Could not load cards'});
 }
 
