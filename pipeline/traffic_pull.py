@@ -31,7 +31,7 @@ DAYS = 10            # PLACEHOLDER: days re-pulled every run
 GSC_PAGE_ROWS = 25000
 EPN_BASE = "https://api.partner.ebay.com/Mediapartners/{sid}"
 # Report ids tried for daily clicks (EPN's "Performance by Day"). PLACEHOLDER until the probe shows the real id.
-EPN_DAY_REPORTS = ["ebay_partner_perf_by_day", "ebay_partner_performance_by_day", "ebay_partner_perf_day"]
+EPN_DAY_REPORTS = ["ebay_partner_perf_by_day", "partner_performance_by_day", "partner_performance_by_subid"]
 # Field names tried for the sale's own date in the Transaction Detail Report (first one present wins).
 EPN_DATE_FIELDS = ["EventDate", "TransactionDate", "CheckoutDate", "ClickTimestamp", "EventTime", "CreationDate", "UpdateDate"]
 
