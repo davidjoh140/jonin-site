@@ -128,7 +128,7 @@
         if(st.type==='bin'&&x.kind==='AUCTION')return false;if(st.type==='auc'&&x.kind!=='AUCTION')return false;if(st.type==='offer'&&!x.best_offer)return false;
         if(st.ending&&!soon(x))return false;
         if(st.cond==='none'&&(x.g!=='Raw'||x.condition))return false;if(st.cond&&st.cond!=='none'&&x.condition!==st.cond)return false;
-        if(st.ed&&x.edition!==st.ed)return false;if(st.pr&&x.printing!==st.pr)return false;
+        if(st.ed&&x.edition&&x.edition!=='?'&&x.edition!==st.ed)return false;if(st.pr&&x.printing!==st.pr)return false;
         if(st.min!==''&&+x.price<+st.min)return false;if(st.max!==''&&+x.price>+st.max)return false;return true}
       var SORT={best:best,cheap:function(a,b){return cost(a)-cost(b)},high:function(a,b){return b.price-a.price},
         newest:function(a,b){return (b.first_seen_at||'')<(a.first_seen_at||'')?-1:(b.first_seen_at||'')>(a.first_seen_at||'')?1:a.price-b.price},
@@ -169,7 +169,8 @@
         var filtered=st.kind||st.bucket||st.type||st.ending||st.cond||st.ed||st.pr||st.min!==''||st.max!=='';
         // Muse audit 2026-11-30: one count. Repeat listings are grouped, so say "18 copies in 14 listings" when they differ.
         // Week 1 trust stops (Dec 1): one unit everywhere, listings (a repeat listing still says "N available").
-        var h='<h2>Available to buy <span class="fsn">'+plural(rows.length,'listing')+' · live from eBay</span></h2>';
+        var nEd=st.ed?rows.filter(function(x){return !x.edition||x.edition==='?'||x.edition===st.ed}).length:rows.length;
+        var h='<h2>Available to buy <span class="fsn">'+plural(nEd,'listing')+(st.ed?' ('+esc(st.ed)+')':'')+' · live from eBay</span></h2>';
         if(!st.full){
           // Compact view: Buy It Now / Auction / All switch with counts, auctions visible without expanding, the headline
           // kind (raw or graded) first, cheapest credible total cost first, raw and graded copies under their own labels.
@@ -190,7 +191,7 @@
             if(ca.length)body+='<p class="shgrp shgb">Auctions · ending soonest <span>'+cnt(ca)+'</span></p>'+ca.slice(0,cb.length?2:COMPACT).map(row).join('')}
           h+='<div class="shlist">'+(body||'<p class="none">No '+esc(st.ed)+' copies listed right now. <a href="'+esc(q)+'" target="_blank" rel="sponsored noopener">Search eBay</a></p>')+'</div>';
           h+='<div class="shfoot">'+(all.length>1?'<button class="shmore shall" type="button">Browse all '+plural(cnt(all),'listing')+'</button>':'')+
-            '<a class="shsrch" href="'+esc(q)+'" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-placement="listings-search" data-jt-card="'+cslug+'">Search eBay ↗</a>'+alertLink('listings-foot')+DCL+'</div>';
+            DCL+'</div>';
           sec.innerHTML=h;return}
         if(ladder.length>1)h+='<div class="shl" role="group" aria-label="Filter by grade">'+ladder.map(function(b){var on=st.bucket===b.label;
           return '<button type="button" class="sht1'+(on?' on':'')+(/g-gold/.test(b.cls)?' gold':'')+'" data-k="bucket" data-v="'+esc(b.label)+'" aria-pressed="'+on+'"><span class="'+b.cls+'">'+esc(b.label)+'</span><b>'+(b.min!=null?'from '+money(b.min):'bid '+money(b.bid))+'</b><small>'+b.n+' listed</small>'+(sold[b.label]?'<small class="shsold" title="Rough sold range from '+sold[b.label][2]+' sale'+(sold[b.label][2]===1?'':'s')+'">Sold '+band(sold[b.label])+'</small>':'')+'</button>'}).join('')+'</div>';

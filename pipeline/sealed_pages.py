@@ -575,7 +575,7 @@ def index_page(ps, sets_by_id):
             f'and packaging variants, with live listings{" and recorded sales" if priced else ""}.')
     kinds = [k for k in GROUP_ORDER if any(grp(p['kind']) == k for p in ps)]
     body = (
-        '<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › Sealed</nav>\n'
+        '<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › Sealed</nav>\n'
         '<div class="sxpage" data-sx="index">\n'
         '<div class="sxhead"><div><h1>Naruto CCG Sealed Products</h1>'
         '<p class="lede">Explore original booster boxes, packs, starter decks, tins, and rare sealed releases. Discover packaging '
@@ -625,7 +625,7 @@ def category_page(kind, ps_all, sets_by_id, cats):
         facts.append((str(live), 'listed for sale now'))
     stats = '<dl class="sxstats">' + ''.join(f'<div><dt>{e(t)}</dt><dd>{e(v)}</dd></div>' for v, t in facts) + '</dl>'
     body = (
-        f'<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › <a href="/sealed/">Sealed</a> › {e(gplural(kind))}</nav>\n'
+        f'<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/sealed/">Sealed</a> › {e(gplural(kind))}</nav>\n'
         f'<div class="sxpage" data-sx="category" data-kind="{e(kind)}">\n'
         f'<div class="sxhead"><div><h1>{e(h1)}</h1><p class="lede">{e(intro)}</p></div>{stats}</div>\n'
         f'{category_nav(ps_all, cats, active=kind)}\n{mine_block()}\n'
@@ -879,7 +879,7 @@ def product_page(p, ps, sets_by_id):
     cats = category_pages(ps)
     pg = grp(p['kind'])
     kcrumb = f'<a href="/sealed/{cats[pg][0]}/">{e(gplural(pg))}</a> › ' if pg in cats else ''
-    body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › <a href="/sealed/">Sealed</a> › {kcrumb}{e(p["name"])}</nav>
+    body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/sealed/">Sealed</a> › {kcrumb}{e(p["name"])}</nav>
 <section class="cardpage sealpage"><div class="art">{pic(p, "sbig", eager=True)}{credit}{contrib}</div>
 <div class="info"><h1>{e(p["name"])}</h1>
 <p class="mt">Sealed {e(KIND.get(p["kind"], "product").lower())} · Bandai Naruto CCG{" · " + e(yr) if yr else ""}</p>

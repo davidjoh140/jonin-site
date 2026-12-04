@@ -48,6 +48,7 @@
     '.lsm{display:flex;flex-direction:column;gap:3px;padding:9px 10px 10px;flex:1}.lsn{font-weight:700;font-size:14px;line-height:1.25}'+
     '.lsv{font-size:12px;color:var(--mute);line-height:1.3}.lsk{font-size:12px;color:var(--mute)}.lsk.soon{color:var(--acc)}'+
     '.lsp{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto;padding-top:6px}.lsp b{font-size:17px}'+
+    '.lsbid{font:600 11px Inter,sans-serif;color:var(--mute)}'+
     '.lsbuy{font:700 12px/1 Inter,sans-serif;padding:6px 9px;border-radius:8px;background:var(--acc);color:#1A0F02}.lsc:hover .lsbuy{background:var(--acc2,var(--acc))}'+
     '.lsall{margin:12px 0 0;font-size:14px}.lsall a{color:var(--acc);font-weight:600}.lsnote{font-size:12px;color:var(--mute);margin:6px 0 0}'+
     '@media (max-width:640px){.lstrip[data-n] .lsg{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding-bottom:6px;-webkit-overflow-scrolling:touch}.lsc{flex:0 0 44%;min-width:0;scroll-snap-align:start}}';
@@ -87,12 +88,12 @@
         var cards=pick.map(function(x){
           var slab=gl(x)!=='Raw',auc=x.kind==='AUCTION';
           var img=x.image_url?'<img src="'+esc(x.image_url.replace(/s-l\d+\./,'s-l300.'))+'" alt="" loading="lazy" width="300" height="300">':'';
-          var ver=[x.edition,x.printing&&x.printing!=='?'&&x.printing!=='Normal'?x.printing:''].filter(Boolean).join(' · ');
+          var ver=[x.edition&&x.edition!=='?'?x.edition:'',x.printing&&x.printing!=='?'&&x.printing!=='Normal'?x.printing:''].filter(Boolean).join(' · ');
           return '<a class="lsc" href="https://www.ebay.com/itm/'+x.item_id+'?'+tag(spot,key||cslug(x.card_id))+'" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="'+esc(spot)+'" data-jt-card="'+esc(cslug(x.card_id))+'" data-jt-price="'+(+x.price||0)+'" data-jt-grade="'+esc(gl(x))+'" data-jt-type="'+(auc?'auction':'bin')+'" title="'+esc(x.title)+'">'+
             '<span class="lsi">'+img+'<span class="lsb '+(slab?gcls(x):'g-raw')+'">'+esc(gl(x))+'</span>'+(x.first_seen_at&&new Date(x.first_seen_at)>cut?'<span class="lsnew">NEW</span>':'')+'</span>'+
             '<span class="lsm"><span class="lsn">'+esc(x.card_name)+'</span>'+(ver?'<span class="lsv">'+esc(ver)+'</span>':'')+
             '<span class="lsk'+(soon(x)?' soon':'')+'">'+(auc?'Auction'+(x.ends_at?' · '+left(x.ends_at):''):'Buy It Now'+(x.best_offer?' · Offers':''))+(x.n>1?' · '+x.n+' available':'')+'</span>'+
-            '<span class="lsp"><b>'+money(x.price)+'</b><span class="lsbuy">'+(auc?'Bid':'Buy')+' ↗</span></span></span></a>'});
+            '<span class="lsp"><b>'+(auc?'<small class="lsbid">Bid </small>':'')+money(x.price)+'</b><span class="lsbuy">'+(auc?'Bid':'Buy')+' ↗</span></span></span></a>'});
         var all='https://www.ebay.com/sch/i.html?_nkw='+encodeURIComponent(q)+'&'+tag(spot+'-seeall',key);
         el.innerHTML=(h?h.outerHTML:'<h2>For sale now</h2>')+'<div class="lsg">'+cards.join('')+'</div>'+
           '<p class="lsall"><a href="'+esc(all)+'" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="'+esc(spot)+'-seeall">'+(order==='notable'?'More Naruto CCG on eBay':'See all '+(total>=(order==='rank'?500:300)?total+'+':total)+' on eBay')+' →</a></p>'+

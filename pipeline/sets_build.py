@@ -369,7 +369,7 @@ def index_page(sets, by_set, chars=()):
         f'<link rel="stylesheet" href="/sets.css?v={B.file_version("sets.css")}">\n'
         '<script>try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k)||'
         '(k==="jonin_guest_v1"&&/"items":\\[\\[/.test(localStorage.getItem(k)))){document.documentElement.classList.add("has-coll");break}}}catch(_){}</script>\n'
-        f'<div class="shub"><nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › Sets</nav>\n'
+        f'<div class="shub"><nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › Sets</nav>\n'
         f'<header class="shd"><div class="shd-t"><h1>Every Naruto CCG Set</h1><p class="lede">{lede}</p></div>{stat_html}</header>\n'
         '<p class="shcta" data-guest>Sign up free to see how close you are to completing every set, on every set tile. '
         '<a href="/#signup" data-jt="signup-click" data-jt-from="sets-hub">Track your sets</a></p>\n'

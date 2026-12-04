@@ -86,7 +86,7 @@ def page(cards, sets_by_id):
         secs += (f'<section class="mvtop" id="{slug_}">'
                  + B.sec_head(f'The {n} most expensive {label.lower()} Naruto CCG cards', f'{what} · highest recorded sale')
                  + f'<ol class="mvtlist">{"".join(row(c, k, i, sets_by_id) for i, c in enumerate(lists[k]))}</ol></section>\n')
-    body = ('<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › <a href="/lists/">Rankings</a> › Top 100</nav>\n'
+    body = ('<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/lists/">Rankings</a> › Top 100</nav>\n'
             f'<section class="sethead"><h1>Top {TOP100_N} most expensive Naruto CCG cards</h1>\n'
             '<p class="lede">The most expensive cards in the original Bandai Naruto CCG (2006–2013), ranked by the highest price each '
             'card has actually sold for. Two lists: graded slabs and raw cards. Each card gets one spot per list, counted by its '

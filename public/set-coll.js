@@ -157,6 +157,8 @@
     [].forEach.call(ul.children, function (li) {
       var m = li.dataset.m, a = st[m], p = pct(a), done = a.total && a.own === a.total;
       if (m === 'sealed' && state.who !== 'member') { li.hidden = true; return; }
+      // Audit cleanup (Dec 4): nothing from this set yet = one base-set line, not five empty 0% bars above the checklist.
+      li.hidden = !st.base.own && m !== 'base';
       li.querySelector('.cm-n b').textContent = fmt(a.own);
       li.querySelector('.cm-p').textContent = done ? 'Complete' : p + '%';
       li.querySelector('.cm-bar i').style.width = Math.min(100, p) + '%';
@@ -167,6 +169,11 @@
     });
     var missN = (st.miss[state.mode] || []).length, act = document.getElementById('sc-act');
     act.hidden = false;
+    if (!st.base.own) {
+      act.innerHTML = '<a class="primary sm" href="/#set=' + encodeURIComponent(SID) + '">Start this set: add cards you have</a>';
+      var me0 = document.querySelector('.mine-only'); if (me0) me0.hidden = false;
+      valueLine(); return;
+    }
     act.innerHTML =
       (missN ? '<button type="button" class="primary sm" data-act="miss">Show my ' + missN + ' missing (' + esc(LABEL[state.mode]) + ')</button>'
              : '<span class="sc-done">' + esc(LABEL[state.mode]) + ' complete ✓</span>') +

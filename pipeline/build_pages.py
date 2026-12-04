@@ -571,7 +571,7 @@ def char_page(ch, cs, sets_by_id, chars, notes):
               if ch.get('pop') else '')
     others = ''.join(f'<a class="chip" href="/character/{o["slug"]}/"><img src="/chars/{o["slug"]}.webp" alt="" width="24" height="24" loading="lazy">{e(o["label"])}</a>'
                      for o in chars if o is not ch)
-    body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › <a href="/characters/">Characters</a> › {e(ch["name"])}</nav>
+    body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/characters/">Characters</a> › {e(ch["name"])}</nav>
 <section class="sethead charhead"><img class="hero" src="{art}" alt="{e(ch["name"])} in action, from a Naruto CCG card" width="480" height="360">
 <h1>{e(ch["name"])} cards</h1>
 <p class="lede">{intro}</p>
@@ -714,7 +714,7 @@ def mv_page(ch, ranked, sets_by_id, mv_chars):
     others_html = (f'<section class="others"><h2>Most valuable cards of other characters</h2><div class="chips">{others}</div></section>'
                    if others else '')
     updated = f' · latest sale counted {e(upd)}' if upd else ''
-    body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › <a href="/characters/">Characters</a> › <a href="/character/{ch["slug"]}/">{e(ch["name"])}</a> › <a href="/most-valuable/">Most valuable</a></nav>
+    body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/characters/">Characters</a> › <a href="/character/{ch["slug"]}/">{e(ch["name"])}</a> › <a href="/most-valuable/">Most valuable</a></nav>
 <section class="sethead charhead"><h1><img class="face" src="/chars/{ch["slug"]}.webp" alt="" width="56" height="56">Most valuable {e(ch["name"])} cards</h1>
 <p class="lede">The top {n} {e(ch["name"])} cards in the original Bandai Naruto CCG, ranked by the highest price each card has sold for. Each card gets one spot, counted by its best-selling version (edition, foil or grade).</p>
 <p class="mt">{SALES_RULE}{HOW_SALES} Updates on its own as new sales come in{updated}.</p></section>
@@ -809,7 +809,7 @@ def mv_index(mv_chars, ranked, sets_by_id, cards=()):
                        f'Most valuable {e(ch["name"])} cards</a>', f'Top {min(3, len(r))} of {len(r)}')
             + f'<div class="mvminis">{"".join(mini(c, i) for i, c in enumerate(r[:3]))}</div>'
             f'<p class="btns"><a class="primary" href="{lu}">See the full top {len(r)} →</a></p></section>')
-    body = ('<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › <a href="/lists/">Rankings</a> › Most valuable</nav>\n'
+    body = ('<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/lists/">Rankings</a> › Most valuable</nav>\n'
             '<section class="sethead"><h1>Most valuable Naruto CCG cards</h1>\n'
             + (f'<p class="lede"><b>{e(answer)}</b></p>\n' if answer else '')
             + '<p class="lede">The most expensive and most valuable cards in the original Bandai Naruto CCG (2006–2013), not Kayou or the new Bandai game, '
@@ -880,14 +880,11 @@ def price_guide(cards, sets, sets_by_id, mv_chars):
     mv = ''.join(f'<a class="chip" href="/character/{o["slug"]}/most-valuable/"><img src="/chars/{o["slug"]}.webp" alt="" width="24" height="24" loading="lazy">{e(o["label"])}</a>'
                  for o in mv_chars)
     setchips = ''.join(f'<a class="chip" href="/set/{set_slug(x)}/">{sym_img(x)}{e(x["name"])}</a>' for x in sets)
-    body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › <a href="/lists/">Rankings</a> › Price guide</nav>
+    body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › Price guide</nav>
 <section class="sethead"><h1>Naruto CCG price guide</h1>
 <p class="lede">What original Bandai Naruto CCG cards (2006–2013) are worth, from real sold listings. {n} cards have a recorded sale so far, and the guide updates on its own as new sales come in.</p>
-<p class="mt">{SALES_RULE}{HOW_SALES}</p>
-<p class="mt"><a href="{WORTH_GUIDE}">How to tell what your Naruto cards are worth →</a></p>
-<p class="mt"><a href="/sealed/">Sealed booster boxes, packs, decks and tins: prices →</a></p>
-<p class="mt">Cards are grouped by their highest recorded sale across every version. Each card shows that top sale, and what a copy of its most common version (raw or graded, as labelled) typically sells for. <a href="/club/">Jonin Club</a> shows exact prices by edition, foil and grade, with every sold listing.</p>
-<div class="chips">{jump}</div></section>
+<div class="chips">{jump}</div>
+<p class="mt fine">Cards are grouped by their highest recorded sale across every version. {SALES_RULE}{HOW_SALES} <a href="{WORTH_GUIDE}">How to tell what your cards are worth</a> · <a href="/sealed/">Sealed prices</a> · <a href="/club/">Exact prices by version (Jonin Club)</a></p></section>
 <section class="mvlistcard"><h2>What makes a Naruto CCG card valuable</h2>
 <p><b>Rarity.</b> Look for the dots after the copyright line: none is Common, one Uncommon, two Rare and three Super Rare. Super Rares and promos are the cards most collectors chase.{guide_more('naruto-ccg-rarity-symbols', 'Rarity symbols guide')}</p>
 <p><b>Edition.</b> The same card can be 1st Edition or Unlimited. Check the card page for which editions each card was printed in.{guide_more('naruto-ccg-1st-edition-vs-unlimited', 'How to tell 1st Edition from Unlimited')}</p>
@@ -901,7 +898,7 @@ def price_guide(cards, sets, sets_by_id, mv_chars):
     img = next((c['img'] for c in sorted(priced, key=order) if re.match(r'^https://', c.get('img') or '')), SITE + '/og.png')
     ld = ld_json({'@context': 'https://schema.org', '@graph': [
         {'@type': 'CollectionPage', 'name': title, 'description': desc, 'url': url},
-        crumbs(('Naruto CCG cards', SITE + '/'), ('Rankings', SITE + '/lists/'), ('Price guide', url))]})
+        crumbs(('Naruto CCG cards', SITE + '/'), ('Price guide', url))]})
     return HEAD.format(title=e(title), desc=e(desc), url=url, img=e(img), tw='summary_large_image', ld=ld) + body + FOOT
 
 
@@ -999,7 +996,7 @@ def chars_index(chars, counts, char_ids, cards_by_key):
         ('/missions/', 'Missions', 'Vote for every character’s coolest cards and earn scrolls.', True),
         ('/price-guide/', 'Price guide', 'What Naruto CCG cards sell for, from real sales.', True),
         ('/lists/', 'All card lists', 'Rankings, prices and market lists.', True)) if on)
-    body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › Characters</nav>
+    body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › Characters</nav>
 <div class="chx">
 <section class="chx-head"><h1>Naruto CCG cards by character</h1>
 <p class="lede">From Team 7 to the Akatsuki, discover every card featuring your favorite characters from the original Bandai Naruto card game, and track how close you are to collecting them all.</p>
@@ -1036,7 +1033,7 @@ def missions_page(chars):
     title = 'Missions: earn scrolls and rank up | Jonin'
     desc = 'Earn scrolls on Jonin by voting for the coolest Naruto CCG cards for every character and sending feedback we use. Rank up from Academy Student to Kage.'
     chips = ''.join(f'<a class="chip mch" data-ch="{c["slug"]}" href="/character/{c["slug"]}/#vote-top"><img src="/chars/{c["slug"]}.webp" alt="" width="24" height="24" loading="lazy">{e(c["label"])}<i class="mok" aria-hidden="true">✓</i></a>' for c in chars)
-    body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › Missions</nav>
+    body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › Missions</nav>
 <section class="sethead"><h1>Missions</h1>
 <p class="lede">Earn scrolls and rank up from Academy Student to Kage. Your rank shows on your profile next to your name.</p>
 <p class="btns"><a class="ghostbtn" href="/leaderboard/">📜 See the leaderboard</a></p></section>
@@ -1078,7 +1075,7 @@ def alerts_page():
     and delivery settings from Supabase (db/067_want_alerts.sql). Members only, so noindex and not in a sitemap."""
     title = 'My alerts | Jonin'
     desc = 'Jonin Club alerts: get pinged on the site, by Discord DM or by email the moment a Naruto CCG card you want is listed.'
-    body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › My alerts</nav>
+    body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › My alerts</nav>
 <div class="alh"><div><h1>My Alerts</h1><p>Find the cards you’re hunting.</p></div>
 <div class="alh-act" id="al-hact" hidden><button type="button" class="al-btn pri" id="al-new" aria-label="Create alert">+<span class="t"> Create alert</span></button><button type="button" class="al-ico" id="al-set" aria-label="Notification settings" title="Where alerts go"></button></div></div>
 <div id="alerts"><p class="mt">Loading your alerts…</p></div>
@@ -1096,7 +1093,7 @@ def discord_page():
     they have Club. noindex, not in a sitemap."""
     title = 'Join the Jonin Discord | Jonin'
     desc = 'Connect your Discord to Jonin and join the Jonin Club Discord in one click.'
-    body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › Discord</nav>
+    body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › Discord</nav>
 <style>.dj{{max-width:560px;margin:24px auto 48px;text-align:center}}.dj h1{{margin-bottom:8px}}.dj p{{margin:8px 0}}.dj .al-btn{{margin:14px 6px 0}}.dj .err{{color:#ff8a80}}</style>
 <div class="dj" id="dj"><h1>Jonin Club Discord</h1><p class="mt">Loading…</p></div>
 <script src="/discord.js?v={file_version('discord.js')}" defer></script>
@@ -1113,7 +1110,7 @@ def leaderboard_page():
     url = f'{SITE}/leaderboard/'
     title = 'Scrolls leaderboard: top Jonin members | Jonin'
     desc = 'The Jonin members with the most scrolls. Earn scrolls by voting for the coolest Naruto CCG cards, inviting friends and sending feedback, and climb from Academy Student to Kage.'
-    body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › <a href="/missions/">Missions</a> › Leaderboard</nav>
+    body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/missions/">Missions</a> › Leaderboard</nav>
 <section class="sethead"><h1>📜 Scrolls leaderboard</h1>
 <p class="lede">The members who have earned the most scrolls. <a href="/missions/">Do missions</a> to climb the board.</p></section>
 <section class="lbx" id="lbx"><p class="lbe mt">Loading the leaderboard…</p></section>
@@ -1152,7 +1149,7 @@ def battle_page():
     url = f'{SITE}/battle/'
     title = 'Daily Naruto battle: who wins the 1v1? | Jonin'
     desc = 'A new Naruto 1v1 every day. Two random characters, one fight: vote for who wins, see what everyone else picked and earn scrolls on Jonin.'
-    body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › <a href="/missions/">Missions</a> › Daily battle</nav>
+    body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/missions/">Missions</a> › Daily battle</nav>
 <section class="sethead"><h1>⚔️ Daily battle</h1>
 <p class="lede">Two characters, one fight, a new matchup every day at midnight (New York time). Vote for who wins and earn scrolls.</p></section>
 <div data-battle data-big style="max-width:560px"></div>
@@ -1173,7 +1170,7 @@ def giveaway_page():
     url = f'{SITE}/giveaway/'
     title = 'Giveaway: win a sealed Naruto CCG pack | Jonin'
     desc = 'Win a sealed Bandai Naruto CCG pack from Jonin. Enter on Instagram, then link your Instagram on a free jonin.cards account and vote for a card for bonus entries.'
-    body = '''<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › Giveaway</nav>
+    body = '''<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › Giveaway</nav>
 <section class="sethead"><h1 id="gtitle">Win a sealed Naruto CCG pack</h1>
 <p class="lede" id="gwhen">Free to enter. US only, 18+.</p></section>
 <section class="mcard ghero" id="gprize"><p class="mt">Loading the giveaway…</p></section>
@@ -1906,7 +1903,7 @@ def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None
     links = (f'<p class="plinks"><a href="{e(sold(card_q(c), 'slab', c))}" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="slab">eBay sold · slabs ↗</a>'
              f'<a href="{e(sold(card_q(c), 'raw', c))}" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="raw">eBay sold · raw ↗</a>{psa}'
              '<a href="/price-guide/">Naruto CCG price guide</a></p>')
-    body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › <a href="/sets/">Sets</a> › <a href="/set/{set_slug(s)}/">{e(s["name"])}</a> › {e(c["n"])}</nav>
+    body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/sets/">Sets</a> › <a href="/set/{set_slug(s)}/">{e(s["name"])}</a> › {e(c["n"])}</nav>
 <article class="cardpage cp3">
 <div class="side"><div class="art" data-card="{e(c["s"] + ":" + c["n"])}" data-alt="{e(card_alt(c, s))}">{art}</div><script src="/card-art.js?v={file_version('card-art.js')}" defer></script>
 <div class="cacts"><button type="button" class="cact" data-collgo data-jt="track-click">＋ Add to collection</button><button type="button" class="cact" data-wantgo data-jt="want-click">♡ Want</button><button type="button" class="cact" data-qalert="{e(c["s"] + ":" + c["n"])}" data-alertgo data-jt="alert-click">🔔 Alert</button></div>
@@ -2268,7 +2265,7 @@ def set_page(s, cards, sets=(), chars=(), char_lists=None, by_set=None, votes=No
             + '</div></section>\n')
     body = (
         f'<link rel="stylesheet" href="/sets.css?v={file_version("sets.css")}">\n'
-        f'<div class="sx"><nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › <a href="/sets/">Sets</a> › {e(s["name"])}</nav>\n'
+        f'<div class="sx"><nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/sets/">Sets</a> › {e(s["name"])}</nav>\n'
         f'<section class="sethero{" has-art" if art else ""}">{art_html}<div class="htxt"><p class="kick">{kicker}</p><h1>{e(s["name"])}<span class="vh"> – {e(set_h1_tail(s))}</span></h1>'
         f'{note}<dl class="hfacts">{fact_html}</dl></div></section>\n'
         f'<nav class="jump snav" aria-label="On this page">{jump}</nav>\n'
@@ -2327,7 +2324,7 @@ def news_page(a):
          'publisher': {'@type': 'Organization', 'name': 'Jonin', 'logo': {'@type': 'ImageObject', 'url': SITE + '/icon-512.png'}}},
         crumbs(('Naruto CCG cards', SITE + '/'), ('News', SITE + '/news/'), (a.get('short') or a['title'], url))]})
     upd = f" · Updated {fmt_date(a['updated'])}" if a.get('updated') and a['updated'] != a['published'] else ''
-    body = (f'<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › <a href="/news/">News</a> › {e(a.get("short") or a["title"])}</nav>\n'
+    body = (f'<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/news/">News</a> › {e(a.get("short") or a["title"])}</nav>\n'
             f'<article class="news"><h1>{e(a["title"])}</h1><p class="mt">{fmt_date(a["published"])}{upd}</p>\n{a["body"]}</article>\n'
             + IG_END)
     return HEAD.format(title=e(title), desc=e(a['description']), url=url, img=e(a.get('image') or SITE + '/og.png'),
@@ -2340,7 +2337,7 @@ def news_index(arts):
     desc = 'News on Naruto trading card games: Bandai\'s new Naruto Card Game (2027), the original Bandai Naruto CCG (2006–2013) and collecting.'
     items = ''.join(f'<a class="newsitem" href="/news/{a["slug"]}/"><b>{e(a["title"])}</b><span class="mt">{fmt_date(a["published"])}</span>'
                     f'<span>{e(a["description"])}</span></a>' for a in arts)
-    body = (f'<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › News</nav>\n<section class="sethead"><h1>Naruto Card Game News</h1>'
+    body = (f'<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › News</nav>\n<section class="sethead"><h1>Naruto Card Game News</h1>'
             f'<p class="lede">Naruto card game news, from Bandai\'s new 2027 game to the original CCG.</p></section>\n'
             f'<section class="newslist">{items}</section>\n')
     ld = ld_json({'@context': 'https://schema.org', '@graph': [
@@ -2401,7 +2398,7 @@ def plain_page(a):
                       'mainEntity': {'@type': 'Organization', 'name': 'Jonin', 'url': SITE + '/', 'logo': SITE + '/icon-512.png',
                                      'sameAs': ['https://www.instagram.com/jonin.cards/', FB_URL],
                                      'founder': {'@type': 'Person', 'name': 'David'}}})
-    body = (f'<nav class="crumb" aria-label="Breadcrumb"><a href="/">All cards</a> › {e(a["title"])}</nav>\n'
+    body = (f'<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › {e(a["title"])}</nav>\n'
             f'<article class="news"><h1>{e(a["title"])}</h1><p class="mt">Last updated {fmt_date(a["updated"])}</p>\n{a["body"]}</article>\n')
     return HEAD.format(title=e(T.branded(a['title'])), desc=e(a['description']), url=url, img=e(SITE + '/og.png'),
                        tw='summary', ld=ld) + body + FOOT
@@ -2454,7 +2451,7 @@ def lastmods(urls):
     return new
 
 
-HOME_TOP_CARDS = 8    # PLACEHOLDER: how many of the most valuable cards get a plain link on the homepage (rest via /most-valuable/)
+HOME_TOP_CARDS = 24   # PLACEHOLDER (8 -> 24, audit Dec 4): how many of the most valuable cards get a plain link on the homepage (rest via /most-valuable/)
 
 
 def set_links(sets, chars=(), top_cards=(), articles=(), news=(), years=(), mv_chars=(), has_pop=False):
