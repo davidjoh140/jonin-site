@@ -1926,7 +1926,7 @@ def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None
              '<a href="/price-guide/">Naruto CCG price guide</a></p>')
     body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/sets/">Sets</a> › <a href="/set/{set_slug(s)}/">{e(s["name"])}</a> › {e(c["n"])}</nav>
 <article class="cardpage cp3">
-<div class="side"><div class="art" data-card="{e(c["s"] + ":" + c["n"])}" data-alt="{e(card_alt(c, s))}">{art}</div><script src="/card-art.js?v={file_version('card-art.js')}" defer></script>
+<div class="side"><div class="art" data-card="{e(c["s"] + ":" + c["n"])}" data-alt="{e(card_alt(c, s))}">{art}</div>{printing_switch(c)}<script src="/card-art.js?v={file_version('card-art.js')}" defer></script>
 <div class="cacts"><button type="button" class="cact" data-collgo data-jt="track-click">＋ Add to collection</button><button type="button" class="cact" data-wantgo data-jt="want-click">♡ Want</button><button type="button" class="cact" data-qalert="{e(c["s"] + ":" + c["n"])}" data-alertgo data-jt="alert-click">🔔 Alert</button></div>
 <section class="coll" id="coll" data-card="{e(c["s"] + ":" + c["n"])}" data-name="{e(c["name"] + " · " + c["n"])}"></section><script src="/card-coll.js?v={file_version('card-coll.js')}" defer></script><script src="/quick-alert.js?v={file_version('quick-alert.js')}" defer></script>
 </div>
@@ -1966,6 +1966,32 @@ VIL_ICON = {'Leaf': 'leaf', 'Sand': 'sand', 'Sound': 'sound', 'Mist': 'mist', 'R
 FOIL_KEY = {'Flat foil': 'flat', 'Full foil': 'flat', 'Diamond foil': 'diamond', 'Diamond': 'diamond', 'Wavy foil': 'wavy',
             'Wavy': 'wavy', 'Prism foil': 'prism', 'Prism': 'prism', 'Spiral foil': 'spiral', 'Spiral': 'spiral',
             'Diamond-checkered foil': 'prism', 'Diamond-spiral foil': 'spiral', 'Flat': 'flat'}
+
+
+def print_label(v):
+    """Short button label for a printing (Dec 4 2026 printing switch). PLACEHOLDER wording."""
+    if v == 'Normal':
+        return 'Non-foil'
+    if v == 'Starter (no foil)':
+        return 'Starter'
+    return re.sub(r' foil$', '', v) if v in FOIL_KEY else v
+
+
+def printing_switch(c):
+    """Printing switch under the card image (David, Dec 4 2026): one button per printing when a card has more than one.
+    card-art.js fills in the photos from Supabase scans; a printing with no photo yet says so. The first button is the
+    printing the main scan shows (Normal when the card has one)."""
+    v = [x for x in (c.get('v') or []) if x]
+    if len(v) < 2:
+        return ''
+    base = 'Normal' if 'Normal' in v else v[0]
+    v = [base] + [x for x in v if x != base]
+    def sw(x):
+        return f'<span class="fx f-{FOIL_KEY[x]}" aria-hidden="true"></span>' if x in FOIL_KEY else ''
+    btn = ''.join(f'<button type="button" data-pr="{e(x)}" aria-pressed="{"true" if x == base else "false"}">'
+                  f'{sw(x)}{e(print_label(x))}</button>' for x in v)
+    return (f'<div class="pswrap"><div class="psw" role="group" aria-label="Show printing" data-base="{e(base)}">{btn}</div>'
+            '<p class="pswcap" aria-live="polite"></p></div>')
 
 
 def rs_html(k):
