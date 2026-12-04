@@ -216,7 +216,7 @@ def lists_index(chars, cards, sets_by_id, mv_chars, pop_chars, overall, all_vote
     feats = [
         ('/price-guide/', 'Naruto CCG Price Guide', 'Explore recorded sales and discover what your cards are worth.', 'Explore Prices',
          fan(guide_art, sets_by_id), f'{sum(bands):,} cards priced from real sales' if sum(bands) else ''),
-        ('/most-valuable/', 'Most Valuable Naruto Cards', 'Discover the biggest recorded sales in Naruto CCG history.', 'View Rankings',
+        ('/top-100/', 'Most Expensive Naruto Cards', 'The 100 biggest recorded sales in Naruto CCG history, graded and raw.', 'View Top 100',
          fan(records, sets_by_id), f'Record: {rec_px[0]}' if rec_px[1] else f'{len(mv_chars)} character lists'),
         ('/most-popular/', 'Most Popular Naruto Cards', "Explore the community's favorite cards, ranked by collector votes.", 'Explore Favorites',
          fan([c for c, _ in overall], sets_by_id), f'{all_voters} collectors have voted' if popular_live and all_voters else 'Voting is open'),
@@ -232,7 +232,7 @@ def lists_index(chars, cards, sets_by_id, mv_chars, pop_chars, overall, all_vote
     if records:
         rec_rows = ''.join(sale_row(i, c, sets_by_id, *top_price(c), c['top'][2], c['top'][3]) for i, c in enumerate(records))
         cols = (f'<div class="lhcol"><h3>All-time record sales</h3><ol class="lhrows">{rec_rows}</ol>'
-                f'<p class="lhmore"><a href="/top-100/">Top 100 most expensive cards, graded and raw →</a></p></div>')
+                f'<p class="lhmore"><a href="/top-100/">Top 100 most expensive cards, graded and raw →</a> · <a href="/most-valuable/">Most valuable by character →</a></p></div>')
         if recent:
             span = f'{B.sale_date(rec["from"])} – {B.sale_date(rec["to"])}'
             rows = ''.join(sale_row(i, c, sets_by_id, B.money(p), True, v, d, src) for i, (c, p, v, d, src) in enumerate(recent))

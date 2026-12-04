@@ -116,7 +116,8 @@ jobs:
           # Someone else may push to main while this runs (merges, other bots). Replay on top and retry
           # instead of failing; if the generated files clash, skip: the next run rebuilds from scratch.
           for i in 1 2 3; do
-            git push && exit 0
+            # IndexNow (Dec 4 2026): tell Bing which indexable pages this commit changed; never fails the run.
+            git push && { python pipeline/indexnow.py || true; exit 0; }
             if ! git pull --rebase --no-edit; then
               git rebase --abort || true
               echo "::warning::main changed under this run and the generated files clashed; the next sync will publish."

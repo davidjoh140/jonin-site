@@ -73,6 +73,7 @@ TOOLS = {
     'price-guide': ('/price-guide/', 'Naruto CCG price guide', 'Every card with a recorded sale, grouped by value.'),
     'worth': ('/what-are-my-naruto-cards-worth/', 'What are my cards worth?', 'A step-by-step way to value your own cards.'),
     'most-valuable': ('/most-valuable/', 'Most valuable cards', 'The top cards for each character, from real sales.'),
+    'top-100': ('/top-100/', 'Most expensive Naruto cards: Top 100', 'The 100 biggest sales, graded and raw.'),
     'lists': ('/lists/', 'Collector lists', 'Rankings, record sales and community favourites.'),
     'sealed': ('/sealed/', 'Sealed product catalog', 'Booster boxes, packs, decks and tins with their sales.'),
     'gallant-sage': ('/set/20/', 'Tales of the Gallant Sage checklist', 'Every card in set 20, alt arts included.'),

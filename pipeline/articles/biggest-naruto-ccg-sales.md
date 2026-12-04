@@ -1,15 +1,15 @@
 ---
 title: The 10 biggest Naruto CCG sales we've tracked
-seo_title: Most Expensive Naruto Cards: 10 Biggest Sales (2026)
-description: The most expensive Bandai Naruto CCG cards ever sold, from a $26,000 1st Edition Pain & Itachi PSA 10 to the very first Naruto card.
+seo_title: The Stories Behind the Biggest Naruto Card Sales
+description: How the record Naruto CCG sales happened, from a $26,000 1st Edition Pain & Itachi PSA 10 to the very first Naruto card. Full ranking in the Top 100.
 date: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-04
 cover: 20:N-1096
 short: 10 biggest sales
 category: market
 tags: Record sales, Most expensive, Prices, PSA 10, Graded cards
 related: naruto-ccg-set-list
-tools: most-valuable, price-guide, lists
+tools: top-100, most-valuable, price-guide
 draft: false
 ---
 The original Bandai Naruto CCG (2006 to 2013) is having its biggest run since the game ended. As of December 1, 2026, Jonin had checked 609 sales by hand. Eighteen of them went for $10,000 or more, spread across eight different cards, and every one of those happened since late August 2026. All 18 were PSA 10s.
@@ -99,4 +99,4 @@ Prices on the list are final sale prices. For Best Offer sales, we use the accep
 
 ## See more
 
-Top 5s by character: [Naruto](/character/naruto/most-valuable/), [Sasuke](/character/sasuke/most-valuable/), [Itachi](/character/itachi/most-valuable/), or browse every [most valuable list](/most-valuable/). To see where each set came from, start with the [full Naruto CCG set list](/articles/naruto-ccg-set-list/).
+For the full ranking, see the [Top 100 most expensive Naruto cards](/top-100/), graded and raw. Top 5s by character: [Naruto](/character/naruto/most-valuable/), [Sasuke](/character/sasuke/most-valuable/), [Itachi](/character/itachi/most-valuable/), or browse every [most valuable list](/most-valuable/). To see where each set came from, start with the [full Naruto CCG set list](/articles/naruto-ccg-set-list/).

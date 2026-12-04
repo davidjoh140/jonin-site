@@ -1,0 +1,43 @@
+# Monthly Naruto card market report (David, Dec 4 2026). See pipeline/reports.py.
+# - On the 3rd of each month: freezes last month's numbers as a DRAFT (pipeline/reports/<YYYY-MM>.json).
+#   Draft page: https://jonin.cards/reports/<YYYY-MM>/ (noindex, red DRAFT bar). Sync builds it after this commits.
+# - By hand (Actions > Market report > Run workflow): "snapshot" re-freezes a draft after David approves more pending
+#   sales; "publish" makes it public (sitemap, /reports/ list, links from the price guide).
+name: Market report
+on:
+  schedule: [{ cron: "23 14 3 * *" }]   # PLACEHOLDER: 3rd of the month, 9:23 ET
+  workflow_dispatch:
+    inputs:
+      month: { description: "Month, YYYY-MM (blank = last month)", required: false, default: "" }
+      action: { description: "snapshot or publish", required: true, default: "snapshot", type: choice, options: [snapshot, publish] }
+permissions:
+  contents: write
+concurrency: { group: market-report, cancel-in-progress: false }
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -c pipeline/requirements.txt requests
+      - name: Snapshot or publish
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          MONTH: ${{ inputs.month }}
+          ACTION: ${{ inputs.action || 'snapshot' }}
+        run: |
+          M="${MONTH:-$(date -u -d "$(date -u +%Y-%m-01) -1 day" +%Y-%m)}"
+          if [ "$ACTION" = "publish" ]; then python pipeline/reports.py "$M" --publish; else python pipeline/reports.py "$M"; fi
+      - name: Commit
+        run: |
+          if [ -z "$(git status --porcelain pipeline/reports)" ]; then echo "No change"; exit 0; fi
+          git config user.name "jonin-bot"
+          git config user.email "jonin-bot@users.noreply.github.com"
+          git add pipeline/reports
+          git commit -m "Market report: ${ACTION:-snapshot} ${MONTH:-last month}"
+          for i in 1 2 3; do git push && exit 0; git pull --rebase --no-edit || exit 1; done
+        env:
+          MONTH: ${{ inputs.month }}
+          ACTION: ${{ inputs.action || 'snapshot' }}

@@ -437,6 +437,7 @@ from settings import STRIP_FOIL_CHARACTERS, STRIP_HOME_N, STRIP_PAGE_N, STRIP_HO
 import articles_build as AB
 import lists_build as LB
 import top100 as T100
+import reports as RP
 import value_pages as VP
 import sealed_pages as SP
 import sets_build as SB
@@ -764,22 +765,14 @@ def mv_index(mv_chars, ranked, sets_by_id, cards=()):
     """/most-valuable/: the most expensive Naruto CCG cards ever sold (one ranked list, all characters), then every
     character's most-valuable list (a list of lists). Built for "most expensive naruto ccg cards" searches (Dec 2)."""
     url = f'{SITE}/most-valuable/'
-    overall = overall_top(cards)
-    n_all = len(overall)
-    title = (f'Most Expensive Naruto CCG Cards – Top {n_all} Sales | Jonin' if overall
-             else 'Most Valuable Naruto CCG Cards – Highest Recorded Sales | Jonin')
-    lead = overall[0] if overall else None
-    answer = ''
-    if lead:
-        t = lead['top']
-        when = sale_month(t[3])
-        answer = (f"The most expensive Naruto CCG card ever sold is {lead['name']} {lead['n']} ({sets_by_id[lead['s']]['name']}, "
-                  f"{t[2].replace(' · ', ', ')}), for {money(t[4])}" + (f" in {when}" if when else '') + '.')
-        grade = t[2].split(' · ')[-1]
-    desc = ((f"#1: {lead['name']} {lead['n']}, {grade}, sold for {money(t[4])}. The {n_all} most expensive Bandai Naruto CCG cards, "
-             f"ranked by real sales.") if lead else
-            (f'The most valuable and most expensive cards in the original Bandai Naruto CCG, ranked by highest recorded sale, '
-             f'with a top {MOST_VALUABLE_TOP} for {len(mv_chars)} characters. Updated as new sales come in.'))
+    # David, Dec 4 2026: /top-100/ owns "most expensive Naruto cards"; this page is the by-character lists and points
+    # there, so the two stop competing in Google. The all-characters top 25 that used to sit here moved out.
+    overall = []
+    n_all = 0
+    names = ', '.join(ch['name'].split(' ')[0] for ch in mv_chars[:3])
+    title = 'Most Valuable Naruto Cards by Character | Jonin'
+    desc = (f'The most valuable Naruto cards for {len(mv_chars)} characters{f" ({names} and more)" if names else ""}, '
+            f'each ranked by its highest real sale. Original Bandai Naruto CCG.')
 
     def price(c):
         p = c['top'][4] if len(c['top']) > 4 else None
@@ -812,13 +805,13 @@ def mv_index(mv_chars, ranked, sets_by_id, cards=()):
             + f'<div class="mvminis">{"".join(mini(c, i) for i, c in enumerate(r[:3]))}</div>'
             f'<p class="btns"><a class="primary" href="{lu}">See the full top {len(r)} →</a></p></section>')
     body = ('<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/lists/">Rankings</a> › Most valuable</nav>\n'
-            '<section class="sethead"><h1>Most valuable Naruto CCG cards</h1>\n'
-            + (f'<p class="lede"><b>{e(answer)}</b></p>\n' if answer else '')
-            + '<p class="lede">The most expensive and most valuable cards in the original Bandai Naruto CCG (2006–2013), not Kayou or the new Bandai game, '
+            '<section class="sethead"><h1>Most valuable Naruto cards by character</h1>\n'
+            + '<p class="lede">The most valuable cards for each character in the original Bandai Naruto CCG (2006–2013), not Kayou or the new Bandai game, '
             'ranked by the highest price each card has actually sold for. One spot per card, counted by its best-selling version. '
             'Lists update on their own as new sales come in' + (f', latest sale counted {e(sale_day(upd))}' if upd else '') + '.</p>\n'
             f'<p class="mt">{SALES_RULE}{HOW_SALES}</p>\n'
-            + guide_line('biggest-naruto-ccg-sales', 'The 10 biggest Naruto CCG sales, and the stories behind them')
+            + '<p class="btns"><a class="primary" href="/top-100/">Most expensive Naruto cards ever sold: Top 100 →</a></p>'
+            + guide_line('biggest-naruto-ccg-sales', 'The stories behind the record sales')
             + '</section>\n'
             + (f'<section class="mvtop">{sec_head(f"The {n_all} most expensive Naruto CCG cards ever sold", "All characters · highest recorded sale")}'
                f'<ol class="mvtlist">{"".join(top_row(c, i) for i, c in enumerate(overall))}</ol>'
@@ -868,8 +861,8 @@ def price_guide(cards, sets, sets_by_id, mv_chars):
     priced = [c for c in cards if c.get('pb') is not None and 0 <= c['pb'] < len(BANDS)]
     order = lambda c: (c['top'][0] if c.get('top') else 10 ** 6, RANK.get(c['r'], 9))
     n = len(priced)
-    title = 'Naruto CCG Price Guide – Bandai Naruto Card Values | Jonin'
-    desc = (f'Naruto CCG price guide: {n} original Bandai Naruto cards (2006–2013) priced from real sold listings, '
+    title = 'Naruto Card Price Guide – Bandai Naruto CCG Values | Jonin'   # 'Naruto Card' lead: David, Dec 4 2026
+    desc = (f'Naruto card price guide: {n} original Bandai Naruto CCG cards (2006–2013) priced from real sold listings, '
             'grouped by value, plus what makes a card valuable.')
     blocks = []
     for b in range(len(BANDS) - 1, -1, -1):
@@ -883,7 +876,7 @@ def price_guide(cards, sets, sets_by_id, mv_chars):
                  for o in mv_chars)
     setchips = ''.join(f'<a class="chip" href="/set/{set_slug(x)}/">{sym_img(x)}{e(x["name"])}</a>' for x in sets)
     body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › Price guide</nav>
-<section class="sethead"><h1>Naruto CCG price guide</h1>
+<section class="sethead"><h1>Naruto card price guide</h1>
 <p class="lede">What original Bandai Naruto CCG cards (2006–2013) are worth, from real sold listings. {n} cards have a recorded sale so far, and the guide updates on its own as new sales come in.</p>
 <div class="chips">{jump}</div>
 <p class="mt fine">Cards are grouped by their highest recorded sale across every version. {SALES_RULE}{HOW_SALES} <a href="{WORTH_GUIDE}">How to tell what your cards are worth</a> · <a href="/sealed/">Sealed prices</a> · <a href="/club/">Exact prices by version (free with an account)</a></p></section>
@@ -894,7 +887,7 @@ def price_guide(cards, sets, sets_by_id, mv_chars):
 <p class="mt"><a href="/articles/">All Naruto CCG collector guides →</a></p>
 <p><b>Grade and condition.</b> Graded copies, especially PSA 10s, can sell for many times the price of a raw copy.</p></section>
 {"".join(blocks)}
-{f'<section class="others"><h2>Most valuable cards by character</h2><div class="chips">{mv}</div><p class="btns" style="margin-top:12px"><a class="primary" href="/most-valuable/">💰 Most valuable Naruto cards</a></p>{guide_line("biggest-naruto-ccg-sales", "The 10 biggest Naruto CCG sales, and the stories behind them")}</section>' if mv else ''}
+{f'<section class="others"><h2>Most valuable cards by character</h2><div class="chips">{mv}</div><p class="btns" style="margin-top:12px"><a class="primary" href="/top-100/">💰 Most expensive Naruto cards: Top 100</a> <a class="ghostbtn" href="/most-valuable/">Most valuable by character</a>{' <a class="ghostbtn" href="/reports/">Monthly market reports</a>' if any(r.get("status") == "published" for r in RP.load()) else ''}</p>{guide_line("biggest-naruto-ccg-sales", "The stories behind the record sales")}</section>' if mv else ''}
 <section class="others"><h2>Card lists by set</h2><div class="chips">{setchips}</div></section>
 '''
     img = next((c['img'] for c in sorted(priced, key=order) if re.match(r'^https://', c.get('img') or '')), SITE + '/og.png')
@@ -2479,14 +2472,15 @@ def set_links(sets, chars=(), top_cards=(), articles=(), news=(), years=(), mv_c
                 + (row('Release years', [f'<a href="/year/{y}/">{y}</a>' for y in years]) if years else ''))
     chars_col = row('Character collections', [f'<a href="/character/{ch["slug"]}/">{e(ch["label"])} cards</a>' for ch in chars]) if chars else ''
     market = row('Rankings and prices', [
-        '<a href="/price-guide/">Naruto CCG price guide</a>',
-        '<a href="/most-valuable/">Most valuable cards</a>' if mv_chars else '',
+        '<a href="/price-guide/">Naruto card price guide</a>',
+        '<a href="/top-100/">Most expensive Naruto cards</a>' if top_cards else '',
+        '<a href="/most-valuable/">Most valuable by character</a>' if mv_chars else '',
         '<a href="/most-popular/">Most popular cards</a>' if has_pop else '',
         '<a href="/lists/">All card lists</a>',
         '<a href="/what-are-my-naruto-cards-worth/">What are my Naruto cards worth?</a>',
         '<a href="/sealed/">Sealed product prices</a>'])
     market += (row('Most valuable cards', [f'<a href="/card/{slug(c)}/">{e(c["name"])} {e(c["n"])}</a>' for c in top_cards]
-                   + (['<a class="exmore" href="/most-valuable/">See all →</a>'] if mv_chars else [])) if top_cards else '')
+                   + ['<a class="exmore" href="/top-100/">See the Top 100 →</a>']) if top_cards else '')
     guides = lst('Collector guides', [f'<a href="/articles/{a["slug"]}/">{e(a["title"])}</a>' for a in articles if not a.get('draft')]
                  + ['<a class="exmore" href="/articles/">All articles →</a>'])
     guides += lst('News', [f'<a href="/news/{a["slug"]}/">{e(a["title"])}</a>' for a in list(news)[:3]] + ['<a class="exmore" href="/news/">All news →</a>']) if news else ''
@@ -2674,6 +2668,9 @@ def main():
     elif os.path.isdir(t100_dir):
         shutil.rmtree(t100_dir)
     changed += write(os.path.join(ROOT, 'price-guide', 'index.html'), price_guide(d['cards'], sets, sets_by_id, mv_chars))
+    RP.setup(sys.modules[__name__])   # /reports/<month>/ monthly market reports (David, Dec 4 2026); drafts are noindex
+    rp_changed, report_urls = RP.build({card_key(c): c for c in d['cards']}, sets_by_id, write, ROOT)
+    changed += rp_changed
     SP.setup(sys.modules[__name__])
     schanged, sealed_urls = SP.build(sets_by_id)
     changed += schanged
@@ -2737,7 +2734,7 @@ def main():
                   SITE + '/club/', SITE + '/sell/', SITE + '/missions/']
                  + [f'{SITE}/year/{y}/' for y in years] + [f"{SITE}/{pg['slug']}/" for pg in load_pages()],
         'guides': ([SITE + '/news/'] + [f"{SITE}/news/{a['slug']}/" for a in arts] if arts else []) + [SITE + '/articles/']
-                  + [f'{SITE}/articles/{a["slug"]}/' for a in articles if not a['draft']],
+                  + [f'{SITE}/articles/{a["slug"]}/' for a in articles if not a['draft']] + report_urls,
         'lists': [u for u in list_urls if u != SITE + '/lists/'] + ([f'{SITE}/{T100.SLUG}/'] if t100_html else [])
                  + ([SITE + '/most-valuable/'] if mv_chars else [])
                  + [f'{SITE}/character/{ch["slug"]}/most-valuable/' for ch in mv_chars],
