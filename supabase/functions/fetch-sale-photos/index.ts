@@ -7,7 +7,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
   auth: { persistSession: false },
 });
-const PER_CALL = 15;
+const PER_CALL = 40;  // was 15; raised Dec 4 for the foil hunt backlog
 const MAX_BYTES = 900_000;
 
 function b64(buf: Uint8Array) {
