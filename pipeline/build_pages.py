@@ -1421,7 +1421,13 @@ def activity_line(c):
 
 def kw_links(traits):
     """Each keyword on the trait line links to the card search filtered by it (David, Dec 4 2026: clickable keywords)."""
-    return ' | '.join(f'<a href="/#kw={quote(k)}">{e(k)}</a>' for k in (x.strip() for x in traits.split('|')) if k)
+    def href(k):
+        if k.startswith('Mental Power:'):     # own filter (Dec 4 clean-up)
+            return '/#mp=' + quote(k[13:].strip())
+        if k.startswith('Name:'):             # not in the Keyword list; search the name instead
+            return '/#q=' + quote(k[5:].strip())
+        return '/#kw=' + quote(k)
+    return ' | '.join(f'<a href="{href(k)}">{e(k)}</a>' for k in (x.strip() for x in traits.split('|')) if k)
 
 
 def card_text(c):

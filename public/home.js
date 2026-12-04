@@ -28,14 +28,19 @@ const psaFrag=c=>{const num=c.n.replace(/-/g,''),nm=c.name.replace(/\s*[\[(].*?[
 const TYPES=['','Ninja','Jutsu','Mission','Client'];
 const RARS=[['','All rarities'],['C','Common'],['U','Uncommon'],['R','Rare'],['SR','Super Rare'],['ALT','Alt Art /20'],['P','Promo']];
 // PLACEHOLDER character list (fan favorites that have cards); David to confirm. 'A|B' = either name, e.g. Minato also printed as The Fourth Hokage
-const S0=()=>({q:'',set:'',type:'',chars:[],rars:[],sort:'',el:'',tc:'',hc:'',vil:'',kw:[]});
+const S0=()=>({q:'',set:'',type:'',chars:[],rars:[],sort:'',el:'',tc:'',hc:'',vil:'',mp:'',kw:[]});
 // Card details read off the scans and approved by David (cards.json el/tc/hc/vil). Each dropdown only shows once some cards have that detail.
-const DETAILS=[['el','Element'],['tc','Turn cost'],['hc','Hand cost'],['vil','Village'],['kw','Keyword']];
+const DETAILS=[['el','Element'],['tc','Turn cost'],['hc','Hand cost'],['vil','Village'],['mp','Mental Power'],['kw','Keyword']];
 // Keywords (David, Dec 4 2026): the trait line typed from each card's scan (cards.json tx[0], e.g. "Leaf | Akatsuki | Male").
 // A card has several, so the Keyword filter matches any one of them. Card pages link each keyword to /#kw=<keyword>.
-const kwOf=c=>c._kw||(c._kw=((c.tx||[])[0]||'').split('|').map(x=>x.trim()).filter(Boolean));
+const trOf=c=>c._tr||(c._tr=((c.tx||[])[0]||'').split('|').map(x=>x.trim()).filter(Boolean));
+// List clean-up (David, Dec 4 2026): "Mental Power: N" gets its own filter, and "Name: X" (the card also counts as
+// that name) stays off the Keyword list. Both still show on card pages and still match in search.
+const kwOf=c=>c._kw||(c._kw=trOf(c).filter(w=>!/^(Name|Mental Power):/.test(w)));
+const mpOf=c=>{if(c._mp===undefined){const m=trOf(c).find(w=>w.startsWith('Mental Power:'));c._mp=m?m.slice(13).trim():null}return c._mp};
+const MP_ORD=v=>v==='X'?99:+v;
 const dOn=k=>Array.isArray(S[k])?S[k].length:(S[k]?1:0);   // how many picks a game filter has on
-const dVals=(k,c)=>k==='kw'?kwOf(c):(c[k]!=null&&c[k]!==''?[c[k]]:[]);
+const dVals=(k,c)=>k==='kw'?kwOf(c):k==='mp'?(mpOf(c)!=null?[mpOf(c)]:[]):(c[k]!=null&&c[k]!==''?[c[k]]:[]);
 const EL_ORDER=['Fire','Water','Wind','Lightning','Earth','Void'];
 // Icons redrawn as vectors (pipeline/icons_build.py -> public/icons). Values without an icon get a plain number badge.
 const VIL_ICON={'Leaf':'leaf','Sand':'sand','Sound':'sound','Mist':'mist','Rain':'rain','Rock':'rock','Cloud':'cloud','Rogue Ninja':'rogue'};
@@ -53,9 +58,9 @@ const GF_KEY='jonin.gamefilters';let GF_OPEN=false;try{GF_OPEN=localStorage.getI
 function gfPaint(){const box=$('#details');if(!box)return;const n=DETAILS.reduce((a,[k])=>a+dOn(k),0),open=GF_OPEN;box.classList.toggle('gfopen',open);
   const t=$('#gftog');if(t){t.setAttribute('aria-expanded',open);t.classList.toggle('on',n>0);t.querySelector('.gfn').textContent=n?'· '+n:''}}
 function buildDetails(){const box=$('#details');if(!box||document.documentElement.classList.contains('embed'))return;box.innerHTML='<button type="button" class="pill gftog" id="gftog" aria-expanded="false">Game filters<span class="gfn"></span><span class="chev" aria-hidden="true">▾</span></button>'+DETAILS.map(([k,l])=>{const cnt=new Map();D.cards.forEach(c=>dVals(k,c).forEach(v=>cnt.set(v,(cnt.get(v)||0)+1)));if(!cnt.size)return '';
-  const vals=[...cnt.keys()].sort((a,b)=>k==='kw'?cnt.get(b)-cnt.get(a)||String(a).localeCompare(String(b)):k==='el'?EL_ORDER.indexOf(a)-EL_ORDER.indexOf(b):typeof a==='number'?a-b:String(a).localeCompare(String(b)));
+  const vals=[...cnt.keys()].sort((a,b)=>k==='kw'?cnt.get(b)-cnt.get(a)||String(a).localeCompare(String(b)):k==='mp'?MP_ORD(a)-MP_ORD(b):k==='el'?EL_ORDER.indexOf(a)-EL_ORDER.indexOf(b):typeof a==='number'?a-b:String(a).localeCompare(String(b)));
   return `<div class="dd" data-dk="${k}"><button type="button" class="pill ddb" aria-haspopup="listbox" aria-expanded="false"><span class="ddl">${l}</span><span class="ddv"></span><span class="chev" aria-hidden="true">▾</span></button>
-  <ul class="ddp${k==='kw'?' ddmulti':''}" role="listbox" aria-label="${l}"${k==='kw'?' aria-multiselectable="true"':''} hidden>${k==='kw'?'<li class="ddsrch"><input type="search" placeholder="Find a keyword…" aria-label="Find a keyword" autocomplete="off" spellcheck="false"></li>':''}<li role="option" class="ddo" data-v=""><span class="dic dany">✕</span><span>Any ${l.toLowerCase()}</span></li>${vals.map(v=>`<li role="option" class="ddo" data-v="${esc(String(v))}">${k==='kw'?'<span class="ddck" aria-hidden="true"></span>':''}${dIcon(k,v)}<span>${k==='tc'?'Turn cost '+v:k==='hc'?'Hand cost '+v:esc(String(v))}</span><span class="ddn">${cnt.get(v).toLocaleString()}</span></li>`).join('')}</ul></div>`}).join('');
+  <ul class="ddp${k==='kw'?' ddmulti':''}" role="listbox" aria-label="${l}"${k==='kw'?' aria-multiselectable="true"':''} hidden>${k==='kw'?'<li class="ddsrch"><input type="search" placeholder="Find a keyword…" aria-label="Find a keyword" autocomplete="off" spellcheck="false"></li>':''}<li role="option" class="ddo" data-v=""><span class="dic dany">✕</span><span>Any ${l.toLowerCase()}</span></li>${vals.map(v=>`<li role="option" class="ddo" data-v="${esc(String(v))}">${k==='kw'?'<span class="ddck" aria-hidden="true"></span>':''}${dIcon(k,v)}<span>${k==='tc'?'Turn cost '+v:k==='hc'?'Hand cost '+v:k==='mp'?'Mental Power '+esc(String(v)):esc(String(v))}</span><span class="ddn">${cnt.get(v).toLocaleString()}</span></li>`).join('')}</ul></div>`}).join('');
   box.hidden=!box.querySelector('.dd');paintDetails()}
 function paintDetails(){document.querySelectorAll('#details .dd').forEach(dd=>{const k=dd.dataset.dk;
   if(k==='kw'){const a=S.kw;dd.querySelector('.ddv').innerHTML=a.length?`<b>${esc(a.length===1?a[0]:a.length+' picked')}</b>`:'<span class="ddany">Any</span>';
@@ -165,7 +170,7 @@ function match(c){
   if(S.set&&c.s!==S.set)return false;
   if(S.rars.length&&!S.rars.includes(c.src))return false;
   if(S.type&&c.t!==S.type)return false;
-  for(const [k] of DETAILS)if(k==='kw'?S.kw.length&&!S.kw.every(w=>kwOf(c).includes(w)):S[k]&&String(c[k]??'')!==S[k])return false;
+  for(const [k] of DETAILS)if(k==='kw'?S.kw.length&&!S.kw.every(w=>kwOf(c).includes(w)):S[k]&&String((k==='mp'?mpOf(c):c[k])??'')!==S[k])return false;
   if(S.chars.length){const names=namesOf(c);if(!S.chars.some(v=>v.split('|').some(w=>names.includes(w))))return false}
   if(S.q){const P=qPrep(),ws=P.ws;if(P.fk&&!facetHit(c,P.f))return false;
     if(ws.length&&!(P.ch&&namesOf(c).some(n=>P.ch.includes(n)))){if(ws.length>1&&phraseOn()){if(!flatQ(c).includes(PH.k))return false}else{const hay=P.ch?hayOf(c):hayT(c);if(!ws.every(o=>numHit(o.w,c.n)||(!o.num&&!o.cn&&(o.re?o.re.test(hay):hay.includes(o.w)))))return false}}}
