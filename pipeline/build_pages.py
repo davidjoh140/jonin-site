@@ -253,7 +253,7 @@ HEAD = '''<!DOCTYPE html>
 </head>
 <body>
 <header><div class="hw"><a class="logo" href="/" aria-label="Jonin home"><span class="jc" aria-hidden="true"><i></i><i><b>J</b></i></span><span aria-hidden="true">JONIN</span></a>
-<nav><a href="/sets/">Sets</a><a href="/characters/">Characters</a><a href="/price-guide/">Prices</a><a href="/lists/">Rankings</a><a href="/sealed/">Sealed</a><a href="/news/">News</a><a href="/articles/">Guides</a><div class="pn"><a class="pnb" href="/club/"><svg class="lk" viewBox="0 0 14 17" aria-hidden="true"><defs><linearGradient id="lkn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE99A"/><stop offset=".45" stop-color="#F2C14E"/><stop offset="1" stop-color="#B07A1C"/></linearGradient></defs><g class="lift"><path class="sh" d="M4 8.5V5.5a3 3 0 0 1 6 0v3" fill="none" stroke="#E0B045" stroke-width="2.1" stroke-linecap="round"/></g><g class="bd"><rect x="1" y="8" width="12" height="9" rx="2.2" fill="url(#lkn)" stroke="#8C5F14" stroke-width=".6"/><circle cx="7" cy="11.7" r="1.35" fill="#5C3D0A"/><rect x="6.4" y="12" width="1.2" height="2.6" rx=".55" fill="#5C3D0A"/></g></svg>Jonin Club</a><div class="pdd"><div class="scr"><i class="rod"></i><div class="paper"><div class="in"><div class="pad"><p class="pdh">What Jonin Club unlocks</p><ul><li>Alerts for the cards you&#39;re hunting, on the site, by Discord DM or by email</li><li>Alt Art /20 sniper: a ping the moment a limited alt art is listed</li><li>Buy and sell posts from the Naruto CCG marketplaces</li><li>Average sold price and an estimate for every version</li><li>Every sale, by edition, foil and grade</li><li>Collection spreadsheet export and a Jonin Club badge</li></ul><a class="go" href="/club/">See Jonin Club →</a></div></div></div><i class="rod"></i></div></div></div></nav>{igh}</div></header>
+<nav><a href="/sets/">Sets</a><a href="/characters/">Characters</a><a href="/price-guide/">Prices</a><a href="/lists/">Rankings</a><a href="/sealed/">Sealed</a><a href="/news/">News</a><a href="/articles/">Guides</a><div class="pn"><a class="pnb" href="/club/">Jonin Club</a><div class="pdd"><div class="scr"><i class="rod"></i><div class="paper"><div class="in"><div class="pad"><p class="pdh">Free with a Jonin account</p><ul><li>Alerts for the cards you&#39;re hunting, on the site, by Discord DM or by email</li><li>Alt Art /20 sniper: a ping the moment a limited alt art is listed</li><li>Buy and sell posts from the Naruto CCG marketplaces</li><li>Average sold price and an estimate for every version</li><li>Every sale, by edition, foil and grade</li><li>Collection value and spreadsheet export</li></ul><a class="go" href="/club/">See what’s free →</a></div></div></div><i class="rod"></i></div></div></div></nav>{igh}</div></header>
 <main>
 '''
 FOOT = '''</main>
@@ -710,7 +710,7 @@ def mv_page(ch, ranked, sets_by_id, mv_chars):
             f'<dl><dt>Top sale</dt><dd><b class="band">{band}</b></dd><dt>Version</dt><dd>{e(ver) or "—"}</dd>'
             f'<dt>Sold</dt><dd>{e(sold_on) or "—"}{" · " + src if src else ""}</dd></dl>'
             f'{recent_html(c)}'
-            f'<a class="pxlock" href="{lock}"><span>🔒 Every sale of this card, by edition, foil and grade</span><b>Jonin Club →</b></a></div></li>')
+            f'<a class="pxlock" href="{lock}"><span>Every sale of this card, by edition, foil and grade</span><b>Sign in free →</b></a></div></li>')
     others = ''.join(f'<a class="chip" href="/character/{o["slug"]}/most-valuable/"><img src="/chars/{o["slug"]}.webp" alt="" width="24" height="24" loading="lazy">{e(o["label"])}</a>'
                      for o in mv_chars if o is not ch)
     others_html = (f'<section class="others"><h2>Most valuable cards of other characters</h2><div class="chips">{others}</div></section>'
@@ -886,7 +886,7 @@ def price_guide(cards, sets, sets_by_id, mv_chars):
 <section class="sethead"><h1>Naruto CCG price guide</h1>
 <p class="lede">What original Bandai Naruto CCG cards (2006–2013) are worth, from real sold listings. {n} cards have a recorded sale so far, and the guide updates on its own as new sales come in.</p>
 <div class="chips">{jump}</div>
-<p class="mt fine">Cards are grouped by their highest recorded sale across every version. {SALES_RULE}{HOW_SALES} <a href="{WORTH_GUIDE}">How to tell what your cards are worth</a> · <a href="/sealed/">Sealed prices</a> · <a href="/club/">Exact prices by version (Jonin Club)</a></p></section>
+<p class="mt fine">Cards are grouped by their highest recorded sale across every version. {SALES_RULE}{HOW_SALES} <a href="{WORTH_GUIDE}">How to tell what your cards are worth</a> · <a href="/sealed/">Sealed prices</a> · <a href="/club/">Exact prices by version (free with an account)</a></p></section>
 <section class="mvlistcard"><h2>What makes a Naruto CCG card valuable</h2>
 <p><b>Rarity.</b> Look for the dots after the copyright line: none is Common, one Uncommon, two Rare and three Super Rare. Super Rares and promos are the cards most collectors chase.{guide_more('naruto-ccg-rarity-symbols', 'Rarity symbols guide')}</p>
 <p><b>Edition.</b> The same card can be 1st Edition or Unlimited. Check the card page for which editions each card was printed in.{guide_more('naruto-ccg-1st-edition-vs-unlimited', 'How to tell 1st Edition from Unlimited')}</p>
@@ -1042,7 +1042,7 @@ def missions_page(chars):
 <section class="mhero" id="mhero"><p class="mt">Loading your rank…</p></section>
 <section class="mlist">
 <article class="mcard" id="m-alert"><div class="mtop"><h2>Set your first alert</h2><span class="mxp" data-xp="first_alert">+📜</span></div>
-<p class="mt">Jonin Club members: pick a card you’re hunting and get a Discord DM or email the minute one is listed. Already have Wants? Turn them all into alerts in one tap. One-time scrolls.</p>
+<p class="mt">Pick a card you’re hunting and get a Discord DM or email the minute one is listed. Already have Wants? Turn them all into alerts in one tap. One-time scrolls.</p>
 <div class="mprog"><b class="malert">Not done yet</b></div>
 <p class="btns"><a class="primary" href="/alerts/#wants">🔔 Set an alert</a></p></article>
 <article class="mcard" id="m-inv"><div class="mtop"><h2>Invite friends</h2><span class="mxp" data-xp="invite_signup">+📜</span></div>
@@ -1076,7 +1076,7 @@ def alerts_page():
     """/alerts/: Jonin Club want-list alerts (David 2026-12-01). Static shell; /alerts.js loads the member's alerts, Wants
     and delivery settings from Supabase (db/067_want_alerts.sql). Members only, so noindex and not in a sitemap."""
     title = 'My alerts | Jonin'
-    desc = 'Jonin Club alerts: get pinged on the site, by Discord DM or by email the moment a Naruto CCG card you want is listed.'
+    desc = 'Free Naruto CCG alerts: get pinged on the site, by Discord DM or by email the moment a Naruto CCG card you want is listed.'
     body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › My alerts</nav>
 <div class="alh"><div><h1>My Alerts</h1><p>Find the cards you’re hunting.</p></div>
 <div class="alh-act" id="al-hact" hidden><button type="button" class="al-btn pri" id="al-new" aria-label="Create alert">+<span class="t"> Create alert</span></button><button type="button" class="al-ico" id="al-set" aria-label="Notification settings" title="Where alerts go"></button></div></div>
@@ -1725,7 +1725,7 @@ def grade_table(c):
     note = ('Rough sold ranges from approved sales' + (', all foils of an edition together' if pooled else '')
             + (f'. The value at the top counts {e(ver_words(c) or "one version")} copies only, so the Raw row can differ'
                if differs else '')
-            + f'. <a href="/club/?card={quote(c["s"] + ":" + c["n"])}&amp;name={quote(c["name"])}">Exact values by version are in Jonin Club</a>.')
+            + f'. <a href="/club/?card={quote(c["s"] + ":" + c["n"])}&amp;name={quote(c["name"])}">Exact values by version are free with a Jonin account</a>.')
     return (f'<section class="cpsec" id="prices"><h2>Prices by grade</h2>{out}<p class="mt fine">{note}</p></section>')
 
 
@@ -1740,8 +1740,8 @@ def sales_block(c):
     ps = (c.get('ps') or '').strip()
     rb = recent_block(c).replace('<h4 class="pxfh">Recent sales</h4>', '')
     lock = (f'<a class="pxt" href="/club/?card={quote(c["s"] + ":" + c["n"])}&amp;name={quote(c["name"])}" '
-            'aria-label="Every sale by edition, foil and grade with Jonin Club">'
-            '<span>Every sale by edition, foil and grade, with estimates</span><b>Jonin Club →</b></a>')
+            'aria-label="Every sale by edition, foil and grade, free with a Jonin account">'
+            '<span>Every sale by edition, foil and grade, with estimates</span><b>Sign in free →</b></a>')
     return (f'<section class="cpsec px" id="sales"><h2>Recent sales</h2>'
             f'<p class="mt fine">{e(ps) + " " if ps else ""}Sold prices, not current asking prices.{HOW_SALES}</p>'
             f'{rb or NO_SALES}{lock}</section>')
@@ -1778,13 +1778,13 @@ def club_box(c):
     """One Jonin Club box (replaces the blurred teaser and the repeated upgrade links). Only real, live benefits.
     Hidden for members (html.jmem)."""
     # A <p> label, not an H2: the upsell isn't part of the card's content outline (SEO audit M4).
-    return ('<aside class="clubbox"><div><p class="clubh">Jonin Club</p><ul>'
+    return ('<aside class="clubbox"><div><p class="clubh">Free with a Jonin account</p><ul>'
             '<li>Alerts the moment a card you want is listed: on the site, by Discord DM or email</li>'
             '<li>Every sale of every card, by edition, foil and grade</li>'
             '<li>An estimate and average sold price for every version</li>'
             '<li>Alt Art /20 sniper alerts</li></ul></div>'
             f'<a class="clubgo" href="/club/?card={quote(c["s"] + ":" + c["n"])}&amp;name={quote(c["name"])}" data-jt="premium-click" '
-            'data-jt-placement="card-club-box">See Jonin Club</a></aside>')
+            'data-jt-placement="card-club-box">Sign up free</a></aside>')
 
 
 def rel_tile(x):

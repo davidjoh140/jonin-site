@@ -60,7 +60,7 @@
   // s = {home, user, handle, fav, avatar, badge:'founding'|'premium'|null, pts:{xp,rank,next,next_at,prev_at}|null (from my_xp), guest}
   function html(s){
     if(s&&s.user&&s.pts&&s.home)introMaybe(s);
-    try{if(!s||!s.user){premUI(null);freeUI(false)}else if(s.badge)premUI(s.badge)}catch(_){}
+    try{if(!s||!s.user){premUI(null);freeUI(false)}else premUI(s.badge||'member')}catch(_){}  // Club is free for every signed-in member (db/083)
     var mine=s.home?'href="#mine" data-v="mine"':'href="/#mine"';
     var up=s.home?'<button type="button" class="jab jsu" data-auth="up"':'<a class="jab jsu" href="/#signup"';
     var upEnd=s.home?'</button>':'</a>';
@@ -91,13 +91,12 @@
         '<a class="jmi" role="menuitem" href="/alerts/">'+lb('bell','My alerts<small>Get pinged when a card you want is listed</small>')+'</a>'+
         // Discord in the account menu (David, 2026-12-01; one-click join for everyone 2026-12-02): "Connect Discord & join"
         // links Discord and adds them to the Jonin Club server (/discord/). PLACEHOLDER wording for David.
-        (dcLinked()&&dcJoined()?'<a class="jmi" role="menuitem" href="'+(st!=='free'?'/alerts/#prefs':'/discord/')+'">'+lb('chat','Discord connected<small>'+(st!=='free'?'Alert DMs come from the Jonin bot':'You\'re in the Jonin Discord')+'</small>')+'</a>'
+        (dcLinked()&&dcJoined()?'<a class="jmi" role="menuitem" href="/alerts/#prefs">'+lb('chat','Discord connected<small>Alert DMs come from the Jonin bot</small>')+'</a>'
           :'<a class="jmi" role="menuitem" href="/discord/?go=1&amp;next='+encodeURIComponent(location.pathname)+'">'+lb('chat','Connect Discord &amp; join<small>Join the Jonin Club Discord in one click</small>')+'</a>')+
         '<button type="button" class="jmi" role="menuitem" data-jmsg>'+lb('mail','Messages<b class="jmn"'+(UNREAD?'':' hidden')+'>'+UNREAD+'</b><small>Questions from Jonin about your notes</small>')+'</button>'+
         '<a class="jmi" role="menuitem" href="/missions/">'+lb('scrollClosed','Missions<small>Earn scrolls and rank up</small>')+'</a>'+
         '<a class="jmi" role="menuitem" href="/leaderboard/">'+lb('scrollClosed','Leaderboard<small>Top members by scrolls</small>')+'</a>'+
         '<a class="jmi" role="menuitem" href="/missions/#m-inv">'+lb('join','Invite friends<small>Earn scrolls for each friend who joins</small>')+'</a>'+
-        (st==='free'?'<a class="jmi jprem" role="menuitem" href="/club/">'+lb('lock','Join Jonin Club')+'</a>':'')+
         fb+themeRow()+
         '<button type="button" class="jmi jout" role="menuitem" '+(s.home?'data-signout':'data-jsignout')+'>'+lb('door','Sign out')+'</button>'+
         '<button type="button" class="jmi jdel" role="menuitem" data-jdel>Delete account</button>'+
@@ -151,7 +150,7 @@
   function lDate(d){try{return new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}catch(_){return ''}}
   function sDate(d){try{return new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric'})}catch(_){return ''}}
   function premUI(b){
-    var on=b==='founding'||b==='premium',key=on?b:'';if(key===PREM)return;var was=PREM;PREM=key;
+    var on=!!b,key=on?b:'';if(key===PREM)return;var was=PREM;PREM=key;
     if(!on&&was&&document.querySelector('[data-unlocked]')){location.reload();return}
     document.documentElement.classList.toggle('jmem',on);
     each('.pn>.pnb',function(a){if(a.dataset.orig==null)a.dataset.orig=a.innerHTML;
@@ -196,7 +195,7 @@
     a.replaceWith(box);
     var sec=box.closest('.px'),h=sec&&(sec.querySelector('h3')||sec.querySelector('h2'));
     each('.pxfree',function(x){x.remove()});FREE='';
-    if(h)h.innerHTML='Price estimate<span><svg class="jstar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.5l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg> Jonin Club</span>';
+    if(h)h.innerHTML='Price estimate';
     var band=sec&&sec.querySelector('.band');if(band)band.remove();
     // Audit cleanup (Dec 4): members see exact estimates here, so the rough "Prices by grade" ranges below fold into one
     // closed line instead of a second table saying nearly the same thing. Its Shop links stay inside.
@@ -246,10 +245,11 @@
     ]).then(function(r){
       var p=r[0]&&r[0][0],m=r[1]&&r[1][0];
       if(p){base.handle=p.handle||base.handle;base.fav=p.fav_character||null;base.avatar=p.avatar||null}
-      var on=false;if(r[1]){on=!!(m&&m.active&&(!m.until||new Date(m.until)>new Date()));base.badge=on?(m.founding?'founding':'premium'):null}
-      var up=on&&m.upgrade_notice&&upgradeShow(m.upgrade_notice,tok,m.until);
+      // Club went free (David, Dec 4 2026; db/083): every signed-in member gets the Club tools; only founders wear a badge.
+      var act=!!(m&&m.active&&(!m.until||new Date(m.until)>new Date())),on=true;if(r[1])base.badge=act?(m.founding?'founding':'premium'):null
+      var up=act&&m.upgrade_notice&&upgradeShow(m.upgrade_notice,tok,m.until);
       if(r[2]){base.pts=r[2];rankCheck(s.user.id,r[2],up&&m.upgrade_notice==='reward')}
-      paint(base);cache(base);if(r[1]&&!on)freeUI(true);if(!up)introMaybe(base);
+      paint(base);cache(base);premUI(base.badge||'member');if(!up)introMaybe(base);
     });
   }
   // ---- Rank-up popups (David, 2026-11-27) ----
@@ -266,7 +266,7 @@
     rankPopup(pts);
   }
   function rankPopup(p){
-    var free=p.rank==='Jonin'; // free month at Jonin rank (300 scrolls) only (David, 2026-12-01; db/076)
+    var free=false; // free-month rewards ended when Club went free (David, Dec 4 2026; db/083)
     var d=document.createElement('div');d.className='jmo jsi jrk';
     d.innerHTML='<div class="jmbox" role="dialog" aria-modal="true" aria-labelledby="jrkh"><button class="jmx" type="button" aria-label="Close">×</button>'+
       '<div class="jrkb" aria-hidden="true">📜</div><h2 id="jrkh">You’re now a '+esc(p.rank)+'!</h2>'+
@@ -363,7 +363,7 @@
     var nm=function(sl){for(var j=0;j<L.length;j++)if(L[j][0]===sl)return L[j][1];return sl.charAt(0).toUpperCase()+sl.slice(1).replace(/-./g,function(m){return ' '+m.charAt(1).toUpperCase()})};
     var has=function(sl){if(!L.length)return true;for(var j=0;j<L.length;j++)if(L[j][0]===sl)return true;return false};
     // First alert (David, 2026-12-02): Club members with no alert yet see this before anything else. Free members never do.
-    if(s.badge&&R.first_alert&&!p.first_alert)return p.wants_open>0?{href:'/alerts/#wants',t:'Turn on alerts for your '+p.wants_open+(p.wants_open===1?' Want':' Wants'),n:R.first_alert,al:1}:{href:'/alerts/',t:'Set your first alert',n:R.first_alert,al:1};
+    if(s.user&&R.first_alert&&!p.first_alert)return p.wants_open>0?{href:'/alerts/#wants',t:'Turn on alerts for your '+p.wants_open+(p.wants_open===1?' Want':' Wants'),n:R.first_alert,al:1}:{href:'/alerts/',t:'Set your first alert',n:R.first_alert,al:1};
     var pick=s.fav&&!v[s.fav]&&has(s.fav)?s.fav:null;
     if(!pick)for(i=0;i<L.length;i++)if(!v[L[i][0]]){pick=L[i][0];break}
     if(pick&&R.vote_character)return {href:'/character/'+pick+'/#vote-top',t:'Vote for '+nm(pick)+'’s coolest cards',n:R.vote_character,ch:pick,name:nm(pick)};
@@ -414,7 +414,7 @@
         '<h2 id="jsih">📜 Earn scrolls, rank up</h2><p class="jsr">You’re <b>'+esc(p.rank||'')+'</b> with '+xp+(xp===1?' scroll':' scrolls')+(p.next?'. '+(p.next_at-xp)+' more to reach <b>'+esc(p.next)+'</b>.':'.')+'</p>'+
         '<p>Scrolls show your rank next to your name. Here’s how to earn them:</p><ul>'+
         '<li><span>Vote for each character’s coolest cards<small>3 votes per character, '+nC+' characters</small></span><b>'+scr(R.vote_character)+' each</b></li>'+
-        (st.badge&&R.first_alert&&!p.first_alert?'<li><span>Set your first alert<small>Get a DM or email when a card you want is listed</small></span><b>'+scr(R.first_alert)+'</b></li>':'')+
+        (st.user&&R.first_alert&&!p.first_alert?'<li><span>Set your first alert<small>Get a DM or email when a card you want is listed</small></span><b>'+scr(R.first_alert)+'</b></li>':'')+
         (R.cards_100?'<li><span>Log 100 cards in your collection<small>'+Math.min(100,p.cards||0)+' of 100 so far</small></span><b>'+scr(R.cards_100)+'</b></li>':'')+
         (R.invite_signup?'<li><span>Invite a friend who joins</span><b>'+scr(R.invite_signup)+' each</b></li>':'')+
         (R.feedback_accepted?'<li><span>Send feedback we use<small>Fixes, missing cards, ideas</small></span><b>'+scr(R.feedback_accepted)+' each</b></li>':'')+

@@ -123,7 +123,7 @@ def year_page(y, ysets, cards, years, chars, sets_by_id):
     body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/{GUIDE_SLUG}/">Card values</a> › {y}</nav>
 <section class="sethead"><h1>{y} Naruto CCG cards</h1>
 <p class="lede">{e(lede)}</p>
-<p class="mt"><a href="/club/">Jonin Club</a> shows exact prices by edition, foil and grade, with every sold listing.</p>
+<p class="mt">A free <a href="/club/">Jonin account</a> shows exact prices by edition, foil and grade, with every sold listing.</p>
 <div class="chips">{setrows}</div>
 <div class="chips yrs">{year_chips(years, y)}</div></section>
 {top}

@@ -315,7 +315,7 @@ def lists_index(chars, cards, sets_by_id, mv_chars, pop_chars, overall, all_vote
              + B.SALES_RULE + ' '
              'Each card takes one spot, counted by its best-selling version, so a card and its foil can’t both appear.</p>'
              f'<p><b>Most popular</b> lists rank cards by collector votes. Every signed-in collector gets 3 votes per character, and a character’s list goes live once {VOTE_MIN_VOTERS} collectors have voted.</p>'
-             '<p><b>The price guide</b> groups every card with a recorded sale by value. Exact prices by edition, foil and grade, with every sold listing, are in <a href="/club/">Jonin Club</a>.</p>'
+             '<p><b>The price guide</b> groups every card with a recorded sale by value. Exact prices by edition, foil and grade, with every sold listing, are free with a <a href="/club/">Jonin account</a>.</p>'
              '</div><p class="lhquiet"><a href="/characters/">Every character</a> · <a href="/sets/">Every set</a> · <a href="/">Search all cards</a></p></section>\n')
 
     body = head + feat + sales + fav + char + explore + about

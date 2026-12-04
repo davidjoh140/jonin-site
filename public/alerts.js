@@ -101,8 +101,8 @@
 
   /* ---------- shell: header actions, tabs, settings ---------- */
   function signedOut() {
-    app.innerHTML = '<div class="al-empty"><b>Sign in to see your alerts</b><p>Alerts ping you on the site, by Discord DM or by email the moment a card you want is listed.</p>' +
-      '<p><a class="al-btn pri" href="/#signin">Sign in</a> <a class="al-btn" href="/club/">What’s in Jonin Club</a></p></div>';
+    app.innerHTML = '<div class="al-empty"><b>Sign in to see your alerts</b><p>Alerts are free with a Jonin account. They ping you on the site, by Discord DM or by email the moment a card you want is listed.</p>' +
+      '<p><a class="al-btn pri" href="/#signup" data-jt="signup-click" data-jt-from="alerts">Sign up free</a> <a class="al-btn" href="/#signin">Sign in</a></p></div>';
   }
   function notClub() {
     var add = new URLSearchParams(location.search).get('add'), c = add && card(add);
