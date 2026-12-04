@@ -173,7 +173,8 @@ def epn_pull(days):
     res = {"transactions": len(out), "earnings": round(sum(o["earnings"] for o in out), 2),
            "no_date": sum(1 for o in out if not o["event_date"])}
     # Clicks + earnings per day per link tag ("Performance by Sub ID": pubsubid1 = customid). One call per day, since
-    # the report sums the whole range. Only the jonin campaign (the Sleepers Discord campaign is left out).
+    # the report sums the whole range. This report doesn't split by campaign, so it holds every tag on the account
+    # (jonin_*, the Sleepers scanner's discord-* tags, and '' for untagged links); the Hub groups them.
     srows, day = [], start
     while day <= end:
         try:
@@ -183,9 +184,6 @@ def epn_pull(days):
             break
         agg = {}
         for x in d:
-            camp = str(x.get("Campaign") or "")
-            if EPN_CAMPAIGN not in camp and "jonin" not in camp.lower():
-                continue
             cid = str(x.get("pubsubid1_") or "").strip()
             a = agg.setdefault(cid, {"clicks": 0, "actions": 0, "sales": 0.0, "earnings": 0.0})
             a["clicks"] += int(num(x.get("Clicks"))); a["actions"] += int(num(x.get("Actions")))
