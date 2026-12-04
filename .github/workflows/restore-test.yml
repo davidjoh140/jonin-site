@@ -41,7 +41,7 @@ jobs:
       LIVE_REF: cfzpayanhvvqtkuqfgof
       TEST_REF: mwuyncxzalztovvuybjv
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Check target is jonin-test, never live
         env:
