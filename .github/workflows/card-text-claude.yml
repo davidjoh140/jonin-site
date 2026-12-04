@@ -1,0 +1,43 @@
+# Card text read by Claude's API (pipeline/card_text_claude.py). On demand only: Actions -> Card text (Claude) ->
+# Run workflow. "test" reads already-typed cards and compares (writes nothing); "write" reads up to <limit> waiting
+# cards and saves them (unsure ones hidden). Uses the ANTHROPIC_API_KEY secret, not David's Claude chat usage.
+name: Card text (Claude)
+on:
+  workflow_dispatch:
+    inputs:
+      mode: { description: "test or write", default: "test", type: choice, options: [test, write] }
+      types: { description: "Card types (comma list)", default: "Ninja" }
+      model: { description: "Claude model", default: "claude-haiku-5-5" }
+      limit: { description: "Most cards this run (usage cap)", default: "100" }
+concurrency: { group: card-text-claude, cancel-in-progress: false }
+permissions:
+  contents: read
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q -c pipeline/requirements.txt pillow boto3 requests
+      - name: Read cards
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: https://f6d20bce1fc2f76725b857ef0fed6d10.r2.cloudflarestorage.com
+          R2_BUCKET: jonin-scans
+          MODE: ${{ inputs.mode }}
+          TYPES: ${{ inputs.types }}
+          MODEL: ${{ inputs.model }}
+          LIMIT: ${{ inputs.limit }}
+        run: |
+          flag=""; [ "$MODE" = "write" ] && flag="--write"
+          python pipeline/card_text_claude.py $flag --types "$TYPES" --model "$MODEL" --limit "$LIMIT"
+          cat out/claude_text_*.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: card-text-claude, path: out/, retention-days: 30 }
