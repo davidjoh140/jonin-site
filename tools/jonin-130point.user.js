@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Jonin: 130point Best Offer check
 // @namespace    https://jonin.cards
-// @version      1.0
+// @version      1.1
 // @description  Looks up Jonin's Best Offer sales on 130point in David's own browser and saves the accepted price.
 // @match        https://130point.com/*
 // @grant        GM_xmlhttpRequest
@@ -21,6 +21,7 @@
 //     no row                 -> not_found (also tried again later, up to 7 times)
 // - Nothing on 130point is clicked or changed; it only searches, the same as typing by hand.
 // - The key is asked for once and kept in Tampermonkey's storage (not in this public file).
+// Log in to 130point first: logged out, it stops after a limited number of searches a day.
 // Start: open https://130point.com/search#jonin (starts by itself) or click "Check" in the Jonin box.
 
 (function () {
@@ -42,7 +43,12 @@
     return k;
   }
 
-  function rpc(fn, body) {
+  async function rpc(fn, body) {
+    try { return await rpcOnce(fn, body); }
+    catch (e) { if (/bad key/.test(e.message)) throw e; await sleep(4000); return rpcOnce(fn, body); }   // one retry
+  }
+
+  function rpcOnce(fn, body) {
     return new Promise((resolve, reject) => {
       GM_xmlhttpRequest({
         method: 'POST', url: `${SUPA}/rest/v1/rpc/${fn}`,
@@ -78,6 +84,9 @@
     return /just a moment|attention required|access denied/i.test(document.title) ||
       /verify you are human|too many requests/i.test(document.body.innerText.slice(0, 2000));
   }
+  // Logged out, 130point allows a limited number of searches a day ("Daily search limit reached").
+  const limited = () => !!document.querySelector('[data-search-allowance]') ||
+    /daily search limit reached/i.test(document.body.innerText);
 
   async function search(q) {
     const input = document.querySelector('input[type=text]');
@@ -91,6 +100,7 @@
     while (Date.now() - t0 < WAIT_MS) {
       await sleep(500);
       if (blocked()) return { blocked: true, rows: null };
+      if (limited()) return { limited: true, rows: null };
       const now = document.querySelector('#search-results-html');
       if (now && now !== before) { await sleep(300); return { blocked: false, rows: [...now.querySelectorAll('[data-sold-result]')] }; }
       if (/No results found for/i.test(document.body.innerText) && Date.now() - t0 > 2500) return { blocked: false, rows: [] };
@@ -114,6 +124,7 @@
       if (!q) continue;
       const r = await search(q);
       if (r.blocked) return { result: 'blocked', price: null, text: '130point showed a bot check' };
+      if (r.limited) return { result: 'blocked', price: null, text: '130point daily search limit', limited: true };
       if (r.rows === null) return { result: 'error', price: null, text: 'no results loaded: ' + q };
       const hit = r.rows.find((e) => (e.dataset.itemId || '').includes(s.item_id));
       if (hit) return read(hit);
@@ -129,6 +140,7 @@
     running = true; stopAsked = false;
     const tally = { found: 0, not_yet: 0, not_found: 0, other: 0, error: 0 };
     const seen = new Set();
+    let errorsInRow = 0;
     try {
       for (;;) {
         msg('Getting the list from Jonin…');
@@ -141,8 +153,11 @@
           const r = await checkOne(s);
           await rpc('offer_check_report', { p_key: k, p_sale_id: s.sale_id, p_result: r.result,
                                             p_price: r.price, p_snippet: r.text ? r.text.slice(0, 300) : null });
+          if (r.limited) { msg(`130point's daily search limit is reached. Log in to 130point (top right), then click Check again. Found ${tally.found} so far.`); return; }
           if (r.result === 'blocked') { msg('130point is showing a bot check. Solve it yourself, then click Check again.'); return; }
           tally[r.result] = (tally[r.result] || 0) + 1;
+          errorsInRow = r.result === 'error' ? errorsInRow + 1 : 0;
+          if (errorsInRow >= 3) { msg(`130point stopped returning results (3 in a row). Try again later. Found ${tally.found} so far.`); return; }
           await sleep(PAUSE_MS);
         }
       }
