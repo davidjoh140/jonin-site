@@ -1,17 +1,50 @@
 /* Card pages are rebuilt every ~15 minutes; this swaps in a newer scan as soon as it's in Supabase
-   (site_card_images = one best public image per card), so a new scan shows within a minute or two. */
+   (site_card_images = one best public image per card), so a new scan shows within a minute or two.
+   Printing switch (David, Dec 4 2026): build_pages.py puts one button per printing under the image (.psw); the
+   first is the printing the main scan shows. Other buttons swap in the best public scan of that printing (scans,
+   public read), e.g. the foil photos cut from listings in the Hub. A printing with no photo yet says so.
+   PLACEHOLDERS for David: button and caption wording, the "no photo yet" panel. */
 (function(){
   var SUPA='https://cfzpayanhvvqtkuqfgof.supabase.co',KEY='sb_publishable_ZR1zggWL9FxxwfwoIASwSg_YDV3Nvfe';
   var box=document.querySelector('.cardpage .art[data-card]');if(!box)return;
   var id=box.getAttribute('data-card'),alt=box.getAttribute('data-alt')||'';
   var tail=function(u){var i=(u||'').indexOf('/scans/');return i<0?u:u.slice(i+7)};
+  var sw=document.querySelector('.psw'),cap=document.querySelector('.pswcap');
+  var base=sw?sw.getAttribute('data-base'):'',cur=base,main=box.firstElementChild,photos={},imgs={};
+  function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x)n.textContent=x;return n}
+  function show(pr){
+    cur=pr;var node,txt='';
+    if(pr===base)node=main;
+    else if(photos[pr]){var p=photos[pr];
+      node=imgs[pr]||(imgs[pr]=(function(){var i=new Image();i.width=750;i.height=1050;i.alt=alt+' ('+pr+')';i.src=p.url;return i})());
+      txt=pr+(/PSA/.test(p.source)?' · photo from a PSA slab':/eBay|listing/i.test(p.source)?' · photo from an eBay listing':'')}
+    else{node=el('div','noimg pnone');node.appendChild(el('b','',pr));node.appendChild(el('span','','No photo of this printing yet'));
+      txt='We\'re still collecting photos of every foil.'}
+    if(box.firstElementChild!==node){box.textContent='';if(node)box.appendChild(node)}
+    if(cap)cap.textContent=txt;
+    if(sw)[].forEach.call(sw.querySelectorAll('[data-pr]'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-pr')===pr)});
+  }
   fetch(SUPA+'/rest/v1/site_card_images?select=url&card_id=eq.'+encodeURIComponent(id),{headers:{apikey:KEY}})
     .then(function(r){return r.ok?r.json():[]}).then(function(rows){
       var url=rows&&rows[0]&&rows[0].url;if(!url||!/^https:\/\//.test(url))return;
-      var cur=box.querySelector('img');
-      if(cur&&tail(cur.getAttribute('src'))===tail(url))return;   // already the newest scan
+      var now=main&&main.tagName==='IMG'?main:null;
+      if(now&&tail(now.getAttribute('src'))===tail(url))return;   // already the newest scan
       var img=new Image();img.width=750;img.height=1050;img.alt=alt;
-      img.onload=function(){box.textContent='';box.appendChild(img)};img.src=url;
+      img.onload=function(){main=img;if(cur===base){box.textContent='';box.appendChild(img)}};img.src=url;
+    }).catch(function(){});
+  if(!sw)return;
+  sw.addEventListener('click',function(e){var b=e.target.closest('[data-pr]');if(b)show(b.getAttribute('data-pr'))});
+  var Q={clean:3,slab:2,placeholder:1};
+  fetch(SUPA+'/rest/v1/scans?select=id,printing,image_url,quality,source&public=is.true&card_id=eq.'+encodeURIComponent(id),{headers:{apikey:KEY}})
+    .then(function(r){return r.ok?r.json():[]}).then(function(rows){
+      (rows||[]).forEach(function(r){
+        var u=r.image_url||'';if(u.indexOf('storage:scans/')===0)u=SUPA+'/storage/v1/object/public/scans/'+u.slice(14);
+        if(!r.printing||!/^https:\/\//.test(u))return;
+        var o=photos[r.printing],q=Q[r.quality]||0;
+        if(!o||q>o.q||(q===o.q&&r.id>o.id))photos[r.printing]={url:u,q:q,id:r.id,source:r.source||''}});
+      [].forEach.call(sw.querySelectorAll('[data-pr]'),function(b){var pr=b.getAttribute('data-pr');
+        if(pr!==base&&!photos[pr]){b.classList.add('nop');b.title='No photo yet'}});
+      if(cur!==base)show(cur);   // clicked before the photos arrived
     }).catch(function(){});
 })();
 
