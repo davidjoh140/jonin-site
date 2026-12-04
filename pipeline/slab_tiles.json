@@ -23,6 +23,10 @@
   "note": "mask8 ratio 0.64 area 0.52 skew 2.3",
   "status": "ok"
  },
+ "itachi-uchiha-n-us-061-psa-10-641.jpg": {
+  "note": "whole photo ratio 0.57",
+  "status": "ok"
+ },
  "itachi-uchiha-pr-073-psa-10-173.jpg": {
   "note": "skewed photo (11 degrees off straight-on)",
   "status": "noslab"
@@ -230,6 +234,10 @@
  "the-fourth-hokage-jiraiya-pr-065-psa-10-147.jpg": {
   "note": "edge20 ratio 0.59 area 0.97 skew 1.4",
   "status": "ok"
+ },
+ "the-third-hokage-n-968-psa-8-569.jpg": {
+  "note": "no clean slab crop (no label found on top)",
+  "status": "noslab"
  },
  "zabuza-momochi-n-1249-psa-9-895.jpg": {
   "note": "skewed photo (6 degrees off straight-on)",
