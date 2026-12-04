@@ -436,6 +436,7 @@ a.mvbadge:hover{border-color:var(--acc);color:var(--ink)}
 .pstory h3{margin:0 0 6px;font-size:14px;letter-spacing:.02em}.pstory p{margin:0;font-size:14px;line-height:1.55}
 .ctext{margin:14px 0 4px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel)}
 .ctext h3{margin:0 0 6px;font-size:14px;letter-spacing:.02em}.ctext p{margin:0 0 6px;font-size:14px;line-height:1.55}.ctext p:last-child{margin:0}
+.ctext .cic{display:inline-flex;align-items:center;justify-content:center;width:1.35em;height:1.35em;border-radius:50%;font-size:.8em;font-weight:700;line-height:1;vertical-align:-.15em;margin:0 .1em;color:#fff}.ctext .cic.el{background:#2b2b2b;box-shadow:inset 0 0 0 1.5px #9a9a9a}.ctext .cic.any{background:#e2553a}
 .ctext .tr{font-size:13px;color:var(--mute)}.ctext .ab{font-weight:700}.ctext .fl{font-style:italic;color:var(--mute)}
 
 /* ---- Set pages (/set/<id>/): hero, sealed, breakdowns, filterable card grid (2026-11-27) ---- */

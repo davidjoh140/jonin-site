@@ -112,7 +112,8 @@ const hayOf=c=>c._hay||(c._hay=(c.name+' '+c.n+' '+setName(c.s)+' '+(D.byId[c.s]
 const flatC=c=>c._flat||(c._flat=flatOf(c));
 // Card text in search (David, Dec 4 2026): keywords, ability name and rules text (tx[0..2]; not the flavor quote).
 // Left out when the search is a character name, so "Sasuke" still means Sasuke's cards, not every card whose text names him.
-const txOf=c=>c._tx!=null?c._tx:(c._tx=((c.tx||[]).slice(0,3).join(' ')).toLowerCase());
+const CIC={'土':'earth','水':'water','火':'fire','風':'wind','雷':'lightning'};
+const txOf=c=>c._tx!=null?c._tx:(c._tx=((c.tx||[]).slice(0,3).join(' ')).replace(/\[\[(.+?)\]\]/g,(m,k)=>CIC[k]||k).toLowerCase());
 const hayT=c=>c._hayT||(c._hayT=hayOf(c)+' '+txOf(c));
 const flatT=c=>c._flatT||(c._flatT=flatC(c)+txOf(c).replace(/[\s'’.-]/g,''));
 const flatQ=c=>qPrep().ch?flatC(c):flatT(c);

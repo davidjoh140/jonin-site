@@ -1430,13 +1430,27 @@ def kw_links(traits):
     return ' | '.join(f'<a href="{href(k)}">{e(k)}</a>' for k in (x.strip() for x in traits.split('|')) if k)
 
 
+COST_ICON = {'土': 'Earth', '水': 'Water', '火': 'Fire', '風': 'Wind', '雷': 'Lightning'}
+
+
+def cost_icons(html):
+    """Cost icons printed inside card text, typed as [[土]] (element chakra, dark disc) or [[3]] (any chakra, orange disc).
+    Shown as small round badges like on the card; the element name is the hover/alt text."""
+    def one(m):
+        k = m.group(1)
+        if k in COST_ICON:
+            return f'<span class="cic el" title="{COST_ICON[k]}" aria-label="{COST_ICON[k]}">{k}</span>'
+        return f'<span class="cic any" title="{k} Chakra" aria-label="{k} Chakra">{k}</span>'
+    return re.sub(r'\[\[([土水火風雷]|\d+)\]\]', one, html)
+
+
 def card_text(c):
     """The card's printed text, typed from the scan (card_text table). Trait line, ability name, rules text, flavor quote."""
     t = c.get('tx')
     if not t:
         return ''
     traits, ability, body, flavor = (list(t) + [''] * 4)[:4]
-    lines = ''.join(f'<p>{re.sub(r"^(Valid|Requirements|Target|Effect|Continuous|Instant|Trigger|Cost):", r"<b>\1:</b>", e(x))}</p>' for x in body.split('\n') if x.strip())
+    lines = ''.join(f'<p>{cost_icons(re.sub(r"^(Valid|Requirements|Target|Effect|Continuous|Instant|Trigger|Cost):", r"<b>\1:</b>", e(x)))}</p>' for x in body.split('\n') if x.strip())
     return ('<section class="ctext"><h3>Card text</h3>'
             + (f'<p class="tr">{kw_links(traits)}</p>' if traits else '')
             + (f'<p class="ab">[{e(ability)}]</p>' if ability else '')
