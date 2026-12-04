@@ -44,8 +44,10 @@ eBay search ──► listings (one row per eBay item, state = active)
 5. **Settling** (`prices.settle`), up to `SALES_MAX_SETTLE_PER_RUN` a run:
    - eBay's GetItem (Trading API, with the token in `app_secrets`) says sold → a sale at eBay's final price
      (`price_basis = final`). If a Best Offer was accepted, eBay hides the amount: the sale is saved at the
-     asking price as `price_basis = listed` for David to fill in the accepted amount
-     (`admin_set_offer_price` → `offer_accepted`).
+     asking price as `price_basis = listed`. The accepted amount is then filled in (→ `offer_accepted`) by
+     Card Ladder when it has the same item (every 15 min, `fill_offer_prices_from_cardladder`), otherwise by
+     the 130point Tampermonkey script in David's Chrome (`tools/jonin-130point.user.js`, db/085), or by hand
+     (`admin_set_offer_price`). `auto_approve_sales` then approves it like any other sale.
    - eBay says not sold → no sale (`unsold`).
    - No eBay record: an auction with bids is saved at its last seen bid (`last_seen_bid`, pending); a Buy It
      Now gets **no sale** (`gone`). (Before 2026-11-29 a vanished Buy It Now was queued at its listed price.)
