@@ -3,19 +3,21 @@
 -- printings David picked: Diamond/Wavy (sets 1-8, 10) and Prism/Spiral (set 9). Flat foil (set 11+) later.
 -- One photo per printing at a time (the sale with the highest price), most valuable printings first,
 -- at most daily_cap new printings per day (New York day). Everything else waiting is parked, not deleted.
--- PLACEHOLDERS for David to revisit: daily_cap 20; a scan of either edition counts for the printing.
+-- David (Dec 4): one image per card per foil type -- edition doesn't matter. Photos from sales still waiting on
+-- his price check are used too (cutting doesn't approve the price). daily_cap raised to 100 (PLACEHOLDER).
 
 create table if not exists scan_hunt_settings (
   id int primary key default 1 check (id = 1),
   sets text[] not null,
   printings text[] not null,
   daily_cap int not null,
+  include_pending_sales boolean not null default true,
   updated_at timestamptz default now()
 );
 alter table scan_hunt_settings enable row level security;  -- service role / connector only
 insert into scan_hunt_settings (id, sets, printings, daily_cap)
 values (1, array['1','2','3','4','5','6','7','8','9','10'],
-        array['Diamond foil','Wavy foil','Prism foil','Spiral foil'], 20)
+        array['Diamond foil','Wavy foil','Prism foil','Spiral foil'], 100)
 on conflict (id) do nothing;
 
 alter table sale_scan_queue drop constraint if exists sale_scan_queue_status_check;
@@ -59,14 +61,14 @@ begin
     select distinct on (s.card_id, s.printing) s.id, s.card_id, s.printing, coalesce(s.edition,'') edition, s.image_url,
            max(s.price) over (partition by s.card_id, s.printing) top
     from sales s join cards k on k.id=s.card_id
-    where s.status='approved' and coalesce(s.image_url,'')<>''
+    where (s.status='approved' or (cfg.include_pending_sales and s.status='pending')) and coalesce(s.image_url,'')<>''
       and k.set_id = any(cfg.sets) and s.printing = any(cfg.printings)
       and not exists (select 1 from scans x where x.card_id=s.card_id and x.public and x.printing=s.printing)
       and not exists (select 1 from scan_uploads u where u.card_id=s.card_id and u.printing=s.printing)
       and not exists (select 1 from sale_scan_queue q where q.card_id=s.card_id and q.printing=s.printing
                         and q.status in ('pending','fetched','error'))
       and not exists (select 1 from sale_scan_queue q where q.sale_id=s.id and q.status <> 'parked')
-    order by s.card_id, s.printing, s.price desc nulls last, s.sold_at desc nulls last
+    order by s.card_id, s.printing, (s.status='approved') desc, s.price desc nulls last, s.sold_at desc nulls last
   ) b
   order by b.top desc nulls last
   limit room
