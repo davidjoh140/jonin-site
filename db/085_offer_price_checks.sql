@@ -112,3 +112,8 @@ grant execute on function public.offer_check_report(text, bigint, text, numeric,
 -- Card Ladder fill-in every 15 minutes, a minute before auto_approve_sales (:01/:16/:31/:46).
 select cron.schedule('offer-prices-cardladder', '0,15,30,45 * * * *',
   $$select public.run_logged('offer_prices_cardladder', 'select public.fill_offer_prices_from_cardladder()::text')$$);
+
+-- 085c (Dec 4 2026, applied live): 130point allows logged-out browsers a limited number of searches a day
+-- ("Daily search limit reached"). offer_check_report now records 'blocked' / 'error' without using up a try and
+-- leaves the sale due right away (checked_at set a day back), so a hit limit never costs a sale its retries.
+-- The 36 'error' rows from the first run (all the search limit) were deleted so they are queued again.
