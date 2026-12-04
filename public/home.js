@@ -597,12 +597,17 @@ const GRADERS=['PSA','BGS','CGC','SGC','TAG','Other'];
 // cert is this card and brings PSA's slab photo. Verification itself happens in Supabase (slab_apply_psa), not here.
 const psaTag=s=>s.psa_status==='verified'?'<span class="psv" title="PSA cert matches this card">✓ PSA verified</span>':s.psa_status==='mismatch'?'<span class="psx" title="The PSA cert is for a different card">⚠ Cert is a different card</span>':s.psa_status==='pending'?'<span class="mt" title="PSA lookups are limited per day; this one runs automatically">PSA check pending</span>':s.psa_status==='not_found'?'<span class="psx">PSA has no record of this cert</span>':'';
 let PSAT=0,PSAQ='';
+// CGC/BGS/other slabs (feedback, Dec 4): the PSA check only runs when the grader is PSA, so another grader's cert is never
+// sent to PSA or switched to PSA. Other graders' certs are saved as typed.
+const slabHint=g=>g==='PSA'?'PSA cert? We’ll fill in the grade and check it matches this card.':g==='Other'?'Type the grader and grade as they read on the label.':'Type the grade from the '+g+' label. The cert number is optional and saved as typed.';
 function psaInput(inp){const f=$('#slabf'),out=$('#psaprev');if(!f||!out||!ME)return;const cert=inp.value.replace(/\D/g,'');clearTimeout(PSAT);
-  if(cert.length<7){out.innerHTML='<span class="mt">PSA cert? We’ll fill in the grade and check it matches this card.</span>';PSAQ='';return}
+  const gr=(f.querySelector('[name=g]')||{}).value||'PSA';
+  if(gr!=='PSA'){out.innerHTML='<span class="mt">'+slabHint(gr)+'</span>';PSAQ='';return}
+  if(cert.length<7){out.innerHTML='<span class="mt">'+slabHint('PSA')+'</span>';PSAQ='';return}
   if(cert===PSAQ)return;PSAT=setTimeout(()=>psaLook(cert),600)}
 async function psaLook(cert){const c=sel>=0?list[sel]:null,out=$('#psaprev'),f=$('#slabf');if(!c||!out||!f)return;PSAQ=cert;out.innerHTML='<span class="mt">Checking PSA…</span>';
   let r;try{r=await sb.functions.invoke('psa-lookup',{body:{cert,card_id:cid(c)}})}catch(_){r={error:1}}
-  if(PSAQ!==cert||!$('#psaprev'))return;const d=r&&r.data;
+  if(PSAQ!==cert||!$('#psaprev')||(f.querySelector('[name=g]')||{}).value!=='PSA')return;const d=r&&r.data;
   if(r.error||!d){out.innerHTML='<span class="mt">Couldn’t reach PSA right now. Save it and we’ll check it automatically.</span>';return}
   if(d.status==='ok'){const g=f.querySelector('[name=g]'),gr=f.querySelector('[name=gr]');if(g)g.value='PSA';if(gr&&d.grade)gr.value=d.grade;
     out.innerHTML=`${/^https:\/\//.test(d.front||'')?`<img class="psth" src="${esc(d.front)}" alt="PSA slab photo">`:''}<span>${d.match?'<span class="psv">✓ Matches this card</span>':'<span class="psx">⚠ This cert looks like a different card</span>'} <b>${esc(d.grade_label||'')}</b><br><span class="mt">${esc([d.year,d.brand,d.subject,d.card_number?'#'+d.card_number:'',d.variety].filter(Boolean).join(' · '))}</span></span>`}
@@ -610,11 +615,12 @@ async function psaLook(cert){const c=sel>=0?list[sel]:null,out=$('#psaprev'),f=$
   else if(d.status==='queued')out.innerHTML='<span class="mt">PSA lookups are maxed out for today. Save it and we’ll check it automatically within a day.</span>';
   else out.innerHTML='<span class="mt">That doesn’t look like a PSA cert number.</span>'}
 document.addEventListener('input',e=>{if(e.target&&e.target.name==='ce'&&e.target.closest('#slabf'))psaInput(e.target)});
+document.addEventListener('change',e=>{if(e.target&&e.target.name==='g'&&e.target.closest('#slabf')){const ce=$('#slabf [name=ce]');if(ce)psaInput(ce)}});
 function slabBlock(c){const id=cid(c),mine=SLABS.filter(s=>s.card_id===id),cs=combos(c);
   const form=SLABFORM===id?`<div class="slabf" id="slabf">${cs.length>1?`<label class="wide">Version<select name="v">${cs.map(([p,e],j)=>`<option value="${j}">${esc(p)}${e?' · '+esc(e):''}</option>`).join('')}</select></label>`:''}
     <label>Grader<select name="g">${GRADERS.map(g=>`<option>${g}</option>`).join('')}</select></label>
     <label>Grade<input name="gr" maxlength="12" placeholder="10, 9.5, Pristine…"></label>
-    <label class="wide">Cert number (optional)<input name="ce" maxlength="30" inputmode="numeric" placeholder="e.g. 84512377"></label><div class="wide psap" id="psaprev">${ME?'<span class="mt">PSA cert? We’ll fill in the grade and check it matches this card.</span>':''}</div>
+    <label class="wide">Cert number (optional)<input name="ce" maxlength="30" inputmode="numeric" placeholder="From the slab label"></label><div class="wide psap" id="psaprev">${ME?'<span class="mt">'+slabHint('PSA')+'</span>':''}</div>
     <div class="row"><button type="button" class="pill" data-slabsave>Save slab</button><button type="button" class="clear" data-slabcancel>Cancel</button><span class="mt" id="slabmsg"></span></div></div>`:'';
   return `<div class="slabs"><div class="slh"><b>Slabs${mine.length?' · '+mine.length:''}</b>${SLABFORM===id?'':'<button type="button" class="clear" data-slabadd>+ Add a slab</button>'}</div>
   ${mine.map(s=>`<div class="slab">${/^https:\/\//.test(s.psa_front||'')?`<a href="https://www.psacard.com/cert/${encodeURIComponent(s.cert)}" target="_blank" rel="noopener"><img class="psth" src="${esc(s.psa_front)}" alt="PSA slab photo" loading="lazy"></a>`:''}<span class="sg">${esc(s.grader)} ${esc(s.grade)}</span>${psaTag(s)}<span class="mt">${esc(s.printing)}${s.edition?' · '+esc(s.edition):''}${s.cert?' · cert '+esc(s.cert):''}</span><button type="button" class="clear" data-slabdel="${esc(s.id)}" aria-label="Remove this slab">×</button></div>`).join('')}${form}</div>`}
