@@ -198,6 +198,12 @@
     each('.pxfree',function(x){x.remove()});FREE='';
     if(h)h.innerHTML='Price estimate<span><svg class="jstar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.5l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg> Jonin Club</span>';
     var band=sec&&sec.querySelector('.band');if(band)band.remove();
+    // Audit cleanup (Dec 4): members see exact estimates here, so the rough "Prices by grade" ranges below fold into one
+    // closed line instead of a second table saying nearly the same thing. Its Shop links stay inside.
+    var pg=document.getElementById('prices');
+    if(pg&&!pg.querySelector('details.pgfold')){var h2=pg.querySelector('h2'),d=document.createElement('details');d.className='pgfold';
+      d.innerHTML='<summary>Rough ranges by grade, with eBay shop links</summary>';
+      [].slice.call(pg.childNodes).forEach(function(n){if(n!==h2)d.appendChild(n)});if(h2)h2.remove();pg.appendChild(d)}
     Promise.all([
       rest('/rest/v1/price_estimates?card_id=eq.'+encodeURIComponent(id)+'&select=printing,edition,grader,grade,estimate,sales_count,last_sold_at,last_price,avg_price,listing_cap',tok).catch(function(){return null}),
       rest('/rest/v1/rpc/member_card_sales',tok,{p_card_id:id}).catch(function(){return []})

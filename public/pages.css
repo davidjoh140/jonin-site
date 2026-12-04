@@ -1108,3 +1108,8 @@ html.jmem .clubbox{display:none}
 .sxtoast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:950;width:min(520px,calc(100% - 28px));display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:var(--deep);border:1px solid var(--acc);border-radius:14px;padding:12px 14px;box-shadow:0 20px 50px rgba(0,0,0,.6);font-size:14px}
 .sxtoast .u{all:unset;cursor:pointer;font-weight:700;color:var(--acc2)}
 .sxtoast .x{all:unset;cursor:pointer;color:var(--mute);margin-left:auto;padding:2px 6px;font-size:18px}
+/* Audit cleanup (Dec 4): members' folded "Prices by grade" (acct.js), under the exact Price estimate. */
+.pgfold summary{cursor:pointer;color:var(--mute);font:600 14px Inter,sans-serif;padding:6px 0;list-style:none}
+.pgfold summary::-webkit-details-marker{display:none}
+.pgfold summary::after{content:" +";color:var(--acc)}.pgfold[open] summary::after{content:" –"}
+.pgfold[open]>.gtab{margin-top:8px}

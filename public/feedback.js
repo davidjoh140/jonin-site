@@ -7,6 +7,7 @@
   var css=`
 .jfb-fab{position:fixed;left:16px;bottom:16px;z-index:900;background:var(--deep,#17121D);border:1px solid var(--edge,#3A3046);color:var(--ink,#FFF4E6);border-radius:999px;padding:10px 14px;font:600 14px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 30px -10px rgba(0,0,0,.7)}
 .jfb-fab:hover{border-color:var(--red,#B5121B)}
+.jfb-fab{transition:transform .2s ease,opacity .2s ease}.jfb-fab.jfb-away{transform:translateY(80px);opacity:0;pointer-events:none}
 /* Phones (audit fix 2026-11-27): icon only, so it covers less of the page. */
 @media(max-width:600px){.jfb-fab{width:44px;height:44px;padding:0;display:grid;place-items:center;font-size:18px;left:12px;bottom:12px}.jfb-t{display:none}}
 .jfb-ov{position:fixed;inset:0;z-index:1000;background:rgba(10,7,14,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -63,6 +64,11 @@
   var fab=wrap.querySelector('.jfb-fab'),ov=wrap.querySelector('.jfb-ov'),form=wrap.querySelector('form'),about=wrap.querySelector('.jfb-about'),
       pickBtn=wrap.querySelector('.jfb-pick'),msg=wrap.querySelector('.jfb-msg'),hl=wrap.querySelector('.jfb-hl'),tip=wrap.querySelector('.jfb-tip'),go=wrap.querySelector('.jfb-go');
   tip.style.display='none';
+  // Audit cleanup (Dec 4): on phones the button sat on top of card names and prices. It now slides away while you
+  // scroll down and comes back when you scroll up or reach the end of the page.
+  (function(){if(!window.matchMedia||!matchMedia('(max-width:600px)').matches)return;var y=scrollY,t=0;
+    addEventListener('scroll',function(){if(t)return;t=requestAnimationFrame(function(){t=0;var ny=scrollY,end=ny+innerHeight>=document.documentElement.scrollHeight-40;
+      fab.classList.toggle('jfb-away',ny>y+4&&ny>200&&!end);if(ny<y-4||end)fab.classList.remove('jfb-away');y=ny})},{passive:true})})();
 
   var CARD=null,TARGET=null,SELECTOR=null,picking=false,hoverEl=null;
   function pageName(){var h=document.querySelector('h1');var t=(h&&h.textContent.trim())||document.title||location.pathname;return t.slice(0,80)}
