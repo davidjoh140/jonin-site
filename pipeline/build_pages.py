@@ -45,7 +45,7 @@ def set_slug(s):
     return s['id'].lower()
 
 
-SYMV = '2'  # bump when symbol images change so browsers drop cached copies
+SYMV = '3'  # bump when symbol images change so browsers drop cached copies
 
 
 _SYM_DIMS = {}
