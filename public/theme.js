@@ -106,7 +106,16 @@
   function base(){var d={page:path,landing:ss('jt_land')||path,source:ss('jt_src')||'',first_landing:first.p,first_source:first.s};
     if(cur){d.utm_source=cur.source;if(cur.medium)d.utm_medium=cur.medium;if(cur.campaign)d.utm_campaign=cur.campaign}return d}
   var q=[];
+  // eBay clicks also go into Jonin's own counter (site_events kind 'ebay', Dec 4): page = where the click happened,
+  // term = the link's tag minus "jonin_" (spot_key). Jonin Hub → Traffic joins these with Google and EPN earnings.
+  function logEbay(p){var v='';
+    try{v=localStorage.getItem('jv')||'';if(!v){v=Math.random().toString(36).slice(2,12);localStorage.setItem('jv',v)}}catch(_){}
+    var t=(p.spot||'untagged')+(p.key?'_'+p.key:'');
+    try{fetch('https://cfzpayanhvvqtkuqfgof.supabase.co/rest/v1/site_events',{method:'POST',keepalive:true,
+      headers:{apikey:'sb_publishable_ZR1zggWL9FxxwfwoIASwSg_YDV3Nvfe','Content-Type':'application/json',Prefer:'return=minimal'},
+      body:JSON.stringify({kind:'ebay',page:location.pathname.replace(/index\.html$/,'').slice(0,120),term:t.slice(0,80),visitor:v})}).catch(function(){})}catch(_){}}
   window.jtrack=function(name,props){var d=base();for(var k in props||{})d[k]=props[k];
+    if(name==='ebay-click')logEbay(props||{});
     if(window.umami&&umami.track)umami.track(name,d);else q.push([name,d])};
   var tries=0,iv=setInterval(function(){if(window.umami&&umami.track){clearInterval(iv);q.forEach(function(x){umami.track(x[0],x[1])});q=[]}else if(++tries>40)clearInterval(iv)},500);
   // eBay clicks (Dec 1, David: "see what they click on"): every eBay link sends ebay-click. The link's EPN customid

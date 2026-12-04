@@ -1,0 +1,38 @@
+# Daily traffic pull for Jonin Hub → Traffic (Dec 4, 2026): Google Search Console + eBay Partner Network into Supabase
+# (gsc_daily, epn_transactions, epn_daily). Read only on Google and eBay. No Claude usage.
+#
+# Secrets (same as the weekly email): SUPABASE_URL, SUPABASE_SERVICE_KEY, GSC_SERVICE_ACCOUNT_JSON,
+# EPN_ACCOUNT_SID, EPN_AUTH_TOKEN. A source whose secret isn't added yet is skipped, not failed.
+name: Traffic pull
+on:
+  schedule: [{ cron: "23 10 * * *" }]   # PLACEHOLDER: daily ~5:23am New York (standard time)
+  push: { branches: [traffic-hub-probe] }   # TEMP probe, removed before merge
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Days to pull (default 10; use 120 to backfill)"
+        default: "10"
+      probe:
+        description: "Only print EPN report/field names (writes nothing)"
+        type: boolean
+        default: false
+concurrency: { group: traffic-pull, cancel-in-progress: false }
+permissions:
+  contents: read
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q -c pipeline/requirements.txt requests google-auth
+      - name: Pull
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+          EPN_ACCOUNT_SID: ${{ secrets.EPN_ACCOUNT_SID }}
+          EPN_AUTH_TOKEN: ${{ secrets.EPN_AUTH_TOKEN }}
+        run: cd pipeline && python traffic_pull.py --days "${{ inputs.days || '10' }}" ${{ (inputs.probe || github.event_name == 'push') && '--probe' || '' }}
