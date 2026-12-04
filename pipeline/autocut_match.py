@@ -53,6 +53,69 @@ def _shape_ok(q, w, h):
     return .6 < ar < .85 and par > .7 and inside and area > .02
 
 
+OUT_REACH = .07       # PLACEHOLDER: look this far outward (share of card width) for the real card edge
+IN_REACH = .04        # ...and this far inward (some scans include a bit of background)
+
+
+def _side_profile(g, a, b, n, offsets):
+    """mean edge strength across the side a->b when it is shifted by each offset along its outward normal"""
+    gx = cv2.Sobel(g, cv2.CV_32F, 1, 0, ksize=3)
+    gy = cv2.Sobel(g, cv2.CV_32F, 0, 1, ksize=3)
+    h, w = g.shape
+    t = np.linspace(.1, .9, 60)[:, None]
+    base = a[None, :] * (1 - t) + b[None, :] * t
+    out = []
+    for d in offsets:
+        pts = base + n[None, :] * d
+        xi, yi = np.round(pts[:, 0]).astype(int), np.round(pts[:, 1]).astype(int)
+        ok = (xi >= 0) & (yi >= 0) & (xi < w) & (yi < h)
+        if ok.sum() < 20:
+            out.append(0.0)
+            continue
+        proj = np.abs(gx[yi[ok], xi[ok]] * n[0] + gy[yi[ok], xi[ok]] * n[1])
+        out.append(float(np.median(proj)))
+    return np.array(out)
+
+
+def snap_to_edge(photo, q):
+    """Clean scans are often cropped just inside the card (no dark border). Move each side to the card's real
+    outer edge: the outermost strong straight edge within reach, then re-intersect the sides."""
+    q = np.asarray(q, np.float64)
+    g = cv2.GaussianBlur(cv2.cvtColor(photo, cv2.COLOR_BGR2GRAY), (3, 3), 0)
+    cw = (np.linalg.norm(q[1] - q[0]) + np.linalg.norm(q[2] - q[3])) / 2
+    c = q.mean(0)
+    offs = np.arange(-IN_REACH * cw, OUT_REACH * cw + 1, 1.0)
+    lines = []
+    for i in range(4):
+        a, b = q[i], q[(i + 1) % 4]
+        v = (b - a) / np.linalg.norm(b - a)
+        n = np.array([-v[1], v[0]])
+        if np.dot(n, (a + b) / 2 - c) < 0:
+            n = -n                      # point outward
+        prof = _side_profile(g, a, b, n, offs)
+        if prof.max() <= 0:
+            lines.append((a, b))
+            continue
+        # local peaks that are at least half the strongest; take the outermost one
+        pk = [j for j in range(1, len(prof) - 1) if prof[j] >= prof[j - 1] and prof[j] >= prof[j + 1]
+              and prof[j] >= .5 * prof.max()]
+        d = offs[pk[-1]] if pk else 0.0
+        lines.append((a + n * d, b + n * d))
+
+    def cross(l1, l2):
+        (p1, p2), (p3, p4) = l1, l2
+        d1, d2 = p2 - p1, p4 - p3
+        den = d1[0] * d2[1] - d1[1] * d2[0]
+        if abs(den) < 1e-9:
+            return None
+        s = ((p3[0] - p1[0]) * d2[1] - (p3[1] - p1[1]) * d2[0]) / den
+        return p1 + d1 * s
+    out = [cross(lines[(i - 1) % 4], lines[i]) for i in range(4)]
+    if any(p is None for p in out):
+        return q.tolist()
+    return [list(map(float, p)) for p in out]
+
+
 def match_quad(photo, ref):
     """-> (corners in photo pixels TL,TR,BR,BL or None, inliers)"""
     p, k = _prep(photo, max_side=PHOTO_MAX)
@@ -78,7 +141,8 @@ def match_quad(photo, ref):
         rw, rh = r.shape[1], r.shape[0]
         q = cv2.perspectiveTransform(np.float32([[[0, 0]], [[rw, 0]], [[rw, rh]], [[0, rh]]]), H).reshape(4, 2) / k
         if inl >= MIN_INLIERS and _shape_ok(q, photo.shape[1], photo.shape[0]):
-            return q.tolist(), inl
+            snapped = snap_to_edge(photo, q)
+            return (snapped if _shape_ok(snapped, photo.shape[1], photo.shape[0]) else q.tolist()), inl
         best = (None, max(best[1], inl))
     return best
 
