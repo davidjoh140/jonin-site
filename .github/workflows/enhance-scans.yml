@@ -38,16 +38,16 @@ jobs:
       matrix:
         shard: ${{ fromJson(needs.plan.outputs.shards) }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
         with: { ref: scan-originals, path: orig }
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: { python-version: "3.12" }
       - name: Install
         run: |
           pip install -q torch --index-url https://download.pytorch.org/whl/cpu
           pip install -q -c pipeline/requirements.txt pillow numpy opencv-python-headless boto3 requests
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with: { path: "pipeline/enhance/*.pth", key: esrgan-models-v1 }
       - name: Download models
         run: |
