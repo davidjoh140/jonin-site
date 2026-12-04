@@ -6,7 +6,8 @@ Each source is independent: if one can't be read (key not added yet), the others
 
   gsc_daily         clicks / impressions / CTR / position per day, for the whole site, each page and each search term
   epn_transactions  every eBay Partner Network sale on the jonin campaign, with the link tag (spot + card/page)
-  epn_daily         EPN clicks and earnings per day (Performance by Day report), when the token can read it
+  epn_subid_daily   EPN clicks / earnings per day per link tag (Performance by Sub ID report)
+  epn_daily         that day's totals
 
 Env: SUPABASE_URL, SUPABASE_SERVICE_KEY, GSC_SERVICE_ACCOUNT_JSON, EPN_ACCOUNT_SID, EPN_AUTH_TOKEN (same as the weekly email).
 
@@ -30,8 +31,7 @@ NY = ZoneInfo("America/New_York")
 DAYS = 10            # PLACEHOLDER: days re-pulled every run
 GSC_PAGE_ROWS = 25000
 EPN_BASE = "https://api.partner.ebay.com/Mediapartners/{sid}"
-# Report ids tried for daily clicks (EPN's "Performance by Day"). PLACEHOLDER until the probe shows the real id.
-EPN_DAY_REPORTS = ["ebay_partner_perf_by_day", "partner_performance_by_day", "partner_performance_by_subid"]
+EPN_DAY_REPORTS = ["partner_performance_by_day", "partner_performance_by_subid"]   # probe only
 # Field names tried for the sale's own date in the Transaction Detail Report (first one present wins).
 EPN_DATE_FIELDS = ["EventDate", "TransactionDate", "CheckoutDate", "ClickTimestamp", "EventTime", "CreationDate", "UpdateDate"]
 
@@ -172,24 +172,37 @@ def epn_pull(days):
         upsert("epn_transactions", out, "id")
     res = {"transactions": len(out), "earnings": round(sum(o["earnings"] for o in out), 2),
            "no_date": sum(1 for o in out if not o["event_date"])}
-    # Daily clicks: best effort, the Hub falls back to Jonin's own eBay click count without it.
-    for rid in EPN_DAY_REPORTS:
+    # Clicks + earnings per day per link tag ("Performance by Sub ID": pubsubid1 = customid). One call per day, since
+    # the report sums the whole range. Only the jonin campaign (the Sleepers Discord campaign is left out).
+    srows, day = [], start
+    while day <= end:
         try:
-            d = epn_report(rid, {"START_DATE": str(start), "END_DATE": str(end), "CAMPAIGN_EBAY": EPN_CAMPAIGN})
-        except Exception:
-            continue
-        drows = []
+            d = epn_report("partner_performance_by_subid", {"START_DATE": str(day), "END_DATE": str(day)})
+        except Exception as e:
+            res["subid_error"] = str(e)[:200]
+            break
+        agg = {}
         for x in d:
-            dd = day_of({"EventDate": x.get("Date") or x.get("Day") or x.get("EventDate")})
-            if dd:
-                drows.append({"d": dd, "clicks": int(num(x.get("Clicks"))), "transactions": int(num(x.get("Transactions") or x.get("Quantity"))),
-                              "sales": num(x.get("Sales")), "earnings": num(x.get("Earnings")), "raw": x, "pulled_at": NOW})
-        if drows:
-            upsert("epn_daily", drows, "d")
-        res["daily_report"], res["daily_rows"] = rid, len(drows)
-        break
-    else:
-        res["daily_report"] = "none readable"
+            camp = str(x.get("Campaign") or "")
+            if EPN_CAMPAIGN not in camp and "jonin" not in camp.lower():
+                continue
+            cid = str(x.get("pubsubid1_") or "").strip()
+            a = agg.setdefault(cid, {"clicks": 0, "actions": 0, "sales": 0.0, "earnings": 0.0})
+            a["clicks"] += int(num(x.get("Clicks"))); a["actions"] += int(num(x.get("Actions")))
+            a["sales"] += num(x.get("sale_amount")); a["earnings"] += num(x.get("Earnings"))
+        for cid, a in agg.items():
+            sp, k = split_customid(cid)
+            srows.append({"d": str(day), "customid": cid, "spot": sp, "key": k or None, **a, "pulled_at": NOW})
+        day += timedelta(days=1)
+    if srows:
+        upsert("epn_subid_daily", srows, "d,customid")
+        tot = {}
+        for r in srows:
+            t = tot.setdefault(r["d"], {"d": r["d"], "clicks": 0, "transactions": 0, "sales": 0.0, "earnings": 0.0, "pulled_at": NOW})
+            t["clicks"] += r["clicks"]; t["transactions"] += r["actions"]; t["sales"] += r["sales"]; t["earnings"] += r["earnings"]
+        upsert("epn_daily", list(tot.values()), "d")
+    res["subid_rows"] = len(srows)
+    res["clicks"] = sum(r["clicks"] for r in srows)
     return res
 
 

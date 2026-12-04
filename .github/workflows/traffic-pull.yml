@@ -35,4 +35,4 @@ jobs:
           GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
           EPN_ACCOUNT_SID: ${{ secrets.EPN_ACCOUNT_SID }}
           EPN_AUTH_TOKEN: ${{ secrets.EPN_AUTH_TOKEN }}
-        run: cd pipeline && python traffic_pull.py --days "${{ inputs.days || '10' }}" ${{ (inputs.probe || github.event_name == 'push') && '--probe' || '' }}
+        run: cd pipeline && python traffic_pull.py --days "${{ inputs.days || (github.event_name == 'push' && '120') || '10' }}" ${{ inputs.probe && '--probe' || '' }}

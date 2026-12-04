@@ -65,3 +65,21 @@ alter table public.epn_daily enable row level security;
 revoke all on public.gsc_daily, public.epn_transactions, public.epn_daily from anon, authenticated;
 
 commit;
+
+-- 083b (same day): EPN clicks and earnings per day per link tag, from the "Performance by Sub ID" report
+-- (the read-only token can read it; "Performance by Day" mixes in other campaigns). epn_daily = the day's totals.
+create table if not exists public.epn_subid_daily (
+  d           date not null,
+  customid    text not null default '',          -- '' = links with no tag
+  spot        text,
+  key         text,
+  clicks      int not null default 0,
+  actions     int not null default 0,
+  sales       numeric,
+  earnings    numeric,
+  pulled_at   timestamptz not null default now(),
+  primary key (d, customid)
+);
+create index if not exists epn_subid_daily_spot on public.epn_subid_daily (spot, key);
+alter table public.epn_subid_daily enable row level security;
+revoke all on public.epn_subid_daily from anon, authenticated;
