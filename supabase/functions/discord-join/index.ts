@@ -55,8 +55,9 @@ Deno.serve(async (req) => {
     return json({ error: "mismatch", message: "That Discord account isn't the one connected to your Jonin account." }, 409);
   }
 
-  const { data: m } = await db.from("memberships").select("active,until").eq("user_id", user.id).maybeSingle();
-  const club = !!(m?.active && (!m.until || new Date(m.until).getTime() > Date.now()));
+  // has_club (db/083): true for every signed-in member while Club is free (jonin_switches.club_free), else membership.
+  const { data: hc } = await db.rpc("has_club", { p_uid: user.id });
+  const club = hc === true;
   const roleOk = club && ROLE && ID.test(ROLE);
 
   const put = await discord(`${API}/guilds/${G}/members/${du.id}`, {

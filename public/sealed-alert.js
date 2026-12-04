@@ -17,7 +17,7 @@
   var HEAD = '<p class="sct">🔔 Alerts</p>';
 
   function guest() {
-    box.innerHTML = HEAD + '<p class="mt">Get pinged the moment one is listed on eBay. Alerts are part of <a href="/club/">Jonin Club</a>. ' +
+    box.innerHTML = HEAD + '<p class="mt">Get pinged the moment one is listed on eBay. Alerts are free with a Jonin account. ' +
       '<a href="/#signup" data-jt="signup-click" data-jt-from="sealed-alert">Sign up free</a> or <a href="/#signin">sign in</a>.</p>';
   }
   function notClub() {

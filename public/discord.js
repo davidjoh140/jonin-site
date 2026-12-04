@@ -72,7 +72,7 @@
         var next = nextUrl(); try { localStorage.removeItem(NK); } catch (_) {}
         show('<p><b>' + (j.joined === 'new' ? 'You’re in!' : 'You’re already in, all set.') + '</b></p>' +
           '<p>' + (j.role === 'club' ? 'Your Jonin Club channels are unlocked.' : j.role === 'pending' ? 'Your Jonin Club channels unlock within a few minutes.' :
-            'You can see the free channels now. <a href="/club/">Jonin Club</a> unlocks the alert channels.') + '</p>' +
+            'You can see the free channels now. The alert channels unlock within a few minutes.') + '</p>' +
           '<p><a class="al-btn pri" href="https://discord.com/channels/' + esc(j.guild_id) + '" target="_blank" rel="noopener">Open Discord</a>' +
           '<a class="al-btn" href="' + esc(next) + '">Back to Jonin</a></p>' +
           (j.role !== 'none' ? '<p class="small">Want alerts as Discord DMs? Turn on <b>Discord DM</b> on <a href="/alerts/#prefs">your alerts page</a>.</p>' : ''));
@@ -85,7 +85,7 @@
   if (h.get('error')) { history.replaceState(null, '', '/discord/'); fail('Discord didn’t connect: ' + (h.get('error_description') || h.get('error'))); return; }
   if (q.get('next')) try { localStorage.setItem(NK, safeNext(q.get('next'))); } catch (_) {}
   if (q.get('go')) { history.replaceState(null, '', '/discord/'); start(); return; }
-  show('<p>Connect your Discord to Jonin and you’re added to the Jonin Club Discord in one click. Club members get their channels unlocked right away.</p>' +
+  show('<p>Connect your Discord to Jonin and you’re added to the Jonin Club Discord in one click. Every alert channel is free for Jonin members.</p>' +
     '<p><button class="al-btn pri" type="button" id="dj-go">Connect Discord &amp; join</button></p>' +
     (session() ? '' : '<p class="small">You’ll need to <a href="/#signin">sign in to Jonin</a> first.</p>'));
   document.getElementById('dj-go').onclick = start;

@@ -129,7 +129,7 @@
 
   function signedOut(id, c) {
     paint(head(c, 'Get pinged when one is listed') + '<div class="qa-bd">' +
-      '<p class="qa-p">Make a free Jonin account to save cards and set alerts. Alerts come with Jonin Club and ping you on the site, by Discord DM or by email the minute a matching copy is listed on eBay.</p>' +
+      '<p class="qa-p">Make a free Jonin account to save cards and set alerts. Alerts are free too, and ping you on the site, by Discord DM or by email the minute a matching copy is listed on eBay.</p>' +
       '<div class="qa-act"><button type="button" class="qa-btn pri" data-qup>Sign up free</button><button type="button" class="qa-btn" data-qin>Sign in</button></div></div>');
     var go = function (mode) {
       track('quick-alert-signup', { card: id, mode: mode });

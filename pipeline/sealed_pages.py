@@ -885,7 +885,7 @@ def product_page(p, ps, sets_by_id):
 <p class="mt">Sealed {e(KIND.get(p["kind"], "product").lower())} · Bandai Naruto CCG{" · " + e(yr) if yr else ""}</p>
 {val}<dl class="sfacts">{facts_html}</dl>{note}
 <section class="scoll" id="scoll" data-product="{e(p["id"])}" data-name="{e(p["name"])}"><p class="sct">Your sealed collection</p><p class="mt">Sign in to mark this as one you have or want.</p></section>
-<section class="scoll salert" id="salert" data-product="{e(p["id"])}" data-parent="{e(p.get("parent") or "")}" data-word="{word}"><p class="sct">🔔 Alerts</p><p class="mt">Get pinged the moment one is listed on eBay. Part of <a href="/club/">Jonin Club</a>.</p></section>
+<section class="scoll salert" id="salert" data-product="{e(p["id"])}" data-parent="{e(p.get("parent") or "")}" data-word="{word}"><p class="sct">🔔 Alerts</p><p class="mt">Get pinged the moment one is listed on eBay. Free with a <a href="/club/">Jonin account</a>.</p></section>
 {live_block(p)}</div></section>
 {stats_block(p)}
 <section class="market one">{price_block(p)}</section>
