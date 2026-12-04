@@ -620,6 +620,10 @@ body.sbon .wtoast{bottom:84px}
    neutral, PSA 10 / BGS 10 keep a subtle gold. Everything here is scoped to .cp3 so other pages don't change. */
 .cp3{grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:48px}
 .cp3 .side{position:sticky;top:84px;display:grid;gap:12px;align-content:start}
+/* Dec 4: the sticky left column scrolls on its own once the collection panel makes it taller than the screen
+   (before, its bottom was unreachable until the right column hit the page end). Padding + negative margin keep the
+   card art's shadow from being clipped by the scroll box. */
+@media(min-width:761px){.cp3 .side{max-height:calc(100vh - 100px);overflow-y:auto;overscroll-behavior:auto;scrollbar-width:thin;padding:0 20px 28px;margin:0 -20px}}
 .cp3 .art img,.cp3 .noimg{box-shadow:0 24px 48px -20px #000a}
 .cacts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cacts [data-collgo]{grid-column:1/-1}.cact[aria-pressed=true]{border-color:var(--acc);color:var(--acc2)}
 .cact{min-height:44px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
