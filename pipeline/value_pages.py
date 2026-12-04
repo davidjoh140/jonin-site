@@ -150,7 +150,8 @@ def guide_page(cards, years, mv_chars, sets_by_id):
          'Most sell for a few dollars. Super Rares, promos, 1st Editions, foils and graded cards of popular characters '
          'are worth the most. Look up your card to see its price.'),
         ('What is the most valuable Naruto card?',
-         'See <a href="/most-valuable/">the most valuable Naruto cards</a>, ranked by real sales.'),
+         'See <a href="/top-100/">the most expensive Naruto cards ever sold</a>, ranked by real sales, or '
+         '<a href="/most-valuable/">the most valuable cards by character</a>.'),
         ('Is my Sasuke card worth money?',
          'It depends which one. Find it in <a href="/character/sasuke/">all Sasuke cards</a>, or see '
          '<a href="/character/sasuke/most-valuable/">the most valuable Sasuke cards</a>.'),
@@ -216,7 +217,7 @@ def guide_page(cards, years, mv_chars, sets_by_id):
 <section class="vsec"><p class="eyebrow">Browse</p><h2>Find your card by year</h2><div class="ytiles">{ytiles}</div></section>
 <section class="vsec"><p class="eyebrow">For reference</p><h2>The most valuable Naruto cards</h2>
 <div class="grid">{"".join(tile_px(c, sets_by_id[c["s"]]) for c in priced[:6])}</div>
-<p class="more"><a href="/most-valuable/">See the full list →</a><a href="/price-guide/">Price guide →</a></p></section>
+<p class="more"><a href="/top-100/">See the Top 100 →</a><a href="/price-guide/">Price guide →</a></p></section>
 {faq}
 <section class="vsell"><h2>Have Naruto cards to sell?</h2><p>Sell to Jonin or a trusted buyer. Single cards, slabs or a whole collection.</p><p class="btns"><a class="primary" href="/sell/">Get an offer</a></p></section>
 </div>
