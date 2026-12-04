@@ -1,4 +1,8 @@
 {
+ "asuma-sarutobi-n-1042-psa-10-2305.jpg": {
+  "note": "whole photo ratio 0.61",
+  "status": "ok"
+ },
  "deidara-n-1337-cgc-10-606.jpg": {
   "note": "edge20 ratio 0.61 area 0.94 skew 2.0",
   "status": "ok"
@@ -187,6 +191,10 @@
   "note": "edge20 ratio 0.59 area 0.98 skew 0.6",
   "status": "ok"
  },
+ "sasuke-uchiha-n-547-psa-10-2285.jpg": {
+  "note": "edge40 ratio 0.63 area 0.59 skew 3.5",
+  "status": "ok"
+ },
  "sasuke-uchiha-orochimaru-n-550-bgs-9-392.jpg": {
   "note": "no clean slab crop (no label found on top)",
   "status": "noslab"
@@ -211,6 +219,10 @@
   "note": "no clean slab crop (no label found on top)",
   "status": "noslab"
  },
+ "shikamaru-nara-n-578-psa-9-2272.jpg": {
+  "note": "edge40 ratio 0.60 area 0.98 skew 1.6",
+  "status": "ok"
+ },
  "susanoo-n-1114-psa-10-136.jpg": {
   "note": "whole photo ratio 0.59",
   "status": "ok"
@@ -222,6 +234,10 @@
  "susanoo-sasuke-n-1537-psa-10-258.jpg": {
   "note": "edge40 ratio 0.59 area 0.96 skew 1.3",
   "status": "ok"
+ },
+ "the-4th-hokage-n-1590-psa-10-2271.jpg": {
+  "note": "skewed photo (8 degrees off straight-on)",
+  "status": "noslab"
  },
  "the-5th-kazekage-n-1485-bgs-9-5-713.jpg": {
   "note": "no clean slab crop (no label found on top)",
