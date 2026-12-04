@@ -225,6 +225,8 @@ def probe():
             try:
                 d = epn_report(rid, {"START_DATE": str(today - timedelta(days=7)), "END_DATE": str(today)})
                 print("day report", rid, "OK rows:", len(d), "fields:", sorted(d[0].keys()) if d else "-")
+                if d and "Campaign" in d[0]:
+                    print("  campaigns:", sorted({str(x.get("Campaign")) for x in d}), "| sample tags:", [x.get("pubsubid1_") for x in d[:5]])
             except Exception as e:
                 print("day report", rid, "->", str(e)[:120])
     except Exception as e:
