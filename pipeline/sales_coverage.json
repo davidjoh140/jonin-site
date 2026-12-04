@@ -1,15 +1,15 @@
 {
- "sales": 2053,
- "cards": 801,
+ "sales": 2113,
+ "cards": 821,
  "total_cards": 4337,
  "sources": {
-  "eBay": 1883,
+  "eBay": 1943,
   "Fanatics": 162,
   "Alt": 8
  },
- "graded": 1023,
- "raw": 1030,
+ "graded": 1040,
+ "raw": 1073,
  "first": "2025-12-03",
  "last": "2026-12-04",
- "pending": 551
+ "pending": 490
 }

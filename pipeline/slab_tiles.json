@@ -107,6 +107,10 @@
   "note": "skewed photo (10 degrees off straight-on)",
   "status": "noslab"
  },
+ "neji-hyuga-n-1490-psa-10-2550.jpg": {
+  "note": "edge40 ratio 0.59 area 0.97 skew 1.5",
+  "status": "ok"
+ },
  "orochimaru-n-1081-psa-10-374.jpg": {
   "note": "edge80 ratio 0.58 area 0.93 skew 0.4",
   "status": "ok"
