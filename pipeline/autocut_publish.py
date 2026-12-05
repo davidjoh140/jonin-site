@@ -253,5 +253,76 @@ def main(mode):
         print("REVIEW", supa.public_url("scans", f"review/autocut/{stamp}/"), stats, "sheets", sheet_n)
 
 
+
+
+def _in(vals):
+    return "in.(" + ",".join(f'"{v}"' for v in vals) + ")"
+
+
+def requeue(ids, wait_min=55):
+    """David (Dec 5): he still wants to check every cut. Send the batch back to the Hub queue (like the Hub's Undo:
+    staged uploads dropped, published scans hidden), then save this script's trimmed corners as auto_quad so the
+    cutter opens on them. Photos re-download (fetch-sale-photos, 15 per 2 min), so corners are saved as they land."""
+    import requests
+    h = supa._h({"Content-Type": "application/json", "Prefer": "return=minimal"})
+    docs = [f"sale:{i}" for i in ids]
+    for i in range(0, len(ids), 100):
+        requests.delete(f"{supa.URL}/rest/v1/scan_uploads", params={"doc_id": _in(docs[i:i + 100])},
+                        headers=h, timeout=60).raise_for_status()
+        requests.patch(f"{supa.URL}/rest/v1/scans", params={"ci_doc": _in(docs[i:i + 100])}, json={"public": False},
+                       headers=h, timeout=60).raise_for_status()
+        requests.patch(f"{supa.URL}/rest/v1/sale_scan_queue",
+                       params={"sale_id": f"in.({','.join(map(str, ids[i:i + 100]))})", "status": "eq.used"},
+                       json={"status": "pending", "decided_at": None, "tries": 0, "error": None},
+                       headers=h, timeout=60).raise_for_status()
+    print("requeued", len(ids))
+    done, t0 = set(), time.time()
+    refs = {}
+    while len(done) < len(ids) and time.time() - t0 < wait_min * 60:
+        rows = []
+        for i in range(0, len(ids), 100):
+            rows += supa.select("sale_scan_queue", {"select": "sale_id,card_id,status,auto_quad",
+                                                    "sale_id": f"in.({','.join(map(str, ids[i:i + 100]))})"})
+        for r in rows:
+            if r["status"] != "pending" and r["status"] != "fetched":
+                done.add(r["sale_id"])     # decided in the Hub already, or errored
+        for r in [r for r in rows if r["status"] == "fetched" and r["sale_id"] not in done]:
+            sid = r["sale_id"]
+            try:
+                ph = supa.select("sale_scan_queue", {"select": "photo_b64", "sale_id": f"eq.{sid}"})
+                photo = decode(base64.b64decode(ph[0]["photo_b64"] or ""))
+                h_, w_ = photo.shape[:2]
+                aq = r["auto_quad"]
+                if isinstance(aq, str):
+                    aq = json.loads(aq)
+                q0 = [[x * w_, y * h_] for x, y in aq] if aq else None
+                if not q0:
+                    if r["card_id"] not in refs:
+                        refs.update(ref_scans([r["card_id"]]))
+                    for u in refs.get(r["card_id"], [])[:2]:
+                        try:
+                            q0, _ = match_quad(photo, decode(get(u)))
+                        except Exception:
+                            q0 = None
+                        if q0:
+                            break
+                    q0 = q0 or edge_find(photo)
+                if q0:
+                    q, tr, flags = trim(photo, order4(q0).tolist())
+                    norm = [[round(x / w_, 5), round(y / h_, 5)] for x, y in q]
+                    supa.update("sale_scan_queue", {"sale_id": sid}, {"auto_quad": norm})
+                    print(sid, "corners saved", tr)
+                done.add(sid)
+            except Exception as e:
+                print(sid, "error", e)
+                done.add(sid)
+        print(f"{len(done)}/{len(ids)} done")
+        if len(done) < len(ids):
+            time.sleep(60)
+
+
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "--preview")
+    if sys.argv[1:2] == ["--requeue"]:
+        requeue([int(x) for x in open("autocut_requeue_ids.txt").read().split(",") if x.strip()])
+    else:
+        main(sys.argv[1] if len(sys.argv) > 1 else "--preview")
