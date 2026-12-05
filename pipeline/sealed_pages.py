@@ -647,7 +647,7 @@ def live_block(p):
     q = 'https://www.ebay.com/sch/i.html?_nkw=' + B.quote('naruto ccg ' + p['name'] + ' sealed') + B.epn('sealed-search', p['slug'])
     ll = p.get('live') or []
     if not ll:
-        return (f'<section class="fs empty"><h2>For sale now</h2>' + B.AD_P + '<p class="none">Nothing listed right now. '
+        return ('<section class="fs empty"><h2>For sale now</h2>' + B.AD_P + '<p class="none">Nothing listed right now. '
                 f'<a href="{e(q)}" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="sealed-search">Search eBay →</a></p></section>')
     rows = ''
     for x in ll:
