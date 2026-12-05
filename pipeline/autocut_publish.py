@@ -26,7 +26,7 @@ import supa
 from autocut_match import decode, match_quad, ref_scans, get
 
 CW, CH = 750, 1050
-TRIM_MAX = .035        # PLACEHOLDER: never trim more than this share of the card per side (avoid over-cutting)
+TRIM_MAX = .025        # PLACEHOLDER: never trim more than this share of the card per side (avoid over-cutting)
 WHITE_V, WHITE_S = 175, 45   # PLACEHOLDER: a pixel this bright and this grey counts as white background
 BAD_LINE = .30         # PLACEHOLDER: a line with this share of white pixels is still bleed
 SAFETY_PX = 1          # trim one extra pixel past the last bleed line
@@ -96,16 +96,15 @@ def bleed_depth(card, side, cap):
     else:
         lines = [white[int(H * .1):int(H * .9), W - 1 - d] for d in range(cap)]
     frac = [ln.mean() for ln in lines]
-    last = -1
-    for d, f in enumerate(frac):
-        if f >= BAD_LINE:
-            last = d
-    if last < 0:
+    # bleed = white lines running in from the outer edge; stop at the first clean line
+    d = 0
+    while d < cap and frac[d] >= BAD_LINE:
+        d += 1
+    if d == 0:
         return 0, frac
-    # the whole band is white -> probably a white-bordered card or a bad quad: don't trim this side
-    if last >= cap - 1 and np.mean(frac[cap // 2:]) >= BAD_LINE:
+    if d >= cap:      # white all the way in: glare or a white-bordered card, not background -> leave this side
         return None, frac
-    return last + 1 + SAFETY_PX, frac
+    return d + SAFETY_PX, frac
 
 
 def trim(photo, q):
