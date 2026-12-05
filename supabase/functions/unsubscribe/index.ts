@@ -7,9 +7,14 @@
 //         List-Unsubscribe-Post header) POSTs here directly.
 // Discord DMs and on-site alerts are left as they are. Deploy with verify_jwt off: the token is the auth.
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { unsubToken } from "../_shared/jonin-email.ts";
 
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+// Same formula as _shared/jonin-email.ts unsubToken(), inlined so this function deploys on its own.
+async function unsubToken(email: string, secret: string): Promise<string> {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(email.trim().toLowerCase()));
+  return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 
 function page(title: string, body: string, status = 200) {
