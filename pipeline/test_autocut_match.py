@@ -1,5 +1,7 @@
 """autocut_match: a clean scan warped into a fake photo must come back with the right corners."""
-import cv2
+import pytest
+
+cv2 = pytest.importorskip("cv2")  # opencv is only installed in the autocut workflow
 import numpy as np
 
 import autocut_match as am
