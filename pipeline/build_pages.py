@@ -257,7 +257,7 @@ HEAD = '''<!DOCTYPE html>
 <main>
 '''
 FOOT = '''</main>
-<footer>{igf}Jonin is a fan-made database for the original Bandai Naruto Collectible Card Game (2006–2013). Not affiliated with Bandai, Shueisha or Masashi Kishimoto. Some eBay links are affiliate links: Jonin may earn a small commission at no cost to you. <span class="flinks"><a href="/sets/">Sets</a> · <a href="/price-guide/">Prices</a> · <a href="/lists/">Rankings</a> · <a href="/articles/">Guides</a> · <a href="/about/">About</a> · <a href="/help/">How Jonin works</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></span></footer>
+<footer>{igf}Jonin is a fan-made database for the original Bandai Naruto Collectible Card Game (2006–2013). Not affiliated with Bandai, Shueisha or Masashi Kishimoto. As an eBay Partner, Jonin may be compensated if you make a purchase (#ad). <span class="flinks"><a href="/sets/">Sets</a> · <a href="/price-guide/">Prices</a> · <a href="/lists/">Rankings</a> · <a href="/articles/">Guides</a> · <a href="/about/">About</a> · <a href="/help/">How Jonin works</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></span></footer>
 <script src="/feedback.js?v={fbv}" defer></script>
 </body></html>
 '''.replace('{igf}', IG_FOOT)
@@ -1555,7 +1555,11 @@ def price_story(c):
 # button goes to an eBay search for the card + edition; neutral grade badges with gold for 10s; clicks only, every shop
 # link tagged with placement + edition (Umami data-jt-*), no impression events.
 GRADER_ORDER = ['Raw', 'PSA', 'BGS', 'CGC', 'SGC', 'TAG']
-DISCLOSURE = 'eBay links are affiliate links: Jonin may earn a small commission at no cost to you.'
+# eBay Partner Network disclosure (EPN messaging application, Dec 5 2026): EPN's own US wording, placed next to
+# every block of eBay links (not only the footer). AD_P is the small line that sits right under a listings heading.
+AD = '#ad · As an eBay Partner, Jonin may be compensated if you make a purchase.'
+AD_P = '<p class="adn" style="margin:4px 0 12px;font-size:12px;color:var(--mute)">' + AD + '</p>'
+DISCLOSURE = AD
 
 
 def card_eds(c):

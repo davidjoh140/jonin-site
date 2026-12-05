@@ -633,7 +633,9 @@ def article_page(a, arts, cards_by_key, sets_by_id):
     body = (f'<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/articles/">Guides</a> › {e(a.get("short") or title)}</nav>\n'
             f'<div class="apage" data-article="{e(a["slug"])}">\n<header class="ahead">{draft}'
             f'<p class="akicker"><a href="/articles/#{cat_key}">{e(cat_name)}</a></p>\n<h1>{e(title)}</h1>\n'
-            f'<p class="ameta">By {by} · <time datetime="{e(pub)}">{e(nice_date(pub))}</time>{upd} · {a["minutes"]} min read</p></header>\n'
+            f'<p class="ameta">By {by} · <time datetime="{e(pub)}">{e(nice_date(pub))}</time>{upd} · {a["minutes"]} min read</p>'
+            # eBay Partner disclosure above the fold on articles that link to eBay (EPN messaging application, Dec 5 2026)
+            f'{B.AD_P if "ebay.com" in body_html else ""}</header>\n'
             f'<div class="postwrap">{f"<aside class=\"aside\">{toc}</aside>" if toc else ""}<article class="post">\n{body_html}\n'
             f'{tools_block(a)}{sources_block(a)}{corrections_block(a)}\n{share_row(url, title)}\n{chips_html}\n</article></div>\n'
             f'{more_html if rel else ""}</div>\n'

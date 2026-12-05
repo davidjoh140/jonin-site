@@ -35,7 +35,28 @@ export const LINKS = {
   discord: brand.links.discord,            // PLACEHOLDER in email_brand.json: founders invite
   manageAlerts: brand.links.manage_alerts, // PLACEHOLDER: no alert-settings page yet, points at the Club page
   hub: brand.links.hub,
+  unsubscribe: brand.links.unsubscribe,
 };
+
+// eBay Partner Network disclosure, shown right above every eBay link button (EPN messaging application, Dec 5 2026).
+export const AD: string = brand.ad_disclosure;
+
+/** Unsubscribe token: hex HMAC-SHA256(secret, lower(email)). Same formula in the scanner's email_template.py. */
+export async function unsubToken(email: string, secret: string): Promise<string> {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(email.trim().toLowerCase()));
+  return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** One-click unsubscribe link for an address (secret = app_secrets.unsub_secret), or "" without a secret. */
+export async function unsubLink(email: string, secret?: string | null): Promise<string> {
+  if (!secret || !email) return "";
+  return `${LINKS.unsubscribe}?e=${encodeURIComponent(email.trim().toLowerCase())}&t=${await unsubToken(email, secret)}`;
+}
+
+/** Resend headers so mail apps show their own Unsubscribe button (RFC 8058). */
+export const unsubHeaders = (link: string): Record<string, string> =>
+  link ? { "List-Unsubscribe": `<${link}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } : {};
 
 type Profile = {
   from: string;
@@ -109,9 +130,10 @@ export const cardAlert = (a: { name: string; price: string; version?: string; no
     (a.version ? `<p style="margin:0;font-size:14px;color:${COLORS.muted}">${esc(a.version)}</p>` : "") +
     `<p style="margin:10px 0 0;font-size:26px;font-weight:800;color:${COLORS.red}">${esc(a.price)}</p>` +
     (a.note ? `<p style="margin:4px 0 0;font-size:13px;color:${COLORS.muted}">${esc(a.note)}</p>` : "") +
+    (/ebay\./i.test(a.href) ? `<p style="margin:12px 0 0;font-size:12px;color:${COLORS.muted}">${esc(AD)}</p>` : "") +
     `<table cellpadding="0" cellspacing="0" role="presentation" style="margin-top:12px"><tr><td bgcolor="${COLORS.red}" style="border-radius:8px;background:${COLORS.red}"><a href="${esc(a.href)}" style="display:inline-block;padding:10px 18px;font-size:14px;font-weight:700;color:#fff8ef;text-decoration:none">View listing →</a></td></tr></table>` +
     `</td></tr></table>`),
-  text: `${a.badge ? `[${a.badge}] ` : ""}${a.name}${a.version ? ` (${a.version})` : ""} — ${a.price}${a.note ? `\n${a.note}` : ""}\nView listing: ${a.href}`,
+  text: `${a.badge ? `[${a.badge}] ` : ""}${a.name}${a.version ? ` (${a.version})` : ""} — ${a.price}${a.note ? `\n${a.note}` : ""}${/ebay\./i.test(a.href) ? `\n${AD}` : ""}\nView listing: ${a.href}`,
 });
 
 /** Callout strip, e.g. an offer. */
@@ -138,10 +160,13 @@ function signature(s: Profile): Block {
   return { html, text };
 }
 
-export function joninEmail(sender: Sender, opts: { subject: string; preheader?: string; blocks: Block[]; footer?: string }) {
+export function joninEmail(sender: Sender, opts: { subject: string; preheader?: string; blocks: Block[]; footer?: string; unsubscribe?: string }) {
   const s = SENDERS[sender];
   const sig = signature(s);
   const footer = opts.footer ?? s.footer;
+  // CAN-SPAM footer (Dec 5 2026): business name + postal address on every email, plus an unsubscribe link when given.
+  const addr = [brand.company, brand.postal_address].filter(Boolean).join(" · ");
+  const unsub = opts.unsubscribe || "";
   const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${esc(opts.subject)}</title></head>` +
     `<body style="margin:0;padding:0;background:${COLORS.page}">` +
     (opts.preheader ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(opts.preheader)}</div>` : "") +
@@ -153,8 +178,11 @@ export function joninEmail(sender: Sender, opts: { subject: string; preheader?: 
     sig.html +
     `</table>` +
     `<p style="max-width:540px;margin:14px auto 0;font-family:Inter,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.5;color:${COLORS.faint};text-align:center">${esc(footer)}<br>` +
-    `<a href="${SITE}" style="color:${COLORS.faint}">jonin.cards</a> · <a href="${LINKS.instagram}" style="color:${COLORS.faint}">@jonin.cards</a></p>` +
+    (brand.postal_address ? `${esc(addr)}<br>` : "") +
+    `<a href="${SITE}" style="color:${COLORS.faint}">jonin.cards</a> · <a href="${LINKS.instagram}" style="color:${COLORS.faint}">@jonin.cards</a>` +
+    (unsub ? ` · <a href="${esc(unsub)}" style="color:${COLORS.faint}">Unsubscribe</a>` : "") + `</p>` +
     `</td></tr></table></body></html>`;
-  const text = `${opts.blocks.map((b) => b.text).join("\n\n")}\n\n—\n${sig.text}\n\n${footer}`;
+  const text = `${opts.blocks.map((b) => b.text).join("\n\n")}\n\n—\n${sig.text}\n\n${footer}` +
+    (brand.postal_address ? `\n${addr}` : "") + (unsub ? `\nUnsubscribe: ${unsub}` : "");
   return { from: s.from, subject: opts.subject, html, text };
 }

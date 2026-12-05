@@ -19,7 +19,8 @@
     "instagram": "https://www.instagram.com/jonin.cards/",
     "discord": "https://discord.gg/BarT4ePfHx",
     "manage_alerts": "https://jonin.cards/club",
-    "hub": "https://claude.ai/artifact/Ay7MPQfKNGMbU7xRVB6ucg#leads"
+    "hub": "https://claude.ai/artifact/Ay7MPQfKNGMbU7xRVB6ucg#leads",
+    "unsubscribe": "https://cfzpayanhvvqtkuqfgof.supabase.co/functions/v1/unsubscribe"
   },
   "senders": {
     "david": {
@@ -114,5 +115,9 @@
       ],
       "footer": "Internal notice for the Jonin team. Sellers never see this email."
     }
-  }
+  },
+  "company": "Jonin",
+  "postal_address": "",
+  "_postal_address": "PLACEHOLDER for David: the mailing address (a PO box or virtual mailbox is fine) printed in every email footer. CAN-SPAM and eBay Partner Network require one. Empty = no address line.",
+  "ad_disclosure": "#ad · As an eBay Partner, Jonin may be compensated if you make a purchase."
 }

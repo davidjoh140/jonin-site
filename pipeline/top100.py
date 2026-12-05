@@ -106,8 +106,9 @@ def page(cards, sets_by_id):
             f'<p class="mt">{B.SALES_RULE}{B.HOW_SALES} Updates on its own as new sales come in'
             + (f', latest sale counted {e(B.sale_day(upd))}' if upd else '') + '.</p>\n'
             f'<p class="btns">{jump}</p></section>\n'
+            + B.AD_P + '\n'
             + secs
-            + '<p class="lsnote">Listings are live from eBay. Some links are affiliate links: Jonin may earn a small commission at no cost to you.</p>\n'
+            + '<p class="lsnote">Listings are live from eBay.</p>\n'
             '<p class="mt" style="margin-top:22px"><a href="/most-valuable/">Most valuable cards by character</a> · '
             + ((x + ' · ') if (x := B.AB.guide_link('biggest-naruto-ccg-sales', 'The stories behind the record sales')) else '')
             + '<a href="/price-guide/">Naruto card price guide</a> · <a href="' + B.WORTH_GUIDE + '">What are my cards worth?</a> · '
