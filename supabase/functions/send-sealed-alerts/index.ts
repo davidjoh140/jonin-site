@@ -5,7 +5,7 @@
 // eBay links carry the affiliate tag with customid jonin_sealed-alert_<product id> (same format as build_pages.epn()).
 // PLACEHOLDERS for David: the DM and email wording / layout below.
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { joninEmail, h, p, cardAlert, button } from "../_shared/jonin-email.ts";
+import { joninEmail, h, p, cardAlert, button, AD, unsubLink, unsubHeaders } from "../_shared/jonin-email.ts";
 
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json" } });
@@ -47,11 +47,11 @@ async function sendDiscord(bot: string, r: Row, href: string): Promise<string | 
     url: href,
     description: `**${money(r.price)}** · ${typeLine(r)}\n${r.title.slice(0, 200)}`,
     color: 0xe8552d,
-    footer: { text: "Jonin Club sealed alert · eBay link may earn Jonin a commission" },
+    footer: { text: "Jonin sealed alert · #ad affiliate link" },
   };
   if (r.image_url && /^https:\/\//.test(r.image_url)) embed.thumbnail = { url: r.image_url };
   const body = {
-    content: `🔔 New listing for **${r.product_name}**`,
+    content: `🔔 New listing for **${r.product_name}**\n${AD}`,   // EPN disclosure above the link (Dec 5 2026)
     embeds: [embed],
     components: [{ type: 1, components: [
       { type: 2, style: 5, label: r.kind === "AUCTION" ? "View auction" : "View listing", url: href },
@@ -62,8 +62,10 @@ async function sendDiscord(bot: string, r: Row, href: string): Promise<string | 
   return m.ok ? null : `dm ${m.status}: ${(await m.text()).slice(0, 200)}`;
 }
 
-async function sendEmail(key: string, r: Row, href: string): Promise<string | null> {
+async function sendEmail(key: string, r: Row, href: string, unsubSecret?: string): Promise<string | null> {
+  const unsub = await unsubLink(r.email || "", unsubSecret);
   const mail = joninEmail("alerts", {
+    unsubscribe: unsub,
     subject: `${r.product_name} listed at ${money(r.price)}`,
     preheader: `A new listing matches your sealed alert.`,
     blocks: [
@@ -72,18 +74,18 @@ async function sendEmail(key: string, r: Row, href: string): Promise<string | nu
       p(`See sold prices for this product on <a href="${SITE}/sealed/${r.product_slug}/">jonin.cards</a>. Manage your alerts on <a href="${SITE}/alerts/#alerts">your alerts page</a>.`, true),
       button("Manage alerts", `${SITE}/alerts/#alerts`),
     ],
-    footer: "You got this because you turned on a sealed alert in Jonin Club. Some eBay links are affiliate links.",
+    footer: "You got this because you turned on a sealed alert at jonin.cards.",
   });
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: mail.from, to: [r.email], subject: mail.subject, html: mail.html, text: mail.text }),
+    body: JSON.stringify({ from: mail.from, to: [r.email], subject: mail.subject, html: mail.html, text: mail.text, headers: unsubHeaders(unsub) }),
   });
   return res.ok ? null : `email ${res.status}: ${(await res.text()).slice(0, 200)}`;
 }
 
 Deno.serve(async (req) => {
-  const { data: secs } = await sb.from("app_secrets").select("name,value").in("name", ["drain_token", "discord_bot_token"]);
+  const { data: secs } = await sb.from("app_secrets").select("name,value").in("name", ["drain_token", "discord_bot_token", "unsub_secret"]);
   const S: Record<string, string> = {}; (secs || []).forEach((s: { name: string; value: string }) => S[s.name] = s.value);
   if (!S.drain_token || req.headers.get("x-drain-token") !== S.drain_token) return new Response("no", { status: 401 });
   const bot = Deno.env.get("DISCORD_BOT_TOKEN") || S.discord_bot_token;
@@ -97,7 +99,7 @@ Deno.serve(async (req) => {
     let err: string | null;
     try {
       if (r.channel === "discord") err = bot && r.discord_user_id ? await sendDiscord(bot, r, href) : "discord not set up";
-      else err = resend && r.email ? await sendEmail(resend, r, href) : "email not set up";
+      else err = resend && r.email ? await sendEmail(resend, r, href, S.unsub_secret) : "email not set up";
     } catch (e) {
       err = String(e).slice(0, 200);
     }

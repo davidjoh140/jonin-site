@@ -185,7 +185,7 @@ def report_page(r, cards_by_key, sets_by_id):
             f'<h1>Naruto card market report: {e(name)}</h1>\n<p class="lede"><b>{e(summary)}</b></p>\n'
             f'<ul class="rptiles">{tiles}</ul>\n'
             f'<p class="mt">Original Bandai Naruto CCG (2006–2013) only. {B.SALES_RULE}{B.HOW_SALES}. '
-            f'Numbers frozen {e(B.sale_day(r.get("published") or r.get("made", "")))}.</p></section>\n'
+            f'Numbers frozen {e(B.sale_day(r.get("published") or r.get("made", "")))}.</p>' + B.AD_P + '</section>\n'
             + B.sec_head(f'The {len(r["top"])} biggest Naruto card sales of {e(name)}')
             + f'<div class="rptw"><table class="rpt">{th("#", "Card", "Version", "Price", "Sold", "Where")}<tbody>{sale_rows(r["top"])}</tbody></table></div>\n'
             + (B.sec_head(f'Biggest raw sales of {e(name)}', 'Ungraded cards')
@@ -196,7 +196,7 @@ def report_page(r, cards_by_key, sets_by_id):
             + '<p class="mt" style="margin-top:22px"><a href="/top-100/">Most expensive Naruto cards ever sold: Top 100</a> · '
             '<a href="/price-guide/">Naruto card price guide</a> · <a href="' + B.WORTH_GUIDE + '">What are my cards worth?</a>'
             + ('' if draft else ' · <a href="/reports/">All market reports</a>') + '</p>\n'
-            '<p class="lsnote">Some links are eBay affiliate links: Jonin may earn a small commission at no cost to you.</p>\n')
+            '<p class="lsnote">' + B.AD + '</p>\n')
     img = (lc.get('img') if lc and re.match(r'^https://', lc.get('img') or '') else '') or SITE + '/og.png'
     if draft:
         page = B.HEAD.format(title=e(title), desc=e(desc), url=url, img=e(img), tw='summary_large_image',

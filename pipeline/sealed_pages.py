@@ -475,10 +475,9 @@ def market_block(ps, fams):
     live = sorted([p for p in ps if p.get('live_n')], key=lambda p: (-p['live_n'], p['name']))
     live_total = sum(p['live_n'] for p in live) + sum(f.get('live_n') or 0 for f in fams.values())
     lrows = ''.join(f'<li><a href="/sealed/{e(p["slug"])}/"><span>{e(p["name"])}</span><b>{p["live_n"]} listed</b></a></li>' for p in live[:8])
-    listed = (f'<div class="sxmk"><h3>Available now <span>{live_total} live listings</span></h3><ol class="sxlive">{lrows}</ol>'
+    listed = (f'<div class="sxmk"><h3>Available now <span>{live_total} live listings</span></h3>{B.AD_P}<ol class="sxlive">{lrows}</ol>'
               '<p class="mt sxsmall">Current eBay listings matched to each product, updated about every hour. Asking prices are not '
-              'sale prices, so they never count toward a value. Use the <b>Listed for sale now</b> filter to see them all. '
-              'Jonin may earn a commission.</p></div>') if live else ''
+              'sale prices, so they never count toward a value. Use the <b>Listed for sale now</b> filter to see them all.</p></div>') if live else ''
     if not (sold or listed):
         return ''
     cover = (f'{n_sales} verified sale{"s" if n_sales != 1 else ""} across {n_items} sealed product{"s" if n_items != 1 else ""} '
@@ -648,7 +647,7 @@ def live_block(p):
     q = 'https://www.ebay.com/sch/i.html?_nkw=' + B.quote('naruto ccg ' + p['name'] + ' sealed') + B.epn('sealed-search', p['slug'])
     ll = p.get('live') or []
     if not ll:
-        return (f'<section class="fs empty"><h2>For sale now</h2><p class="none">Nothing listed right now. '
+        return (f'<section class="fs empty"><h2>For sale now</h2>' + B.AD_P + '<p class="none">Nothing listed right now. '
                 f'<a href="{e(q)}" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="sealed-search">Search eBay →</a></p></section>')
     rows = ''
     for x in ll:
@@ -660,8 +659,8 @@ def live_block(p):
                  f'<span class="fsm"><span class="fst">{e(x["t"])}</span><small>{e(ed_word(x.get("ed")))}<span class="fsk">{e(kind)}</span></small></span>'
                  f'<b>{B.money(x["p"])}</b></a>')
     n = p.get('live_n') or len(ll)
-    return (f'<section class="fs"><h2>For sale now <span class="fsn">{n} on eBay · from <b>{B.money(p.get("live_from") or min(x["p"] for x in ll))}</b></span></h2>'
-            f'<div class="fsl0">{rows}</div><p class="none">Most expensive first · updates about every hour · Jonin may earn a commission. '
+    return (f'<section class="fs"><h2>For sale now <span class="fsn">{n} on eBay · from <b>{B.money(p.get("live_from") or min(x["p"] for x in ll))}</b></span></h2>' + B.AD_P +
+            f'<div class="fsl0">{rows}</div><p class="none">Most expensive first · updates about every hour. '
             f'<a href="{e(q)}" target="_blank" rel="sponsored noopener">See all on eBay →</a></p></section>')
 
 
@@ -681,7 +680,7 @@ def price_block(p):
                if u.startswith('https://') else 'span class="pvsr pvfr"')
         recent += (f'<{tag}><span>{e(B.sale_date(d))}</span><span class="pvty">{e(ed_word(ed))}</span><b>{B.money(price)}</b>'
                    f'<span class="pvl">{"eBay ↗" if eb else ""}</span></{tag.split()[0]}>')
-    recent = f'<div class="pxfree"><h3 class="pxfh">Recent sales</h3><div class="pvsl">{recent}</div></div>' if recent else ''
+    recent = f'<div class="pxfree"><h3 class="pxfh">Recent sales</h3>{B.AD_P}<div class="pvsl">{recent}</div></div>' if recent else ''
     return (f'<section class="px" id="prices"><h2>Price range<span>sealed, by edition</span></h2>{top}{recent}'
             '<p class="mt pgl">Each range comes from sold listings in the last 6 months (or the 3 newest if there are none), checked by hand. Opened, resealed and multi-item lots are left out.</p>'
             f'<p class="mt pgl">{e(EDITION_NOTE)}</p>'

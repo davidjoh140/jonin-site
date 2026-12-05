@@ -127,7 +127,7 @@
       // Quick alert popup (public/quick-alert.js), also when copies are listed (David, Dec 1). href = fallback to /alerts/.
       function alertLink(pl){return '<a class="shalert" href="/alerts/?add='+encodeURIComponent(id)+'" data-qalert="'+esc(id)+'" data-jt="alerts-click" data-jt-placement="'+pl+'">🔔 Alert me when a new one is listed</a>'}
       var q='https://www.ebay.com/sch/i.html?_nkw='+encodeURIComponent(('naruto ccg '+name+' '+id.split(':')[1]).trim())+'&'+EPNS;
-      if(!rows.length){sec.classList.add('empty');sec.innerHTML='<h2>Available to buy</h2><p class="none">No copies listed right now. <a href="'+esc(q)+'" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-placement="listings-empty" data-jt-card="'+cslug+'">Search eBay</a> · <a href="/alerts/?add='+encodeURIComponent(id)+'" data-qalert="'+esc(id)+'" data-jt="alerts-click" data-jt-placement="listings-empty">🔔 Alert me when one is listed</a></p>';return}
+      if(!rows.length){sec.classList.add('empty');sec.innerHTML='<h2>Available to buy</h2><p class="adn" style="margin:4px 0 12px;font-size:12px;color:var(--mute)">#ad · As an eBay Partner, Jonin may be compensated if you make a purchase.</p><p class="none">No copies listed right now. <a href="'+esc(q)+'" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-placement="listings-empty" data-jt-card="'+cslug+'">Search eBay</a> · <a href="/alerts/?add='+encodeURIComponent(id)+'" data-qalert="'+esc(id)+'" data-jt="alerts-click" data-jt-placement="listings-empty">🔔 Alert me when one is listed</a></p>';return}
       var hasCond=rows.some(function(x){return 'condition' in x}),newCut=Date.now()-NEW_DAYS*864e5;
       // Repeat listings (David, 2026-11-29): same title, price, type, edition, printing and grade = one row, "N available".
       var grp={},all=[];
@@ -203,7 +203,7 @@
         // Muse audit 2026-11-30: one count. Repeat listings are grouped, so say "18 copies in 14 listings" when they differ.
         // Week 1 trust stops (Dec 1): one unit everywhere, listings (a repeat listing still says "N available").
         var nEd=st.ed?rows.filter(function(x){return !x.edition||x.edition==='?'||x.edition===st.ed}).length:rows.length;
-        var h='<h2>Available to buy <span class="fsn">'+plural(nEd,'listing')+(st.ed?' ('+esc(st.ed)+')':'')+' · live from eBay</span></h2>';
+        var h='<h2>Available to buy <span class="fsn">'+plural(nEd,'listing')+(st.ed?' ('+esc(st.ed)+')':'')+' · live from eBay</span></h2>'+'<p class="adn" style="margin:4px 0 12px;font-size:12px;color:var(--mute)">#ad · As an eBay Partner, Jonin may be compensated if you make a purchase.</p>';
         if(!st.full){
           // Compact view: Buy It Now / Auction / All switch with counts, auctions visible without expanding, the headline
           // kind (raw or graded) first, cheapest credible total cost first, raw and graded copies under their own labels.
@@ -245,7 +245,7 @@
           body+=(bins.length&&aucs.length?'<p class="shgrp">'+g[0]+' <span>'+g[1].length+'</span></p>':'')+part.map(row).join('')});
         h+='<div class="shlist">'+(list.length?body:'<p class="none">No listings match. <button type="button" class="shclr">Clear filters</button></p>')+'</div>';
         if(!st.all&&list.length>SHOW)h+='<button class="shmore" type="button">Show all '+list.length+' listings</button>';
-        h+='<p class="none">Not finding it? '+alertLink('listings-all')+' · '+DCL+' · <a href="'+esc(q)+'" target="_blank" rel="sponsored noopener">Search eBay →</a> · Jonin may earn a commission.</p>';
+        h+='<p class="none">Not finding it? '+alertLink('listings-all')+' · '+DCL+' · <a href="'+esc(q)+'" target="_blank" rel="sponsored noopener">Search eBay →</a></p>';
         var foc=document.activeElement&&sec.contains(document.activeElement)?document.activeElement.getAttribute('data-k'):null;
         sec.innerHTML=h;
         if(foc==='min'||foc==='max'){var el=sec.querySelector('input[data-k="'+foc+'"]');if(el){el.focus();var v=el.value;el.value='';el.value=v}}

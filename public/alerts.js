@@ -223,7 +223,7 @@
   function paintInbox() {
     var p = $('#p-tab');
     if (!ITEMS.length && TAB === 'inbox') { p.innerHTML = noteFromHistory() + emptyInbox(); wireEmpty(p); return; }
-    p.innerHTML = noteFromHistory() + toolbar() + '<div id="lr-list"></div>';
+    p.innerHTML = noteFromHistory() + '<p class="adn" style="margin:4px 0 12px;font-size:12px;color:var(--mute)">#ad · As an eBay Partner, Jonin may be compensated if you make a purchase.</p>' + toolbar() + '<div id="lr-list"></div>';
     var q = $('#tb-q');
     q.oninput = function () { F.q = q.value; list(); };
     p.querySelectorAll('[data-f]').forEach(function (b) { b.onclick = function () { F[b.dataset.f] = !F[b.dataset.f]; b.setAttribute('aria-pressed', F[b.dataset.f]); list(); }; });

@@ -180,7 +180,7 @@
     var TYPE={best_offer:'Best offer',auction:'Auction',buy_it_now:'Buy It Now',private:'Private sale'};
     (s?rest('/rest/v1/rpc/recent_card_sales',s.access_token,{p_card_id:decodeURIComponent(m[1])}):fetch(SUPA+'/rest/v1/rpc/recent_card_sales',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_card_id:decodeURIComponent(m[1])})}).then(function(r){if(!r.ok)throw r.status;return r.json()})).then(function(rows){
       if(!rows||!rows.length){box.innerHTML='<p class="none">No sales logged for this card yet.</p>';return}
-      box.innerHTML='<h4 class="pxfh">Recent sales</h4><div class="pvsl">'+rows.map(function(y){
+      box.innerHTML='<h4 class="pxfh">Recent sales</h4><p class="adn" style="margin:4px 0 12px;font-size:12px;color:var(--mute)">#ad · As an eBay Partner, Jonin may be compensated if you make a purchase.</p><div class="pvsl">'+rows.map(function(y){
         var g=!y.grader||y.grader==='Raw'?'Raw':y.grader+' '+(y.grade||'');
         var ver=[y.edition,y.printing].filter(Boolean).concat([g]).map(esc).join(' · ');
         var ok=/^https:\/\//.test(y.url||''),href=ok?esc(y.url+(y.url.indexOf('?')>-1?'&':'?')+epn('card-sold',decodeURIComponent(m[1]))):'';
@@ -216,7 +216,7 @@
       // Price estimate cleanup (2026-11-26): one compact row per version (version · sales · estimate). Tap a row to
       // open its sold listings. PLACEHOLDERS for David: all rows start closed, type labels, wording.
       var TYPE={best_offer:'Best offer',auction:'Auction',buy_it_now:'Buy It Now',private:'Private sale'};
-      box.innerHTML='<div class="pvhd"><span>Version</span><span>Sales</span><span>Estimate</span></div>'+rows.map(function(x){
+      box.innerHTML='<p class="adn" style="margin:4px 0 12px;font-size:12px;color:var(--mute)">#ad · As an eBay Partner, Jonin may be compensated if you make a purchase.</p><div class="pvhd"><span>Version</span><span>Sales</span><span>Estimate</span></div>'+rows.map(function(x){
         var g=!x.grader||x.grader==='Raw'?'Raw':x.grader+' '+(x.grade||'');
         var ver=[x.edition,x.printing].filter(Boolean).map(esc).join(' · ')+' · <em'+(g==='Raw'?'':' class="slab"')+'>'+esc(g)+'</em>';
         var list=by[vk(x)]||[];

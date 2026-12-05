@@ -95,9 +95,9 @@
             '<span class="lsk'+(soon(x)?' soon':'')+'">'+(auc?'Auction'+(x.ends_at?' · '+left(x.ends_at):''):'Buy It Now'+(x.best_offer?' · Offers':''))+(x.n>1?' · '+x.n+' available':'')+'</span>'+
             '<span class="lsp"><b>'+(auc?'<small class="lsbid">Bid </small>':'')+money(x.price)+'</b><span class="lsbuy">'+(auc?'Bid':'Buy')+' ↗</span></span></span></a>'});
         var all='https://www.ebay.com/sch/i.html?_nkw='+encodeURIComponent(q)+'&'+tag(spot+'-seeall',key);
-        el.innerHTML=(h?h.outerHTML:'<h2>For sale now</h2>')+'<div class="lsg">'+cards.join('')+'</div>'+
+        el.innerHTML=(h?h.outerHTML:'<h2>For sale now</h2>')+'<p class="lsnote adn" style="margin:0 0 10px">#ad · As an eBay Partner, Jonin may be compensated if you make a purchase.</p>'+'<div class="lsg">'+cards.join('')+'</div>'+
           '<p class="lsall"><a href="'+esc(all)+'" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="'+esc(spot)+'-seeall">'+(order==='notable'?'More Naruto CCG on eBay':'See all '+(total>=(order==='rank'?500:300)?total+'+':total)+' on eBay')+' →</a></p>'+
-          '<p class="lsnote">Live from eBay, updates every ~15 min. Some links are affiliate links: Jonin may earn a small commission at no cost to you.</p>';
+          '<p class="lsnote">Live from eBay, updates every ~15 min.</p>';
         el.hidden=false;
       });
   }
