@@ -1,0 +1,21 @@
+# One-off batch (David, Dec 5 2026): cut every waiting sold-listing photo into a scan without the Hub cutter.
+# Runs on push to the autocut-batch branch; pipeline/autocut_mode.txt picks --preview or --apply. No AI usage.
+name: Autocut publish (batch)
+on:
+  push: { branches: [autocut-batch], paths: [pipeline/autocut_mode.txt] }
+  workflow_dispatch:
+concurrency: { group: autocut-match, cancel-in-progress: false }
+jobs:
+  cut:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -c pipeline/requirements.txt requests numpy opencv-python-headless pillow
+      - name: Cut photos
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: cd pipeline && python autocut_publish.py $(cat autocut_mode.txt)
