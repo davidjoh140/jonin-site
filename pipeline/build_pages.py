@@ -693,7 +693,9 @@ def mv_page(ch, ranked, sets_by_id, mv_chars):
     lead = ranked[0]
     desc = (f"The {n} most valuable {ch['name']} cards in the original Bandai Naruto CCG, ranked by their highest recorded sale. "
             f"#1: {lead['name']} {lead['n']} ({sets_by_id[lead['s']]['name']}).")
-    upd = max((c['top'][3] for c in ranked), default='')
+    # Bug fix Dec 5: the date used to come from the top sales only, so a page showing recent sales up to Dec 1 said
+    # "latest sale counted 2026-11-04". It now includes the recent sales shown on the page, in the site's date format.
+    upd = latest_sale(ranked)
     rows = []
     for i, c in enumerate(ranked):
         s = sets_by_id[c['s']]
@@ -716,19 +718,36 @@ def mv_page(ch, ranked, sets_by_id, mv_chars):
                      for o in mv_chars if o is not ch)
     others_html = (f'<section class="others"><h2>Most valuable cards of other characters</h2><div class="chips">{others}</div></section>'
                    if others else '')
-    updated = f' · latest sale counted {e(upd)}' if upd else ''
+    lt = lead['top']
+    lead_price = money(lt[4]) if len(lt) > 4 and lt[4] else (BANDS[lt[1]] if 0 <= lt[1] < len(BANDS) else '')
+    lead_txt = (f'{e(lead["name"])} {e(lead["n"])} ({e(sets_by_id[lead["s"]]["name"])}'
+                f'{", " + e(lt[2].replace(" · ", ", ")) if lt[2] else ""})')
+    answer = (f'The most valuable {e(ch["name"])} card is <a href="/card/{slug(lead)}/">{lead_txt}</a>'
+              + (f', which sold for {e(lead_price)}' if lead_price else '')
+              + (f' in {sale_month(lt[3])}' if sale_month(lt[3]) else '') + '.')
+    qas = [(f'What is the most valuable {ch["name"]} card?',
+            answer + f' Below are the top {n} {e(ch["name"])} cards by highest recorded sale.'),
+           (f'How much are {ch["name"]} cards worth?',
+            f'Most {e(ch["name"])} cards sell for a few dollars. Super Rares, promos, 1st Edition foils and graded copies '
+            f'are where the value is. <a href="/character/{ch["slug"]}/">See every {e(ch["name"])} card</a> and its price.'),
+           KAYOU_QA]
+    faq, faq_ld_ = faq_block(qas)
     body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/characters/">Characters</a> › <a href="/character/{ch["slug"]}/">{e(ch["name"])}</a> › <a href="/most-valuable/">Most valuable</a></nav>
 <section class="sethead charhead"><h1><img class="face" src="/chars/{ch["slug"]}.webp" alt="" width="56" height="56">Most valuable {e(ch["name"])} cards</h1>
+{updated_html(upd)}
+<p class="lede"><b>{answer}</b></p>
 <p class="lede">The top {n} {e(ch["name"])} cards in the original Bandai Naruto CCG, ranked by the highest price each card has sold for. Each card gets one spot, counted by its best-selling version (edition, foil or grade).</p>
-<p class="mt">{SALES_RULE}{HOW_SALES} Updates on its own as new sales come in{updated}.</p></section>
+<p class="mt">{SALES_RULE}{HOW_SALES} Updates on its own as new sales come in.</p>
+{not_kayou()}</section>
 <ol class="mvlist">{"".join(rows)}</ol>
 {listing_strip('list-strip', ch['slug'] + '-most-valuable', ranked, order='rank', q='naruto ccg ' + ch['name'], heading='Cards on this list for sale now', sub='Cheapest copy of each, in list order')}
 <p class="btns" style="margin-top:26px"><a class="primary" href="/character/{ch["slug"]}/">All {e(ch["label"])} cards</a><a class="ghostbtn" href="/most-valuable/">💰 Every most-valuable list</a></p>
 <p class="mt"><a href="/price-guide/">Naruto CCG price guide</a> · <a href="{WORTH_GUIDE}">How to tell what your cards are worth</a>{" · " + AB.guide_link("biggest-naruto-ccg-sales", "The 10 biggest Naruto CCG sales") if AB.guide_link("biggest-naruto-ccg-sales", "x") else ""}</p>
+{faq}
 {others_html}
 '''
     img = next((sale_photo(c) for c in ranked if sale_photo(c)), '') or next((c['img'] for c in ranked if re.match(r'^https://', c.get('img') or '')), SITE + '/og.png')
-    ld = ld_json({'@context': 'https://schema.org', '@graph': [
+    ld = ld_json({'@context': 'https://schema.org', '@graph': [faq_ld_,
         {'@type': 'ItemList', 'name': title, 'description': desc, 'url': url, 'numberOfItems': n,
          'itemListOrder': 'https://schema.org/ItemListOrderDescending',
          'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': f"{c['name']} {c['n']}",
@@ -793,7 +812,23 @@ def mv_index(mv_chars, ranked, sets_by_id, cards=()):
                 f'<div class="mvtinfo"><a class="mvtname" href="/card/{slug(c)}/">{e(c["name"])} <span class="h2n">{e(c["n"])}</span></a>'
                 f'<span class="mt">{e(s["name"])} · {e(t[2]) or "—"}</span></div>'
                 f'<div class="mvtprice"><b>{money(t[4])}</b><span class="mt">{e(when) or "—"}{" · " + src if src else ""}</span></div></li>')
-    upd = max([c['top'][3] for c in overall] + [c['top'][3] for ch in mv_chars for c in ranked[ch['slug']]], default='')
+    upd = latest_sale([c for ch in mv_chars for c in ranked[ch['slug']]])
+    rec = record_card(cards)
+    leads = [(ch, ranked[ch['slug']][0]) for ch in mv_chars[:3] if ranked[ch['slug']]]
+    answer = (f'The most valuable Naruto card sold so far is {record_text(rec, sets_by_id)}. '
+              '<a href="/top-100/">See the Top 100 most expensive Naruto cards</a>, or pick a character below.') if rec else ''
+    qas = ([('What is the most valuable Naruto card?', answer)] if rec else []) + [
+        (f'What is the most valuable {ch["name"]} card?',
+         f'<a href="/card/{slug(c)}/">{e(c["name"])} {e(c["n"])}</a> ({e(sets_by_id[c["s"]]["name"])}'
+         f'{", " + e(c["top"][2].replace(" · ", ", ")) if c["top"][2] else ""})'
+         + (f', which sold for {price(c)}' if price(c) else '') + '. '
+         f'<a href="/character/{ch["slug"]}/most-valuable/">See the top {len(ranked[ch["slug"]])} {e(ch["name"])} cards</a>.')
+        for ch, c in leads] + [
+        ('How are these lists ranked?',
+         'By the highest price each card has actually sold for: final prices, accepted Best Offers and recorded private sales. '
+         'Each card gets one spot, counted by its best-selling version, so a card and its foil can\'t both take places.'),
+        KAYOU_QA]
+    faq, faq_ld_ = faq_block(qas)
     blocks = []
     for ch in mv_chars:
         r = ranked[ch['slug']]
@@ -806,10 +841,13 @@ def mv_index(mv_chars, ranked, sets_by_id, cards=()):
             f'<p class="btns"><a class="primary" href="{lu}">See the full top {len(r)} →</a></p></section>')
     body = ('<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/lists/">Rankings</a> › Most valuable</nav>\n'
             '<section class="sethead"><h1>Most valuable Naruto cards by character</h1>\n'
+            + updated_html(upd) + '\n'
+            + (f'<p class="lede"><b>{answer}</b></p>\n' if answer else '')
             + '<p class="lede">The most valuable cards for each character in the original Bandai Naruto CCG (2006–2013), not Kayou or the new Bandai game, '
             'ranked by the highest price each card has actually sold for. One spot per card, counted by its best-selling version. '
-            'Lists update on their own as new sales come in' + (f', latest sale counted {e(sale_day(upd))}' if upd else '') + '.</p>\n'
+            'Lists update on their own as new sales come in.</p>\n'
             f'<p class="mt">{SALES_RULE}{HOW_SALES}</p>\n'
+            + not_kayou() + '\n'
             + '<p class="btns"><a class="primary" href="/top-100/">Most expensive Naruto cards ever sold: Top 100 →</a></p>'
             + guide_line('biggest-naruto-ccg-sales', 'The stories behind the record sales')
             + '</section>\n'
@@ -820,6 +858,7 @@ def mv_index(mv_chars, ranked, sets_by_id, cards=()):
             + ''.join(blocks)
             + listing_strip('list-strip', 'most-valuable', [c for ch in mv_chars for c in ranked[ch['slug']]], order='rank',
                             heading='Cards on these lists for sale now', sub='Cheapest copy of each, in list order')
+            + faq
             + '\n<p class="mt" style="margin-top:22px">More characters are coming. <a href="/price-guide/">Naruto CCG price guide</a> · <a href="' + WORTH_GUIDE + '">What are my cards worth?</a> · <a href="/characters/">Browse every character</a> · <a href="/most-popular/">Most popular cards</a> · <a href="/lists/">All card lists</a>.</p>\n')
     img = next((sale_photo(c) for c in overall if sale_photo(c)), '') or next((sale_photo(c) for ch in mv_chars for c in ranked[ch['slug']] if sale_photo(c)), '') or \
         next((c['img'] for ch in mv_chars for c in ranked[ch['slug']] if re.match(r'^https://', c.get('img') or '')), SITE + '/og.png')
@@ -839,7 +878,7 @@ def mv_index(mv_chars, ranked, sets_by_id, cards=()):
             seen.add(slug(c))
             slabs.append(x)
     ld = ld_json({'@context': 'https://schema.org', '@graph': [
-        main_list, crumbs(('Naruto CCG cards', SITE + '/'), ('Rankings', SITE + '/lists/'), ('Most valuable', url))] + slabs})
+        main_list, faq_ld_, crumbs(('Naruto CCG cards', SITE + '/'), ('Rankings', SITE + '/lists/'), ('Most valuable', url))] + slabs})
     return HEAD.format(title=e(title), desc=e(desc), url=url, img=e(img), tw='summary_large_image', ld=ld) + body + FOOT
 
 
@@ -854,46 +893,151 @@ def guide_more(slug, text):
     return ' ' + link if link else ''
 
 
+# --- Page-1 push (David, Dec 5 2026): updated dates, answer-first ledes, FAQs, "not Kayou" note --------------------
+
+def latest_sale(cs):
+    """Newest sale date (YYYY-MM-DD) behind a group of cards: their top sales and the recent sales shown under them.
+    Used for the visible "Updated" date, so it only moves when new sales arrive (keeps sitemap lastmod honest)."""
+    ds = []
+    for c in cs:
+        t = c.get('top') or []
+        if len(t) > 3 and t[3]:
+            ds.append(t[3][:10])
+        ds += [r[2][:10] for r in (c.get('rs') or []) if len(r) > 2 and r[2]]
+    return max(ds, default='')
+
+
+def updated_html(d):
+    """'Updated Dec 5, 2026' line under a page's H1, or '' with no date."""
+    return f'<p class="upd">Updated <time datetime="{e(d)}">{e(sale_day(d))}</time></p>' if d else ''
+
+
+def not_kayou():
+    """One-line note that separates Jonin from Kayou/Mythos pages (most broad "Naruto cards value" searches are Kayou)."""
+    link = AB.guide_link('bandai-naruto-ccg-vs-kayou-vs-mythos', 'How to tell them apart →')
+    return ('<p class="notk"><b>Original Bandai cards only.</b> Jonin covers the English Bandai Naruto CCG from 2006–2013. '
+            'Kayou and Naruto Mythos cards are different games and aren\'t priced here.' + (' ' + link if link else '') + '</p>')
+
+
+KAYOU_QA = ('Are Kayou Naruto cards on Jonin?',
+            'No. Jonin only covers the original English Bandai Naruto CCG (2006–2013). Kayou and Naruto Mythos are newer, '
+            'separate games with their own prices. '
+            '<a href="/articles/bandai-naruto-ccg-vs-kayou-vs-mythos/">How to tell Bandai, Kayou and Mythos cards apart</a>.')
+
+
+def record_card(cards):
+    """The single most expensive sale on record (rank 1 with its exact price revealed), or None."""
+    return next((c for c in cards if c.get('top') and c['top'][0] == 1 and len(c['top']) > 4 and c['top'][4]), None)
+
+
+def record_text(c, sets_by_id, link=True):
+    """'Pain (Deva Path) & Itachi Uchiha N-1096 (Set name, 1st Edition, Full art, PSA 10), $26,000 in Oct 2026'."""
+    t = c['top']
+    name = f'{e(c["name"])} {e(c["n"])}'
+    if link:
+        name = f'<a href="/card/{slug(c)}/">{name}</a>'
+    when = sale_month(t[3])
+    return (f'{name} ({e(sets_by_id[c["s"]]["name"])}{", " + e(t[2].replace(" · ", ", ")) if t[2] else ""}), '
+            f'{money(t[4])}{" in " + when if when else ""}')
+
+
+def faq_block(qas):
+    """Questions section (same look as the year pages) and its FAQPage markup."""
+    html = ('<section class="mvlistcard faq"><h2>Questions</h2>'
+            + ''.join(f'<h3>{e(q)}</h3><p>{a}</p>' for q, a in qas) + '</section>')
+    ld = {'@type': 'FAQPage', 'mainEntity': [
+        {'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': re.sub(r'<[^>]+>', '', a)}} for q, a in qas]}
+    return html, ld
+
+
+PRICE_GUIDE_TILES = 24   # PLACEHOLDER (Dec 5): picture tiles per price band; the rest of the band is a light text list
+
+
+def guide_row(c):
+    """Text row for the rest of a price band: card link, set, free price. No image, so the page stays light."""
+    rt = range_text(c)
+    return (f'<li><a href="/card/{slug(c)}/">{e(c["name"])} <span class="h2n">{e(c["n"])}</span></a>'
+            f'<span class="mt">{e(SETS_BY_ID[c["s"]]["name"])} · {e(c["r"])}</span>'
+            f'<span class="tpx">{("Graded: " if c.get("prk") == "g" else "Raw: ") + e(rt) if rt else ""}</span></li>')
+
+
 def price_guide(cards, sets, sets_by_id, mv_chars):
     """/price-guide/: every card with a recorded sale, grouped by its free price band (highest band first).
-    Free-tier rules hold: only the band shows here; exact prices by edition, foil and grade stay Jonin Club only."""
+    Free-tier rules hold: only the band shows here; exact prices by edition, foil and grade stay Jonin Club only.
+    Dec 5 2026 (David, page-1 push): answer-first lede with real counts and the record sale, Updated date, not-Kayou
+    note, FAQ; each band shows its top PRICE_GUIDE_TILES as pictures and the rest as a text list (was ~930 picture
+    tiles on one page, ~590 KB)."""
     url = f'{SITE}/price-guide/'
     priced = [c for c in cards if c.get('pb') is not None and 0 <= c['pb'] < len(BANDS)]
     order = lambda c: (c['top'][0] if c.get('top') else 10 ** 6, RANK.get(c['r'], 9))
     n = len(priced)
+    nb = [sum(1 for c in priced if c['pb'] == b) for b in range(len(BANDS))]
+    upd = latest_sale(priced)
+    rec = record_card(priced)
     title = 'Naruto Card Price Guide – Bandai Naruto CCG Values | Jonin'   # 'Naruto Card' lead: David, Dec 4 2026
     desc = (f'Naruto card price guide: {n} original Bandai Naruto CCG cards (2006–2013) priced from real sold listings, '
             'grouped by value, plus what makes a card valuable.')
+    hi = len(BANDS) - 1
+    counts = (f'{nb[hi]:,} have sold for {e(BANDS[hi])} at least once (usually a graded or foil copy), '
+              + ', '.join(f'{nb[b]:,} top out at {e(BANDS[b])}' for b in range(hi - 1, 0, -1))
+              + f' and {nb[0]:,} have never sold for more than {e(BANDS[0]).lower().replace("under ", "")}')
+    answer = (f'Of the {n:,} original Bandai Naruto CCG cards with a recorded sale, {counts}.'
+              + (f' The most expensive sale so far: {record_text(rec, sets_by_id)}.' if rec else ''))
     blocks = []
     for b in range(len(BANDS) - 1, -1, -1):
         cs = sorted([c for c in priced if c['pb'] == b], key=order)
-        if cs:
-            blocks.append(f'<section class="cgroup" id="band-{b}">{sec_head(e(BANDS[b]), f"{len(cs)} card{"s" if len(cs) != 1 else ""}")}'
-                          f'<div class="grid">{"".join(guide_tile(c) for c in cs)}</div></section>')
-    jump = ''.join(f'<a class="chip" href="#band-{b}">{e(BANDS[b])}</a>' for b in range(len(BANDS) - 1, -1, -1)
-                   if any(c['pb'] == b for c in priced))
+        if not cs:
+            continue
+        shown, rest = cs[:PRICE_GUIDE_TILES], cs[PRICE_GUIDE_TILES:]
+        more = (f'<details class="pgmore"><summary>See the other {len(rest):,} cards in {e(BANDS[b])}</summary>'
+                f'<ul class="pglist">{"".join(guide_row(c) for c in rest)}</ul></details>') if rest else ''
+        blocks.append(f'<section class="cgroup" id="band-{b}">{sec_head(e(BANDS[b]), f"{len(cs)} card{"s" if len(cs) != 1 else ""}")}'
+                      f'<div class="grid">{"".join(guide_tile(c) for c in shown)}</div>{more}</section>')
+    jump = ''.join(f'<a class="chip" href="#band-{b}">{e(BANDS[b])}</a>' for b in range(len(BANDS) - 1, -1, -1) if nb[b])
     mv = ''.join(f'<a class="chip" href="/character/{o["slug"]}/most-valuable/"><img src="/chars/{o["slug"]}.webp" alt="" width="24" height="24" loading="lazy">{e(o["label"])}</a>'
                  for o in mv_chars)
     setchips = ''.join(f'<a class="chip" href="/set/{set_slug(x)}/">{sym_img(x)}{e(x["name"])}</a>' for x in sets)
+    qas = [
+        ('How much are Naruto cards worth?',
+         f'Most sell for a few dollars, but it depends on the exact card. Of the {n:,} cards with a recorded sale on Jonin, '
+         f'{nb[hi]:,} have sold for {e(BANDS[hi])} at least once, usually as a graded or foil copy. To price your own cards, '
+         f'see <a href="{WORTH_GUIDE}">what are my Naruto cards worth</a>.'),
+        ('What is the most expensive Naruto card?',
+         (f'The highest sale on record is {record_text(rec, sets_by_id)}. ' if rec else '')
+         + '<a href="/top-100/">See the 100 most expensive Naruto cards ever sold</a>.'),
+        ('Why does the same card have different prices?',
+         'Edition (1st Edition or Unlimited), foil, condition and grade all change the price. A PSA 10 or a 1st Edition '
+         'foil can sell for many times a played Unlimited copy. Each card page splits its sales by version.'),
+        ('Where do these prices come from?',
+         'Completed sales only: final eBay prices, accepted Best Offers and recorded private sales. Asking prices never count. '
+         '<a href="/help/#which-sales">How sales are counted</a>.'),
+        KAYOU_QA,
+    ]
+    faq, faq_ld_ = faq_block(qas)
     body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › Price guide</nav>
 <section class="sethead"><h1>Naruto card price guide</h1>
-<p class="lede">What original Bandai Naruto CCG cards (2006–2013) are worth, from real sold listings. {n} cards have a recorded sale so far, and the guide updates on its own as new sales come in.</p>
+{updated_html(upd)}
+<p class="lede">{answer}</p>
+{not_kayou()}
 <div class="chips">{jump}</div>
-<p class="mt fine">Cards are grouped by their highest recorded sale across every version. {SALES_RULE}{HOW_SALES} <a href="{WORTH_GUIDE}">How to tell what your cards are worth</a> · <a href="/sealed/">Sealed prices</a> · <a href="/club/">Exact prices by version (free with an account)</a></p></section>
+<p class="mt fine">Cards are grouped by their highest recorded sale across every version, and the guide updates on its own as new sales come in. {SALES_RULE}{HOW_SALES} · <a href="{WORTH_GUIDE}">How to tell what your cards are worth</a> · <a href="/sealed/">Sealed prices</a> · <a href="/club/">Exact prices by version (free with an account)</a></p></section>
+{"".join(blocks)}
 <section class="mvlistcard"><h2>What makes a Naruto CCG card valuable</h2>
 <p><b>Rarity.</b> Look for the dots after the copyright line: none is Common, one Uncommon, two Rare and three Super Rare. Super Rares and promos are the cards most collectors chase.{guide_more('naruto-ccg-rarity-symbols', 'Rarity symbols guide')}</p>
 <p><b>Edition.</b> The same card can be 1st Edition or Unlimited. Check the card page for which editions each card was printed in.{guide_more('naruto-ccg-1st-edition-vs-unlimited', 'How to tell 1st Edition from Unlimited')}</p>
 <p><b>Foil.</b> Many cards came in more than one finish: flat foil, diamond, wavy, spiral or prism. The same card can sell for very different prices depending on its foil.{guide_more('naruto-ccg-foil-types', 'Foil types guide')}</p>
-<p class="mt"><a href="/articles/">All Naruto CCG collector guides →</a></p>
-<p><b>Grade and condition.</b> Graded copies, especially PSA 10s, can sell for many times the price of a raw copy.</p></section>
-{"".join(blocks)}
+<p><b>Grade and condition.</b> Graded copies, especially PSA 10s, can sell for many times the price of a raw copy.{guide_more('naruto-ccg-psa-grading-guide', 'PSA grading guide')}</p>
+<p class="mt"><a href="/articles/">All Naruto CCG collector guides →</a></p></section>
+{faq}
 {f'<section class="others"><h2>Most valuable cards by character</h2><div class="chips">{mv}</div><p class="btns" style="margin-top:12px"><a class="primary" href="/top-100/">💰 Most expensive Naruto cards: Top 100</a> <a class="ghostbtn" href="/most-valuable/">Most valuable by character</a>{' <a class="ghostbtn" href="/reports/">Monthly market reports</a>' if any(r.get("status") == "published" for r in RP.load()) else ''}</p>{guide_line("biggest-naruto-ccg-sales", "The stories behind the record sales")}</section>' if mv else ''}
 <section class="others"><h2>Card lists by set</h2><div class="chips">{setchips}</div></section>
 '''
     img = next((c['img'] for c in sorted(priced, key=order) if re.match(r'^https://', c.get('img') or '')), SITE + '/og.png')
+    page_ld = {'@type': 'CollectionPage', 'name': title, 'description': desc, 'url': url}
+    if upd:
+        page_ld['dateModified'] = upd
     ld = ld_json({'@context': 'https://schema.org', '@graph': [
-        {'@type': 'CollectionPage', 'name': title, 'description': desc, 'url': url},
-        crumbs(('Naruto CCG cards', SITE + '/'), ('Price guide', url))]})
+        page_ld, faq_ld_, crumbs(('Naruto CCG cards', SITE + '/'), ('Price guide', url))]})
     return HEAD.format(title=e(title), desc=e(desc), url=url, img=e(img), tw='summary_large_image', ld=ld) + body + FOOT
 
 

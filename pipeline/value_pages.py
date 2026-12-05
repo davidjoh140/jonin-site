@@ -142,6 +142,7 @@ def year_page(y, ysets, cards, years, chars, sets_by_id):
 def guide_page(cards, years, mv_chars, sets_by_id):
     url = f'{B.SITE}/{GUIDE_SLUG}/'
     priced = sorted([c for c in cards if c.get('pb') is not None and 0 <= c['pb'] < len(B.BANDS)], key=top_order)
+    upd = B.latest_sale(priced)
     title = 'What are my Naruto cards worth? How to price Naruto CCG cards | Jonin'
     desc = ('How to find what your original Bandai Naruto CCG cards (2006–2013) are worth: read the card, '
             'match the exact version, and compare real sold prices for raw and graded copies.')
@@ -211,7 +212,9 @@ def guide_page(cards, years, mv_chars, sets_by_id):
     body = f"""<div class="vg">
 <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › Card values</nav>
 <section class="vhero"><p class="eyebrow">Naruto CCG card values</p><h1>What are my Naruto cards worth?</h1>
-<p class="lede">Most Naruto cards sell for a few dollars. Rare cards, foils, 1st Editions and graded cards can be worth a lot more. Here's how to check yours.</p></section>
+{B.updated_html(upd)}
+<p class="lede">Most Naruto cards sell for a few dollars. Rare cards, foils, 1st Editions and graded cards can be worth a lot more. Here's how to check yours.</p>
+{B.not_kayou()}</section>
 {read}
 {comp}
 <section class="vsec"><p class="eyebrow">Browse</p><h2>Find your card by year</h2><div class="ytiles">{ytiles}</div></section>
@@ -224,6 +227,6 @@ def guide_page(cards, years, mv_chars, sets_by_id):
 """
     img = next((c['img'] for c in priced if re.match(r'^https://', c.get('img') or '')), B.SITE + '/og.png')
     ld = B.ld_json({'@context': 'https://schema.org', '@graph': [
-        {'@type': 'WebPage', 'name': title, 'description': desc, 'url': url}, faq_ld(qas),
+        dict({'@type': 'WebPage', 'name': title, 'description': desc, 'url': url}, **({'dateModified': upd} if upd else {})), faq_ld(qas),
         B.crumbs(('Naruto CCG cards', B.SITE + '/'), ('Card values', url))]})
     return B.HEAD.format(title=e(title), desc=e(desc), url=url, img=e(img), tw='summary_large_image', ld=ld) + body + B.FOOT

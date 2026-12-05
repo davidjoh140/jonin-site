@@ -99,12 +99,13 @@ def page(cards, sets_by_id):
                  + f'<ol class="mvtlist">{"".join(row(c, k, i, sets_by_id) for i, c in enumerate(lists[k]))}</ol></section>\n')
     body = ('<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/lists/">Rankings</a> › Top 100</nav>\n'
             f'<section class="sethead"><h1>Most expensive Naruto cards ever sold: Top {TOP100_N}</h1>\n'
+            + B.updated_html(upd) + '\n'
             + (f'<p class="lede"><b>{e(answer)}</b></p>\n' if answer else '')
             + '<p class="lede">The most expensive cards in the original Bandai Naruto CCG (2006–2013), ranked by the highest price each '
             'card has actually sold for. Two lists: graded slabs and raw cards. Each card gets one spot per list, counted by its '
             'best sale of that kind. Every row shows the cheapest copy for sale right now.</p>\n'
-            f'<p class="mt">{B.SALES_RULE}{B.HOW_SALES} Updates on its own as new sales come in'
-            + (f', latest sale counted {e(B.sale_day(upd))}' if upd else '') + '.</p>\n'
+            f'<p class="mt">{B.SALES_RULE}{B.HOW_SALES} Updates on its own as new sales come in.</p>\n'
+            + B.not_kayou() + '\n'
             f'<p class="btns">{jump}</p></section>\n'
             + B.AD_P + '\n'
             + secs

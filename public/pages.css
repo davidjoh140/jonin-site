@@ -1135,3 +1135,13 @@ html.jmem .clubbox{display:none}
 .pswcap{text-align:center;color:var(--mute);font-size:12px;margin:2px 0 8px;min-height:1em}
 .cardpage .art .noimg.pnone{text-align:center;padding:0 18px}
 @media (max-width:760px){.cp3 .pswrap{order:4;margin-top:-8px}}
+/* Page-1 push (Dec 5 2026): Updated date, not-Kayou note, price guide text lists */
+.upd{margin:2px 0 6px;font-size:13px;color:var(--mute)}
+.notk{margin:8px 0 12px;padding:10px 14px;border:1px solid var(--line,rgba(127,127,127,.25));border-radius:10px;font-size:14px;max-width:760px}
+.vhero .notk{margin:0 auto 22px;text-align:left}
+.pgmore{margin:14px 0 0}
+.pgmore>summary{cursor:pointer;font-weight:600;padding:10px 0}
+.pglist{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:2px 18px}
+.pglist li{display:flex;flex-direction:column;padding:8px 0;border-bottom:1px solid var(--line,rgba(127,127,127,.18))}
+.pglist .mt,.pglist .tpx{font-size:13px;margin:0;padding:0}
+.pglist a{text-decoration:none}
