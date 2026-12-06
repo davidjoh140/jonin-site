@@ -501,6 +501,21 @@
   function hashOpen(){if(location.hash==='#messages'){if(session())openMsgs();try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}}}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hashOpen);else setTimeout(hashOpen,0);
 
+  // "For sale" header link (every page, David Dec 6 2026): accent colour + live count of slabs on /slabs/.
+  // Count = rows from featured_slabs_live, cached 10 minutes in localStorage so browsing doesn't refetch on every page.
+  function fsNav(){
+    var links=document.querySelectorAll('header nav a.fsn');if(!links.length)return;
+    if(!document.getElementById('fsn-css')){var st=document.createElement('style');st.id='fsn-css';
+      st.textContent='header nav a.fsn{color:var(--acc,#F57C00);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}header nav a.fsn:hover{color:var(--acc2,#FF9A2E)}header nav a.fsn .fsc{font:600 11px/16px Inter,sans-serif;background:var(--acc,#F57C00);color:#1B1622;border-radius:999px;padding:0 6px;min-width:16px;text-align:center}';
+      document.head.appendChild(st)}
+    if(location.pathname.indexOf('/slabs/')===0)for(var i=0;i<links.length;i++)links[i].classList.add('on');
+    function paint(n){for(var i=0;i<links.length;i++){var b=links[i].querySelector('.fsc');if(!b)continue;if(n>0){b.textContent=n;b.hidden=false}else b.hidden=true}}
+    var SK='jonin_fscount',c=ls(SK);if(c)paint(c.n);
+    if(!c||Date.now()-c.t>6e5)fetch(SUPA+'/rest/v1/rpc/featured_slabs_live',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:'{}'})
+      .then(function(r){return r.ok?r.json():null}).then(function(rows){if(!Array.isArray(rows))return;var n=rows.length;
+        try{localStorage.setItem(SK,JSON.stringify({n:n,t:Date.now()}))}catch(_){}paint(n)}).catch(function(){});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fsNav);else fsNav();
   window.JoninAcct={alerts:setAlerts,rankCheck:rankCheck,html:html,cache:cache,cached:function(){return ls(CK)},icon:ICON,label:LABEL,refresh:function(){LAST='';load()}};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',auto);else auto();
 })();
