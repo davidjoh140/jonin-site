@@ -720,10 +720,16 @@ def sold_slab(c):
 def mv_page(ch, ranked, sets_by_id, mv_chars):
     url = f'{SITE}/character/{ch["slug"]}/most-valuable/'
     n = len(ranked)
-    title = T.branded(f"Most Valuable {ch['name']} Cards – Top {n} Naruto CCG Sales")
     lead = ranked[0]
-    desc = (f"The {n} most valuable {ch['name']} cards in the original Bandai Naruto CCG, ranked by their highest recorded sale. "
-            f"#1: {lead['name']} {lead['n']} ({sets_by_id[lead['s']]['name']}).")
+    # Dec 6 2026 (David, search CTR): these pages showed in Google at positions 7-14 with almost no clicks, so the
+    # title and description now lead with the real record price. PLACEHOLDER wording.
+    lt0 = lead.get('top') or []
+    top_px = money(lt0[4]) if len(lt0) > 4 and lt0[4] else ''
+    title = (T.branded(f"Most Valuable {ch['name']} Cards – Top Sale {top_px}") if top_px
+             else T.branded(f"Most Valuable {ch['name']} Cards – Top {n} Naruto CCG Sales"))
+    desc = (f"The {n} most valuable {ch['name']} cards, ranked by real sold prices. "
+            f"#1: {lead['name']} {lead['n']} ({sets_by_id[lead['s']]['name']})"
+            + (f" sold for {top_px}" if top_px else '') + '. Original Bandai Naruto CCG.')
     # Bug fix Dec 5: the date used to come from the top sales only, so a page showing recent sales up to Dec 1 said
     # "latest sale counted 2026-11-04". It now includes the recent sales shown on the page, in the site's date format.
     upd = latest_sale(ranked)
@@ -1005,9 +1011,10 @@ def price_guide(cards, sets, sets_by_id, mv_chars):
     nb = [sum(1 for c in priced if c['pb'] == b) for b in range(len(BANDS))]
     upd = latest_sale(priced)
     rec = record_card(priced)
-    title = 'Naruto Card Price Guide – Bandai Naruto CCG Values | Jonin'   # 'Naruto Card' lead: David, Dec 4 2026
-    desc = (f'Naruto card price guide: {n} original Bandai Naruto CCG cards (2006–2013) priced from real sold listings, '
-            'grouped by value, plus what makes a card valuable.')
+    # Dec 6 2026 (David): this page owns the "Naruto card value" searches; the worth guide is the how-to and links here.
+    title = 'Naruto Card Value & Price Guide – Bandai Naruto CCG | Jonin'   # 'Naruto Card' lead: David, Dec 4 2026
+    desc = (f'What are Naruto cards worth? {n:,} original Bandai Naruto CCG cards (2006–2013) valued from real sold prices'
+            + (f', up to {money(rec["top"][4])} for a single card' if rec else '') + '.')
     hi = len(BANDS) - 1
     counts = (f'{nb[hi]:,} have sold for {e(BANDS[hi])} at least once (usually a graded or foil copy), '
               + ', '.join(f'{nb[b]:,} top out at {e(BANDS[b])}' for b in range(hi - 1, 0, -1))
@@ -1049,7 +1056,7 @@ def price_guide(cards, sets, sets_by_id, mv_chars):
     ]
     faq, faq_ld_ = faq_block(qas)
     body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › Price guide</nav>
-<section class="sethead"><h1>Naruto card price guide</h1>
+<section class="sethead"><h1>Naruto card value &amp; price guide</h1>
 {updated_html(upd)}
 <p class="lede">{answer}</p>
 <p class="mt fine">Sold or bought a slab privately? <a href="/report-sale/">Report the sale</a> so it counts in the prices.</p>
@@ -2479,8 +2486,9 @@ def set_page(s, cards, sets=(), chars=(), char_lists=None, by_set=None, votes=No
         # content pass (Dec 1): ~160 chars, and "values" only when the set has cards with recorded sales.
         # Optional parts drop in order (master-set printings, then the rarity breakdown) while it runs long.
         n_priced = sum(1 for c in cards if c.get('pb') is not None)
-        tail = (f". {n_priced} have recorded sales." if n_priced else ". Sealed products and characters too.")
-        lead = f"{s['name']} ({set_label(s)}{', ' + s['rel'] if s.get('rel') else ''}) Bandai Naruto CCG {kind_word} checklist: all {n} cards"
+        tail = (f". Prices from real sales for {n_priced}." if n_priced else ". Sealed products and characters too.")
+        # Dec 6 2026 (David): lead with "<set> card list" to match how people search set checklists.
+        lead = f"{s['name']} card list ({set_label(s)}{', ' + s['rel'] if s.get('rel') else ''}): all {n} cards in this Bandai Naruto CCG {kind_word}"
         sr = next((c for k, _l, c in rar_rows if k == 'SR'), 0)
         for rt, m in ((rar_txt, mp), (rar_txt, ''), (f'{sr} Super Rare{"s" if sr != 1 else ""}' if sr else '', ''), ('', '')):
             desc = f"{lead}{' (' + rt + ')' if rt else ''}{m}{tail}"
@@ -2591,7 +2599,7 @@ def set_page(s, cards, sets=(), chars=(), char_lists=None, by_set=None, votes=No
     body = (
         f'<link rel="stylesheet" href="/sets.css?v={file_version("sets.css")}">\n'
         f'<div class="sx"><nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/sets/">Sets</a> › {e(s["name"])}</nav>\n'
-        f'<section class="sethero{" has-art" if art else ""}">{art_html}<div class="htxt"><p class="kick">{kicker}</p><h1>{e(s["name"])}<span class="vh"> – {e(set_h1_tail(s))}</span></h1>'
+        f'<section class="sethero{" has-art" if art else ""}">{art_html}<div class="htxt"><p class="kick">{kicker}</p><h1>{e(s["name"])}{" card list" if n else ""}<span class="vh"> – {e(set_h1_tail(s))}</span></h1>'
         f'{note}<dl class="hfacts">{fact_html}</dl></div></section>\n'
         f'<nav class="jump snav" aria-label="On this page">{jump}</nav>\n'
         f'{panel}'

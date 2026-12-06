@@ -143,9 +143,11 @@ def guide_page(cards, years, mv_chars, sets_by_id):
     url = f'{B.SITE}/{GUIDE_SLUG}/'
     priced = sorted([c for c in cards if c.get('pb') is not None and 0 <= c['pb'] < len(B.BANDS)], key=top_order)
     upd = B.latest_sale(priced)
-    title = 'What are my Naruto cards worth? How to price Naruto CCG cards | Jonin'
-    desc = ('How to find what your original Bandai Naruto CCG cards (2006–2013) are worth: read the card, '
-            'match the exact version, and compare real sold prices for raw and graded copies.')
+    # Dec 6 2026 (David): /price-guide/ owns the "Naruto card value/prices" searches; this page is the step-by-step
+    # how-to for checking your own cards ("are my Naruto cards worth anything") and points to the price guide.
+    title = 'What Are My Naruto Cards Worth? How to Check Yours | Jonin'
+    desc = ('Are your Naruto cards worth anything? How to check original Bandai Naruto CCG cards (2006–2013): '
+            'read the card, match the exact version and compare real sold prices.')
     qas = [
         ('What are my Naruto cards worth?',
          'Most sell for a few dollars. Super Rares, promos, 1st Editions, foils and graded cards of popular characters '
@@ -214,6 +216,7 @@ def guide_page(cards, years, mv_chars, sets_by_id):
 <section class="vhero"><p class="eyebrow">Naruto CCG card values</p><h1>What are my Naruto cards worth?</h1>
 {B.updated_html(upd)}
 <p class="lede">Most Naruto cards sell for a few dollars. Rare cards, foils, 1st Editions and graded cards can be worth a lot more. Here's how to check yours.</p>
+<p class="mt">Just want prices? See the <a href="/price-guide/">Naruto card value &amp; price guide</a>.</p>
 {B.not_kayou()}</section>
 {read}
 {comp}
