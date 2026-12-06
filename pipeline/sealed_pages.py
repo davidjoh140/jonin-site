@@ -140,8 +140,33 @@ def span_text(lohi):
 # David (Dec 2): you can never tell 1st Edition from Unlimited from the outside of sealed product; only opening it shows.
 # Wording is a PLACEHOLDER for David.
 EDITION_FACT = "Can't be told from the outside. 1st Edition or Unlimited only shows once it's opened."
-EDITION_NOTE = ("Sealed product never shows its edition on the outside; 1st Edition or Unlimited is only known once it's opened. "
+EDITION_NOTE = ("Most sealed product doesn't show its edition on the outside. "
                 "Editions here are what the seller's listing says.")
+# David (Dec 5): booster product from sets 13-25 is 1st Edition only, sets 26-28 were only printed Unlimited,
+# Tournament Pack 4 is 1st Edition only. Sets 1-12, theme/starter decks in 13-25, TP1-3 and tins keep the
+# "can't tell" line (tin packs: David wants to confirm first). See docs/printings-reference.md.
+BOOSTER_KINDS = {'booster_box', 'booster_pack', 'blister_pack'}
+
+
+def edition_fact(p):
+    """The Edition line for one sealed product, from the set's edition rules."""
+    sid = str(p.get('set') or '')
+    n = int(sid) if sid.isdigit() else None
+    if n and 26 <= n <= 28:
+        return 'Unlimited. This set was only printed in Unlimited.'
+    if n and 13 <= n <= 25 and p.get('kind') in BOOSTER_KINDS:
+        return "1st Edition. This set's booster packs were only printed in 1st Edition."
+    if sid == 'TP4':
+        return 'Tournament Pack 4 was only printed in 1st Edition.'
+    return EDITION_FACT
+
+
+def edition_note(p):
+    fact = edition_fact(p)
+    if fact == EDITION_FACT:
+        return ("This product doesn't show its edition on the outside; 1st Edition or Unlimited is only known once it's opened. "
+                "Editions here are what the seller's listing says.")
+    return fact
 
 
 def ed_word(ed):
@@ -683,7 +708,7 @@ def price_block(p):
     recent = f'<div class="pxfree"><h3 class="pxfh">Recent sales</h3>{B.AD_P}<div class="pvsl">{recent}</div></div>' if recent else ''
     return (f'<section class="px" id="prices"><h2>Price range<span>sealed, by edition</span></h2>{top}{recent}'
             '<p class="mt pgl">Each range comes from sold listings in the last 6 months (or the 3 newest if there are none), checked by hand. Opened, resealed and multi-item lots are left out.</p>'
-            f'<p class="mt pgl">{e(EDITION_NOTE)}</p>'
+            f'<p class="mt pgl">{e(edition_note(p))}</p>'
             '<p class="mt pgl sellnote"><a href="/sell/" data-jt="sell-click" data-jt-from="sealed-page">Have this sealed? Sell to Jonin or a trusted buyer →</a></p></section>')
 
 
@@ -834,7 +859,7 @@ def product_page(p, ps, sets_by_id):
         facts.append(('Contents', e(p['contents'])))
     if p.get('msrp') is not None:
         facts.append(('Original price', B.money(p['msrp'])))
-    facts.append(('Edition', e(EDITION_FACT)))
+    facts.append(('Edition', e(edition_fact(p))))
     facts_html = ''.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in facts)
     note = '' if p.get('confirmed') else '<p class="mt snote">Product details are still being checked. Know what came in it? <button class="linkbtn" type="button" data-fb>Tell us</button>.</p>'
     val = (f'<a class="valline" href="#prices"><span>Sealed value</span><b>{e(span_text(sp))}</b><small>all editions · sales ↓</small></a>' if sp else '')

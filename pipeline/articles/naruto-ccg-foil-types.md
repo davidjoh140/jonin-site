@@ -3,7 +3,7 @@ title: Naruto CCG foil types: how to tell diamond, wavy, prism, spiral and flat 
 seo_title: Naruto CCG Foil Types: Diamond, Wavy, Prism & More
 description: Identify diamond, wavy, prism, spiral, flat and Black & Gold Naruto CCG foils with comparison photos and a set-by-set guide.
 date: 2026-11-30
-updated: 2026-12-01
+updated: 2026-12-06
 cover: 9:N-333
 short: Foil types
 category: identification
@@ -28,7 +28,7 @@ The original Bandai Naruto CCG (2006 to 2013) used five foil patterns: **diamond
 | 11 to 28 | [Approaching Wind](/set/11/) to [Ultimate Ninja Storm 3](/set/28/) | Flat foil |
 | 16 and 17 | [Broken Promises](/set/16/), [Will of Fire](/set/17/) | Also Black & Gold Super Rares (1st Edition only) |
 
-Super Rares come in one printing only: gold foil lettering on the name in sets 1 to 18, full art from set 19 on.
+Super Rares come in one printing only (except the Black & Gold versions in sets 16 and 17): gold foil lettering on the name in sets 1 to 18, full art from set 19 on.
 
 ## How to tell if your Naruto card is a foil
 
@@ -54,7 +54,7 @@ The Chosen (2008) is the only set with prism and spiral foils. It has no diamond
 - **Prism foil:** sharp triangle facets, like cut glass.
 - **Spiral foil:** smaller square sparkles.
 
-Sellers mix these two up a lot, so check the pattern in the photo, not just the title.
+Sellers mix these two up a lot, so check the pattern in the photo, not just the title. A listing that says "checkered foil" usually means prism for a card from The Chosen, or diamond for a card from another early set.
 
 {{figs /img/guide/spiral-foil-m-us-083-rejection.webp?v=2 | Rejection M-US-083 Naruto CCG spiral foil from The Chosen | **Spiral foil:** small square sparkles. [[9:M-US-083]], The Chosen. Photo via eBay seller. ;; /img/guide/prism-foil-n-325-naruto.webp?v=2 | Naruto Uzumaki N-325 Naruto CCG prism foil from The Chosen showing triangle facets | **Prism foil:** sharp triangle facets. [[9:N-325]], The Chosen. Photo via eBay seller.}}
 
@@ -72,6 +72,8 @@ Super Rares come in a single printing and always took the pack's foil slot. Some
 {{cards 5:N-203, 20:N-1096}}
 
 Full-art Super Rares printed in the US often have a textured surface, but not all of them. The Sage Mode Super Rares, for example, are smooth.
+
+European prints look a little different: they're on thicker card stock (most noticeable on foils), they have no set number or set mark at the bottom left, and their full-art Super Rares are flat with no texture.
 
 ## Black & Gold Super Rares (Broken Promises and Will of Fire)
 

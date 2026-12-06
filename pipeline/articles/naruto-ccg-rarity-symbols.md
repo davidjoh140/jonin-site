@@ -3,7 +3,7 @@ title: Naruto CCG rarity symbols: how to read the dots on your cards
 seo_title: Naruto CCG Rarity Symbols: Complete Visual Guide
 description: Identify common, uncommon, rare and super rare Naruto cards using rarity marks, red dots and promo numbers. See examples from the original Bandai CCG.
 date: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-06
 cover: 8:N-259
 short: Rarity symbols
 category: identification
@@ -43,9 +43,19 @@ And here's one of each from Battle of Destiny (set 8). Open a card page to see t
 
 ## Super Rares come in one printing
 
-Super Rares were printed one way only. There's no normal and foil version like there is for other cards. In sets 1 to 18 they have gold foil lettering on the name, and from set 19 on they're full art, so some collectors call them foils and some don't. Either way, a listing that says "foil Super Rare" or "non-foil Super Rare" is describing the same card. The [foil types guide](/articles/naruto-ccg-foil-types/) covers every foil pattern by set.
+Super Rares were printed one way only. There's no normal and foil version like there is for other cards. The one exception is Broken Promises and Will of Fire, whose Super Rares also have a Black & Gold version (see the [foil types guide](/articles/naruto-ccg-foil-types/#black-gold-super-rares-broken-promises-and-will-of-fire)). In sets 1 to 18 they have gold foil lettering on the name, and from set 19 on they're full art, so some collectors call them foils and some don't. Either way, a listing that says "foil Super Rare" or "non-foil Super Rare" is describing the same card. The [foil types guide](/articles/naruto-ccg-foil-types/) covers every foil pattern by set.
 
 Commons, Uncommons and Rares do come in separate foil versions, so a shiny card isn't automatically a Super Rare. Count the dots.
+
+## Name lettering on Rares
+
+The color of a Rare's name gives you another clue about where the card came from:
+
+- **Gold lettering:** Rares from sets 1 to 10 and sets 26 to 28.
+- **Rainbow lettering:** original-print Rares from the sets in between (set 11 has both gold and rainbow, and set 12 on is rainbow).
+- **Plain black or white lettering:** a Rare reprinted later or packed into a starter deck. Foil Rares don't have the colored lettering either.
+
+A few Super Rares were reprinted as Rares in later sets, like the Itachi Uchiha [[TP4:N-365]]. Those reprints keep the three-dot Super Rare mark from the original.
 
 ## Red dots: starter deck cards
 

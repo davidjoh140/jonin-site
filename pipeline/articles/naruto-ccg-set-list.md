@@ -3,7 +3,7 @@ title: Every Naruto CCG set in order: the full Bandai set list (2006 to 2013)
 seo_title: Naruto CCG Set List: All 28 Sets in Order (2006–2013)
 description: All 28 sets of the original Bandai Naruto CCG in release order, plus tournament packs, tins and promos, with dates, card counts and top sales.
 date: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-06
 cover: 1:N-001
 short: Every set in order
 category: sets-history
@@ -18,7 +18,7 @@ Bandai made the original Naruto Collectible Card Game in English from 2006 to 20
 
 This is the full list in release order, with links to every set's page on Jonin, where you can browse the cards, see what they sell for and track your progress.
 
-**Quick answer:** the first set is [The Path to Hokage](/set/1/) (April 2006) and the last is [Ultimate Ninja Storm 3](/set/28/) (2013). Every main set was printed in both 1st Edition and Unlimited.
+**Quick answer:** the first set is [The Path to Hokage](/set/1/) (April 2006) and the last is [Ultimate Ninja Storm 3](/set/28/) (2013). Sets 1 to 12 came in both 1st Edition and Unlimited, booster packs from sets 13 to 25 were 1st Edition only, and sets 26 to 28 were only printed Unlimited (the [1st Edition guide](/articles/naruto-ccg-1st-edition-vs-unlimited/) explains).
 
 ## All 28 main sets
 
@@ -54,11 +54,11 @@ Bandai gave out four tournament packs at organized play events. They mix reprint
 
 ## Collector tins
 
-Collector tins came with booster packs plus a few exclusive cards. Jonin tracks the tin cards as their own sets: [Fierce Ambitions](/set/t1/) (10 Black & Gold Super Rares), [Untouchables](/set/t2/), [Ultimate Battle](/set/t3/) and [Rebirth](/set/t4/). Some tins, like Unstoppable Force, Guardian of the Village and Unbound Power, are still being added card by card.
+Bandai released nine lines of collector tins from 2007 to 2011, each with booster packs plus one or two exclusive cards: Ultimate Ninja Way, Secrets of the Masters, Unstoppable Force, Guardian of the Village, Unbound Power, Fierce Ambitions, Untouchable, Ultimate Battle and Rebirth. Jonin tracks the tin cards as their own sets, like [Fierce Ambitions](/set/t1/) (10 Black & Gold Super Rares), [Untouchables](/set/t2/), [Ultimate Battle](/set/t3/) and [Rebirth](/set/t4/). Every tin, with what came inside, is in the [sealed catalog](/sealed/tins/).
 
 ## Promos
 
-Over 100 [promo cards](/set/p/) came out from 2006 to 2013, through events, magazines, prize support and tins. Most promos have a PR number instead of an N number (a few use other prefixes, see the [rarity guide](/articles/naruto-ccg-rarity-symbols/#promos)), and none has a 1st Edition stamp. The most valuable one we've tracked is [[P:PR088]], a 2013 Shonen Jump Championship prize.
+Over 100 [promo cards](/set/p/) came out from 2006 to 2013, through events, magazines, prize support and tins. Most promos have a PR number instead of an N number (a few use other prefixes, see the [rarity guide](/articles/naruto-ccg-rarity-symbols/#promos)), and whether one has a 1st Edition stamp varies card by card: many have none, but the 2009 Unbound Power tin promos carry it. The most valuable one we've tracked is [[P:PR088]], a 2013 Shonen Jump Championship prize.
 
 ## Which sets are worth the most?
 

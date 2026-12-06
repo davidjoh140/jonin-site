@@ -3,7 +3,7 @@ title: Naruto CCG 1st Edition vs Unlimited: how to tell which one you have
 seo_title: 1st Edition vs Unlimited Naruto Cards: How to Tell
 description: Find the 1st Edition stamp on original Bandai Naruto cards with photos, set-by-set stamp locations and tips for checking graded cards.
 date: 2026-11-30
-updated: 2026-12-01
+updated: 2026-12-06
 cover: 13:N-548
 short: 1st Edition vs Unlimited
 category: identification
@@ -15,7 +15,13 @@ tools: sets, price-guide
 corrections: We're still checking edition details card by card, and a few cards may not follow the pattern. If you have a card that doesn't match this guide, or a clear photo of a stamp we're missing, send it.
 draft: false
 ---
-Every main set of the original Bandai Naruto CCG, from The Path to Hokage (2006) to Ultimate Ninja Storm 3 (2013), was printed as both 1st Edition and Unlimited. The two look the same except for one thing: a small "1st Edition" stamp. If the stamp is there, the card is 1st Edition. If it isn't, the card is Unlimited.
+Cards from the original Bandai Naruto CCG (2006 to 2013) come in 1st Edition, Unlimited or both, depending on the set. The two look the same except for one thing: a small "1st Edition" stamp. If the stamp is there, the card is 1st Edition. If it isn't, the card is Unlimited.
+
+Which editions a set has depends on when it came out:
+
+- **Sets 1 to 12** (The Path to Hokage through A New Chronicle): booster packs came in both 1st Edition and Unlimited.
+- **Sets 13 to 25** (Fateful Reunion through Kage's Summit): booster packs were only printed in 1st Edition. Unlimited copies of these sets exist but are uncommon, and they didn't come from regular booster packs (see [why some cards have no stamp](#why-some-middle-set-cards-have-no-stamp)).
+- **Sets 26 to 28** (Avenger's Wrath, Hero's Ascension and Ultimate Ninja Storm 3): only printed in Unlimited. A listing calling one of these 1st Edition is almost always wrong.
 
 The catch is that the stamp is easy to miss, and it isn't in the same place on every set.
 
@@ -57,6 +63,19 @@ The side-by-side pair at the top of this guide shows the same spot on two Common
 The stamp is small and printed in dark ink on a dark border. On foils it can almost vanish. Tilt the card under a light, or take a close-up photo with your phone and zoom in.
 
 {{tip Buying online? Ask the seller for a close-up of the bottom edge (sets 1 to 11) or the top left corner (sets 12 to 28) before you pay a 1st Edition price.}}
+
+## Why some middle-set cards have no stamp
+
+If you find a card from sets 13 to 25 with no stamp, zoom in first. On these sets the stamp is faint text in the top border, and in a small or blurry photo it can look like it isn't there. Most "unstamped" cards from these sets turn out to be stamped.
+
+The ones that really have no stamp usually have a reason you can see on the card:
+
+- **Red dots at the bottom.** It's a starter deck card, which has no edition at all.
+- **An S27 badge next to the number.** It's a reprint from Hero's Ascension (set 27), which was only printed Unlimited. The card keeps its old number.
+- **A silver name.** It's a silver-lettered promo version of the card, not a pack copy.
+- **No set number or set mark at the bottom left.** It's a European print. Some European prints, like Sage's Legacy, were Unlimited, and some are in German.
+
+A few unstamped English copies from these sets have none of these signs. We're still confirming where those came from, so if you have one, send us a photo.
 
 ## Exceptions: cards with no edition
 
