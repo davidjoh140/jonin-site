@@ -257,7 +257,7 @@ HEAD = '''<!DOCTYPE html>
 <main>
 '''
 FOOT = '''</main>
-<footer>{igf}Jonin is a fan-made database for the original Bandai Naruto Collectible Card Game (2006–2013). Not affiliated with Bandai, Shueisha or Masashi Kishimoto. As an eBay Partner, Jonin may be compensated if you make a purchase (#ad). <span class="flinks"><a href="/sets/">Sets</a> · <a href="/price-guide/">Prices</a> · <a href="/lists/">Rankings</a> · <a href="/articles/">Guides</a> · <a href="/about/">About</a> · <a href="/help/">How Jonin works</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></span></footer>
+<footer>{igf}Jonin is a fan-made database for the original Bandai Naruto Collectible Card Game (2006–2013). Not affiliated with Bandai, Shueisha or Masashi Kishimoto. As an eBay Partner, Jonin may be compensated if you make a purchase (#ad). <span class="flinks"><a href="/sets/">Sets</a> · <a href="/characters/">Characters</a> · <a href="/price-guide/">Prices</a> · <a href="/top-100/">Top 100</a> · <a href="/lists/">Rankings</a> · <a href="/sealed/">Sealed</a> · <a href="/news/">News</a> · <a href="/articles/">Guides</a> · <a href="/club/">Jonin Club</a> · <a href="/sell/">Sell your cards</a> · <a href="/about/">About</a> · <a href="/help/">How Jonin works</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></span></footer>
 <script src="/feedback.js?v={fbv}" defer></script>
 </body></html>
 '''.replace('{igf}', IG_FOOT)

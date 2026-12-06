@@ -22,7 +22,7 @@
   }
   function notClub() {
     box.innerHTML = HEAD + '<p class="mt">Get pinged on the site, by Discord DM or by email the moment this is listed. ' +
-      'Alerts are part of Jonin Club. <a href="/club/" data-jt="club-click" data-jt-from="sealed-alert">See Jonin Club →</a></p>';
+      'Alerts are part of Jonin Club, free with your account. <a href="/club/" data-jt="club-click" data-jt-from="sealed-alert">See Jonin Club →</a></p>';
   }
   function summary(a) {
     var p = [];

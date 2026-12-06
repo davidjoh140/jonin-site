@@ -144,8 +144,8 @@
 
   function notClub(id, c) {
     paint(head(c, 'Get pinged when one is listed') + '<div class="qa-bd">' +
-      '<p class="qa-p"><b>Alerts are part of Jonin Club.</b> Pick the version, edition, grade and price you want, and get pinged on the site, by Discord DM or by email the moment one is listed.</p>' +
-      '<div class="qa-act"><a class="qa-btn pri" href="/club/?card=' + encodeURIComponent(id) + '&name=' + encodeURIComponent(c.name || '') + '#join" data-jt="alerts-join">Join Jonin Club</a><a class="qa-btn" href="/club/">What’s included</a></div></div>');
+      '<p class="qa-p"><b>Alerts are part of Jonin Club, free with your account.</b> Pick the version, edition, grade and price you want, and get pinged on the site, by Discord DM or by email the moment one is listed.</p>' +
+      '<div class="qa-act"><a class="qa-btn pri" href="/club/?card=' + encodeURIComponent(id) + '&name=' + encodeURIComponent(c.name || '') + '#join" data-jt="alerts-join">See Jonin Club</a><a class="qa-btn" href="/club/">What’s included</a></div></div>');
   }
 
   // The form. a = the alert being edited (null for a new one).

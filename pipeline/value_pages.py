@@ -166,8 +166,8 @@ def guide_page(cards, years, mv_chars, sets_by_id):
     for c in cards:
         sets_n[c['s']] = sets_n.get(c['s'], 0) + 1
     ytiles = ''.join(
-        f'<a class="ytile" href="/year/{y}/"><b>{y}</b><span>{len(ss)} set{"s" if len(ss) != 1 else ""}</span></a>'
-        for y, ss in years.items())
+        f'<a class="ytile" href="/year/{y}/"><b>{y}</b><span>{len(ms)} main set{"s" if len(ms) != 1 else ""}</span></a>'
+        for y, ss in years.items() for ms in [[x for x in ss if x.get('kind') == 'Main']])
     # 1. Read your card: a real card (Naruto N-085, Curse of the Sand, Super Rare foil) with numbered pins
     pin = lambda n, x, y: f'<span class="pin" style="left:{x}%;top:{y}%">{n}</span>'
     read = f"""<section class="vsec"><p class="eyebrow">Step 1</p><h2>Read your card</h2>
