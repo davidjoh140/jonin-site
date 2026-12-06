@@ -253,3 +253,12 @@ to `featured-slabs/v<vendor id>/`. Vendor slabs start `pending` (David gets an e
 
 Card pages: alert button + one-line explainer + proof line from `card_alert_proof()` (`db/093`). After adding a Want,
 `home.js` `wantAsk()` offers to turn Wants into alerts (Set them up / Not now 30 days / Don't remind me).
+
+## Report-a-sale photo scan (2026-12-06)
+
+`/report-sale/` takes an optional slab photo. `public/report-scan.js` reads the label in the browser (Tesseract.js from
+jsDelivr: free, no Claude/API, no PSA cert lookups) and fills in card, grader, grade, cert, edition and printing. When the
+label gives no card it compares the photo with `public/art-sigs.json` (tiny fingerprints of every card scan, rebuilt weekly
+by `pipeline/art_sigs.py` / the **Card art fingerprints** workflow) and offers the closest cards. The photo goes to the public
+`sale-report-photos` bucket (member's own folder) and becomes the sale's `image_url` once approved (`db/103`). Tested on 57
+real PSA slab photos from eBay: card number read on 53, grade on 52.

@@ -1,0 +1,35 @@
+# Rebuilds public/art-sigs.json (pipeline/art_sigs.py): tiny fingerprints of every card scan that the photo scan on
+# jonin.cards/report-sale/ compares a slab photo with when the label can't be read. Weekly, on demand, or when the
+# script changes (also on the report-sale-photo branch, so it's there before merging). No AI.
+name: Card art fingerprints
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 7 * * 1"
+  push:
+    branches: ["main", "report-sale-photo"]
+    paths: ["pipeline/art_sigs.py", ".github/workflows/art-sigs.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: art-sigs-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q -c pipeline/requirements.txt pillow requests numpy pytest
+      - run: cd pipeline && python -m pytest -q test_art_sigs.py
+      - run: python pipeline/art_sigs.py
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add public/art-sigs.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Refresh card art fingerprints"
+          git pull --rebase -q && git push

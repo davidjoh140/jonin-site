@@ -70,6 +70,20 @@
 .sf input[type=number],.sf input[type=date]{width:100%;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:1px solid var(--edge,var(--line2));background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
 .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
 @media (max-width:560px){.row3{grid-template-columns:1fr 1fr}}
+/* Photo scan (Dec 6) */
+.scanbox{border:1.5px dashed var(--line2);border-radius:12px;padding:14px;display:flex;gap:14px;align-items:center}
+.scanbox:hover{border-color:var(--acc,#E8743B)}
+.scanbox img{width:84px;height:120px;object-fit:cover;border-radius:8px;flex:none;background:var(--line2)}
+.scanbox .st{font-size:14px}
+.scanbox .st b{display:block;font-size:15px;margin-bottom:2px}
+.scanbox button,.scanbox label.pickf{font:inherit;font-size:14px;font-weight:600;background:var(--bg);border:1px solid var(--line2);color:var(--ink);border-radius:10px;padding:8px 12px;cursor:pointer;display:inline-block;margin:8px 8px 0 0}
+.scanbox input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
+.picks button{font:inherit;text-align:left;display:flex;gap:8px;align-items:center;padding:6px;border:1px solid var(--line2);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}
+.picks button:hover{border-color:var(--acc,#E8743B)}
+.picks img{width:40px;height:56px;object-fit:cover;border-radius:4px;background:var(--line2)}
+.picks small{display:block;color:var(--mute);font-size:12px}
+.filled{box-shadow:0 0 0 2px rgba(61,214,140,.55)!important}
 .vtag{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:rgba(48,164,108,.16);color:#3DD68C;margin:0 0 12px}
 </style>
 </head>
@@ -81,7 +95,7 @@
 <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/price-guide/">Prices</a> › Report a private sale</nav>
 <div class="sellcard">
 <h1>Report a private sale</h1>
-<p class="pay">Sold or bought a Naruto slab outside eBay? Add it so it counts in the card's prices.</p>
+<p class="pay">Sold or bought a Naruto slab outside eBay? Add it so it counts in the card's prices. Snap the slab and we'll fill in most of it.</p>
 <div id="box"><p class="fine">Checking your account…</p></div>
 </div>
 </div>
@@ -101,6 +115,7 @@ function signin(){box.innerHTML='<p>Reports are linked to a free Jonin account, 
 function form(){
  box.innerHTML=(ver?'<span class="vtag">✓ Verified seller: your sales count right away</span>':'')+
  '<form class="sf" id="rf" novalidate>'+
+ '<div><label>Photo of the slab <span class="opt">(optional)</span></label><div class="scanbox" id="scanbox"></div><div id="picks"></div></div>'+
  '<div class="cres" id="cwrap"><label for="r-card">Card</label><div id="cslot"></div></div>'+
  '<div class="row2"><div><label for="r-print">Printing</label><select id="r-print" name="printing"></select></div>'+
  '<div><label for="r-ed">Edition</label><select id="r-ed" name="edition"></select></div></div>'+
@@ -117,7 +132,7 @@ function form(){
  '<p class="fine">'+(ver?'Your sales go straight into the card\'s prices.':'Your report counts in the card\'s prices once it\'s confirmed.')+' Asking prices and unpaid offers don\'t count.</p></form>';
  var f=document.getElementById('rf');
  f.addEventListener('change',function(e){if(e.target.name==='paid_by')document.getElementById('tnote').hidden=e.target.value!=='Trade'});
- f.onsubmit=submit;drawCard();
+ f.onsubmit=submit;drawCard();drawScan();
 }
 function drawCard(){var slot=document.getElementById('cslot'),ps=document.getElementById('r-print'),es=document.getElementById('r-ed');
  if(card){slot.innerHTML='<div class="picked"><span><b>'+esc(card.name)+'</b><br><small class="fine">'+esc(card.number+(sets[card.set_id]?' · '+sets[card.set_id]:''))+'</small></span><button type="button" id="cchg">Change</button></div>';
@@ -138,6 +153,58 @@ function drawCard(){var slot=document.getElementById('cslot'),ps=document.getEle
  ul.onmousedown=function(e){var li=e.target.closest('li');if(li){e.preventDefault();pick(+li.dataset.i)}};
  inp.onblur=function(){setTimeout(function(){res=[];show()},150)};
 }
+// ---- photo scan (report-scan.js): reads the label in the browser, fills the form; the member checks it
+var shot={file:null,url:'',busy:false,res:null,msg:''},SCANJS='/report-scan.js?v=1';
+function q(v){return '('+v.map(function(x){return '"'+String(x).replace(/"/g,'')+'"'}).join(',')+')'}
+var CSEL='cards?select=id,name,number,set_id,rarity,printings,editions';
+var scanApi={
+ lookup:function(v){return rest(CSEL+'&number=in.'+encodeURIComponent(q(v))+'&limit=20')},
+ byName:function(w){w=w.filter(function(x){return x.length>3}).slice(0,4);if(!w.length)return Promise.resolve([]);
+  return rest(CSEL+'&or=('+w.map(function(x){return 'name.ilike.*'+encodeURIComponent(x.replace(/[,()*]/g,''))+'*'}).join(',')+')&limit=400')},
+ byIds:function(ids){return rest(CSEL+'&id=in.'+encodeURIComponent(q(ids)))},
+ status:function(t){shot.msg=t;drawScan()}};
+function loadScanJs(){return window.JoninScan?Promise.resolve():new Promise(function(ok,bad){var s=document.createElement('script');s.src=SCANJS;s.onload=ok;s.onerror=bad;document.head.appendChild(s)})}
+function drawScan(){var b=document.getElementById('scanbox');if(!b)return;
+ var pick='<label class="pickf">'+(shot.file?'Use a different photo':'Add a photo')+'<input type="file" id="r-photo" accept="image/jpeg,image/png,image/webp,image/*"></label>';
+ var st;if(!shot.file)st='<b>Snap or upload the slab</b>We read the label and fill in the card, grade and cert for you. You check it, then add the price.';
+ else if(shot.busy)st='<b>'+esc(shot.msg||'Reading…')+'</b>This takes a few seconds the first time.';
+ else st=shot.msg;
+ b.innerHTML=(shot.url?'<img src="'+shot.url+'" alt="Your slab photo">':'')+'<div class="st">'+st+'<div>'+(shot.busy?'':pick)+(shot.file&&!shot.busy?'<button type="button" id="r-nophoto">Remove photo</button>':'')+'</div></div>';
+ var inp=document.getElementById('r-photo');if(inp)inp.onchange=function(){if(inp.files&&inp.files[0])runScan(inp.files[0])};
+ var rm=document.getElementById('r-nophoto');if(rm)rm.onclick=function(){if(shot.url)URL.revokeObjectURL(shot.url);shot={file:null,url:'',busy:false,res:null,msg:''};document.getElementById('picks').innerHTML='';drawScan()};
+}
+function mark(el){if(!el)return;el.classList.add('filled');el.addEventListener('input',function(){el.classList.remove('filled')},{once:true})}
+function applyFields(fl){var f=document.getElementById('rf');
+ if(fl.grader){var r=f.querySelector('input[name=grader][value="'+fl.grader+'"]');if(r)r.checked=true}
+ if(fl.grade){var g=document.getElementById('r-grade');g.value=fl.grade;mark(g)}
+ if(fl.cert){var c=document.getElementById('r-cert');c.value=fl.cert;mark(c)}
+ if(card){if(fl.printing){var p=document.getElementById('r-print');p.value=fl.printing;mark(p)}if(fl.edition){var e=document.getElementById('r-ed');e.value=fl.edition;mark(e)}}}
+function showPicks(list,why){var box=document.getElementById('picks');if(!list.length){box.innerHTML='';return}
+ box.innerHTML='<p class="fine" style="margin:10px 0 0">'+esc(why)+'</p><div class="picks">'+list.map(function(c,i){return '<button type="button" data-pk="'+i+'"><img alt="" data-cid="'+esc(c.id)+'"><span>'+esc(c.name)+'<small>'+esc(c.number+(sets[c.set_id]?' · '+sets[c.set_id]:''))+'</small></span></button>'}).join('')+'</div>';
+ rest('site_card_images?select=card_id,url&card_id=in.'+encodeURIComponent(q(list.map(function(c){return c.id})))).then(function(r){(r||[]).forEach(function(x){var im=box.querySelector('img[data-cid="'+x.card_id.replace(/"/g,'')+'"]');if(im)im.src=x.url})});
+ box.querySelectorAll('[data-pk]').forEach(function(bt){bt.onclick=function(){card=list[+bt.dataset.pk];box.innerHTML='';drawCard();applyFields(shot.res?shot.res.fields:{});
+  shot.res&&(shot.res.chosen=card.id);shot.msg='<b>Card picked</b>Check the details below.';drawScan()}})}
+async function runScan(file){if(shot.url)URL.revokeObjectURL(shot.url);
+ shot={file:file,url:URL.createObjectURL(file),busy:true,res:null,msg:'Opening the photo…'};document.getElementById('picks').innerHTML='';drawScan();
+ try{await loadScanJs();var r=await window.JoninScan.scan(file,scanApi);shot.res=r;shot.busy=false;
+  var got=['grader','grade','cert','printing','edition'].filter(function(k){return r.fields[k]});
+  if(r.card){card=r.card;drawCard();applyFields(r.fields);
+   shot.msg='<b>Found it: '+esc(r.card.name)+' · '+esc(r.card.number)+'</b>Read from the label'+(got.length?': card, '+got.join(', '):'')+'. Check it, then add the sale details.'}
+  else{applyFields(r.fields);
+   if(r.picks&&r.picks.length){shot.msg='<b>Which card is it?</b>'+(r.how==='art'?'We couldn\'t read the card number, so these are the closest matches to the art.':r.picks.length>1?'A few cards share that number.':'Is this it?')+' Or search below.';
+    showPicks(r.picks,r.how==='art'?'Closest matches (tap one):':'Tap the right one:')}
+   else shot.msg='<b>Couldn\'t read the label</b>Pick the card below'+(got.length?' (we filled in '+got.join(', ')+')':'')+'. The photo is still added to your report.'}
+  if(window.jtrack)jtrack('private-sale-scan',{how:r.how});
+ }catch(e){shot.busy=false;shot.msg='<b>Couldn\'t read that photo</b>Fill in the card below. '+esc(e&&e.message||'')}
+ drawScan()}
+function scanSummary(){var r=shot.res;if(!r)return null;
+ return {how:r.card?'label':(r.chosen?r.how+'-pick':r.how),card:r.card?r.card.id:(r.chosen||null),fields:r.fields,picks:(r.picks||[]).map(function(c){return c.id}),text:String(r.text||'').slice(0,1200)}}
+async function uploadPhoto(){if(shot.uploaded)return shot.uploaded;var u=(await sb.auth.getUser()).data.user;if(!u)throw new Error('Please sign in again.');
+ var blob=(shot.res&&shot.res.photo)||shot.file,ext=blob.type==='image/png'?'png':blob.type==='image/webp'?'webp':'jpg';
+ var path=u.id+'/'+Date.now().toString(36)+Math.random().toString(36).slice(2,10)+'.'+ext;
+ var up=await sb.storage.from('sale-report-photos').upload(path,blob,{contentType:blob.type||'image/jpeg',upsert:false});
+ if(up.error)throw new Error('The photo didn\'t upload ('+up.error.message+'). Remove it and try again, or report without it.');
+ return shot.uploaded=sb.storage.from('sale-report-photos').getPublicUrl(path).data.publicUrl}
 function val(n){var f=document.getElementById('rf'),e=f.querySelector('[name="'+n+'"]:checked')||f.querySelector('[name="'+n+'"]:not([type=radio])');return e?e.value.trim():''}
 async function submit(e){e.preventDefault();var err=document.getElementById('ferr'),btn=document.getElementById('sbtn');err.textContent='';
  if(!card){err.textContent='Pick the card from the list.';return}
@@ -149,7 +216,9 @@ async function submit(e){e.preventDefault();var err=document.getElementById('fer
  if(!p.sold_on){err.textContent='Add the date it sold.';return}
  if(!p.paid_by){err.textContent='Pick how they paid.';return}
  if(!ver&&!p.buyer){err.textContent='Add the buyer\'s handle.';return}
+ if(shot.busy){err.textContent='Hang on, still reading the photo.';return}
  btn.disabled=true;btn.textContent='Sending…';
+ if(shot.file){try{p.photo=await uploadPhoto()}catch(x){err.textContent=x.message;btn.disabled=false;btn.textContent='Report sale';return}p.scan=scanSummary()}
  var r=await sb.rpc('submit_private_sale',{p:p});
  if(r.error){err.textContent=r.error.message||'Something went wrong. Please try again.';btn.disabled=false;btn.textContent='Report sale';return}
  if(window.jtrack)jtrack('private-sale-report',{counted:r.data&&r.data.counted?'yes':'no'});
