@@ -76,9 +76,10 @@ def to_sale(raw, matcher, cards_by_id):
         return None, "skipped: no single-card match"
     edition, reason = lst["edition"], lst["match_reason"]
     if edition == "?":
-        if "Unlimited" not in (cards_by_id.get(lst["card_id"], {}).get("editions") or []):
+        guess = prices.default_edition(cards_by_id.get(lst["card_id"], {}))
+        if not guess:
             return None, "skipped: edition unknown and card has no Unlimited"
-        edition, reason = "Unlimited", reason + ", assumed Unlimited (no 1st in title)"
+        edition, reason = guess, reason + f", assumed {guess} (no edition in title)"
     st, basis = TYPES.get(raw.get("sale_type") or "", ("buy_it_now", "final"))
     sold = datetime.fromisoformat(raw["sold_on"]).replace(hour=SOLD_HOUR_UTC, tzinfo=timezone.utc)
     return {"external_id": external_id(raw), "card_id": lst["card_id"], "title": title,

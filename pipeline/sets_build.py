@@ -99,6 +99,11 @@ def editions_of(s):
     return [x[0] for x in (('1st Edition', s.get('first')), ('Unlimited', s.get('unl'))) if x[1] and x[1] not in ('No', '—')]
 
 
+def editions_line(s):
+    """The one-line Editions fact: the set's own note when it has one (sets 13-28), else the editions joined."""
+    return s.get('ednote') or ' · '.join(editions_of(s))
+
+
 def checklist_json(sets, by_set, version):
     """public/set-checklist.json: every set's cards and their printings as small numbers, for set-coll.js.
     p = printing names, e = editions, f = foil printing indexes, alias = old printing names,
@@ -235,7 +240,7 @@ def tile(s, cards, st, order, eager=False):
     else:
         counts = '<span class="stl-gap">Card list not documented yet</span>'
     fl = ''.join(f'<span class="fx f-{i}" title="{e(f)}"></span>' for f, i in foils)
-    extra = ' · '.join(x for x in [' · '.join(eds), (f'{t["sealed"]} sealed' if t['sealed'] else '')] if x)
+    extra = ' · '.join(x for x in [editions_line(s), (f'{t["sealed"]} sealed' if t['sealed'] else '')] if x)
     data = {'id': s['id'], 'k': k, 'y': y or '', 'g': group_of(s), 'o': order, 'q': words, 'u': t['base'], 'p': t['master'],
             'sealed': t['sealed'], 'foil': ' '.join(i for _f, i in foils), 'ed': ' '.join('1st' if x.startswith('1st') else 'unl' for x in eds),
             'name': s['name'].lower()}

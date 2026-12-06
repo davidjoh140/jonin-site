@@ -128,8 +128,8 @@ def to_pending_sale(raw, card, reason, conf, ocr, cards_by_id):
     text = title + " " + (ocr or "")
     printing, _ = prices.parse_printing(title, card, "")
     edition, _ = prices.parse_edition(title, card, printing)
-    if edition in ("", "?") and "Unlimited" in (card.get("editions") or []):
-        edition = "Unlimited"            # David (Dec 1): no "1st" = Unlimited
+    if edition in ("", "?") and prices.default_edition(card):
+        edition = prices.default_edition(card)   # no edition named: 1st in sets 13-25, else Unlimited (David)
     grader, grade = prices.parse_grade(title)
     if grader == "Raw" and ocr:
         grader, grade = prices.parse_grade(text)   # the slab label can carry the grade the title left out

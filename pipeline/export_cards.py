@@ -623,6 +623,8 @@ def build(sets, cards, scans=(), url_for=lambda p: p, products=(), version=None,
              "kind": s["kind"]}
         if s.get("source"):
             o["src"] = s["source"]
+        if s.get("editions_note"):
+            o["ednote"] = s["editions_note"]     # e.g. "1st Edition · Unlimited only from tins" (David, 2026-12-05)
         if s.get("symbol_url"):
             o["symbol"] = s["symbol_url"]
         if s.get("stamp_position"):   # where the 1st Edition stamp sits (Bottom / Top left), for the F09 guide
