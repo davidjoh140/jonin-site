@@ -160,3 +160,43 @@ def test_photo_rules():
     assert sealed.match(t, P, SETS, photo=True)[0]["id"] == "1-booster-box"
     assert sealed.match("Lot of 3 Naruto Path to Hokage booster box", P, SETS, photo=True) is None
 
+
+
+# The live tin catalog's match words (2026-12-06). Kid words like "naruto", "kakashi" and "tin 1 of 3" are shared
+# across lines, which filed Untouchable, Fierce Ambitions and Guardian tins under Rebirth before the fix.
+_T = lambda i, parent, *w: {"id": i, "set_id": i[:2].upper(), "kind": "tin", "parent_id": parent, "match_words": list(w)}
+TINS = [_T("t1-tin", None, "fierce ambitions"), _T("t1-tin-a", "t1-tin", "tin 1 of 3", "tin a", "1-a", "sakura"),
+        _T("t1-tin-b", "t1-tin", "tin 2 of 3", "tin b", "2-b", "naruto #2", "sasuke"), _T("t1-tin-c", "t1-tin", "tin 3 of 3", "tin c", "3-c"),
+        _T("t2-tin", None, "untouchables"), _T("t2-tin-a", "t2-tin", "tin a", "tin 1 of 3", "pr064", "pr 064", "naruto sasuke"),
+        _T("t2-tin-c", "t2-tin", "tin c", "tin 3 of 3", "pr065", "pr 065", "jiraiya", "4th hokage"),
+        _T("t3-tin", None, "ultimate battle"), _T("t3-tin-duel-of-the-uchiha", "t3-tin", "duel of the uchiha", "tin 1 of 3"),
+        _T("t4-tin", None, "rebirth"), _T("t4-tin-eight-ninja-dogs", "t4-tin", "eight ninja dogs", "tin 3 of 3", "kakashi"),
+        _T("t4-tin-naruto", "t4-tin", "naruto"), _T("t4-tin-sasuke", "t4-tin", "sasuke"),
+        _T("t6-tin", None, "guardian of the village", "guardian village"), _T("t6-tin-kakashi", "t6-tin", "kakashi", "tin 2 of 3"),
+        _T("t6-tin-naruto", "t6-tin", "naruto", "tin 1 of 3"),
+        _T("t7-tin", None, "unbound power"), _T("t7-tin-naruto", "t7-tin", "naruto tin", "pr043", "pr 043", "shadow clone"),
+        _T("t8-tin", None, "ultimate ninja way"), _T("t8-tin-sasuke", "t8-tin", "sasuke", "tin 2 of 4", "prus012", "pr-us012"),
+        _T("t8-tin-naruto", "t8-tin", "naruto", "tin 1 of 4", "prus001", "pr-us001")]
+
+
+def test_tins_match_their_own_line_first():
+    m = lambda title: (sealed.match(title, TINS, SETS) or [{}])[0].get("id")
+    # real live titles that were filed under Rebirth tins before 2026-12-06
+    assert m("Naruto CCG Untouchable Series 7 Tin B Kakashi Itachi NEW SEALED PR 063") == "t2-tin"   # no tin B entry yet
+    assert m("Naruto CCG Untouchable Series 7 Tin C Jiraiya 4th Hokage NEW SEALED PR 065") == "t2-tin-c"
+    assert m("Naruto CCG Untouchable Series 7 Tin A Naruto Sasuke NEW SEALED PR 064") == "t2-tin-a"
+    assert m("Naruto CCG Guardian of the Village Kakashi Cover  Tin *New/Sealed*") == "t6-tin-kakashi"
+    assert m("Naruto Card Game Guardian of the Village Tin 1 of 3 Bandai CCG 2009 New Sealed") == "t6-tin-naruto"
+    assert m("Naruto CCG Fierce Ambition Naruto Tin *New/Sealed*") == "t1-tin"                      # tin not stated
+    assert m("Naruto CCG Fierce Ambition Naruto, and Sasuke Cover  Tin *New/Sealed*") == "t1-tin-b"
+    assert m("Naruto CCG Sasuke Ultimate Ninja Way Tin 2 of 4 Bandai 2007 CCG New Sealed") == "t8-tin-sasuke"
+    assert m("Naruto unbound power Tin Fateful reunion/Emerging alliance booster packs++sealed") == "t7-tin"
+    assert m("NARUTO CCG ULTIMATE BATTLE CHIBI TIN DUEL OF THE UCHIHA SEALED") == "t3-tin-duel-of-the-uchiha"
+    assert m("Naruto CCG - SERIES 9 REBIRTH EIGHT NINJA DOGS 3 OF 3 TIN SEALED") == "t4-tin-eight-ninja-dogs"
+    assert m("Naruto CCG Rebirth Sasuke Tin Factory Sealed") == "t4-tin-sasuke"
+    # a line we don't have yet, or no line at all: no match (was Rebirth: Naruto)
+    assert m("Naruto TCG CCG Secrets of the Masters Naruto Uzumaki Tin #1 Factory Sealed RARE") is None
+    assert m("Bandai Naruto CCG Series 4 Tin Sealed Ultimate Ninja Master") is None
+    assert m("Naruto CCG Ultimate Ninja Way tin Revenge and Rebirth packs sealed") == "t8-tin"      # set 4's name isn't Rebirth
+    # single tin promo cards stay out
+    assert m("Naruto CCG Naruto Uzumaki Ultimate Battle Tins Chibi Foil Promo PR 072") is None

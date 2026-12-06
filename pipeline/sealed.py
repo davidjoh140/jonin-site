@@ -123,6 +123,40 @@ PLURAL_ITEMS = {"booster_pack": r" (?:packs|boosters) ", "blister_pack": r" (?:p
                 "tin": r" tins "}
 
 
+# Tin line names sellers write differently from the catalog (2026-12-06: "Untouchable Series 7 Tin",
+# "Fierce Ambition Naruto Tin" matched nothing at line level). PLACEHOLDER list.
+TIN_LINE_ALIASES = {"t1-tin": ["fierce ambition"], "t2-tin": ["untouchable"], "t3-tin": ["ultimate battles"]}
+
+
+def match_tin(t, tins):
+    """t: norm(title) with 'the' dropped. The tin line first (by its own name), then one tin inside that line.
+
+    2026-12-06 fix: words like 'naruto', 'kakashi' or 'tin 1 of 3' are shared by tins of different lines,
+    so they only pick a tin *within* the line the title names. No line named -> no match. A title that names
+    no tin of the line (or more than one) gets the line itself.
+    """
+    nw = lambda w: norm(w).replace(" the ", " ")
+    lines = [p for p in tins if not p.get("parent_id")]
+    t_line = t.replace(" revenge and rebirth ", " ")   # set 4's name isn't the Rebirth tin line
+    hits = []
+    for p in lines:
+        for w in (p.get("match_words") or []) + TIN_LINE_ALIASES.get(p["id"], []):
+            if nw(w) in t_line:
+                hits.append((p, w))
+                break
+    if len(hits) != 1:
+        return None                                 # no line, or two lines named: not one clear tin
+    line, lw = hits[0]
+    bare = t.replace(" naruto ", " ", 1)            # the brand word isn't the Naruto tin's name
+    said = lambda w: nw(w) in (bare if nw(w).strip() in ("naruto", "naruto tin") else t)
+    kids = [p for p in tins if p.get("parent_id") == line["id"]]
+    named = [p for p in kids if any(said(w) for w in p.get("match_words") or [])]
+    if len(named) == 1:
+        w = next(w for w in named[0]["match_words"] if said(w))
+        return named[0], 0.9, f"tin line '{lw}', tin '{w}'"
+    return line, 0.9, f"tin line '{lw}'" + (", tin not stated" if not named else ", several tins named")
+
+
 def match(title, products, sets, photo=False):
     """One sealed product for a listing title -> (product, confidence, reason) or None.
     photo=True: looser rules for finding a product photo (opened/empty items allowed)."""
@@ -160,11 +194,7 @@ def match(title, products, sets, photo=False):
     if strict and kind in ("tin", "tournament_pack") and not re.search(r"\bsealed\b", low):
         return None                                 # single promo cards from tins / tournament packs name them too
     if kind == "tin":
-        for p in by_kind("tin"):
-            for w in p.get("match_words") or []:
-                if norm(w).replace(" the ", " ") in t:
-                    return p, 0.9, f"tin name '{w}'"
-        return None
+        return match_tin(t, by_kind("tin"))
     if kind == "tournament_pack":
         if strict and re.search(r" (?:booster )?box(?:es)? ", t):
             return None                             # a box of tournament packs: no catalog entry for that
