@@ -25,6 +25,19 @@
   function popUrl(s) { var k = PSA_SETS[String(s.set_id || String(s.card_id).split(':')[0])]; return 'https://www.psacard.com/pop/tcg-cards' + (k ? '/' + k : ''); }
   // Vendor name links to their jonin.cards profile when it's public (featured_slabs_live.profile_url, db/097).
   function vendorLink(s) { var n = esc(s.vendor_name || 'Seller'); return /^\/u\/[A-Za-z0-9_-]+\/$/.test(s.profile_url || '') ? '<a class="fs-pf" href="' + esc(s.profile_url) + '">' + n + '</a>' : '<b>' + n + '</b>'; }
+  // Vendor picture (uploaded by David in /admin/, db/099) or their first letter; links to their Instagram / Whatnot /
+  // website profile (featured_slabs_live.vendor_link) in a new tab.
+  function vLink(s) { return /^https:\/\//.test(s.vendor_link || '') ? s.vendor_link : ''; }
+  function avatar(s, cls) {
+    var pic = okImg(s.vendor_avatar) ? '<img src="' + esc(s.vendor_avatar) + '" alt="" loading="lazy" decoding="async">' : esc((s.vendor_name || 'S').charAt(0).toUpperCase());
+    var l = vLink(s);
+    return l ? '<a class="' + cls + '" href="' + esc(l) + '" target="_blank" rel="noopener" aria-label="' + esc((s.vendor_name || 'Seller') + ' on ' + ({ whatnot: 'Whatnot', website: 'their website' }[s.contact_kind] || 'Instagram')) + '">' + pic + '</a>'
+      : '<span class="' + cls + '" aria-hidden="true">' + pic + '</span>';
+  }
+  function handleLink(s, cls, label) {
+    if (!label) return ''; var l = vLink(s);
+    return l ? '<a class="' + cls + '" href="' + esc(l) + '" target="_blank" rel="noopener">' + esc(label) + '</a>' : '<span class="' + cls + '">' + esc(label) + '</span>';
+  }
   var VID = ''; try { VID = localStorage.getItem('jv') || ''; } catch (_) {}
   function click(s, where) {
     try {
@@ -47,7 +60,7 @@
       '.fsc .fs-gb{display:inline-block;font:800 12px Inter,sans-serif;padding:2px 8px;border-radius:6px;background:#C8102E;color:#fff;margin-right:6px;vertical-align:2px}' +
       '.fsc h3{margin:0;font:800 19px/1.2 "Baloo 2",sans-serif}.fsc h3 a{color:var(--ink,#FFF4E6);text-decoration:none}.fsc h3 a:hover{text-decoration:underline}' +
       '.fsc .fs-px{font:800 26px/1.1 "Baloo 2",sans-serif;margin:4px 0 2px;color:var(--ink,#FFF4E6)}.fsc .fs-nt{margin:2px 0;font-size:13.5px;color:var(--mute,#B8AEA6)}' +
-      '.fsc .fs-vd{margin:2px 0 8px;font-size:13.5px;color:var(--mute,#B8AEA6)}.fsc .fs-vd b{color:var(--ink,#FFF4E6)}' +
+      '.fsc .fs-vd{display:flex;align-items:center;gap:8px;margin:2px 0 8px;font-size:13.5px;color:var(--mute,#B8AEA6)}.fs-av{flex:none;width:26px;height:26px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:var(--line,#352C40);color:var(--ink,#FFF4E6);font:800 12px Inter,sans-serif;text-decoration:none}.fs-av img,.fsd-av img{width:100%;height:100%;object-fit:cover;display:block}.fsc a.fs-hd{color:inherit;text-decoration:underline;text-underline-offset:2px;text-decoration-color:#6B5E79}.fsc .fs-vd b{color:var(--ink,#FFF4E6)}' +
       '.fsc .fs-ig{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:10px;background:var(--acc,#F57C00);color:var(--onacc,#1B1622);font:700 14px Inter,sans-serif;text-decoration:none}.fsc .fs-ig:hover{background:var(--acc2,#FF9A3D)}' +
       '.fsl-n{display:flex;align-items:center;gap:8px;margin-top:10px}.fsl-n button{min-width:36px;min-height:36px;border-radius:10px;border:1px solid var(--line,#352C40);background:none;color:var(--ink,#FFF4E6);font:700 16px Inter,sans-serif;cursor:pointer}' +
       '.fsl-d{display:flex;gap:6px;margin:0 4px}.fsl-d i{width:8px;height:8px;border-radius:50%;background:var(--line,#352C40)}.fsl-d i.on{background:var(--acc,#F57C00)}' +
@@ -71,7 +84,7 @@
       '.fsd-via{margin:10px 0 0;font-size:13.5px;line-height:1.45;color:#D9D0C8;text-align:center}' +
       '.fsd-pop{margin-top:16px;border:1px solid var(--line,#352C40);border-radius:12px;overflow:hidden}.fsd-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr))}.fsd-st{padding:14px 16px}.fsd-st+.fsd-st{border-left:1px solid var(--line,#352C40)}.fsd-st span{display:block;font:600 13.5px Inter,sans-serif;color:#D9D0C8}.fsd-st b{display:block;margin-top:2px;font:800 28px/1.15 Inter,sans-serif;font-variant-numeric:tabular-nums}' +
       '.fsd-lk{display:flex;align-items:center;justify-content:space-between;min-height:46px;padding:0 16px;border-top:1px solid var(--line,#352C40);font:600 14.5px Inter,sans-serif;color:var(--ink,#FFF4E6);text-decoration:none}.fsd-lk:hover{background:rgba(255,255,255,.04)}.fsd-lk svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;opacity:.75}' +
-      '.fsd-sel{display:flex;align-items:center;gap:12px;margin-top:16px}.fsd-lb{display:block;font:600 13px Inter,sans-serif;color:#D9D0C8}.fsd-av{flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:var(--line,#352C40);font:800 16px Inter,sans-serif}.fsd-sel a,.fsd-sel b{font:700 16px Inter,sans-serif;color:var(--ink,#FFF4E6)}.fsd-sel a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:#6B5E79}.fsd-h{margin-left:8px;font-size:14px;color:#D9D0C8}' +
+      '.fsd-sel{display:flex;align-items:center;gap:12px;margin-top:16px}.fsd-lb{display:block;font:600 13px Inter,sans-serif;color:#D9D0C8}.fsd-av{flex:none;width:44px;height:44px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:var(--line,#352C40);color:var(--ink,#FFF4E6);font:800 16px Inter,sans-serif;text-decoration:none}a.fsd-av{box-shadow:0 0 0 2px #6B5E79}a.fsd-av:hover,a.fsd-av:focus-visible{box-shadow:0 0 0 2px var(--ink,#FFF4E6)}.fsd-sel a,.fsd-sel b{font:700 16px Inter,sans-serif;color:var(--ink,#FFF4E6)}.fsd-sel a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:#6B5E79}.fsd-sel a.fsd-av{text-decoration:none}.fsd-sel .fsd-h{margin-left:8px;font:400 14px Inter,sans-serif;color:#D9D0C8}' +
       '.fsd-ft{display:flex;flex-wrap:wrap;gap:8px 20px;margin:18px 0 0}.fsd-ft a{font:600 14.5px Inter,sans-serif;color:var(--acc2,#FF9A3D);text-decoration:none}.fsd-ft a:hover{text-decoration:underline}' +
       '@media(max-width:720px){.fsd{max-height:none;height:100%;max-width:100vw;border-radius:0;overflow-y:auto}.fsd-b{grid-template-columns:1fr}.fsd-ph{border-radius:0;padding:14px}.fsd-ph img{max-height:62vh}.fsd-i{padding:20px 18px 0;max-height:none;overflow:visible}.fsd h3{font-size:24px}.fsd-pr{font-size:38px}' +
       '.fsd-buy{position:sticky;bottom:0;z-index:1;margin:18px -18px 0;border-radius:0;border-width:1px 0 0;background:var(--panel,#241E2D);padding:12px 18px calc(12px + env(safe-area-inset-bottom));display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 14px;order:5;box-shadow:0 -8px 20px rgba(0,0,0,.35)}.fsd-buy .fsd-pr{font-size:28px}.fsd-buy .fsd-cta{margin:0;min-height:52px;font-size:16px}.fsd-via{grid-column:1/-1;margin:4px 0 0;font-size:12.5px}.fsd-ft{order:4;margin-bottom:16px}.fsd-x{position:fixed;background:rgba(36,30,45,.9)}}' +
@@ -96,7 +109,7 @@
       '<p class="fs-px">' + esc(money(s.price)) + '</p>' +
       (s.note ? '<p class="fs-nt">' + esc(s.note) + '</p>' : '') +
       (s.pop != null ? '<p class="fs-nt fs-pp">Pop <b>' + esc(s.pop) + '</b>' + (s.pop_higher != null ? ' · <b>' + esc(s.pop_higher) + '</b> higher' : '') + (s.pop < 5 ? ' <span class="fsd-t fsd-t-l">Low pop</span>' : '') + ' · <a class="fs-pl" href="' + esc(popUrl(s)) + '" target="_blank" rel="noopener">Pop report</a></p>' : '') +
-      '<p class="fs-vd">Listed by ' + vendorLink(s) + (who ? ' · ' + esc(who) : '') + '</p>' +
+      '<p class="fs-vd">' + avatar(s, 'fs-av') + '<span>Listed by ' + vendorLink(s) + (who ? ' · ' + handleLink(s, 'fs-hd', who) : '') + '</span></p>' +
       (cu ? '<a class="fs-ig" href="' + esc(cu) + '" target="_blank" rel="noopener" data-fsid="' + esc(s.id) + '" data-fsw="' + where + '" aria-label="' + esc(cl + ' ' + (s.vendor_name || '')) + '">' + esc(cl) + ' ↗</a>' : '') +
       '</div></article>';
   }
@@ -156,8 +169,8 @@
         (s.pop != null || psa ? '<div class="fsd-pop"><div class="fsd-grid">' +
           (s.pop != null ? stat(esc(s.pop), 'PSA pop at ' + esc(s.grade || '')) + (s.pop_higher != null ? stat(esc(s.pop_higher), 'Graded higher') : '') : stat('—', 'PSA pop')) +
           '</div>' + (psa ? '<a class="fsd-lk" href="' + esc(popUrl(s)) + '" target="_blank" rel="noopener">See the full PSA population report<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>' : '') + '</div>' : '') +
-        '<div class="fsd-sel"><span class="fsd-av" aria-hidden="true">' + esc((s.vendor_name || 'S').charAt(0).toUpperCase()) + '</span><div><span class="fsd-lb">Seller</span>' +
-          (pf ? '<a href="' + esc(pf) + '">' + vn + '</a>' : '<b>' + vn + '</b>') + (s.contact_label ? '<span class="fsd-h">' + esc(s.contact_label) + '</span>' : '') + '</div></div>' +
+        '<div class="fsd-sel">' + avatar(s, 'fsd-av') + '<div><span class="fsd-lb">Seller</span>' +
+          (pf ? '<a href="' + esc(pf) + '">' + vn + '</a>' : '<b>' + vn + '</b>') + handleLink(s, 'fsd-h', s.contact_label) + '</div></div>' +
         '<a class="fsd-2" href="' + cardUrl(s.card_id) + '">View card page<small>Card details and sold prices</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>' +
         (where === 'slabs' ? '' : '<p class="fsd-ft"><a href="/slabs/">All ' + rows.length + ' slabs for sale</a></p>') +
       '</div></div>';

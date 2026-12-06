@@ -528,10 +528,11 @@ async function loadFs(){let el=$('#fsl');if(!el){app.insertAdjacentHTML('beforee
     <label><span>Handle (no @) or https:// link</span><input name="contact" required value="${esc(ve.contact||'')}"></label>
     <label><span>Their jonin.cards sign-in email (optional)</span><input name="email" type="email" value="${esc(ve.email||'')}"></label>
     <label><span>Slab limit</span><input name="max" type="number" min="1" max="50" value="${ve.max_slabs??5}"></label>
+    <div class="wide"><span style="display:block;font-size:12px;color:var(--mute);margin-bottom:4px">Profile picture (save it from their Instagram, then upload; shows on their slabs and links to their profile)</span><div style="display:flex;align-items:center;gap:10px">${ve.avatar_url?`<img src="${esc(ve.avatar_url)}" alt="" style="width:40px;height:40px;border-radius:50%;object-fit:cover">`:''}<input name="avatar" type="file" accept="image/*">${ve.avatar_url?'<label style="display:flex;gap:4px;align-items:center;white-space:nowrap;font-size:13px"><input name="noavatar" type="checkbox"> Remove</label>':''}</div></div>
     <div style="display:flex;gap:8px;align-items:end"><button>${ve.id?'Save vendor':'Add vendor'}</button>${ve.id?'<button type="button" class="ghost" data-fsvcancel>Cancel</button>':''}</div>
   </form><p class="msg" id="fsvm"></p>
   <div class="tw box" style="padding:0;margin-top:8px"><table><thead><tr><th>Vendor</th><th>Contact</th><th>Account</th><th>Slabs up</th><th>Status</th><th></th></tr></thead><tbody>
-  ${FS.vendors.length?FS.vendors.map(v=>`<tr><td>${esc(v.name)}</td><td><a href="${esc(v.url||'#')}" target="_blank" rel="noopener">${esc(FS_KIND[v.contact_kind]+' · '+v.contact)}</a></td>
+  ${FS.vendors.length?FS.vendors.map(v=>`<tr><td><span style="display:flex;align-items:center;gap:8px">${v.avatar_url?`<img src="${esc(v.avatar_url)}" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover">`:'<span class="tag" title="No profile picture yet">No pic</span>'}${esc(v.name)}</span></td><td><a href="${esc(v.url||'#')}" target="_blank" rel="noopener">${esc(FS_KIND[v.contact_kind]+' · '+v.contact)}</a></td>
     <td>${v.email?esc(v.email)+'<div class="tag">'+(v.linked?'Signed in, can use /vendor/':'Not signed in yet')+'</div>':'<span class="tag">No email: only you add their slabs</span>'}</td>
     <td>${v.up} / ${v.max_slabs}</td><td>${v.active?'<span class="st active">Active</span>':'<span class="st">Off</span>'}</td>
     <td style="white-space:nowrap"><button class="ghost" data-fsve="${v.id}">Edit</button> <button class="ghost" data-fsva="${v.id}">${v.active?'Turn off':'Turn on'}</button></td></tr>`).join('')
@@ -568,6 +569,13 @@ async function loadFs(){let el=$('#fsl');if(!el){app.insertAdjacentHTML('beforee
     const kind=vf.kind.value;let c=vf.contact.value.trim();if(kind!=='website')c=c.replace(/^@/,'').replace(/^https?:\/\/(www\.)?(instagram\.com|whatnot\.com\/user)\//i,'').replace(/[/?#].*$/,'');
     if(kind==='website'&&!/^https:\/\//.test(c))return vmsg('Website links need to start with https://',true);
     const row={name:vf.name.value.trim(),contact_kind:kind,contact:c,email:vf.email.value.trim().toLowerCase()||null,max_slabs:+vf.max.value||5};
+    // Profile picture (db/099): stored in featured-slabs/avatars/ because Instagram's own photo links expire.
+    const av=vf.avatar.files[0];
+    if(av){if(!/^image\//.test(av.type||''))return vmsg('The profile picture has to be an image.',true);if(av.size>5e6)return vmsg('That picture is over 5 MB. Use a smaller one.',true);
+      const ext=(av.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg',path='avatars/'+(c.replace(/[^A-Za-z0-9._-]/g,'').slice(0,40)||'vendor')+'-'+Date.now()+'.'+ext;
+      const up=await sb.storage.from('featured-slabs').upload(path,av,{contentType:av.type,upsert:false});if(up.error)return vmsg('Picture upload failed: '+up.error.message,true);
+      row.avatar_url=sb.storage.from('featured-slabs').getPublicUrl(path).data.publicUrl}
+    else if(vf.noavatar&&vf.noavatar.checked)row.avatar_url=null;
     const r=FS.vedit&&FS.vedit.id?await sb.from('featured_vendors').update(row).eq('id',FS.vedit.id):await sb.from('featured_vendors').insert(row);
     if(r.error)return vmsg(r.error.message,true);const was=!!(FS.vedit&&FS.vedit.id);FS.vedit=null;await loadFs();$('#fsvm').className='msg ok';$('#fsvm').textContent=was?'Vendor saved.':'Vendor added.'};
   el.querySelectorAll('[data-fsve]').forEach(b=>b.onclick=()=>{FS.vedit=FS.vendors.find(v=>v.id===+b.dataset.fsve);loadFs().then(()=>$('#fsvf').scrollIntoView({block:'center'}))});
