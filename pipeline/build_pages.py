@@ -190,6 +190,33 @@ def tile_price(c):
     return money(pr[0]) if pr[0] == pr[1] else f'{money(pr[0])}–{money(pr[1])}'
 
 
+def graded_one(c):
+    """The free graded headline rests on a single sale."""
+    return bool(c.get('gh')) and (c.get('ghn') or 0) == 1
+
+
+def graded_text(c):
+    """Free graded headline value, e.g. '$500–$600' or 'last sold about $420', or '' when the card has no PSA sales.
+    Raw and graded never mix (David, Dec 6 2026); the grade itself is c['ghg']."""
+    gh = c.get('gh')
+    if not gh:
+        return ''
+    a, b = gh
+    if graded_one(c):
+        return f'last sold about {money(a)}'
+    return f'about {money(a)}' if a == b else f'{money(a)}–{money(b)}'
+
+
+def graded_tile_price(c):
+    """Tile line for a card with no raw sales but a graded headline: 'PSA 10 · $500–$600' (always labelled with the
+    grade so it is never read as a raw price)."""
+    gh = c.get('gh')
+    if not gh:
+        return ''
+    v = f'Last sold ~{money(gh[0])}' if graded_one(c) else (money(gh[0]) if gh[0] == gh[1] else f'{money(gh[0])}–{money(gh[1])}')
+    return f'{c.get("ghg") or "Graded"} · {v}'
+
+
 def top_caption(c, rank=None, exact=True):
     """Caption for tiles ranked by highest verified sale: what was ranked, so the order is visible (Week 1 trust stops,
     Dec 1). '#2 · Top sale $200+ · PSA 10 · Nov 2026'. Exact price only where the most-valuable pages already reveal it
@@ -348,9 +375,12 @@ def history_block(c):
     static SVG so Google sees it. One series, so no legend (the heading names the version). Dots carry a native
     hover tooltip; the numbers are also in a table under the chart. PLACEHOLDER: shown to everyone, 3+ sales."""
     h = card_history(c)
-    if not h or len(h.get('s') or []) < 2:
+    if not h:
         return ''
-    return price_chart(h['s'], f'Price history of {c["name"]} {c["n"]}, {h["v"]}', h['v'])
+    # Raw and graded kept apart (David, Dec 6 2026): one chart per line (raw, then each grade), never one mixed line.
+    lines = h.get('l') or ([{'v': h['v'], 's': h['s']}] if h.get('s') else [])
+    return ''.join(price_chart(l['s'], f'Price history of {c["name"]} {c["n"]}, {l["v"]}', l['v'])
+                   for l in lines if len(l.get('s') or []) >= 2)
 
 
 def price_chart(series, what, sub):
@@ -959,7 +989,7 @@ def guide_row(c):
     rt = range_text(c)
     return (f'<li><a href="/card/{slug(c)}/">{e(c["name"])} <span class="h2n">{e(c["n"])}</span></a>'
             f'<span class="mt">{e(SETS_BY_ID[c["s"]]["name"])} · {e(c["r"])}</span>'
-            f'<span class="tpx">{("Graded: " if c.get("prk") == "g" else "Raw: ") + e(rt) if rt else ""}</span></li>')
+            f'<span class="tpx">{"Raw: " + e(rt) if rt else e(graded_tile_price(c))}</span></li>')
 
 
 def price_guide(cards, sets, sets_by_id, mv_chars):
@@ -1823,39 +1853,58 @@ def grade_of(label):
 
 
 def ed_value(c, ed):
-    """Headline value for one edition: the free typical value when it's for this edition, else this edition's last
-    free sale, else an honest "no sales yet". Never a number pooled across editions."""
+    """Headline values for one edition, raw and graded side by side (David, Dec 6 2026: a slab sale never sets the raw
+    price, and a raw sale never sets the graded one). Raw: the free typical raw value when it's for this edition, else
+    this edition's last raw sale, else "No raw sales yet". Graded: graded_box()."""
+    return raw_value(c, ed) + graded_box(c, ed)
+
+
+def raw_value(c, ed):
     rt, pb = range_text(c), c.get('pb')
     multi = len(card_eds(c)) > 1
-    rs = ed_sales(c, ed)
+    rs = [r for r in ed_sales(c, ed) if grade_of(r[1]) == 'Raw']
     last = rs[0] if rs else None
+    edl = f' · {e(ed)}' if multi and ed else ''
     if rt and one_sale(c) and (not multi or ed == free_ed(c)):
-        # Week 1 trust stops (David, Dec 1): one sale is a last sale, not a typical value. Rounded for free visitors
-        # (exact prices stay Jonin Club, Decision 1).
-        what = f'{"graded" if c.get("prk") == "g" else "raw"} {ver_words(c) or "copy"}'
+        # Week 1 trust stops (David, Dec 1): one sale is a last sale, not a typical value. Rounded for free visitors.
         when = sale_date(c.get('prd') or '')
-        return (f'<div class="vmain"><span class="vlab">Last sold{" · " + e(ed) if multi and ed else ""}</span>'
+        return (f'<div class="vmain"><span class="vlab">Raw · Last sold{edl}</span>'
                 f'<b class="vnum">about {e(money(c["pr"][0]))}</b>'
-                f'<span class="vsub">{e(what)}{" · " + e(when) if when else ""}<br>only 1 recorded sale</span></div>')
+                f'<span class="vsub">{e(ver_words(c) or "raw copy")}{" · " + e(when) if when else ""}<br>only 1 recorded sale</span></div>')
     if rt and (not multi or ed == free_ed(c)):
-        what = f'{"graded" if c.get("prk") == "g" else "raw"} {ver_words(c) or "copy"}'
         bt = basis_text(c)
-        lab = 'Typical value' + (f' · {e(ed)}' if multi and ed else '')
-        out = (f'<div class="vmain"><span class="vlab">{lab}</span><b class="vnum">{e(rt)}</b>'
-               f'<span class="vsub">{e(what)}{"<br>" + e(bt) if bt else ""}</span></div>')
-        same = (c.get('prn') or 0) <= 1 and c.get('pr') and abs(last[0] - c['pr'][0]) <= 0.05 * c['pr'][0] if last else False
-        if last and not same:   # one sale: the typical value may already be that sale
-            # Card page polish (David, Dec 1): last sale is its own smaller box beside the typical value.
-            out += (f'<div class="vside"><span class="vslab">Last sale</span><b class="vsnum">{money(last[0])}</b>'
-                    f'<span class="vsub">{e(grade_of(last[1]) or "Sale")} · {e(sale_date(last[2]).rsplit(",", 1)[0])}</span></div>')
-        return out
+        return (f'<div class="vmain"><span class="vlab">Raw value{edl}</span><b class="vnum">{e(rt)}</b>'
+                f'<span class="vsub">{e(ver_words(c) or "raw copy")}{"<br>" + e(bt) if bt else ""}</span></div>')
     if last:
-        return (f'<div class="vmain"><span class="vlab">Last sale{" · " + e(ed) if multi and ed else ""}</span><b class="vnum">{money(last[0])}</b>'
+        return (f'<div class="vmain"><span class="vlab">Raw · Last sale{edl}</span><b class="vnum">{money(last[0])}</b>'
                 f'<span class="vsub">{e(last[1] or "Sale")} · {e(sale_date(last[2]))}</span></div>')
     if pb is not None and 0 <= pb < len(BANDS) and not multi:
-        return f'<div class="vmain"><span class="vlab">Price range</span><b class="vnum">{e(BANDS[pb])}</b><span class="vsub">across all versions</span></div>'
-    return (f'<div class="vmain"><span class="vlab">Value</span><b class="vnum vnone">No {e(ed) + " " if multi and ed else ""}sales yet</b>'
+        return f'<div class="vmain"><span class="vlab">Raw price range</span><b class="vnum">{e(BANDS[pb])}</b><span class="vsub">across all raw versions</span></div>'
+    return (f'<div class="vmain"><span class="vlab">Raw value{edl}</span><b class="vnum vnone">No raw {e(ed) + " " if multi and ed else ""}sales yet</b>'
             '<span class="vsub">We add sales as they happen</span></div>')
+
+
+def graded_box(c, ed):
+    """Graded headline box (David, Dec 6 2026): PSA 10, else the highest PSA grade with sales, always labelled with the
+    grade. BGS/CGC are in the grade table below, not here. Multi-edition cards show it on the edition it's for; other
+    editions show their last PSA sale, else nothing. The full table by grade is in Prices by grade."""
+    multi = len(card_eds(c)) > 1
+    gt = graded_text(c)
+    ged = next((x for x in card_eds(c) if x and x in (c.get('ghv') or '')), '')
+    if gt and (not multi or ed == ged or not ged):
+        n = c.get('ghn') or 0
+        sub = (f'only 1 recorded sale' if n == 1 else f'from {n} sales') + ' · <a href="#prices">all grades</a>'
+        return (f'<div class="vside vgrd"><span class="vslab">Graded · {e(c.get("ghg") or "")}</span>'
+                f'<b class="vsnum">{e(gt)}</b><span class="vsub">{sub}</span></div>')
+    rs = [r for r in ed_sales(c, ed) if grade_of(r[1]).startswith('PSA ')]
+    if rs:
+        last = rs[0]
+        return (f'<div class="vside vgrd"><span class="vslab">Graded · {e(grade_of(last[1]))} last sale</span>'
+                f'<b class="vsnum">{money(last[0])}</b><span class="vsub">{e(sale_date(last[2]))} · <a href="#prices">all grades</a></span></div>')
+    if any(k != 'Raw' for k in ed_grade_ranges(c).get(ed if multi else card_eds(c)[0]) or {}):
+        return ('<div class="vside vgrd"><span class="vslab">Graded</span><b class="vsnum vnone">See grades</b>'
+                '<span class="vsub"><a href="#prices">Prices by grade</a></span></div>')
+    return ''
 
 
 def hero_block(c, s):
@@ -1937,7 +1986,7 @@ def grade_table(c):
     pooled = len(c.get('v') or []) > 1
     # Week 1 trust stops (Dec 1): the Raw row of the headline edition must not disagree with the headline value. Same
     # sales behind both -> the row shows the headline numbers; different sales (foils pooled here) -> say so.
-    hl_ed = ped if c.get('pr') and c.get('prk') != 'g' else None
+    hl_ed = ped if c.get('pr') else None
     differs = False
     out = ''
     for ed in eds:
@@ -2055,14 +2104,15 @@ def guide_tile(c):
     they don't contradict each other: "Raw: $10–$15" and "Top sale $200+ · PSA 10 · Nov 2026"."""
     t = tile(c, SETS_BY_ID[c['s']])
     rt, tc = range_text(c), top_caption(c, exact=False)
-    extra = ((f'<span class="tpx">{"Graded" if c.get("prk") == "g" else "Raw"}: {e(rt)}</span>' if rt else '')
+    gt = graded_tile_price(c)
+    extra = ((f'<span class="tpx">Raw: {e(rt)}</span>' if rt else f'<span class="tpx">{e(gt)}</span>' if gt else '')
              + (f'<span class="tpx tsub">{e(tc)}</span>' if tc else ''))
     return t.replace('</a>', extra + '</a>', 1) if extra else t
 
 
 def card_has_value(c):
     """A recorded sale, a price band or a last-sale price: the card page can answer "what is it worth"."""
-    return bool(card_sales(c)) or c.get('pb') is not None or bool(c.get('pr'))
+    return bool(card_sales(c)) or c.get('pb') is not None or bool(c.get('pr')) or bool(c.get('gh'))
 
 
 def card_indexable(c):
@@ -2095,10 +2145,11 @@ def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None
     desc = desc_fit([
         (f"What is the {y + ' ' if y else ''}{c['name']} {slab_num(c)} from {s['name']} worth? " if has_val else
          f"The {y + ' ' if y else ''}{c['name']} {slab_num(c)} from {s['name']}: no recorded sales yet. ")
-        + (f"The only recorded sale of a {'graded' if c.get('prk') == 'g' else 'raw'} {ver_words(c) + ' ' if ver_words(c) else ''}copy was about {money(c['pr'][0])}"
+        + (f"The only recorded sale of a raw {ver_words(c) + ' ' if ver_words(c) else ''}copy was about {money(c['pr'][0])}"
            f"{' on ' + sale_date(c.get('prd')) if c.get('prd') else ''}." if one_sale(c) else
-           f"A typical {'graded' if c.get('prk') == 'g' else 'raw'} {ver_words(c) + ' ' if ver_words(c) else ''}copy sells for {rt}." if rt else
-           f"Price range: {band}." if band else ''),
+           f"A typical raw {ver_words(c) + ' ' if ver_words(c) else ''}copy sells for {rt}." if rt else
+           f"Price range: {band}." if band else
+           f"A {c['ghg']} copy {'last sold for ' + graded_text(c).removeprefix('last sold ') if graded_one(c) else 'sells for ' + graded_text(c)}." if c.get('gh') else ''),
         f"{rar_word(c)}{(c['el'] + ' ') if c.get('el') else ''}{c['t']} card, {slab_set(s).split(':')[0]} of the Bandai Naruto CCG.",
         f"Printings: {', '.join(c.get('v') or [])}{'; ' + ' and '.join(eds) if eds else ''}."])
     psa = (f'<a href="{e(PSA_POP + PSA[c["s"]])}" target="_blank" rel="noopener">PSA pop report · {e(set_label(s))}</a>'
@@ -2158,7 +2209,7 @@ def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None
 <div class="info">
 <div class="cnav">{f'<a href="/card/{slug(prev)}/" aria-label="Previous card: {e(prev["name"])} {e(prev["n"])}" data-key="prev">‹</a>' if prev else ''}{f'<a href="/card/{slug(nxt)}/" aria-label="Next card: {e(nxt["name"])} {e(nxt["n"])}" data-key="next">›</a>' if nxt else ''}</div>
 {hero_block(c, s)}
-<div class="fsslot" data-fsslot data-kind="{'graded' if c.get('prk') == 'g' else 'raw'}"{grade_ranges_attr(c)}></div>
+<div class="fsslot" data-fsslot data-kind="{'graded' if c.get('gh') and not c.get('pr') else 'raw'}"{grade_ranges_attr(c)}></div>
 {sales_block(c)}
 {grade_table(c)}
 {records_block(c, ranks, pops)}
@@ -2264,6 +2315,8 @@ def set_tile(c, s, main=True, cap=None):
         px = f'<span class="tpx ttop">{e(cap)}</span>' if cap else ''
     elif pr:
         px = f'<span class="tpx{" t1" if one_sale(c) else ""}">{e(tile_price(c))}</span>'
+    elif c.get('gh'):   # no raw sales: the graded headline, labelled with its grade (Dec 6 2026)
+        px = f'<span class="tpx{" t1" if graded_one(c) else ""}">{e(graded_tile_price(c))}</span>'
     else:
         px = '<span class="tpx none">No recorded sale yet</span>'   # Week 1: a blank price was ambiguous
     fl = list(dict.fromkeys(FOIL_KEY[v] for v in (c.get('v') or []) if v in FOIL_KEY))
@@ -2490,7 +2543,7 @@ def set_page(s, cards, sets=(), chars=(), char_lists=None, by_set=None, votes=No
     vil_opts = ''.join(f'<option value="{e(k)}">{e(vil_word(k))} ({c})</option>' for k, _l, c in vil_rows)
     sorts = [('num', 'Set number'), ('name', 'Name A–Z'), ('rar-d', 'Rarity: high to low'), ('rar', 'Rarity: low to high')]
     if priced:
-        sorts += [('px', 'Price: high to low'), ('px-a', 'Price: low to high')]
+        sorts += [('px', 'Raw value: high to low'), ('px-a', 'Raw value: low to high')]
     fav = SB.favorites(s, cards, votes, cards_by_key or {}, top=10 ** 6, min_votes=1)
     votes_of = {c['s'] + ':' + c['n']: v for c, v in fav}
     if votes_of:

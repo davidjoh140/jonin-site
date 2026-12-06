@@ -453,14 +453,15 @@ def value_block(s, cards):
     n = len(cards)
     pct = len(priced) / n * 100
     full = len(priced) == n
-    graded = sum(1 for c in priced if c.get('prk') == 'g')
-    gnote = f' {graded} of those ranges are for graded copies (no raw sales yet).' if graded else ''
+    graded = sum(1 for c in cards if c.get('gh') and not c.get('pr'))
+    # Raw only (David, Dec 6 2026): slab prices never stand in for a raw price, so slab-only cards aren't added up.
+    gnote = f' {graded} more {"card has" if graded == 1 else "cards have"} only graded sales, so {"it is" if graded == 1 else "they are"} not counted.' if graded else ''
     ones = sum(1 for c in priced if B.one_sale(c))
     if ones:   # Week 1 trust stops (Dec 1): say how much of the snapshot is a single sale
         gnote += f' {ones} of the {len(priced)} rest on only 1 recorded sale.'
     return (f'<section class="setsec" id="value"><div class="sechd"><h2>Set value snapshot</h2>'
-            f'<a class="seclink" href="#cards" data-sortjump="px">Sort the cards by typical value →</a></div>'
-            f'<div class="sval"><div><b>{B.money(lo)}–{B.money(hi)}</b><span>Typical copies of the {len(priced)} cards with verified sales, added up</span></div>'
+            f'<a class="seclink" href="#cards" data-sortjump="px">Sort the cards by raw value →</a></div>'
+            f'<div class="sval"><div><b>{B.money(lo)}–{B.money(hi)}</b><span>Typical raw copies of the {len(priced)} cards with verified raw sales, added up</span></div>'
             f'<div><b>{len(priced)} of {n}</b><span>cards have price data ({pct:.0f}%)</span>'
             f'<span class="sval-bar"><i style="width:{min(100, pct):.1f}%"></i></span></div></div>'
             f'<p class="mt0 sval-note">{"Every card in the set has price data." if full else f"The other {n - len(priced)} cards have no verified sales yet, so they are not counted: this is a partial value, not the price of a complete set."}'
@@ -488,7 +489,7 @@ def highlights_block(s, cards, votes, cards_by_key):
     if top:
         out += ('<div class="hl"><h3>Most valuable <small>by highest verified sale</small></h3>'
                 f'<div class="grid setgrid topgrid">{"".join(B.set_tile(c, s, False, B.top_caption(c, i + 1, exact=False)) for i, c in enumerate(top))}</div>'
-                '<p class="mt0"><a href="#cards" data-sortjump="px">Sort the whole set by typical value →</a> · <a href="/most-valuable/">Most valuable lists</a></p></div>')
+                '<p class="mt0"><a href="#cards" data-sortjump="px">Sort the whole set by raw value →</a> · <a href="/most-valuable/">Most valuable lists</a></p></div>')
     if fav:
         tiles = ''.join(B.set_tile(c, s, False).replace('</a>', f'<span class="tvotes">{n} votes</span></a>', 1) for c, n in fav)
         out += ('<div class="hl"><h3>Collector favorites <small>most voted by Jonin members</small></h3>'

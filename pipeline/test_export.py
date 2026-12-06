@@ -50,18 +50,48 @@ def test_price_range_typical_copy_of_most_common_version():
     # normal Unlimited raw, middle half of 8 sales; foil 1st Ed and graded sales ignored
     assert price_range([s(p) for p in (3, 12, 14, 15, 18, 20, 22, 400)] + [s(5000, "PSA"), s(900, pr="Diamond foil", ed="1st Edition")]) == ([12, 22], "raw", ("Normal", "Unlimited"))
     assert price_range([s(13.5, ed="1st Edition"), s(22, ed="1st Edition"), s(80, pr="Wavy foil")]) == ([13, 22], "raw", ("Normal", "1st Edition"))
-    assert price_range([s(1247, "PSA")]) == ([1200, 1200], "graded", ("Normal", "Unlimited"))
+    # raw and graded never mix (David, Dec 6 2026): slab-only cards get no raw range
+    assert price_range([s(1247, "PSA")]) is None
     assert price_range([s(50, st="pending")]) is None
     # one-edition cards (promos, tins): edition "" stays "", never "Unlimited"
-    assert price_range([s(1900, "PSA", ed=""), s(2800, "PSA", ed="")]) == ([1900, 2800], "graded", ("Normal", ""))
+    assert price_range([s(19, ed=""), s(28, ed="")]) == ([19, 28], "raw", ("Normal", ""))
+
+
+def test_graded_headline_is_psa_10_else_highest_psa_grade():
+    from export_cards import graded_headline
+    s = lambda p, g="PSA", gd="10", ed="Unlimited", pr="Normal": {"price": p, "grader": g, "grade": gd, "status": "approved", "printing": pr, "edition": ed}
+    # PSA 10 wins; PSA 9, BGS 10 and raw sales don't move it
+    assert graded_headline([s(500), s(600), s(90, gd="9"), s(3000, "BGS", "10"), s(5, "Raw", "")]) == ([500, 600], "PSA 10", ("Normal", "Unlimited"))
+    # no PSA 10: the highest PSA grade with sales, labelled with that grade
+    assert graded_headline([s(420, gd="9"), s(150, gd="8")]) == ([420, 420], "PSA 9", ("Normal", "Unlimited"))
+    # BGS / CGC only: no headline (they show in the grade table)
+    assert graded_headline([s(800, "BGS", "9.5"), s(300, "CGC", "10")]) is None
+    assert graded_headline([s(5, "Raw", "")]) is None
+    # one-edition cards keep edition ""
+    assert graded_headline([s(1900, ed=""), s(2800, ed="")]) == ([1900, 2800], "PSA 10", ("Normal", ""))
 
 
 def test_range_basis_counts_the_sales_behind_the_range():
     from export_cards import range_basis
     s = lambda p, d, g="Raw", ed="": {"price": p, "grader": g, "status": "approved", "printing": "Normal", "edition": ed, "sold_at": d}
     sales = [s(10, "2026-11-01T00:00:00"), s(12, "2026-11-14T00:00:00"), s(500, "2026-11-20", "PSA"), s(9, "2026-10-01", ed="1st Edition")]
+    for x in sales:
+        x["grade"] = "10" if x["grader"] == "PSA" else ""
     assert range_basis(sales, "raw", ("Normal", "")) == (2, "2026-11-14")
-    assert range_basis(sales, "graded", ("Normal", "")) == (3, "2026-11-20")
+    assert range_basis(sales, "PSA 10", ("Normal", "")) == (1, "2026-11-20")
+
+
+def test_card_history_keeps_raw_and_each_grade_apart():
+    from export_cards import card_history
+    s = lambda i, p, d, g="Raw", gd="": {"id": i, "card_id": "1:N-1", "price": p, "grader": g, "grade": gd, "status": "approved",
+                                         "printing": "Normal", "edition": "Unlimited", "sold_at": d}
+    sales = [s(1, 5, "2026-10-01"), s(2, 6, "2026-10-05"), s(3, 7, "2026-11-01"),
+             s(4, 500, "2026-10-02", "PSA", "10"), s(5, 520, "2026-10-09", "PSA", "10"), s(6, 540, "2026-11-02", "PSA", "10"),
+             s(7, 90, "2026-11-03", "PSA", "9")]                       # only 1 PSA 9 sale: no line
+    h = card_history(sales)["1:N-1"]["l"]
+    assert [l["g"] for l in h] == ["Raw", "PSA 10"]
+    assert h[0]["s"] == [["2026-10-01", 5], ["2026-10-05", 6], ["2026-11-01", 7]]
+    assert all(p >= 500 for _, p in h[1]["s"])
 
 
 def test_sale_photos_come_down_after_the_window(tmp_path):
