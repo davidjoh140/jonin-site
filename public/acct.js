@@ -506,7 +506,7 @@
   function fsNav(){
     var links=document.querySelectorAll('header nav a.fsn');if(!links.length)return;
     if(!document.getElementById('fsn-css')){var st=document.createElement('style');st.id='fsn-css';
-      st.textContent='header nav a.fsn{color:var(--acc,#F57C00);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}header nav a.fsn:hover{color:var(--acc2,#FF9A2E)}header nav a.fsn .fsc{font:600 11px/16px Inter,sans-serif;background:var(--acc,#F57C00);color:#1B1622;border-radius:999px;padding:0 6px;min-width:16px;text-align:center}';
+      st.textContent='header nav a.fsn{color:var(--acc,#F57C00);white-space:nowrap}header nav a.fsn:hover{color:var(--acc2,#FF9A2E)}header nav a.fsn .fsc{font:600 9px/1 Inter,sans-serif;vertical-align:super;margin-left:1px;opacity:.85}';
       document.head.appendChild(st)}
     if(location.pathname.indexOf('/slabs/')===0)for(var i=0;i<links.length;i++)links[i].classList.add('on');
     function paint(n){for(var i=0;i<links.length;i++){var b=links[i].querySelector('.fsc');if(!b)continue;if(n>0){b.textContent=n;b.hidden=false}else b.hidden=true}}
