@@ -75,12 +75,14 @@
       '.fsd-ft{display:flex;flex-wrap:wrap;gap:8px 20px;margin:18px 0 0}.fsd-ft a{font:600 14.5px Inter,sans-serif;color:var(--acc2,#FF9A3D);text-decoration:none}.fsd-ft a:hover{text-decoration:underline}' +
       '@media(max-width:720px){.fsd{max-height:none;height:100%;max-width:100vw;border-radius:0;overflow-y:auto}.fsd-b{grid-template-columns:1fr}.fsd-ph{border-radius:0;padding:14px}.fsd-ph img{max-height:62vh}.fsd-i{padding:20px 18px 0;max-height:none;overflow:visible}.fsd h3{font-size:24px}.fsd-pr{font-size:38px}' +
       '.fsd-buy{position:sticky;bottom:0;z-index:1;margin:18px -18px 0;border-radius:0;border-width:1px 0 0;background:var(--panel,#241E2D);padding:12px 18px calc(12px + env(safe-area-inset-bottom));display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 14px;order:5;box-shadow:0 -8px 20px rgba(0,0,0,.35)}.fsd-buy .fsd-pr{font-size:28px}.fsd-buy .fsd-cta{margin:0;min-height:52px;font-size:16px}.fsd-via{grid-column:1/-1;margin:4px 0 0;font-size:12.5px}.fsd-ft{order:4;margin-bottom:16px}.fsd-x{position:fixed;background:rgba(36,30,45,.9)}}' +
+      '.fsd-2{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 10px;margin-top:16px;padding:12px 16px;border:1px solid var(--line,#352C40);border-radius:12px;color:var(--ink,#FFF4E6);font:700 16px Inter,sans-serif;text-decoration:none}.fsd-2 small{grid-row:2;font:500 13.5px Inter,sans-serif;color:#D9D0C8}.fsd-2 svg{grid-row:1/3;grid-column:2;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}.fsd-2:hover{background:rgba(255,255,255,.05);border-color:#6B5E79}' +
+      '.fsl-g .fs-ph[data-fsprev]{cursor:zoom-in}@media(max-width:720px){.fsd-2{order:4;margin-bottom:12px}}' +
       'a.fs-pl{font-weight:600;color:var(--acc2,#FF9A3D);text-decoration:none}a.fs-pl:hover{text-decoration:underline}.fs-pp b{color:var(--ink,#FFF4E6);font-variant-numeric:tabular-nums}.fs-pp .fsd-t{height:20px;font-size:11px;vertical-align:1px}' +
       '@media(prefers-reduced-motion:reduce){.fsl-t{transition:none}}@media(max-width:420px){.fsc{grid-template-columns:96px minmax(0,1fr)}.fsc .fs-ph{width:96px}}';
     document.head.appendChild(st);
   }
 
-  function slide(s, where, showCard) {
+  function slide(s, where, showCard, pv) {
     var h = handle(s.vendor_ig), name = esc(s.name || s.card_id), num = esc(s.number || '');
     // db/095: each vendor has one contact (Instagram DM, Whatnot or their website); older rows fall back to Instagram.
     var cu = /^https:\/\//.test(s.contact_url || '') ? s.contact_url : (h ? 'https://ig.me/m/' + h : '');
@@ -88,9 +90,9 @@
     var who = s.contact_label || (h ? '@' + h : '');
     var img = okImg(s.photo_url) ? '<img src="' + esc(s.photo_url) + '" alt="' + esc((s.grader || '') + ' ' + (s.grade || '') + ' ' + (s.name || '')) + '" loading="lazy" decoding="async">' : '';
     return '<article class="fsc">' +
-      '<a class="fs-ph" href="' + cardUrl(s.card_id) + '" tabindex="-1" aria-hidden="true">' + img + '</a>' +
+      '<a class="fs-ph" href="' + cardUrl(s.card_id) + '" tabindex="-1" aria-hidden="true"' + (pv ? ' data-fsprev="' + esc(s.id) + '"' : '') + '>' + img + '</a>' +
       '<div>' + (s.verified ? '<p class="fs-vf" title="PSA cert checked against this card">✓ Verified PSA cert</p>' : '') + '<h3><span class="fs-gb">' + esc((s.grader || '') + ' ' + (s.grade || '')) + '</span>' +
-        (showCard === false ? name + ' <small>' + num + '</small>' : '<a href="' + cardUrl(s.card_id) + '">' + name + ' <small>' + num + '</small></a>') + '</h3>' +
+        (showCard === false ? name + ' <small>' + num + '</small>' : '<a href="' + cardUrl(s.card_id) + '"' + (pv ? ' data-fsprev="' + esc(s.id) + '"' : '') + '>' + name + ' <small>' + num + '</small></a>') + '</h3>' +
       '<p class="fs-px">' + esc(money(s.price)) + '</p>' +
       (s.note ? '<p class="fs-nt">' + esc(s.note) + '</p>' : '') +
       (s.pop != null ? '<p class="fs-nt fs-pp">Pop <b>' + esc(s.pop) + '</b>' + (s.pop_higher != null ? ' · <b>' + esc(s.pop_higher) + '</b> higher' : '') + (s.pop < 5 ? ' <span class="fsd-t fsd-t-l">Low pop</span>' : '') + ' · <a class="fs-pl" href="' + esc(popUrl(s)) + '" target="_blank" rel="noopener">Pop report</a></p>' : '') +
@@ -130,7 +132,8 @@
       var s = rows.filter(function (x) { return String(x.id) === t.getAttribute('data-fsprev'); })[0]; if (s) preview(s, rows);
     });
   }
-  function preview(s, rows) {
+  function preview(s, rows, where) {
+    where = where || 'home';
     var d = document.getElementById('fs-dlg');
     if (!d) { d = document.createElement('dialog'); d.id = 'fs-dlg'; d.className = 'fsd'; document.body.appendChild(d);
       d.addEventListener('click', function (e) { if (e.target === d || (e.target.closest && e.target.closest('[data-fsx]'))) d.close(); });
@@ -141,7 +144,7 @@
     var stat = function (v, l) { return '<div class="fsd-st"><span>' + l + '</span><b>' + v + '</b></div>'; };
     var vn = esc(s.vendor_name || 'Seller'), pf = /^\/u\/[A-Za-z0-9_-]+\/$/.test(s.profile_url || '') ? s.profile_url : '';
     var via = { instagram: 'Opens an Instagram DM with the seller', whatnot: 'Opens the seller on Whatnot', website: "Opens the seller's website" }[s.contact_kind || 'instagram'] || 'Contact the seller directly';
-    var buy = cu ? '<a class="fsd-cta" href="' + esc(cu) + '" target="_blank" rel="noopener" data-fsid="' + esc(s.id) + '" data-fsw="home">Message to buy<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>' : '';
+    var buy = cu ? '<a class="fsd-cta" href="' + esc(cu) + '" target="_blank" rel="noopener" data-fsid="' + esc(s.id) + '" data-fsw="' + where + '">Message to buy<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>' : '';
     d.innerHTML = '<div class="fsd-b"><button type="button" class="fsd-x" data-fsx aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
       '<div class="fsd-ph">' + (okImg(s.photo_url) ? '<a href="' + esc(s.photo_url) + '" target="_blank" rel="noopener" title="Open full size"><img src="' + esc(s.photo_url) + '" alt="' + g + ' ' + esc(s.name || '') + ' ' + esc(s.number || '') + '"></a>' : '') + '</div>' +
       '<div class="fsd-i">' +
@@ -155,17 +158,24 @@
           '</div>' + (psa ? '<a class="fsd-lk" href="' + esc(popUrl(s)) + '" target="_blank" rel="noopener">See the full PSA population report<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>' : '') + '</div>' : '') +
         '<div class="fsd-sel"><span class="fsd-av" aria-hidden="true">' + esc((s.vendor_name || 'S').charAt(0).toUpperCase()) + '</span><div><span class="fsd-lb">Seller</span>' +
           (pf ? '<a href="' + esc(pf) + '">' + vn + '</a>' : '<b>' + vn + '</b>') + (s.contact_label ? '<span class="fsd-h">' + esc(s.contact_label) + '</span>' : '') + '</div></div>' +
-        '<p class="fsd-ft"><a href="' + cardUrl(s.card_id) + '">Card details and sold prices</a><a href="/slabs/">All ' + rows.length + ' slabs for sale</a></p>' +
+        '<a class="fsd-2" href="' + cardUrl(s.card_id) + '">View card page<small>Card details and sold prices</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>' +
+        (where === 'slabs' ? '' : '<p class="fsd-ft"><a href="/slabs/">All ' + rows.length + ' slabs for sale</a></p>') +
       '</div></div>';
     if (d.showModal) d.showModal(); else d.setAttribute('open', '');
-    if (window.jtrack) try { jtrack('featured-slab-preview', { slab: s.id, card: s.card_id }); } catch (_) {}
+    if (window.jtrack) try { jtrack('featured-slab-preview', { slab: s.id, card: s.card_id, page: where }); } catch (_) {}
   }
 
   function grid(rows) {
     css();
-    all.innerHTML = rows.length ? '<div class="fsl-g">' + rows.map(function (s) { return slide(s, 'slabs'); }).join('') + '</div><p class="fsl-f">' + esc(NOTE) + '</p>'
+    all.innerHTML = rows.length ? '<div class="fsl-g">' + rows.map(function (s) { return slide(s, 'slabs', true, true); }).join('') + '</div><p class="fsl-f">' + esc(NOTE) + '</p>'
       : '<p class="mt">No featured slabs right now. Check back soon.</p>';
     wire(all, rows);
+    all.addEventListener('click', function (e) {
+      if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      var t = e.target.closest && e.target.closest('[data-fsprev]'); if (!t) return;
+      var s = rows.filter(function (x) { return String(x.id) === t.getAttribute('data-fsprev'); })[0];
+      if (s) { e.preventDefault(); preview(s, rows, 'slabs'); }
+    });
   }
 
   function cardPage(rows) {
