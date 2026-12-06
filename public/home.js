@@ -617,10 +617,10 @@ $('#authform').addEventListener('submit',async e=>{e.preventDefault();const f=e.
     else{r=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/#reset'});if(r.error)throw r.error;try{localStorage.setItem('jreset',JSON.stringify({email,at:Date.now()}))}catch(_){}m.textContent='If that email has an account, a reset link is on its way.';btn.disabled=false;return}
     $('#authov').hidden=true}
   catch(x){err(x.message||'Something went wrong.')}btn.disabled=false});
-async function setItem(c,p,ed,kind,qty,conds){const id=cid(c),k=ck(id,p,ed,kind),before=COLL.get(k),cbefore=CONDS.get(k);
+async function setItem(c,p,ed,kind,qty,conds,quiet){const id=cid(c),k=ck(id,p,ed,kind),before=COLL.get(k),cbefore=CONDS.get(k);
   if(kind==='have'){const a=conds||condsOf(k);while(a.length<qty)a.push('NM');a.length=Math.max(0,qty);if(qty>0)CONDS.set(k,a);else CONDS.delete(k)}
   if(qty>0)COLL.set(k,qty);else COLL.delete(k);renderMyColl(c);refreshMarks();
-  if(qty>0&&kind==='have'){if(!askAtThird(c))progToast(c);setTimeout(sellAsk,2500)}
+  if(qty>0&&kind==='have'&&!quiet){if(!askAtThird(c))progToast(c);setTimeout(sellAsk,2500)}
   if(qty>0&&!before&&window.jtrack)jtrack('collection-add',{kind,signed_in:!!ME});
   if(!ME){gSave();paintAcct();return}
   const r=qty>0?await sb.from('collection_items').upsert(Object.assign({user_id:ME.id,card_id:id,printing:p,edition:ed,kind,qty,updated_at:new Date().toISOString()},kind==='have'?{conds:condsOf(k)}:{})):await sb.from('collection_items').delete().match({user_id:ME.id,card_id:id,printing:p,edition:ed,kind});
@@ -760,7 +760,28 @@ function cfBar(base,SL){if(MTAB==='lists'||base.length<2&&!cfOn())return '';
   <span class="cfn mt" id="cfn">${cfCount()}</span>${cfOn()?'<button type="button" class="clear" data-cfreset>Clear</button>':''}</div>`}
 const cfOn=()=>!!(CF.q.trim()||CF.set||CF.rar||CF.type||CF.ver);
 const cfCount=()=>cfOn()&&MCTX?`Showing ${list.length.toLocaleString()} of ${MCTX.n.toLocaleString()}`:'';
-function mGrid(items,SL,ro,total){if(!cfOn())total=0;return items.length?items.map((c,i)=>(()=>{if(MTAB!=='slab')return tile(c,i);const mine=SL.filter(x=>x.card_id===cid(c)),ph=mine.map(x=>ro?x.front:x.psa_front).find(u=>/^https:\/\//.test(u||''));
+// Edit right in My collection (feedback Dec 5: removing a card and setting its condition meant opening each card page).
+// Haves: each version you own gets − / + , × to remove it, and a condition picker per copy. Wants: × to remove.
+// Remove has Undo. Changes save the same way as the card page editor (setItem), without the progress/sell prompts.
+function mEdit(c,i){const id=cid(c),cs=combos(c),lab=(p,e)=>esc(p)+(e?' · '+esc(e.replace(/^1st Edition$/,'1st').replace(/^Unlimited$/,'Unl')):'');
+  if(MTAB==='want')return cs.map(([p,e],j)=>COLL.has(ck(id,p,e,'want'))?`<div class="mer"><span class="mel" title="${lab(p,e)}">♡ ${lab(p,e)}</span><button type="button" class="mx" data-mw="${i}" data-mj="${j}" aria-label="Remove ${esc(c.name)} ${lab(p,e)} from your wants" title="Remove from wants">×</button></div>`:'').join('').replace(/^(.+)$/s,'<div class="medit">$1</div>');
+  if(MTAB!=='have')return '';
+  return cs.map(([p,e],j)=>{const k=ck(id,p,e,'have'),h=COLL.get(k)||0;if(!h)return '';const cd=condsOf(k);
+    return `<div class="mver"><div class="mer"><span class="mel" title="${lab(p,e)}">${lab(p,e)}</span><span class="step on sm" aria-label="How many you have"><button type="button" data-mh="${i}" data-mj="${j}" data-d="-1" aria-label="One less">−</button><b>${h}</b><button type="button" data-mh="${i}" data-mj="${j}" data-d="1" aria-label="One more">+</button></span><button type="button" class="mx" data-mx="${i}" data-mj="${j}" aria-label="Remove ${esc(c.name)} ${lab(p,e)} from your collection" title="Remove from collection">×</button></div>
+    <div class="cnds">${cd.slice(0,CMAX).map((v,x)=>`<select class="cnd" data-mc="${i}" data-mj="${j}" data-ci="${x}" aria-label="Condition of copy ${x+1}">${CONDL.map(([o,l])=>`<option value="${o}"${o===v?' selected':''} title="${l}">${o}</option>`).join('')}</select>`).join('')}${cd.length>CMAX?`<span class="mt">+${cd.length-CMAX} more</span>`:''}</div></div>`}).join('').replace(/^(.+)$/s,'<div class="medit">$1</div>')}
+let MITEMS=[];
+function mRefresh(){if(VIEW==='mine'&&LAST)listView(...LAST)}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-mh],[data-mx],[data-mw]');if(!t)return;e.preventDefault();
+  const c=MITEMS[+(t.dataset.mh??t.dataset.mx??t.dataset.mw)];if(!c)return;const [p,ed]=combos(c)[+t.dataset.mj]||[];if(p==null)return;
+  const lab=esc(c.name)+' · '+esc(p)+(ed?' · '+esc(ed):'');
+  if(t.dataset.mw!=null){setItem(c,p,ed,'want',0,null,true);mRefresh();qaToast('Removed from your wants: '+lab,()=>{setItem(c,p,ed,'want',1,null,true);mRefresh()});return}
+  const k=ck(cid(c),p,ed,'have'),q=COLL.get(k)||0,was=condsOf(k);
+  const nq=t.dataset.mx!=null?0:Math.max(0,q+ +t.dataset.d);if(nq===q)return;
+  setItem(c,p,ed,'have',nq,null,true);mRefresh();
+  if(!nq)qaToast('Removed from your collection: '+lab,()=>{setItem(c,p,ed,'have',q,was,true);mRefresh()})});
+document.addEventListener('change',e=>{const t=e.target;if(!t.matches||!t.matches('select[data-mc]'))return;const c=MITEMS[+t.dataset.mc];if(!c)return;
+  const [p,ed]=combos(c)[+t.dataset.mj]||[];if(p==null)return;const k=ck(cid(c),p,ed,'have'),a=condsOf(k);a[+t.dataset.ci]=t.value;setItem(c,p,ed,'have',COLL.get(k)||0,a,true)});
+function mGrid(items,SL,ro,total){if(!cfOn())total=0;MITEMS=items;return items.length?items.map((c,i)=>(()=>{if(MTAB!=='slab'){const ed=ro?'':mEdit(c,i);return ed?`<div class="mcell">${tile(c,i)}${ed}</div>`:tile(c,i)}const mine=SL.filter(x=>x.card_id===cid(c)),ph=mine.map(x=>ro?x.front:x.psa_front).find(u=>/^https:\/\//.test(u||''));
     return tile(ph?Object.assign({},c,{img:ph}):c,i,`<div class="slg">${mine.map(x=>esc(x.grader+' '+x.grade)+((ro?x.verified:x.psa_status==='verified')?' ✓':'')).join(' · ')}</div>`)})()).join(''):total?`<p class="empty">No cards match these filters. <button type="button" class="clear" data-cfreset>Clear filters</button></p>`:`<p class="empty">${ro?'Nothing here yet.':MTAB==='slab'?'No slabs yet. Open any card and tap + Add a slab.':MTAB==='have'?'No cards yet. Open any card and use + to add the printings you have.':'No wants yet. Open any card and tap ♡ Want.'}</p>`}
 function cfGridOnly(){if(!MCTX||!LAST)return;const el=$("#mgrid");if(!el)return listView(...LAST);
   const ids=new Set(MCTX.SL.map(x=>x.card_id));const base=MTAB==='slab'?D.cards.filter(c=>ids.has(cid(c))):cardsWith(MTAB,MCTX.src);
