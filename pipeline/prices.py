@@ -35,6 +35,21 @@ FOIL_WORDS = [(BLACK_GOLD, "Black & Gold foil"),
 NON_FOIL = re.compile(r"\bNON[\s-]?(FOIL|HOLO)\b")
 UNKNOWN = "?"          # stored when a title doesn't say; such sales wait for review
 ANY_FOIL = re.compile(r"\b(FOIL|HOLO|HOLOGRAPHIC|FULL\s*ART|PRISM|SHINY)\b")
+# David, 2026-12-06: "Gold Text", "Rainbow Text", "Foil Name", "Rainbow Holo Foil Text" ... describe a Rare's
+# shiny name, not a foil card. Sellers list it like a variant, but a real foil-text variant is mostly the platinum
+# promos, and those are their own cards. So the phrase is taken out before any foil word is read, and a card
+# whose title said only that defaults to Normal (David changes it from there). Another foil word elsewhere in
+# the title ("Diamond Foil Name", "Foil & Gold Text") still counts.
+FOIL_TEXT = re.compile(r"\b(?:(?:RAINBOW|GOLD|GOLDEN|SILVER|FOIL|FOILED|HOLO|HOLOGRAPHIC|SHINY|REFLECTIVE)[\s-]*)+"
+                       r"(?:TEXT|TXT|NAME|NAMES|LETTERING|LETTERS|LETTER|WRITING|FONT)\b")
+
+
+def strip_foil_text(title):
+    """Title with any foil-text phrase blanked out (upper case). Black & Gold is a real foil, so it's left alone."""
+    t = title.upper()
+    if re.search(BLACK_GOLD, t):
+        return t
+    return FOIL_TEXT.sub(" ", t)
 
 
 def parse_grade(title):
@@ -62,7 +77,8 @@ def parse_grade(title):
 def parse_printing(title, card, printing_from_matcher=""):
     """(printing, assumed). UNKNOWN when the title can't tell which version it is."""
     opts = card.get("printings") or []
-    t = title.upper()
+    t = strip_foil_text(title)
+    foil_text = t != title.upper()
     if len(opts) == 1:
         # checklist says this card only comes non-foil but the title says foil: let David check it
         if opts[0] == "Normal" and ANY_FOIL.search(t) and not NON_FOIL.search(t):
@@ -82,6 +98,8 @@ def parse_printing(title, card, printing_from_matcher=""):
         if len(foils) == 1:
             return foils[0], False
         return UNKNOWN, False     # "foil" but the card has several foil kinds
+    if foil_text and "Normal" in opts:
+        return "Normal", True     # David 2026-12-06: only "foil text" / "rainbow text" etc. = normal copy
     if printing_from_matcher in opts:
         return printing_from_matcher, False
     if "Normal" in opts and card.get("rarity") in cfg.ASSUME_NORMAL_RARITIES:
