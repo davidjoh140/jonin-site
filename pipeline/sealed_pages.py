@@ -742,6 +742,31 @@ def chart_block(p):
     return B.price_chart([[d, pr] for d, pr, _ in h], f'Price history of {p["name"]} (sealed)', 'every edition')
 
 
+# Archived videos shown on a sealed product page (David, 2026-12-06). The file lives in public/video/ so the
+# repo keeps the archive copy and the site plays it from there, even if the YouTube original goes away.
+VIDEOS = {
+    'p-target-3-pack-blister': {
+        'src': '/video/target-chibi-pack-promo.mp4', 'poster': '/video/target-chibi-pack-promo.jpg',
+        'title': 'Naruto Shippuden Chibi Pack Target Promotion',
+        'credit': 'Bandai promotional video', 'yt': 'https://www.youtube.com/watch?v=emvu71J3fio',
+        'about': "Bandai's ad for the Target-exclusive 3-pack blister with the chibi promo cards, and the special promotion that came with it.",
+    },
+}
+
+
+def video_block(p):
+    """Archived promo video for this product, if there is one."""
+    v = VIDEOS.get(p['id'])
+    if not v:
+        return ''
+    return (f'<section class="others svideo" id="video"><h2>Promo video<span>{e(v["credit"])}</span></h2>'
+            f'<p class="mt">{e(v["about"])}</p>'
+            f'<video controls preload="metadata" playsinline poster="{e(v["poster"])}" style="width:100%;max-width:720px;aspect-ratio:16/9;border-radius:10px;background:#000;display:block">'
+            f'<source src="{e(v["src"])}" type="video/mp4"></video>'
+            f'<p class="mt pgl">{e(v["title"])} · archived by Jonin · '
+            f'<a href="{e(v["yt"])}" target="_blank" rel="noopener">Original on YouTube</a></p></section>')
+
+
 def about_block(p, s, ps):
     """What the product is, where it fits, and links to its set and cards."""
     rows = []
@@ -913,6 +938,7 @@ def product_page(p, ps, sets_by_id):
 {live_block(p)}</div></section>
 {stats_block(p)}
 <section class="market one">{price_block(p)}</section>
+{video_block(p)}
 {chart_block(p)}
 {inside_block(p, ps)}
 {family}
