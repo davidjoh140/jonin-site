@@ -560,6 +560,34 @@ def thumb(c, cls='', lazy=True):
             f'{" loading=\"lazy\"" if lazy else ""} decoding="async">')
 
 
+def art_bg(c):
+    """Blurred copy of a card thumbnail behind the crisp one on the essentials cards (same file, no extra download)."""
+    src = (c or {}).get('th') or (c or {}).get('img') or ''
+    return f'<img class="ebg" src="{B.e(src)}" alt="" aria-hidden="true" decoding="async">' if re.match(r'^https://', src) else ''
+
+
+HUB_FAN_N = 5   # PLACEHOLDER: how many cards in the fan beside the directory intro
+
+
+def hub_fan(live, ess, cards_by_key):
+    """Decorative fan of card scans beside the directory intro (desktop only). PLACEHOLDER pick: the essential guides'
+    covers first, then the newest other articles' covers, no repeats."""
+    rest = sorted((a for a in live if not a['essential']), key=lambda a: a.get('updated') or a.get('date', ''), reverse=True)
+    srcs = []
+    for a in list(ess) + rest:
+        c = cover_of(a, cards_by_key) or {}
+        src = c.get('th') or c.get('img') or ''
+        if re.match(r'^https://', src) and src not in srcs:
+            srcs.append(src)
+        if len(srcs) == HUB_FAN_N:
+            break
+    if len(srcs) < 3:
+        return ''
+    imgs = ''.join(f'<img src="{B.e(s)}" alt="" width="150" height="210" decoding="async" style="--i:{i - (len(srcs) - 1) / 2:g}">'
+                   for i, s in enumerate(srcs))
+    return f'<div class="ahub-fan" aria-hidden="true">{imgs}</div>'
+
+
 def article_row(a, cards_by_key, lazy=True, show_cat=False):
     """One article in the directory or a related list: card thumbnail, title, summary, read time, date."""
     e = B.e
@@ -700,9 +728,10 @@ def articles_index(arts, cards_by_key):
     start = ''
     if ess:
         items = ''.join(
-            f'<li><a href="/articles/{a["slug"]}/">{thumb(cover_of(a, cards_by_key), "eth", lazy())}'
-            f'<span class="enum">{i + 1}</span><b>{e(a.get("short") or a["title"])}</b>'
-            f'<span>{a["minutes"]} min read</span></a></li>' for i, a in enumerate(ess))
+            f'<li><a href="/articles/{a["slug"]}/"><span class="eart">{art_bg(cover_of(a, cards_by_key))}'
+            f'{thumb(cover_of(a, cards_by_key), "eth", lazy())}<span class="enum">{i + 1}</span></span>'
+            f'<b>{e(a.get("short") or a["title"])}</b>'
+            f'<span class="emin">{a["minutes"]} min read</span></a></li>' for i, a in enumerate(ess))
         start = ('<section class="ahub-start" aria-labelledby="start-h"><h2 id="start-h">Essential collector guides</h2>'
                  '<p class="mt">New to the original Naruto CCG? Start here, in this order. Together they cover how to read any card.</p>'
                  f'<ol class="essentials">{items}</ol></section>\n')
@@ -719,12 +748,12 @@ def articles_index(arts, cards_by_key):
     tools = ''.join(f'<li><a href="{TOOLS[t][0]}"><b>{e(TOOLS[t][1])} →</b><span>{e(TOOLS[t][2])}</span></a></li>' for t in DIR_TOOLS)
     newest = max((a.get('updated') or a.get('date', '') for a in live), default='')
     body = (f'<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › Guides</nav>\n'
-            f'<header class="ahub-head"><h1>{h1}</h1>\n'
+            f'<header class="ahub-head"><div class="ahub-intro"><h1>{h1}</h1>\n'
             f'<p class="lede">Everything you need to identify, research, value and collect the original Bandai Naruto CCG '
             f'(2006–2013). Collector guides, printing variations, release history and card research, each one linked '
             f'to the real cards in the Jonin database.</p>\n'
             + (f'<p class="mt">{len(live)} guide{"s" if len(live) != 1 else ""} · last updated <time datetime="{e(newest)}">{e(nice_date(newest))}</time></p>\n' if live else '')
-            + f'</header>\n<div class="apage ahub">{start}{topics}{search}{secs}'
+            + f'</div>{hub_fan(live, ess, cards_by_key)}</header>\n<div class="apage ahub">{start}{topics}{search}{secs}'
             f'<section class="atools" aria-labelledby="dtools-h"><h2 id="dtools-h">Research in the database</h2><ul>{tools}</ul></section>\n'
             f'<section class="acontrib" aria-labelledby="contrib-h"><h2 id="contrib-h">Help build the archive</h2>'
             "<p>Much of what's known about this game lives in collectors' binders. If you can document a printing, a stamp, "
