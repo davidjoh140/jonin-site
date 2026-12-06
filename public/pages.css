@@ -752,6 +752,8 @@ html.jmem .clubbox{display:none}
 .cp3 .vnum{font-size:52px;line-height:1;letter-spacing:-.01em}
 .cp3 .vsnum{font:700 24px/1.1 Inter,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
 .cp3 .vsub{font-size:13px;line-height:1.45}
+/* Raw vs graded (Dec 6 2026): the graded headline box sits beside the raw value */
+.cp3 .vnum.vnone{font-size:28px;line-height:1.15}.cp3 .vgrd .vsnum.vnone{font-size:16px}.cp3 .vgrd .vsub a{color:inherit}
 .hlive{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 10px;justify-self:start;font-size:14px;color:var(--ink);text-decoration:none}
 .hlive[hidden]{display:none}
 .hlive i{width:8px;height:8px;border-radius:50%;background:#4CC38A;box-shadow:0 0 0 3px #4CC38A33;flex:none}

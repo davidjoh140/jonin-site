@@ -79,42 +79,85 @@ def _round_sig(v, up):
     return int((math.ceil if up else math.floor)(v / step) * step) or 1
 
 
-def price_range(sales):
-    """Free price range for one card: [low, high] of a typical copy of its most common version, rounded so exact
-    comps stay Jonin Club only, plus "raw" or "graded" and the version it describes. None with no sales.
-    PLACEHOLDER rules for David to revisit: raw sales when the card has any (graded otherwise); the version is
-    normal Unlimited when it has sales, else the version with the most sales; with 4+ sales the middle half
-    (25th–75th percentile); rounded to 2 significant figures."""
-    ok = [x for x in sales if x.get("status") == "approved" and float(x.get("price") or 0) > 0
-          and (x.get("printing") or "") != "?" and (x.get("edition") or "") != "?"]
-    raw = [x for x in ok if (x.get("grader") or "Raw") == "Raw"]
-    kind, pool = ("raw", raw) if raw else ("graded", ok)
-    if not pool:
-        return None
+def _valid_sales(sales):
+    """Approved sales with a price and a known printing and edition (the free-price rules)."""
+    return [x for x in sales if x.get("status") == "approved" and float(x.get("price") or 0) > 0
+            and (x.get("printing") or "") != "?" and (x.get("edition") or "") != "?"]
+
+
+def _is_raw(x):
+    return (x.get("grader") or "Raw") == "Raw"
+
+
+def grade_label(x):
+    """'Raw' or 'PSA 10' for a sale."""
+    return "Raw" if _is_raw(x) else f"{x.get('grader')} {x.get('grade') or ''}".strip()
+
+
+def _ver(x):
     # Edition kept as stored: "" means the card has only one edition (promos, tins), not "Unlimited" (fix 2026-11-29).
-    ver = lambda x: ((x.get("printing") or "Normal"), (x.get("edition") or ""))
+    return ((x.get("printing") or "Normal"), (x.get("edition") or ""))
+
+
+def _typical(pool):
+    """[low, high] of a typical copy of the pool's most common version, and that version. PLACEHOLDER rules for David:
+    the version is normal Unlimited when it has sales, else the version with the most sales; with 4+ sales the middle
+    half (25th-75th percentile); rounded to 2 significant figures."""
     counts = {}
     for x in pool:
-        counts[ver(x)] = counts.get(ver(x), 0) + 1
+        counts[_ver(x)] = counts.get(_ver(x), 0) + 1
     pick = next((v for v in (("Normal", "Unlimited"), ("Normal", "")) if v in counts), None) or max(counts, key=lambda v: (counts[v], v == ("Normal", "1st Edition")))
-    ps = sorted(float(x["price"]) for x in pool if ver(x) == pick)
+    ps = sorted(float(x["price"]) for x in pool if _ver(x) == pick)
     if len(ps) >= 4:
         lo, hi = ps[(len(ps) - 1) // 4], ps[-1 - (len(ps) - 1) // 4]
     else:
         lo, hi = ps[0], ps[-1]
     if lo == hi:                       # one price: show "about $X" rounded to the nearest 2 figures
         v = round(lo) if lo < 10 else int(round(lo, -(len(str(int(lo))) - 2)))
-        return [v, v], kind, pick
+        return [v, v], pick
     a, b = _round_sig(lo, False), _round_sig(hi, True)
-    return [a, max(a, b)], kind, pick
+    return [a, max(a, b)], pick
+
+
+def price_range(sales):
+    """Free RAW price range for one card: [low, high] of a typical raw copy of its most common version, rounded so exact
+    comps stay members-only, plus "raw" and the version it describes. None when the card has no raw sales.
+    Raw and graded never mix (David, Dec 6 2026): a card with only slab sales gets no raw range; its graded value is
+    graded_headline()."""
+    pool = [x for x in _valid_sales(sales) if _is_raw(x)]
+    if not pool:
+        return None
+    rng, pick = _typical(pool)
+    return rng, "raw", pick
+
+
+HEADLINE_GRADER = "PSA"   # David, Dec 6 2026: PSA sets the graded headline; BGS/CGC/others show in the grade table only
+
+
+def _grade_num(x):
+    try:
+        return float(re.match(r"[\d.]+", x.get("grade") or "").group(0))
+    except (AttributeError, ValueError):
+        return None
+
+
+def graded_headline(sales):
+    """Free graded headline (David, Dec 6 2026): PSA 10 when the card has PSA 10 sales, else its highest PSA grade with
+    sales; BGS, CGC and the rest never set it (they're in the grade table). Same typical-range rules as the raw price.
+    -> ([low, high], "PSA 10", version) or None when the card has no PSA sales."""
+    pool = [x for x in _valid_sales(sales) if (x.get("grader") or "") == HEADLINE_GRADER and _grade_num(x) is not None]
+    if not pool:
+        return None
+    top = max(_grade_num(x) for x in pool)
+    pool = [x for x in pool if _grade_num(x) == top]
+    rng, pick = _typical(pool)
+    return rng, grade_label(pool[0]), pick
 
 
 def range_basis(sales, kind, pick):
-    """Basis behind the free price range (plan v2 A08): (number of sales, newest sale date 'YYYY-MM-DD')."""
-    ok = [x for x in sales if x.get("status") == "approved" and float(x.get("price") or 0) > 0
-          and (x.get("printing") or "") != "?" and (x.get("edition") or "") != "?"
-          and (((x.get("grader") or "Raw") == "Raw") == (kind == "raw") or kind == "graded")
-          and ((x.get("printing") or "Normal"), (x.get("edition") or "")) == tuple(pick)]
+    """Basis behind a free value (plan v2 A08): (number of sales, newest sale date 'YYYY-MM-DD'). kind is "raw" or a
+    grade label like "PSA 10"."""
+    ok = [x for x in _valid_sales(sales) if grade_label(x) == ("Raw" if kind == "raw" else kind) and _ver(x) == tuple(pick)]
     dates = sorted(str(x.get("sold_at") or "")[:10] for x in ok if x.get("sold_at"))
     return len(ok), (dates[-1] if dates else "")
 
@@ -176,6 +219,16 @@ def top_sales(sales, cuts=PRICE_BAND_CUTOFFS):
     order = sorted(best, key=lambda cid: (-best[cid][0][0], cid))
     return {cid: [i + 1, sum(1 for c in cuts if best[cid][0][0] >= c), version_label(best[cid][1]),
                   (best[cid][1].get("sold_at") or "")[:10]] for i, cid in enumerate(order)}
+
+
+def split_top_sales(sales, cuts=PRICE_BAND_CUTOFFS):
+    """Highest approved RAW sale and highest GRADED sale per card, ranked separately (David, Dec 6 2026: raw and graded
+    never mix) -> {"r": {card_id: [rank, band, version, sold_date]}, "g": {...}}. Same shape as top_sales; feeds the
+    homepage "Highest verified sale: raw / graded" sorts. "top" (any version) stays for the most-valuable pages."""
+    out = {}
+    for kind, keep in (("r", _is_raw), ("g", lambda x: not _is_raw(x))):
+        out[kind] = top_sales([x for x in sales if keep(x)], cuts)
+    return out
 
 
 SALE_PHOTOS = OUT.parent / "img" / "sales"   # listing photos of top sales (the slab itself), served by jonin.cards
@@ -376,11 +429,27 @@ HISTORY_MIN_SALES = 3     # PLACEHOLDER (David, 2026-11-27): a card needs 3+ sal
 HISTORY_MAX_SALES = 60    # newest sales kept per chart
 
 
-def write_card_history(sales, min_sales=HISTORY_MIN_SALES, keep=HISTORY_MAX_SALES):
-    """Price history for the card pages (David, 2026-11-27): every approved sale of the card's most-sold version
-    (edition + foil + grade), oldest first. With only a few months of sales logged, each sale is its own point;
-    switch to monthly averages once there's a year or more of data.
-    {card_id: {"v": "Unlimited · Normal · Raw", "s": [["2026-09-14", 12.5], ...]}}"""
+HISTORY_MAX_LINES = 3      # PLACEHOLDER (David, Dec 6 2026): charts per card page (raw first, then the grades with the most sales)
+
+
+def _hist_order(lab):
+    """Raw first, then PSA, BGS, CGC, others; higher grades first within a grader."""
+    if lab == "Raw":
+        return (0, 0)
+    g, _, n = lab.partition(" ")
+    try:
+        num = -float(n)
+    except ValueError:
+        num = 0
+    return (1 + (["PSA", "BGS", "CGC", "SGC", "TAG"].index(g) if g in ("PSA", "BGS", "CGC", "SGC", "TAG") else 9), num)
+
+
+def card_history(sales, min_sales=HISTORY_MIN_SALES, keep=HISTORY_MAX_SALES, max_lines=HISTORY_MAX_LINES):
+    """Price history for the card pages, raw and graded kept apart (David, Dec 6 2026): one line for raw and one per
+    grade (PSA 10, PSA 9...), each the most-sold version (edition + foil) of that grade, with 3+ sales.
+    {card_id: {"l": [{"v": "Unlimited · Normal · Raw", "g": "Raw", "s": [["2026-09-14", 12.5], ...]}, ...]}}
+    Lines are ordered raw first, then by grader and grade; if more than max_lines qualify, raw stays and the grades with
+    the most sales fill the rest."""
     by = {}
     for x in sales:
         cid = x.get("card_id")
@@ -389,14 +458,27 @@ def write_card_history(sales, min_sales=HISTORY_MIN_SALES, keep=HISTORY_MAX_SALE
         if (x.get("printing") or "") == "?" or (x.get("edition") or "") == "?":
             continue
         key = (x.get("printing") or "", x.get("edition") or "", x.get("grader") or "Raw", x.get("grade") or "")
-        by.setdefault(cid, {}).setdefault(key, []).append(x)
+        by.setdefault(cid, {}).setdefault(grade_label(x), {}).setdefault(key, []).append(x)
     out = {}
-    for cid, vers in by.items():
-        key, xs = max(vers.items(), key=lambda kv: (len(kv[1]), max(s["sold_at"] for s in kv[1])))
-        if len(xs) < min_sales:
+    for cid, grades in by.items():
+        lines = []
+        for lab, vers in grades.items():
+            key, xs = max(vers.items(), key=lambda kv: (len(kv[1]), max(s["sold_at"] for s in kv[1])))
+            if len(xs) >= min_sales:
+                lines.append((lab, xs))
+        if not lines:
             continue
-        xs = sorted(xs, key=lambda s: s["sold_at"])[-keep:]
-        out[cid] = {"v": version_label(xs[0]), "s": [[s["sold_at"][:10], _num(s["price"])] for s in xs]}
+        raw = [l for l in lines if l[0] == "Raw"]
+        rest = sorted([l for l in lines if l[0] != "Raw"], key=lambda l: -len(l[1]))[:max_lines - len(raw)]
+        lines = sorted(raw + rest, key=lambda l: _hist_order(l[0]))
+        out[cid] = {"l": [{"v": version_label(xs[0]), "g": lab,
+                           "s": [[s["sold_at"][:10], _num(s["price"])] for s in sorted(xs, key=lambda s: s["sold_at"])[-keep:]]}
+                          for lab, xs in lines]}
+    return out
+
+
+def write_card_history(sales, min_sales=HISTORY_MIN_SALES, keep=HISTORY_MAX_SALES):
+    out = card_history(sales, min_sales, keep)
     text = json.dumps(out, separators=(",", ":"), sort_keys=True) + "\n"
     if not CARD_HISTORY.exists() or CARD_HISTORY.read_text() != text:
         CARD_HISTORY.write_text(text)
@@ -638,6 +720,7 @@ def build(sets, cards, scans=(), url_for=lambda p: p, products=(), version=None,
             in_decks.setdefault(r["card_id"], []).append(r["product_id"])
     px = price_rows(ranges)
     tops = top_sales(sales)
+    split_tops = split_top_sales(sales)
     sales_by = {}
     for x in sales:
         sales_by.setdefault(x.get("card_id"), []).append(x)
@@ -660,16 +743,26 @@ def build(sets, cards, scans=(), url_for=lambda p: p, products=(), version=None,
             u = best[c["id"]][1]["image_url"]
             o["img"] = url_for(u[len("storage:scans/"):]) if u.startswith("storage:scans/") else u
         if c["id"] in px:
-            o["pb"] = price_band(px[c["id"]])   # free price band only; exact prices stay in Supabase (Jonin Club)
-            pr = price_range(sales_by.get(c["id"], ()))
+            raw_rows = [r for r in px[c["id"]] if r[2] == "Raw"]
+            if raw_rows:
+                o["pb"] = price_band(raw_rows)  # free RAW price band (Dec 6: slabs no longer set it)
+            cs = sales_by.get(c["id"], ())
+            pr = price_range(cs)
             if pr:
-                o["pr"] = pr[0]                 # free rounded range of a typical copy (card pages, Google)
-                if pr[1] == "graded":
-                    o["prk"] = "g"              # no raw sales: the range describes graded copies
+                o["pr"] = pr[0]                 # free rounded RAW range of a typical copy (card pages, Google)
                 o["prv"] = " · ".join(pr[2])    # version it describes, e.g. "Normal · Unlimited" ("Normal · " = one edition)
-                o["prn"], o["prd"] = range_basis(sales_by.get(c["id"], ()), pr[1], pr[2])   # basis: sales count, newest date
+                o["prn"], o["prd"] = range_basis(cs, pr[1], pr[2])   # basis: sales count, newest date
+            gh = graded_headline(cs)
+            if gh:
+                o["gh"] = gh[0]                 # free graded headline range (PSA 10, else highest PSA grade), Dec 6
+                o["ghg"] = gh[1]                # its grade, e.g. "PSA 10"
+                o["ghv"] = " · ".join(gh[2])    # its version
+                o["ghn"], o["ghd"] = range_basis(cs, gh[1], gh[2])
         if c["id"] in tops:
             o["top"] = tops[c["id"]]
+        for k in ("r", "g"):
+            if c["id"] in split_tops[k]:
+                o["t" + k] = split_tops[k][c["id"]]   # "tr"/"tg": highest raw / graded sale rank (homepage sorts)
         if c["id"] in am:
             o.update(am[c["id"]])           # element / turn cost / hand cost / village (approved only)
         out_cards.append(o)
@@ -791,7 +884,7 @@ def main():
         text = dumps(data)
         run.stats = {"sets": len(data["sets"]), "cards": len(data["cards"]),
                      "with_image": sum(1 for c in data["cards"] if "img" in c),
-                     "with_prices": sum(1 for c in data["cards"] if "pb" in c),
+                     "with_prices": sum(1 for c in data["cards"] if "pb" in c or "gh" in c),
                      "with_top_sale": sum(1 for c in data["cards"] if "top" in c), "top_prices_shown": revealed, "top100_rows": top100}
         same = OUT.exists() and OUT.read_text() == text
         run.stats["changed"] = not same

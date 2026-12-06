@@ -1,6 +1,9 @@
 {
   "_about": "What's new on Jonin (/updates/ and the popup in public/whatsnew.js). Newest first. Claude adds one entry per change users should know or see, in the same PR as the change, so it goes live with it. n must be unique and go up by one for each new entry: the popup shows returning visitors every entry with an n higher than the last one they saw. Plain text only; put links in links as [text, url].",
   "updates": [
+    {"n": 23, "date": "2026-12-06", "title": "Raw and graded prices are now separate",
+     "body": "A slab sale no longer moves a card's raw price. Every card now shows a raw value and a graded value side by side: the graded one is the PSA 10 price, or the highest PSA grade that has sold, always labeled with the grade. All grades are still in Prices by grade, price charts have a line for raw and one per grade, and the card list can sort by raw value, graded value, highest raw sale or highest graded sale.",
+     "links": [["Browse cards", "/"], ["Price guide", "/price-guide/"]]},
     {"n": 22, "date": "2026-12-06", "title": "Report a private slab sale",
      "body": "Sold or bought a Naruto slab outside eBay? Report the sale with your free Jonin account and it counts in that card's prices once it's confirmed. Every card page has a Report the sale link under Recent sales.",
      "links": [["Report a sale", "/report-sale/"], ["Price guide", "/price-guide/"]]},
