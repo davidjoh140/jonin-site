@@ -11,7 +11,9 @@ on:
     paths: ["pipeline/art_sigs.py", ".github/workflows/art-sigs.yml"]
 permissions:
   contents: write
-concurrency: { group: art-sigs-${{ github.ref }}, cancel-in-progress: false }
+concurrency:
+  group: art-sigs-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-latest
