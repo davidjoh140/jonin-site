@@ -23,12 +23,6 @@
   // (copy of pipeline/psa_sets.json; update both together).
   var PSA_SETS = {"1":"2006/naruto-ccg-series-1-path-hokage/224462","2":"2006/naruto-ccg-series-2-coils-snake/224780","3":"2006/naruto-ccg-series-3-curse-sand/224465","4":"2007/naruto-ccg-series-4-revenge-rebirth/224467","5":"2007/naruto-ccg-series-5-dream-legacy/224234","6":"2007/naruto-ccg-series-6-eternal-rivalry/224226","7":"2007/naruto-ccg-series-7-quest-power/224852","8":"2008/naruto-ccg-series-8-battle-destiny/224854","9":"2008/naruto-ccg-series-9-chosen/224464","10":"2008/naruto-ccg-series-10-lineage-legends/224460","11":"2008/naruto-ccg-series-11-approaching-wind/224459","12":"2009/naruto-ccg-series-12-new-chronicle/228769","13":"2009/naruto-ccg-series-13-fateful-reunion/224856","14":"2009/naruto-ccg-series-14-emerging-alliance/224858","15":"2009/naruto-ccg-series-15-foretold-prophecy/224463","16":"2010/naruto-ccg-series-16-broken-promise/224859","17":"2010/naruto-ccg-series-17-will-fire/234830","18":"2010/naruto-ccg-series-18-fangs-snake/224781","19":"2010/naruto-ccg-series-19-path-pain/224405","20":"2011/naruto-ccg-series-20-tales-gallant-sage/224328","21":"2011/naruto-ccg-series-21-shattered-truth/224326","22":"2011/naruto-ccg-series-22-weapons-war/224457","23":"2011/naruto-ccg-series-23-invasion/230138","24":"2012/naruto-ccg-series-24-sages-legacy/225147","25":"2012/naruto-ccg-series-25-kage-summit/225149","26":"2012/naruto-ccg-series-26-avengers-wrath/224862","27":"2012/naruto-ccg-series-27-heros-ascension/224622","28":"2013/naruto-ccg-series-28-ultimate-ninja-storm-3/224407","TP1":"2010/naruto-ccg-tournament-pack-1/230139","TP2":"2010/naruto-ccg-tournament-pack-2/232468","TP3":"2011/naruto-ccg-tournament-pack-3/235895","TP4":"2012/naruto-ccg-tournament-pack-4/230143","T2":"2010/naruto-ccg-untouchable-tins/230974","T3":"2011/naruto-ccg-ultimate-battle-tins/224461","T4":"2011/naruto-ccg-rebirth-tins/224867"};
   function popUrl(s) { var k = PSA_SETS[String(s.set_id || String(s.card_id).split(':')[0])]; return 'https://www.psacard.com/pop/tcg-cards' + (k ? '/' + k : ''); }
-  function popBox(s) {
-    var has = s.pop != null, hi = s.pop_higher, g = esc((s.grader || '') + ' ' + (s.grade || ''));
-    if (!has) return (s.grader || 'PSA') === 'PSA' ? '<p class="fsd-nt"><a class="fs-pl" href="' + esc(popUrl(s)) + '" target="_blank" rel="noopener">PSA pop report ↗</a></p>' : '';
-    return '<div class="fsd-pop"><div><b>' + esc(s.pop) + '</b><span>at ' + g + '</span></div>' + (hi != null ? '<div><b>' + esc(hi) + '</b><span>graded higher</span></div>' : '') +
-      ((s.grader || 'PSA') === 'PSA' ? '<a class="fs-pl" href="' + esc(popUrl(s)) + '" target="_blank" rel="noopener">' + (s.pop < 5 ? 'Low pop · ' : '') + 'PSA pop report ↗</a>' : '') + '</div>';
-  }
   // Vendor name links to their jonin.cards profile when it's public (featured_slabs_live.profile_url, db/097).
   function vendorLink(s) { var n = esc(s.vendor_name || 'Seller'); return /^\/u\/[A-Za-z0-9_-]+\/$/.test(s.profile_url || '') ? '<a class="fs-pf" href="' + esc(s.profile_url) + '">' + n + '</a>' : '<b>' + n + '</b>'; }
   var VID = ''; try { VID = localStorage.getItem('jv') || ''; } catch (_) {}
@@ -66,11 +60,20 @@
       '.ftk-i{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 18px 0 0;margin:0;border:0;background:none;color:var(--ink,#FFF4E6);font:600 13.5px Inter,sans-serif;white-space:nowrap;cursor:pointer}.ftk-i:hover{color:var(--acc2,#FF9A3D)}.ftk-i img{height:30px;width:18px;object-fit:cover;border-radius:3px}' +
       '.ftk-g{font-weight:800;color:#C8102E;background:#fff;border-radius:4px;padding:0 5px;font-size:12px}.ftk-n{color:var(--mute,#B8AEA6);font-weight:500}.ftk-i b{font:800 15px "Baloo 2",Inter,sans-serif;color:var(--acc2,#FF9A3D);margin-left:4px}.ftk-i+.ftk-i:before{content:"";width:4px;height:4px;border-radius:50%;background:var(--line,#4A3F57);margin-right:12px}' +
       '@media(prefers-reduced-motion:reduce){.ftk-t{animation:none}.ftk-v{overflow-x:auto}.ftk-c+.ftk-c{display:none}}' +
-      '.fsd{border:0;padding:0;border-radius:16px;background:var(--panel,#241E2D);color:var(--ink,#FFF4E6);max-width:min(720px,94vw);width:100%}.fsd::backdrop{background:rgba(10,7,14,.72)}' +
-      '.fsd-b{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;padding:20px}.fsd-p{width:100%;max-height:72vh;object-fit:contain;border-radius:10px}.fsd-x{position:absolute;right:10px;top:8px;width:40px;height:40px;border:0;border-radius:50%;background:none;color:var(--ink,#FFF4E6);font:400 28px Inter,sans-serif;cursor:pointer}' +
-      '.fsd-i{align-self:center}.fsd-k{margin:0;font:800 11.5px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#C8102E}.fsd-k span{color:#3FB27F;letter-spacing:0;text-transform:none}.fsd-pr{margin:4px 0 6px;font:800 40px/1 "Baloo 2",sans-serif}' +
-      '.fsd h3{margin:0 0 8px;font:700 17px/1.3 Inter,sans-serif}.fsd h3 a{color:var(--ink,#FFF4E6)}.fsd-nt{margin:4px 0;font-size:14px;color:var(--mute,#B8AEA6)}.fsd .fs-ig{display:inline-flex;align-items:center;min-height:44px;margin:10px 0 4px;padding:0 16px;border-radius:10px;background:var(--acc,#F57C00);color:var(--onacc,#1B1622);font:700 15px Inter,sans-serif;text-decoration:none}' +
-      '.fsd-pop{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:10px 0 6px;padding:10px 12px;border:1px solid var(--line,#352C40);border-radius:10px}.fsd-pop div{display:flex;align-items:baseline;gap:6px}.fsd-pop b{font:800 24px/1 "Baloo 2",sans-serif}.fsd-pop span{font-size:13px;color:var(--mute,#B8AEA6)}a.fs-pl{font-weight:700;font-size:13.5px;color:var(--acc2,#FF9A3D);text-decoration:none}a.fs-pl:hover{text-decoration:underline}.fs-nt b{color:var(--ink,#FFF4E6)}.fsd-a a{font-weight:700;color:var(--acc2,#FF9A3D);text-decoration:none}@media(max-width:600px){.fsd-b{grid-template-columns:1fr;padding:16px}.fsd-p{max-height:52vh}.fsd-pr{font-size:34px}}' +
+      '.fsd{border:1px solid var(--line,#352C40);padding:0;border-radius:18px;background:var(--panel,#241E2D);color:var(--ink,#FFF4E6);max-width:min(780px,94vw);width:100%;box-shadow:0 24px 60px rgba(0,0,0,.45)}.fsd::backdrop{background:rgba(10,7,14,.7);backdrop-filter:blur(3px)}' +
+      '.fsd-b{position:relative;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.fsd-ph{display:grid;place-items:center;padding:24px;background:var(--deep,#17121D);border-radius:18px 0 0 18px}.fsd-ph img{width:100%;max-height:70vh;object-fit:contain;filter:drop-shadow(0 10px 24px rgba(0,0,0,.45))}' +
+      '.fsd-x{position:absolute;right:12px;top:12px;width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--line,#352C40);border-radius:50%;background:var(--panel,#241E2D);color:var(--ink,#FFF4E6);cursor:pointer}.fsd-x svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.fsd-x:hover{background:var(--line,#352C40)}' +
+      '.fsd-i{padding:28px 28px 24px;display:flex;flex-direction:column;min-width:0}.fsd-tags{display:flex;flex-wrap:wrap;gap:6px;margin-right:40px}.fsd-t{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:6px;font:600 12px/1 Inter,sans-serif;letter-spacing:.01em}' +
+      '.fsd-t-g{background:#fff;color:#B0122A;font-weight:800}.fsd-t-v{background:rgba(63,178,127,.14);color:#4CC892}.fsd-t-v:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:6px}.fsd-t-l{background:rgba(255,193,61,.14);color:#FFC13D}' +
+      '.fsd h3{margin:14px 0 2px;font:700 22px/1.2 Inter,sans-serif;letter-spacing:-.01em}.fsd h3 a{color:inherit;text-decoration:none}.fsd h3 a:hover{text-decoration:underline;text-underline-offset:3px}.fsd-sub{margin:0;font-size:14px;color:var(--mute,#B8AEA6)}' +
+      '.fsd-lb{display:block;margin:20px 0 2px;font:500 12px Inter,sans-serif;color:var(--mute,#B8AEA6)}.fsd-pr{margin:0;font:700 36px/1.1 Inter,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}' +
+      '.fsd-pop{margin-top:18px;border:1px solid var(--line,#352C40);border-radius:12px;overflow:hidden}.fsd-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr))}.fsd-st{padding:12px 14px}.fsd-st+.fsd-st{border-left:1px solid var(--line,#352C40)}.fsd-st span{display:block;font:500 12px Inter,sans-serif;color:var(--mute,#B8AEA6)}.fsd-st b{display:block;margin-top:2px;font:700 22px/1.2 Inter,sans-serif;font-variant-numeric:tabular-nums}' +
+      '.fsd-lk{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-top:1px solid var(--line,#352C40);font:600 13px Inter,sans-serif;color:var(--ink,#FFF4E6);text-decoration:none}.fsd-lk:hover{background:rgba(255,255,255,.04)}.fsd-lk svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;opacity:.7}' +
+      '.fsd-sel{display:flex;align-items:center;gap:10px;margin-top:18px}.fsd-sel .fsd-lb{margin:0}.fsd-av{flex:none;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:var(--line,#352C40);font:700 15px Inter,sans-serif}.fsd-sel a,.fsd-sel b{font:600 15px Inter,sans-serif;color:var(--ink,#FFF4E6)}.fsd-sel a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line,#4A3F57)}.fsd-h{margin-left:8px;font-size:13px;color:var(--mute,#B8AEA6)}' +
+      '.fsd-cta{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:20px;border-radius:12px;background:var(--acc,#F57C00);color:var(--onacc,#1B1622);font:700 15px Inter,sans-serif;text-decoration:none}.fsd-cta:hover{background:var(--acc2,#FF9A3D)}' +
+      '.fsd-ft{margin:14px 0 0;font-size:12.5px;line-height:1.5;color:var(--mute,#B8AEA6)}.fsd-ft a{color:var(--acc2,#FF9A3D);font-weight:600;text-decoration:none;white-space:nowrap}' +
+      'a.fs-pl{font-weight:600;color:var(--acc2,#FF9A3D);text-decoration:none}a.fs-pl:hover{text-decoration:underline}.fs-pp b{color:var(--ink,#FFF4E6);font-variant-numeric:tabular-nums}.fs-pp .fsd-t{height:20px;font-size:11px;vertical-align:1px}' +
+      '@media(max-width:640px){.fsd-b{grid-template-columns:1fr}.fsd-ph{border-radius:18px 18px 0 0;padding:18px}.fsd-ph img{max-height:46vh}.fsd-i{padding:20px}.fsd-pr{font-size:30px}}' +
       '@media(prefers-reduced-motion:reduce){.fsl-t{transition:none}}@media(max-width:420px){.fsc{grid-template-columns:96px minmax(0,1fr)}.fsc .fs-ph{width:96px}}';
     document.head.appendChild(st);
   }
@@ -88,7 +91,7 @@
         (showCard === false ? name + ' <small>' + num + '</small>' : '<a href="' + cardUrl(s.card_id) + '">' + name + ' <small>' + num + '</small></a>') + '</h3>' +
       '<p class="fs-px">' + esc(money(s.price)) + '</p>' +
       (s.note ? '<p class="fs-nt">' + esc(s.note) + '</p>' : '') +
-      (s.pop != null ? '<p class="fs-nt">PSA pop <b>' + esc(s.pop) + '</b>' + (s.pop_higher != null ? ' · ' + esc(s.pop_higher) + ' higher' : '') + ' · <a class="fs-pl" href="' + esc(popUrl(s)) + '" target="_blank" rel="noopener">pop report ↗</a></p>' : '') +
+      (s.pop != null ? '<p class="fs-nt fs-pp">Pop <b>' + esc(s.pop) + '</b>' + (s.pop_higher != null ? ' · <b>' + esc(s.pop_higher) + '</b> higher' : '') + (s.pop < 5 ? ' <span class="fsd-t fsd-t-l">Low pop</span>' : '') + ' · <a class="fs-pl" href="' + esc(popUrl(s)) + '" target="_blank" rel="noopener">Pop report</a></p>' : '') +
       '<p class="fs-vd">Listed by ' + vendorLink(s) + (who ? ' · ' + esc(who) : '') + '</p>' +
       (cu ? '<a class="fs-ig" href="' + esc(cu) + '" target="_blank" rel="noopener" data-fsid="' + esc(s.id) + '" data-fsw="' + where + '" aria-label="' + esc(cl + ' ' + (s.vendor_name || '')) + '">' + esc(cl) + ' ↗</a>' : '') +
       '</div></article>';
@@ -132,15 +135,24 @@
       wire(d, rows); }
     var h = handle(s.vendor_ig), cu = /^https:\/\//.test(s.contact_url || '') ? s.contact_url : (h ? 'https://ig.me/m/' + h : '');
     var cl = { instagram: 'Message on Instagram', whatnot: 'Contact on Whatnot', website: 'Contact seller' }[s.contact_kind || 'instagram'] || 'Message to buy';
-    d.innerHTML = '<div class="fsd-b"><button type="button" class="fsd-x" data-fsx aria-label="Close">×</button>' +
-      (okImg(s.photo_url) ? '<img class="fsd-p" src="' + esc(s.photo_url) + '" alt="' + esc((s.grader || '') + ' ' + (s.grade || '') + ' ' + (s.name || '')) + '">' : '') +
-      '<div class="fsd-i"><p class="fsd-k">For sale' + (s.verified ? ' · <span>✓ Verified PSA cert</span>' : '') + '</p>' +
-      '<p class="fsd-pr">' + esc(money(s.price)) + '</p>' +
-      '<h3>' + esc((s.grader || '') + ' ' + (s.grade || '')) + ' · <a href="' + cardUrl(s.card_id) + '">' + esc(s.name || s.card_id) + ' ' + esc(s.number || '') + '</a></h3>' +
-      (s.note ? '<p class="fsd-nt">' + esc(s.note) + '</p>' : '') + popBox(s) +
-      '<p class="fsd-nt">Listed by ' + vendorLink(s) + '</p>' +
-      (cu ? '<a class="fs-ig" href="' + esc(cu) + '" target="_blank" rel="noopener" data-fsid="' + esc(s.id) + '" data-fsw="home">' + esc(cl) + ' ↗</a>' : '') +
-      '<p class="fsd-a"><a href="/slabs/">See all ' + rows.length + ' slabs for sale →</a></p><p class="fsl-f">' + esc(NOTE) + '</p></div></div>';
+    var g = esc(((s.grader || '') + ' ' + (s.grade || '')).trim()), psa = (s.grader || 'PSA') === 'PSA', low = s.pop != null && s.pop < 5;
+    var stat = function (v, l) { return '<div class="fsd-st"><span>' + l + '</span><b>' + v + '</b></div>'; };
+    var vn = esc(s.vendor_name || 'Seller'), pf = /^\/u\/[A-Za-z0-9_-]+\/$/.test(s.profile_url || '') ? s.profile_url : '';
+    d.innerHTML = '<div class="fsd-b"><button type="button" class="fsd-x" data-fsx aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+      '<div class="fsd-ph">' + (okImg(s.photo_url) ? '<img src="' + esc(s.photo_url) + '" alt="' + g + ' ' + esc(s.name || '') + '">' : '') + '</div>' +
+      '<div class="fsd-i">' +
+        '<div class="fsd-tags"><span class="fsd-t fsd-t-g">' + g + '</span>' + (s.verified ? '<span class="fsd-t fsd-t-v">Cert verified</span>' : '') + (low ? '<span class="fsd-t fsd-t-l">Low pop</span>' : '') + '</div>' +
+        '<h3><a href="' + cardUrl(s.card_id) + '">' + esc(s.name || s.card_id) + '</a></h3>' +
+        '<p class="fsd-sub">' + esc(s.number || '') + (s.note ? ' · ' + esc(s.note) : '') + '</p>' +
+        '<p class="fsd-lb">Asking price</p><p class="fsd-pr">' + esc(money(s.price)) + '</p>' +
+        (s.pop != null || psa ? '<div class="fsd-pop"><div class="fsd-grid">' +
+          (s.pop != null ? stat(esc(s.pop), 'Population · ' + g) + (s.pop_higher != null ? stat(esc(s.pop_higher), 'Graded higher') : '') : stat('—', 'Population')) +
+          '</div>' + (psa ? '<a class="fsd-lk" href="' + esc(popUrl(s)) + '" target="_blank" rel="noopener">View PSA population report<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>' : '') + '</div>' : '') +
+        '<div class="fsd-sel"><span class="fsd-av" aria-hidden="true">' + esc((s.vendor_name || 'S').charAt(0).toUpperCase()) + '</span><div><span class="fsd-lb">Sold by</span>' +
+          (pf ? '<a href="' + esc(pf) + '">' + vn + '</a>' : '<b>' + vn + '</b>') + (s.contact_label ? '<span class="fsd-h">' + esc(s.contact_label) + '</span>' : '') + '</div></div>' +
+        (cu ? '<a class="fsd-cta" href="' + esc(cu) + '" target="_blank" rel="noopener" data-fsid="' + esc(s.id) + '" data-fsw="home">' + esc(cl) + '</a>' : '') +
+        '<p class="fsd-ft">' + esc(NOTE) + ' <a href="/slabs/">See all ' + rows.length + ' for sale</a></p>' +
+      '</div></div>';
     if (d.showModal) d.showModal(); else d.setAttribute('open', '');
     if (window.jtrack) try { jtrack('featured-slab-preview', { slab: s.id, card: s.card_id }); } catch (_) {}
   }
