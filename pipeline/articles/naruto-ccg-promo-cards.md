@@ -54,6 +54,8 @@ Gen Con is a gaming convention held every year in Indianapolis. Bandai gave out 
 - **Sasuke Uchiha** [[P:PR088]]. A Shonen Jump Championship promo. As of December 2, 2026, its top recorded sale is $18,000 for a PSA 10.
 - **Itachi Uchiha** [[P:N-1511]]. An Organized Play winner promo: the Avenger's Wrath Itachi [[26:N-1511]] with a 1st place seal. PSA labels it "Organized Play-Winner."
 
+- **Naruto Uzumaki (gold foil)** [[P:PR053]]. A gold foil version of PR053 was the 2010 Shonen Jump Championship raffle prize, signed by Masashi Kishimoto and personalized to each winner (about 12 reported). Roughly 50 unsigned gold copies went to Bandai staff. See the [rarest cards guide](/articles/rarest-naruto-cards/).
+
 {{cards P:PR088, P:N-1511}}
 
 The four tournament packs also had their own PR-numbered cards. Jonin files those with each tournament pack rather than in the promo checklist. See the [set list](/articles/naruto-ccg-set-list/#tournament-packs).
@@ -98,6 +100,12 @@ Bandai's collector tins came with booster packs and an exclusive promo card. PSA
 - The 10 [Fierce Ambitions Black & Gold Super Rares](/set/t1/), which come with and without the 1st Edition stamp
 
 The later Untouchable, Ultimate Battle and Rebirth tin promos are filed as their own sets: [Untouchables](/set/t2/), [Ultimate Battle](/set/t3/) and [Rebirth](/set/t4/). Every tin is in the [sealed catalog](/sealed/tins/).
+
+## The final promo
+
+- **Never Ending Love** [[P:PR092]]. The last card Bandai ever made for the game. In 2013 Bandai announced that Ultimate Ninja Storm 3 would be the final set and, as a thank-you to players, sent this gold foil Mission card to every Organized Play store that asked for it. It was designed by 2012 champion Kevin Perron, whose name runs along the top of the card, and its quote reads "Thank you..." Because it went to stores rather than to winners, it's far cheaper than the event promos.
+
+{{cards P:PR092}}
 
 ## Retail blister promos
 
