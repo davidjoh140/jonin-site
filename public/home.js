@@ -55,9 +55,11 @@ const dLabel=(k,v)=>k==='tc'||k==='hc'?(v===''?'Any':String(v)):(v||'Any');
 // for collectors who don't play. Open/closed is remembered in this browser (localStorage jonin.gamefilters). PLACEHOLDER:
 // starts closed for new visitors, and opens on its own when a link or search has a game filter on.
 const GF_KEY='jonin.gamefilters';let GF_OPEN=false;try{GF_OPEN=localStorage.getItem(GF_KEY)==='1'}catch(_){}
-function gfPaint(){const box=$('#details');if(!box)return;const n=DETAILS.reduce((a,[k])=>a+dOn(k),0),open=GF_OPEN;box.classList.toggle('gfopen',open);
+// Dec 6 2026 (David OK'd, homepage review): card type moved in here too, so the panel is "More filters" and only the
+// rarity row shows by default. #fbar.gfo shows the card type row and the game dropdowns.
+function gfPaint(){const box=$('#details');if(!box)return;const n=DETAILS.reduce((a,[k])=>a+dOn(k),0)+(S.type?1:0),open=GF_OPEN;box.classList.toggle('gfopen',open);{const fb=$('#fbar');if(fb)fb.classList.toggle('gfo',open)}
   const t=$('#gftog');if(t){t.setAttribute('aria-expanded',open);t.classList.toggle('on',n>0);t.querySelector('.gfn').textContent=n?'· '+n:''}}
-function buildDetails(){const box=$('#details');if(!box||document.documentElement.classList.contains('embed'))return;box.innerHTML='<button type="button" class="pill gftog" id="gftog" aria-expanded="false">Game filters<span class="gfn"></span><span class="chev" aria-hidden="true">▾</span></button>'+DETAILS.map(([k,l])=>{const cnt=new Map();D.cards.forEach(c=>dVals(k,c).forEach(v=>cnt.set(v,(cnt.get(v)||0)+1)));if(!cnt.size)return '';
+function buildDetails(){const box=$('#details');if(!box||document.documentElement.classList.contains('embed'))return;box.innerHTML='<button type="button" class="pill gftog" id="gftog" aria-expanded="false">More filters<span class="gfn"></span><span class="chev" aria-hidden="true">▾</span></button>'+DETAILS.map(([k,l])=>{const cnt=new Map();D.cards.forEach(c=>dVals(k,c).forEach(v=>cnt.set(v,(cnt.get(v)||0)+1)));if(!cnt.size)return '';
   const vals=[...cnt.keys()].sort((a,b)=>k==='kw'?cnt.get(b)-cnt.get(a)||String(a).localeCompare(String(b)):k==='mp'?MP_ORD(a)-MP_ORD(b):k==='el'?EL_ORDER.indexOf(a)-EL_ORDER.indexOf(b):typeof a==='number'?a-b:String(a).localeCompare(String(b)));
   return `<div class="dd" data-dk="${k}"><button type="button" class="pill ddb" aria-haspopup="listbox" aria-expanded="false"><span class="ddl">${l}</span><span class="ddv"></span><span class="chev" aria-hidden="true">▾</span></button>
   <ul class="ddp${k==='kw'?' ddmulti':''}" role="listbox" aria-label="${l}"${k==='kw'?' aria-multiselectable="true"':''} hidden>${k==='kw'?'<li class="ddsrch"><input type="search" placeholder="Find a keyword…" aria-label="Find a keyword" autocomplete="off" spellcheck="false"></li>':''}<li role="option" class="ddo" data-v=""><span class="dic dany">✕</span><span>Any ${l.toLowerCase()}</span></li>${vals.map(v=>`<li role="option" class="ddo" data-v="${esc(String(v))}">${k==='kw'?'<span class="ddck" aria-hidden="true"></span>':''}${dIcon(k,v)}<span>${k==='tc'?'Turn cost '+v:k==='hc'?'Hand cost '+v:k==='mp'?'Mental Power '+esc(String(v)):esc(String(v))}</span><span class="ddn">${cnt.get(v).toLocaleString()}</span></li>`).join('')}</ul></div>`}).join('');
@@ -184,15 +186,33 @@ gone=c=>!!(c.gh&&c.ghn===1),gband=c=>{const g=c.gh;if(!g)return null;return (c.g
 // Week 1 trust stops (David, Dec 1): a value resting on one sale reads "Last sold", never "≈" or a range; sorting by
 // "Highest verified sale" shows that sale's band and grade on the tile, so the order you see is the order you get.
 // Dec 6 2026: "Highest raw sale" ranks by c.tr, "Highest graded sale" by c.tg (raw and graded ranked apart).
-const topArr=c=>S.sort==='topg'?c.tg:c.tr;
+// Default sort (David, Dec 6 2026 homepage review): signed-in members keep "Raw value: high to low"; logged-out visitors
+// start on "Recently sold" (newest verified sale first, raw or graded: cards.json prd / ghd) so the page feels alive
+// before it feels expensive. S.sort '' always means "the default for you"; the hash only stores a sort you picked.
+const SIGNED=()=>!!ME||hasSession();
+const DEFK=()=>SIGNED()?'px-d':'rec-d';
+const SK=()=>S.sort||(S.q?'best':DEFK());
+const recOf=c=>{const a=c.prd||'',b=c.ghd||'';const m=a>b?a:b;return m||null};
+const topArr=c=>SK()==='topg'?c.tg:c.tr;
 const topCap=c=>{const t=topArr(c);if(!t)return null;const b=(D&&D.bands)||BANDS0,g=String(t[2]||'').split(' · ').pop();return '#'+t[0]+' · Top sale '+[b[t[1]],g].filter(Boolean).join(' · ')};
-const GSORT=new Set(['gx','gx-d']),estTile=(e,lab)=>e?(+e.sales_count===1?`<div class="tpx est">${lab?esc(lab)+' · ':''}Last sold ${money(+e.last_price)}<small> · 1 sale</small></div>`:`<div class="tpx est">${lab?esc(lab)+' · ':''}≈ ${money(e.estimate)}</div>`):'<div class="tpx none"></div>';
-const tpx=c=>{if(S.sort==='top'||S.sort==='topg'){const t=topCap(c);return t?`<div class="tpx">${esc(t)}</div>`:'<div class="tpx none"></div>'}
-  const graded=GSORT.has(S.sort);
+// Price evidence (David, Dec 6 2026 homepage review): every tile price says what it rests on. "≈" only when the
+// estimate comes from 2+ sales, always with the sale count; a price resting on one sale reads "Last sold", quieter
+// (class one), with the count. Hover shows the full basis. PLACEHOLDER: 2+ sales = estimate.
+const plS=n=>n+' sale'+(+n===1?'':'s');
+const GSORT=new Set(['gx','gx-d']),estTile=(e,lab)=>{if(!e)return '<div class="tpx none"></div>';const n=+e.sales_count,d=shortDate(e.last_sold_at);
+  return +n===1?`<div class="tpx est one" title="One verified sale${d?', '+d:''}">${lab?esc(lab)+' · ':''}Last sold ${money(+e.last_price)}<small> · 1 sale</small></div>`
+   :`<div class="tpx est" title="Estimate from ${plS(n)}${d?', newest '+d:''}">${lab?esc(lab)+' · ':''}≈ ${money(e.estimate)}<small> · ${plS(n)}</small></div>`};
+// Free tiles: same rule, band + sale count always ("· 1 sale" included), one-sale prices quieter.
+const freeTile=(txt,n,d)=>`<div class="tpx${+n===1?' one':''}"${n?` title="${+n===1?'One verified sale':'From '+plS(n)}${d?(+n===1?', ':', newest ')+shortDate(d):''}"`:''}>${esc(txt)}${n?`<small> · ${plS(n)}</small>`:''}</div>`;
+// "Recently sold" sort shows the date it sorts by under the price (the order you see is the order you get).
+const recNote=c=>{if(SK()!=='rec-d')return '';const r=recOf(c);return r?`<div class="tpx-d">Sold ${esc(shortDate(r))}</div>`:''};
+const tpx=c=>tpx0(c)+recNote(c);
+const tpx0=c=>{const k=SK();if(k==='top'||k==='topg'){const t=topCap(c);return t?`<div class="tpx">${esc(t)}</div>`:'<div class="tpx none"></div>'}
+  const graded=GSORT.has(k);
   if(MEMBER&&EST){const e=graded?null:tileEst(c);if(e)return estTile(e);const g=gradedEst(c);return g&&(graded||!e)?estTile(g,gradeLab(g)):'<div class="tpx none"></div>'}
-  if(graded){const gb=gband(c),n=c.gh&&c.ghn;return gb?`<div class="tpx">${esc(gb)}${n>1?`<small> · ${n} sales</small>`:''}</div>`:'<div class="tpx none"></div>'}
-  const bd=band(c),n=c.pr&&c.prn;if(bd)return `<div class="tpx">${esc(bd)}${n>1?`<small> · ${n} sales</small>`:''}</div>`;
-  const gb=gband(c);return gb?`<div class="tpx">${esc(gb)}</div>`:'<div class="tpx none"></div>'};
+  if(graded){const gb=gband(c);return gb?freeTile(gb,c.ghn,c.ghd):'<div class="tpx none"></div>'}
+  const bd=band(c);if(bd)return freeTile(bd,c.prn,c.prd);
+  const gb=gband(c);return gb?freeTile(gb,c.ghn,c.ghd):'<div class="tpx none"></div>'};
 // Jonin Club: price estimates per exact version (weighted toward the newest sales), loaded once for members.
 // Tiles show the RAW estimate of the card's most-sold version (David's call); ties prefer Unlimited, then Normal.
 let EST=null;
@@ -231,9 +251,9 @@ function tile(c,i,extra,qa){const sr=c.src==='SR'||c.src==='UR';const fl=foilsOf
 // Sort options. PLACEHOLDER choices for David to confirm: rarity order (UR > SR > R > U > C, then Promo, Starter, unknown),
 // "Newest sets first" = main sets 28 down to 1, then packs/tins/promos; "market value" = the price band (free data only); cards with no sales always go last.
 // Default sort (David, 2026-11-26): market value high to low, so visitors see the big cards first. 'num' = set & number.
-const SORTS=[['','Raw value: high to low'],['num','Set & number'],['name','Name A–Z'],['name-d','Name Z–A'],['rar-d','Rarity: high to low'],['rar','Rarity: low to high'],['px','Raw value: low to high'],['gx-d','Graded value: high to low'],['gx','Graded value: low to high'],['top','Highest raw sale'],['topg','Highest graded sale'],['set-d','Newest sets first'],['tc','Turn cost: low to high'],['tc-d','Turn cost: high to low'],['hc','Hand cost: low to high'],['hc-d','Hand cost: high to low'],['el','Element'],['vil','Village'],['type','Card type']];
+const SORTS=[['','Raw value: high to low'],['num','Set & number'],['name','Name A–Z'],['name-d','Name Z–A'],['rar-d','Rarity: high to low'],['rar','Rarity: low to high'],['px','Raw value: low to high'],['gx-d','Graded value: high to low'],['gx','Graded value: low to high'],['top','Highest raw sale'],['topg','Highest graded sale'],['rec-d','Recently sold'],['set-d','Newest sets first'],['tc','Turn cost: low to high'],['tc-d','Turn cost: high to low'],['hc','Hand cost: low to high'],['hc-d','Hand cost: high to low'],['el','Element'],['vil','Village'],['type','Card type']];
 const TYPE_ORD=['Ninja','Jutsu','Mission','Client','Promo'];
-const NULL_LAST=new Set(['px','gx','top','topg','tc','hc','el','vil']);
+const NULL_LAST=new Set(['px','gx','top','topg','tc','hc','el','vil','rec']);
 const RORD={UR:6,SR:5,R:4,U:3,C:2,P:1,F:0,'':-1};
 // Market value sorts by the number the tile shows (Week 1 trust stops, Dec 1): the top of the free typical range (or the
 // one sale), then its low end. It used to sort by the price band of the highest sale in any version, graded included,
@@ -244,8 +264,8 @@ const pxOf=c=>{if(MEMBER&&EST){const e=tileEst(c);return e?+(+e.sales_count===1?
 // Graded value sort (Dec 6 2026): the graded headline (PSA 10, else highest PSA grade); members use its estimate.
 const gxOf=c=>{if(MEMBER&&EST){const e=gradedEst(c);return e?+(+e.sales_count===1?e.last_price:e.estimate):null}return c.gh?c.gh[1]+c.gh[0]/1e6:null};
 function sorted(a){if(S.q&&!S.sort){const ix=new Map(D.cards.map((c,i)=>[c,i]));return a.map(c=>[c,relScore(c),pxOf(c)]).sort((x,y)=>y[1]-x[1]||((y[2]??-1)-(x[2]??-1))||ix.get(x[0])-ix.get(y[0])).map(p=>p[0])}
-  const k=!S.sort||S.sort==='px-d'?'px-d':S.sort;if(k==='num')return a;const ix=new Map(D.cards.map((c,i)=>[c,i])),so=new Map(D.sets.map((s,i)=>[s.id,i]));const d=k.endsWith('-d')?-1:1,b=k.replace(/-d$/,'');
-  const key={name:c=>c.name.toLowerCase(),rar:c=>RORD[c.src]??-1,px:pxOf,gx:gxOf,tc:c=>c.tc??null,hc:c=>c.hc??null,el:c=>c.el?EL_ORDER.indexOf(c.el):null,vil:c=>c.vil?(c.vil==='Rogue Ninja'?'~':c.vil):null,top:c=>c.tr?c.tr[0]:null,topg:c=>c.tg?c.tg[0]:null,type:c=>{const i=TYPE_ORD.indexOf(c.t);return i<0?9:i},set:c=>{const i=so.get(c.s)??0;return (D.byId[c.s]||{}).kind==='Main'?i:i-1000}}[b];
+  const k=S.sort||DEFK();if(k==='num')return a;const ix=new Map(D.cards.map((c,i)=>[c,i])),so=new Map(D.sets.map((s,i)=>[s.id,i]));const d=k.endsWith('-d')?-1:1,b=k.replace(/-d$/,'');
+  const key={name:c=>c.name.toLowerCase(),rar:c=>RORD[c.src]??-1,px:pxOf,gx:gxOf,tc:c=>c.tc??null,hc:c=>c.hc??null,el:c=>c.el?EL_ORDER.indexOf(c.el):null,vil:c=>c.vil?(c.vil==='Rogue Ninja'?'~':c.vil):null,top:c=>c.tr?c.tr[0]:null,topg:c=>c.tg?c.tg[0]:null,rec:recOf,type:c=>{const i=TYPE_ORD.indexOf(c.t);return i<0?9:i},set:c=>{const i=so.get(c.s)??0;return (D.byId[c.s]||{}).kind==='Main'?i:i-1000}}[b];
   return a.map(c=>[c,key(c)]).sort(([x,kx],[y,ky])=>{if(NULL_LAST.has(b)&&(kx==null||ky==null)){if(kx==null&&ky==null)return ix.get(x)-ix.get(y);return kx==null?1:-1}
     if(b==='rar'&&d===1){const lo=v=>v<2?99:v;kx=lo(kx);ky=lo(ky)}
     const r=kx<ky?-d:kx>ky?d:0;return r||ix.get(x)-ix.get(y)}).map(p=>p[0])}
@@ -262,12 +282,20 @@ function sddOpen(){const l=$('#sddl');l.hidden=false;$('#setsel').setAttribute('
 function sddClose(focusBtn){$('#sddl').hidden=true;$('#setsel').setAttribute('aria-expanded','false');if(focusBtn)$('#setsel').focus()}
 function sddPick(v){sddClose(true);if(v===S.set)return;S.set=v;writeHash();renderCards(true);jt('home-filter',{kind:'set'})}
 // Character panel: count of cards per character under every current filter except the character picks
+// Character list shows the top CTOP by card count (David, Dec 6 2026); favourites and picked characters always show.
+// "View all" opens the rest (remembered in this browser, localStorage jonin.callchars). PLACEHOLDER: 12.
+const CTOP=12;let CALL=false;try{CALL=localStorage.getItem('jonin.callchars')==='1'}catch(_){}
+function charTrim(){const cl=$('#clist'),bt=$('#cmore');if(!cl)return;const rows=[...cl.children];let hid=0;
+  rows.forEach((b,i)=>{const h=!CALL&&i>=CTOP&&!b.classList.contains('fav')&&b.getAttribute('aria-pressed')!=='true';b.classList.toggle('cmore-h',h);if(h)hid++});
+  if(bt){bt.hidden=!CALL&&!hid;bt.textContent=CALL?'Show fewer':'View all '+rows.length+' characters';bt.setAttribute('aria-expanded',String(CALL))}}
+document.addEventListener('click',e=>{if(!e.target.closest('#cmore'))return;CALL=!CALL;try{localStorage.setItem('jonin.callchars',CALL?'1':'0')}catch(_){}charTrim()});
 function paintChars(){const rows=[...document.querySelectorAll('#clist .crow')];if(!rows.length||!D)return;const keep=S.chars;S.chars=[];const base=D.cards.filter(match);S.chars=keep;
   const idx=new Map();rows.forEach((b,i)=>b.dataset.q.split('|').forEach(w=>{if(!idx.has(w))idx.set(w,[]);idx.get(w).push(i)}));
   const n=rows.map(()=>0);for(const c of base){const hit=new Set();for(const nm of namesOf(c)){const r=idx.get(nm);if(r)r.forEach(i=>hit.add(i))}hit.forEach(i=>n[i]++)}const mx=Math.max(1,...n);
   {const q=$('#qn'),on=QUICK.filter(([l,v])=>S.chars.includes(v.replace(/^char:/,''))).map(([l])=>l);q.textContent=on.length?'· '+on.join(', '):'('+QUICK.length+')';q.classList.toggle('on',!!on.length)}
   {const cl=$('#clist'),ord=rows.map((b,i)=>[b,n[i],i]).sort((a,b)=>(+b[0].classList.contains('fav'))-(+a[0].classList.contains('fav'))||b[1]-a[1]||a[2]-b[2]);if(ord.some(([b],i)=>cl.children[i]!==b))ord.forEach(([b])=>cl.appendChild(b))}
-  rows.forEach((b,i)=>{b.setAttribute('aria-pressed',S.chars.includes(b.dataset.q));b.classList.toggle('zero',!n[i]);b.querySelector('.cnum').textContent=n[i];b.querySelector('.cbar i').style.width=(n[i]/mx*100).toFixed(1)+'%';b.title=n[i]+' card'+(n[i]===1?'':'s')})}
+  rows.forEach((b,i)=>{b.setAttribute('aria-pressed',S.chars.includes(b.dataset.q));b.classList.toggle('zero',!n[i]);b.querySelector('.cnum').textContent=n[i];b.querySelector('.cbar i').style.width=(n[i]/mx*100).toFixed(1)+'%';b.title=n[i]+' card'+(n[i]===1?'':'s')})
+  charTrim()}
 function renderCards(reset){
   {const k=S.rars.length+(S.type?1:0)+DETAILS.reduce((a,[d])=>a+dOn(d),0);$('#fn').textContent=k?'· '+k:''}
   if(reset){QNOF=false;list=sorted(D.cards.filter(match));if(!list.length&&S.q&&qPrep().fk){QNOF=true;list=sorted(D.cards.filter(match))}SUGG=null;if(!list.length&&S.q){const t=typoFix(S.q);if(t){const q0=S.q;S.q=t;const alt=sorted(D.cards.filter(match));S.q=q0;if(alt.length){list=alt;SUGG=t}}}shown=0;const g=$('#grid');if(g.dataset.r)g.classList.add('quick');g.dataset.r='1';g.innerHTML=''}
@@ -1219,8 +1247,18 @@ function afterRender(){$('#v-cards').classList.toggle('act',active());paintCtx()
   const st=$('#qstat');if(st)st.textContent=S.q?(list.length?list.length.toLocaleString()+' cards found for '+S.q:'No cards found for '+S.q):'';
   if(S.q&&!list.length){clearTimeout(afterRender.t);const t=S.q.slice(0,80);afterRender.t=setTimeout(()=>{if(S.q.slice(0,80)===t)jt('search-none',{term:t})},1500)}}
 // Sort: while searching, the default is "Best match" and market value becomes its own choice.
-function paintSort(){const el=$('#sortsel');if(!el)return;if(!S.q&&S.sort==='px-d')S.sort='';const m=S.q?'q':'n';
-  if(el.dataset.m!==m){el.dataset.m=m;el.innerHTML=SORTS.map(([k,l])=>k===''&&S.q?`<option value="">Best match</option><option value="px-d">${l}</option>`:`<option value="${k}">${l}</option>`).join('')}el.value=S.sort}
+function paintSort(){const el=$('#sortsel');if(!el)return;const sg=SIGNED(),dk=DEFK();if(!S.q&&S.sort===dk)S.sort='';const m=(S.q?'q':'n')+(sg?'s':'g');
+  // '' is the default for you (Best match while searching); the other sorts keep their own values.
+  const lab=new Map(SORTS.map(([k,l])=>[k||'px-d',l]));
+  if(el.dataset.m!==m){el.dataset.m=m;const first=S.q?['','Best match']:['',lab.get(dk)];
+    el.innerHTML=[first,...[...lab].filter(([k])=>S.q||k!==dk)].map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}el.value=S.sort;sortCap()}
+// What the current order is based on, next to the card count (David, Dec 6 2026). PLACEHOLDER wording.
+const SCAP={'px-d':['by raw price','Highest raw price first: the price on each card (its most-sold version, raw copies only). Cards with no raw sales go last.'],
+  px:['by raw price','Lowest raw price first: the price on each card (its most-sold version, raw copies only). Cards with no raw sales go last.'],
+  'gx-d':['by graded price','Highest graded price first: PSA 10, else the highest PSA grade sold.'],gx:['by graded price','Lowest graded price first: PSA 10, else the highest PSA grade sold.'],
+  top:['by top raw sale','Each card’s single highest verified raw sale.'],topg:['by top graded sale','Each card’s single highest verified graded sale.'],
+  'rec-d':['by newest sale','Card with the newest verified sale (raw or graded) first. The date shows under each price.'],best:['by best match','Closest match to your search first.']};
+function sortCap(){const el=$('#scap');if(!el)return;const c=SCAP[SK()];el.textContent=c?'· '+c[0]:'';el.title=c?c[1]:'';el.hidden=!c}
 // Your collection: a one-line shortcut for anyone who has marked cards (signed in or on this device). Read from the
 // collection already in this page, never written into the page HTML, so nothing private is cached or shared.
 function paintYC(){const el=$('#yc');if(!el||!D||EMBED)return;const have=new Set(),want=new Set();
@@ -1252,7 +1290,7 @@ fetch('cards.json').then(r=>r.json()).then(async d=>{D=d;setTimeout(liveFill,150
   {const d=$('#quick');d.addEventListener('toggle',()=>{try{localStorage.setItem('jq',d.open?'0':'1')}catch(_){}})}
   $('#rars').innerHTML=RARS.map(([k,l])=>`<button class="pill" data-r="${k}" aria-pressed="false">${k?rsym(k)+' ':''}${l}</button>`).join('');$('#types').innerHTML=TYPES.map(k=>`<button class="pill" data-ty="${k}" aria-pressed="false">${k||'All types'}</button>`).join('');
   buildSetList();buildDetails();
-  if(EMBED){embedBoot();return}renderSets();searchBoot();const v=readHash();if(DETAILS.some(([k])=>dOn(k)))GF_OPEN=true;view(v);renderCards(true);restoreGrid(v);let rf='';try{rf=document.referrer?new URL(document.referrer).hostname:''}catch(_){}track('view',{page:v,ref:rf.slice(0,80)||null})}).catch(()=>{$('#count').textContent='Could not load cards'});
+  if(EMBED){embedBoot();return}renderSets();searchBoot();const v=readHash();if(S.type||DETAILS.some(([k])=>dOn(k)))GF_OPEN=true;view(v);renderCards(true);restoreGrid(v);let rf='';try{rf=document.referrer?new URL(document.referrer).hostname:''}catch(_){}track('view',{page:v,ref:rf.slice(0,80)||null})}).catch(()=>{$('#count').textContent='Could not load cards'});
 
 // Bulk add (David, Dec 5 2026): quick-add a whole set from its checklist, or import a pasted / CSV card list, into Haves.
 // The window (public/bulk-add.js) builds the list; this saves it the same way single adds are saved. Every add counts

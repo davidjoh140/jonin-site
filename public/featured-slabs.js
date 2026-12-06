@@ -82,7 +82,8 @@
       '.fsl-f{margin:10px 0 0;font-size:12px;color:var(--mute,#B8AEA6)}.fsc .fs-vf{margin:0 0 4px;font:700 12px Inter,sans-serif;color:#3FB27F}' +
       '.fsl-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}.fsl-g .fsc{border:1px solid var(--line,#352C40);border-radius:14px;padding:12px;background:var(--panel,#241E2D)}' +
       '.ftk{display:flex;align-items:center;gap:10px;height:40px;padding:0 max(12px,2vw);border-bottom:1px solid var(--line2,#2A2333);background:var(--deep,#17121D);overflow:hidden}' +
-      '.ftk-l{flex:none;font:800 11px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#C8102E;padding:4px 8px;border-radius:6px;text-decoration:none}' +
+      '.ftk-l{flex:none;align-self:center;font:800 11px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:6px;text-decoration:none;margin-right:14px;white-space:nowrap}.ftk-ls{color:#5AD49E;background:rgba(63,178,127,.14)}.ftk-la{color:var(--mute,#B8AEA6);background:var(--line,#352C40);margin-left:10px}' +
+      '.ftk-i.ftk-s b{color:#5AD49E}.ftk-i.ftk-a b{color:var(--ink,#FFF4E6);font-weight:700}.ftk-i.ftk-a b small{font:600 11px Inter,sans-serif;color:var(--mute,#B8AEA6)}.ftk-i.ftk-a{color:var(--mute,#B8AEA6)}.ftk-d{color:var(--mute,#B8AEA6);font-weight:500;font-size:12.5px;margin-left:6px}a.ftk-i{text-decoration:none}' +
       '.ftk-v{flex:1;min-width:0;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent);mask:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}' +
       '.ftk-t{display:flex;width:max-content;animation:ftk var(--ftk-s,20s) linear infinite}.ftk:hover .ftk-t,.ftk:focus-within .ftk-t{animation-play-state:paused}.ftk-c{display:flex}@keyframes ftk{to{transform:translateX(-50%)}}' +
       '.ftk-i{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 18px 0 0;margin:0;border:0;background:none;color:var(--ink,#FFF4E6);font:600 13.5px Inter,sans-serif;white-space:nowrap;cursor:pointer}.ftk-i:hover{color:var(--acc2,#FF9A3D)}.ftk-i img{height:30px;width:18px;object-fit:cover;border-radius:3px}' +
@@ -145,24 +146,38 @@
     });
   }
 
-  // Homepage (David, Dec 6 2026): a thin "For sale" ticker right under the header, so slabs don't push the search
-  // down. It slowly scrolls (pauses on hover/focus; still, swipeable row with reduced motion). Tapping a slab opens a
-  // preview: big slab photo, price, vendor (profile link when public) and Message to buy.
-  function ticker(rows) {
-    if (!rows.length) return;
+  // Homepage strip right under the header (David, Dec 6 2026). Leads with "Just sold": the newest verified sales
+  // (recent_sales_strip, db/105), green, each linking to its card page. Slabs for sale follow in their own quieter
+  // segment, every price marked "Ask", so an asking price never reads as a sale Jonin vouches for. It slowly scrolls
+  // (pauses on hover/focus; still, swipeable row with reduced motion). Tapping a slab opens the preview as before.
+  // PLACEHOLDER (David to confirm): sold first then for sale, sold = last 14 days at $50+, newest 24.
+  function sday(d) { return d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''; }
+  function ticker(rows, sold) {
+    rows = rows || []; sold = sold || [];
+    if (!rows.length && !sold.length) return;
     css();
     var hd = document.querySelector('header'), bar = document.createElement('div');
-    bar.className = 'ftk'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Slabs for sale');
-    var item = function (s) {
-      return '<button type="button" class="ftk-i" data-fsprev="' + esc(s.id) + '">' +
-        (okImg(s.photo_url) ? '<img src="' + esc(s.photo_url) + '" alt="" loading="lazy" decoding="async">' : '') +
-        '<span class="ftk-g">' + esc((s.grader || '') + ' ' + (s.grade || '')) + '</span> ' + esc(s.name || s.card_id) + ' <span class="ftk-n">' + esc(s.number || '') + '</span>' +
-        '<b>' + esc(money(s.price)) + '</b>' + (want(s) ? ' <span class="ftk-w" title="' + WANT_TAG + '">★ Want</span>' : '') + '</button>';
+    bar.className = 'ftk'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Recent sales and slabs for sale');
+    var gtag = function (g, gr) { return g && g !== 'Raw' ? '<span class="ftk-g">' + esc(g + ' ' + (gr || '')) + '</span> ' : ''; };
+    var soldItem = function (x) {
+      return '<a class="ftk-i ftk-s" href="' + cardUrl(x.card_id) + '">' +
+        (okImg(x.img) ? '<img src="' + esc(x.img) + '" alt="" loading="lazy" decoding="async">' : '') +
+        gtag(x.grader, x.grade) + esc(x.name || x.card_id) + ' <span class="ftk-n">' + esc(x.number || '') + '</span>' +
+        '<b>' + esc(money(x.price)) + '</b><span class="ftk-d">' + esc(sday(x.sold_at)) + '</span></a>';
     };
-    var rep = Math.max(1, Math.ceil(6 / rows.length)), one = '';
-    for (var k = 0; k < rep; k++) one += rows.map(item).join('');
-    bar.innerHTML = '<a class="ftk-l" href="/slabs/">For sale</a><div class="ftk-v"><div class="ftk-t" style="--ftk-s:' + (rows.length * rep * 7) + 's">' +
-      '<div class="ftk-c">' + one + '</div><div class="ftk-c" aria-hidden="true">' + one.replace(/<button /g, '<button tabindex="-1" ') + '</div></div></div>';
+    var slabItem = function (s) {
+      return '<button type="button" class="ftk-i ftk-a" data-fsprev="' + esc(s.id) + '">' +
+        (okImg(s.photo_url) ? '<img src="' + esc(s.photo_url) + '" alt="" loading="lazy" decoding="async">' : '') +
+        gtag(s.grader, s.grade) + esc(s.name || s.card_id) + ' <span class="ftk-n">' + esc(s.number || '') + '</span>' +
+        '<b><small>Ask</small> ' + esc(money(s.price)) + '</b>' + (want(s) ? ' <span class="ftk-w" title="' + WANT_TAG + '">★ Want</span>' : '') + '</button>';
+    };
+    var one = (sold.length ? '<a class="ftk-l ftk-ls" href="/price-guide/">Just sold</a>' + sold.map(soldItem).join('') : '') +
+      (rows.length ? '<a class="ftk-l ftk-la" href="/slabs/">For sale</a>' + rows.map(slabItem).join('') : '');
+    var n = sold.length + rows.length, rep = Math.max(1, Math.ceil(6 / n)), all1 = '';
+    for (var k = 0; k < rep; k++) all1 += one;
+    var dup = all1.replace(/<button /g, '<button tabindex="-1" ').replace(/<a /g, '<a tabindex="-1" ');
+    bar.innerHTML = '<div class="ftk-v"><div class="ftk-t" style="--ftk-s:' + (n * rep * 6) + 's">' +
+      '<div class="ftk-c">' + all1 + '</div><div class="ftk-c" aria-hidden="true">' + dup + '</div></div></div>';
     if (hd) hd.insertAdjacentElement('afterend', bar); else car.appendChild(bar);
     bar.addEventListener('click', function (e) {
       var t = e.target.closest && e.target.closest('[data-fsprev]'); if (!t) return;
@@ -325,6 +340,8 @@
     cardBox.hidden = false; wire(cardBox, rows);
   }
 
+  var SOLDP = car ? fetch(SUPA + '/rest/v1/rpc/recent_sales_strip', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: '{}' })
+    .then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }) : Promise.resolve([]);
   var arg = cardBox && !car && !all ? { p_card_id: cardBox.getAttribute('data-fslab-card') } : {};
   fetch(SUPA + '/rest/v1/rpc/featured_slabs_live', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(arg) })
     .then(function (r) { return r.ok ? r.json() : []; })
@@ -332,8 +349,8 @@
     .then(function (res) {
       var rows = res[0], matches = res[1];
       matches.forEach(function (x) { MINE[String(x.slab_id)] = 1; });
-      if (car) { ticker(rows); banner(rows, matches); }
+      if (car) { SOLDP.then(function (sold) { ticker(rows, sold); }); banner(rows, matches); }
       if (all) grid(rows);
       if (cardBox) cardPage(rows.filter(function (s) { return s.card_id === cardBox.getAttribute('data-fslab-card'); }));
-    }).catch(function () { if (all) all.innerHTML = '<p class="mt">Could not load slabs. Refresh to try again.</p>'; });
+    }).catch(function () { if (car) SOLDP.then(function (sold) { ticker([], sold); }); if (all) all.innerHTML = '<p class="mt">Could not load slabs. Refresh to try again.</p>'; });
 })();
