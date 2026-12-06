@@ -12,6 +12,7 @@ import re
 import requests
 from datetime import datetime, timedelta, timezone
 
+import ebay_check
 import prices
 import supa
 from match import Matcher
@@ -94,7 +95,8 @@ def to_sale(raw, matcher, cards_by_id):
 
 def main():
     with supa.Run("import_cardladder") as run:
-        stats = run.stats = {"todo": 0, "added": 0, "duplicate": 0, "skipped": 0, "too_old": 0}
+        stats = run.stats = {"todo": 0, "added": 0, "duplicate": 0, "skipped": 0, "too_old": 0,
+                             "ebay_not_sold": 0, "ebay_retry": 0}
         todo = supa.select("cardladder_raw", {"select": "*", "processed_at": "is.null", "order": "created_at"})
         stats["todo"] = len(todo)
         if not todo:
@@ -107,6 +109,7 @@ def main():
         same_day = {same_day_key(r) for r in existing if r.get("status") != "rejected"}
         cutoff = (datetime.now(timezone.utc) - timedelta(days=MAX_AGE_DAYS)).date().isoformat()
         now = datetime.now(timezone.utc).isoformat()
+        utok = ebay_check.user_token_or_none()
         for raw in todo:
             if raw["sold_on"] < cutoff:
                 result = "skipped: older than cutoff"
@@ -118,6 +121,16 @@ def main():
                 sale, why = to_sale(raw, matcher, by_id)
                 if sale and same_day_key(sale) in same_day:  # David (Dec 1): remove pairs
                     sale, why = None, "duplicate (same card, version, price and day as a sale already in Jonin)"
+                if sale and sale["source"] == "eBay":       # Dec 6: eBay must say it sold
+                    gate = ebay_check.card_ladder_gate(utok, sale["external_id"], raw["sold_on"])
+                    if gate == "retry":
+                        stats["ebay_retry"] += 1
+                        continue                             # eBay didn't answer: leave it for the next run
+                    if gate:
+                        sale, why = None, gate
+                        stats["ebay_not_sold"] += 1
+                    else:
+                        sale["ebay_check"], sale["ebay_checked_at"] = "sold", now
                 if sale:
                     try:
                         got = supa.insert("sales", [sale], ignore_duplicates=True)

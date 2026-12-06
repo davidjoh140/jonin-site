@@ -17,6 +17,7 @@ from datetime import datetime, timezone
 
 import requests
 
+import ebay_check
 import prices
 import supa
 from import_cardladder import NOT_CARD_NUM, SOLD_HOUR_UTC, TYPES, external_id, platform, same_day_key
@@ -165,6 +166,7 @@ def main():
         same_day = {same_day_key(r) for r in existing if r.get("status") != "rejected"}
         img_cache, feat_cache = {}, {}
         now = datetime.now(timezone.utc).isoformat()
+        utok = ebay_check.user_token_or_none()
         for raw in todo:
             result, title = None, raw["title"]
             if prices.skip_title(title) or any(f" {w} " in f" {title.lower()} " for w in LOT_WORDS):
@@ -193,10 +195,20 @@ def main():
                     else:
                         card, reason, conf = hit
                         sale = to_pending_sale(raw, card, reason, conf, ocr, by_id)
+                        gate = None
                         if same_day_key(sale) in same_day:
                             result = "duplicate (same card, version, price and day)"
                             stats["duplicate"] += 1
+                        elif sale["source"] == "eBay" and (gate := ebay_check.card_ladder_gate(
+                                utok, sale["external_id"], raw["sold_on"])):
+                            if gate == "retry":                # eBay didn't answer: look again next run
+                                stats["ebay_retry"] = stats.get("ebay_retry", 0) + 1
+                                continue
+                            result = gate
+                            stats["ebay_not_sold"] = stats.get("ebay_not_sold", 0) + 1
                         else:
+                            if sale["source"] == "eBay":
+                                sale["ebay_check"], sale["ebay_checked_at"] = "sold", now
                             try:
                                 got = supa.insert("sales", [sale], ignore_duplicates=True)
                             except requests.HTTPError as e:

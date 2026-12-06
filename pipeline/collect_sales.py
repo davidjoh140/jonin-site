@@ -156,8 +156,9 @@ def ebay_record(utok, external_id):
     return got and got["record"]
 
 
-def ebay_item(utok, external_id):
-    """GetItem -> {"record": {...} or None while live, "summary": Browse-style item summary} or None."""
+def ebay_item(utok, external_id, missing_ok=False):
+    """GetItem -> {"record": {...} or None while live, "summary": Browse-style item summary, "live", "qty_sold"} or None.
+    missing_ok: return {"missing": True} when eBay says the item is gone from its records (error 17)."""
     legacy = external_id.split("|")[1] if "|" in external_id else external_id.split(":")[-1]
     kind, token = utok
     creds = (f"<RequesterCredentials><eBayAuthToken>{token}</eBayAuthToken></RequesterCredentials>"
@@ -179,6 +180,8 @@ def ebay_item(utok, external_id):
         code = err.findtext("e:ErrorCode", default="", namespaces=NS)
         if code in ("931", "932", "16110", "21916984", "21917053"):   # token invalid / expired / revoked
             raise TokenError(err.findtext("e:LongMessage", default=code, namespaces=NS))
+        if missing_ok and code == "17":                               # not in eBay's records (ended > ~90 days, or deleted)
+            return {"missing": True}
         return None
     item = x.find("e:Item", NS)
     if item is None:
@@ -213,7 +216,7 @@ def ebay_item(utok, external_id):
     record = None if live or cur != "USD" else {"sold": qty > 0, "price": price, "qty_sold": qty,
                                 "best_offer_accepted": bo and not auction}
     raw = st.find("e:CurrentPrice", NS) if st is not None else None
-    return {"record": record, "summary": summary,
+    return {"record": record, "summary": summary, "live": live, "qty_sold": qty,
             "_raw_currency": raw.get("currencyID", "USD") if raw is not None else None}
 
 
@@ -579,6 +582,8 @@ def main():
                 if li.get("cert"):
                     row["cert"] = li["cert"]
                 row.update(sale, source="eBay")
+                if rec is not None:                           # eBay's own record said it sold
+                    row["ebay_check"], row["ebay_checked_at"] = "sold", iso(t)
                 supa.insert("sales", [row], ignore_duplicates=True, returning=False)
                 stats[sale["status"]] += 1
             supa.update("listings", {"external_id": li["external_id"]}, {"state": state})
@@ -586,6 +591,14 @@ def main():
             settle_sealed(t, full, stats, utok)
         except Exception as e:                                # sealed must never stop card prices
             stats["sealed_error"] = f"settle: {e}"[:200]
+        try:                                                  # 3b. every eBay sale not yet confirmed by eBay (Dec 6)
+            if utok:
+                import ebay_check
+                stats["sold_check"] = ebay_check.sweep(utok, t)
+            else:
+                stats["sold_check"] = "skipped: no eBay token"
+        except Exception as e:                                # never stops card prices
+            stats["sold_check"] = f"error: {e}"[:200]
         try:                                                  # 4. A05: unknown edition / foil from item details
             fill_versions(tok, {c["id"]: c for c in matcher_cards}, stats, t)
         except Exception as e:                                # never stops card prices
