@@ -13,7 +13,9 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -c pipeline/requirements.txt requests pillow pytest
-      - run: cd pipeline && python -m pytest -q
+      # Dec 6: only the collector's own tests. Website tests (articles, SEO) failing must not stop sold prices
+      # (the whole job was down 18:33-22:45 UTC on a numpy import in test_art_sigs.py).
+      - run: cd pipeline && python -m pytest -q test_ebay_check.py test_prices.py test_price_cases.py test_match.py test_collect_cert.py test_sealed.py test_stale_listings.py test_trust_stops.py
         env: { SUPABASE_URL: "test", SUPABASE_SERVICE_KEY: "test" }
       - name: Collect
         env:

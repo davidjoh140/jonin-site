@@ -1,6 +1,8 @@
 import base64
 
-import numpy as np
+import pytest
+
+np = pytest.importorskip("numpy")   # only the art-sigs job installs numpy; collect-sales must not fail on it (Dec 6)
 from PIL import Image
 
 import art_sigs
