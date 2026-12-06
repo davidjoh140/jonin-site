@@ -1,6 +1,9 @@
 {
   "_about": "What's new on Jonin (/updates/ and the popup in public/whatsnew.js). Newest first. Claude adds one entry per change users should know or see, in the same PR as the change, so it goes live with it. n must be unique and go up by one for each new entry: the popup shows returning visitors every entry with an n higher than the last one they saw. Plain text only; put links in links as [text, url].",
   "updates": [
+    {"n": 25, "date": "2026-12-06", "title": "Report a sale from the Prices menu",
+     "body": "Sold or bought a slab privately? Hover Prices at the top of any page and pick Report a sale, or go straight to jonin.cards/report.",
+     "links": [["Report a sale", "/report-sale/"]]},
     {"n": 24, "date": "2026-12-06", "title": "Snap your slab to report a sale",
      "body": "Reporting a private slab sale is quicker now: add a photo of the slab and Jonin reads the label for you, filling in the card, grade and cert. Check it, add the price, and send. The photo is optional.",
      "links": [["Report a sale", "/report-sale/"]]},
