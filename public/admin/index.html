@@ -55,7 +55,7 @@ select{width:100%;min-height:42px;padding:8px 10px;border-radius:8px;border:1px 
 <header><div class="hw"><a class="logo" href="/" aria-label="Jonin home"><span class="jc" aria-hidden="true"><i></i><i><b>J</b></i></span><span aria-hidden="true">JONIN</span></a><span class="tag">Admin</span></div></header>
 <main>
   <h1>Jonin admin</h1>
-  <nav class="jump" id="jump" hidden><a href="#acc">Accounts</a><a href="#founders">Founding members</a><a href="#prem">Jonin Club members</a><a href="#wl">Waitlist</a><a href="#ga">Giveaway</a><a href="#ps">Add a sale</a><a href="#fb">Feedback</a><a href="#ss">Sealed submissions<b id="ssn" class="mn" hidden></b></a><a href="#msg">Messages<b id="msgn" class="mn" hidden></b></a><a href="/admin/details/">Card details review</a></nav>
+  <nav class="jump" id="jump" hidden><a href="#acc">Accounts</a><a href="#fsl">Featured slabs</a><a href="#founders">Founding members</a><a href="#prem">Jonin Club members</a><a href="#wl">Waitlist</a><a href="#ga">Giveaway</a><a href="#ps">Add a sale</a><a href="#fb">Feedback</a><a href="#ss">Sealed submissions<b id="ssn" class="mn" hidden></b></a><a href="#msg">Messages<b id="msgn" class="mn" hidden></b></a><a href="/admin/details/">Card details review</a></nav>
   <section id="acc"></section>
   <h2 id="prem" class="big" hidden>Jonin Club members</h2>
   <p class="mt" id="premnote" hidden>Everyone with Jonin Club, free or paid. Give it to anyone by email; if they don't have an account yet, it turns on when they sign up with that email.</p>
@@ -103,6 +103,7 @@ async function load(){
   loadFb();
   loadMsg();
   loadSs();
+  loadFs();
 }
 // Sealed archive contributions (2026-12-01, db/073_sealed_submissions.sql). Members send photos / corrections from
 // /sealed/. Nothing is published from here: "Send to photo review" queues a photo in Jonin Hub → Review → Sealed → Photos
@@ -492,6 +493,127 @@ function renderFb(){const el=$('#fb');if(!el||!FBD)return;const {all,CB}=FBD,K={
     if(b)b.disabled=true;const r=await sb.rpc('admin_feedback_set_fix',{p_id:+id,p_proposal:t,p_change:ch.length?ch:null,p_accept:accept});
     if(r.error){alert(r.error.message);if(b)b.disabled=false;return}if(accept)fbToast(r);delete FBTXT[id];delete FBED[id];FBSAVED[id]=1;setTimeout(()=>{delete FBSAVED[id];const s=$(`[data-saved="${id}"]`);if(s)s.textContent=''},4000);loadFb()}
   el.onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)&&e.target.dataset.txt){e.preventDefault();fbSaveTxt(e.target.dataset.txt,false)}};
+}
+// Featured vendor slabs (David, Dec 5-6 2026; db/094 + db/095). Big slabs from vendors David invites.
+// Vendors: name + one contact (Instagram / Whatnot / website) + the email they sign in with, so they can send slabs
+// themselves from /vendor/ (those wait here as Pending until David approves). David can also add slabs for any vendor.
+// Up to 5 slabs per vendor (PLACEHOLDER, featured_vendors.max_slabs). Live ones show in the homepage carousel, on
+// /slabs/, on the card page and to members with that card on their Wants. Buyers contact the vendor directly; clicks
+// are counted per slab. Mark sold asks for the sale price, which goes into the price review as a pending private sale.
+let FS={rows:[],vendors:[],cards:null,edit:null,vedit:null,psa:null};
+const FS_DAYS=30;   // PLACEHOLDER: how long a slab stays up before it needs renewing
+const fsDate=d=>{const x=new Date(d);return x.toISOString().slice(0,10)};
+const fsIn=(days)=>fsDate(Date.now()+days*864e5);
+const fsCardUrl=id=>'/'+'card/'+esc(String(id).toLowerCase().replace(':','-'))+'/';
+const FS_KIND={instagram:'Instagram',whatnot:'Whatnot',website:'Website'};
+async function fsCards(){if(FS.cards)return FS.cards;const d=await (await fetch('/cards.json')).json();const sets={};(d.sets||[]).forEach(x=>sets[x.id]=x.name);
+  FS.cards=(d.cards||[]).map(c=>({id:c.s+':'+c.n,label:c.name+' · '+c.n+' · '+(sets[c.s]||'Set '+c.s)}));return FS.cards}
+function fsState(r){if(r.status==='pending')return '<span class="st invited">Waiting for you</span>';if(r.status==='rejected')return '<span class="st">Rejected</span>';
+  if(r.sold)return '<span class="st">Sold'+(r.sold_price?' $'+Number(r.sold_price).toLocaleString():'')+'</span>';if(!r.active)return '<span class="st">Hidden</span>';
+  if(new Date(r.expires_at)<new Date())return '<span class="st">Expired</span>';return '<span class="st active">Live</span>'}
+async function loadFs(){let el=$('#fsl');if(!el){app.insertAdjacentHTML('beforeend','<section id="fsl"></section>');el=$('#fsl')}
+  const r=await sb.rpc('admin_featured_slabs');
+  if(r.error){el.innerHTML=`<h2 class="big">Featured slabs</h2><p class="msg err">${esc(r.error.message)}</p>`;return}
+  const d=r.data||{};FS.rows=Array.isArray(d)?d:(d.slabs||[]);FS.vendors=d.vendors||[];
+  const cards=await fsCards();const e=FS.edit||{},ve=FS.vedit||{};
+  const lbl=e.card_id?(cards.find(c=>c.id===e.card_id)||{}).label||e.card_id:'';
+  const pend=FS.rows.filter(x=>x.status==='pending').length;
+  const vopts=FS.vendors.filter(v=>v.active||v.id===e.vendor_id).map(v=>`<option value="${v.id}"${e.vendor_id===v.id?' selected':''}>${esc(v.name)} (${v.up}/${v.max_slabs})</option>`).join('');
+  el.innerHTML=`<h2 class="big">Featured slabs${pend?` <span class="st invited">${pend} waiting for you</span>`:''}</h2>
+  <p class="mt">Big slabs from vendors you invite. Live ones show in the homepage carousel, on <a href="/slabs/" target="_blank">/slabs/</a>, on the card page, and to members with that card on their Wants. Buyers contact the vendor directly. Each slab hides after ${FS_DAYS} days unless renewed. Vendors you give an email to can send slabs themselves at <a href="/vendor/" target="_blank">jonin.cards/vendor/</a>; those wait here for you to approve (you also get an email).</p>
+  <h3 style="margin:16px 0 6px">Vendors</h3>
+  <form class="psale box" id="fsvf">
+    <label><span>Vendor name</span><input name="name" required value="${esc(ve.name||'')}"></label>
+    <label><span>Contact on</span><select name="kind">${Object.entries(FS_KIND).map(([k,t])=>`<option value="${k}"${(ve.contact_kind||'instagram')===k?' selected':''}>${t}</option>`).join('')}</select></label>
+    <label><span>Handle (no @) or https:// link</span><input name="contact" required value="${esc(ve.contact||'')}"></label>
+    <label><span>Their jonin.cards sign-in email (optional)</span><input name="email" type="email" value="${esc(ve.email||'')}"></label>
+    <label><span>Slab limit</span><input name="max" type="number" min="1" max="50" value="${ve.max_slabs??5}"></label>
+    <div style="display:flex;gap:8px;align-items:end"><button>${ve.id?'Save vendor':'Add vendor'}</button>${ve.id?'<button type="button" class="ghost" data-fsvcancel>Cancel</button>':''}</div>
+  </form><p class="msg" id="fsvm"></p>
+  <div class="tw box" style="padding:0;margin-top:8px"><table><thead><tr><th>Vendor</th><th>Contact</th><th>Account</th><th>Slabs up</th><th>Status</th><th></th></tr></thead><tbody>
+  ${FS.vendors.length?FS.vendors.map(v=>`<tr><td>${esc(v.name)}</td><td><a href="${esc(v.url||'#')}" target="_blank" rel="noopener">${esc(FS_KIND[v.contact_kind]+' · '+v.contact)}</a></td>
+    <td>${v.email?esc(v.email)+'<div class="tag">'+(v.linked?'Signed in, can use /vendor/':'Not signed in yet')+'</div>':'<span class="tag">No email: only you add their slabs</span>'}</td>
+    <td>${v.up} / ${v.max_slabs}</td><td>${v.active?'<span class="st active">Active</span>':'<span class="st">Off</span>'}</td>
+    <td style="white-space:nowrap"><button class="ghost" data-fsve="${v.id}">Edit</button> <button class="ghost" data-fsva="${v.id}">${v.active?'Turn off':'Turn on'}</button></td></tr>`).join('')
+    :'<tr><td colspan="6" class="mt" style="padding:14px">No vendors yet. Add the first one above.</td></tr>'}
+  </tbody></table></div>
+  <h3 style="margin:18px 0 6px">${e.id?'Edit slab':'Add a slab for a vendor'}</h3>
+  ${FS.vendors.length?`<form class="psale box" id="fsf">
+    <label><span>Vendor</span><select name="vendor" required>${vopts}</select></label>
+    <label><span>PSA cert (fills the rest)</span><input name="cert" inputmode="numeric" value="${esc(e.cert||'')}"></label>
+    <div style="display:flex;align-items:end"><button type="button" class="ghost" data-fspsa>Look up cert</button></div>
+    <p class="tag" id="fspsa" style="align-self:center;margin:0">${e.psa_verified?'✓ Verified PSA cert':''}</p>
+    <label class="wide"><span>Card (type a name or number)</span><input name="card" list="fscl" required value="${esc(lbl)}" autocomplete="off"><datalist id="fscl">${cards.map(c=>`<option value="${esc(c.label)}">`).join('')}</datalist></label>
+    <label><span>Grader</span><select name="grader">${['PSA','BGS','CGC','SGC','TAG','Other'].map(g=>`<option${(e.grader||'PSA')===g?' selected':''}>${g}</option>`).join('')}</select></label>
+    <label><span>Grade</span><input name="grade" required placeholder="10" value="${esc(e.grade||'')}"></label>
+    <label><span>Price (empty = Ask)</span><input name="price" type="number" min="0" step="1" value="${e.price??''}"></label>
+    <label class="wide"><span>Short note (optional)</span><input name="note" maxlength="90" placeholder="Pop 3, cleanest copy around" value="${esc(e.note||'')}"></label>
+    <label class="wide"><span>Slab photo (upload, or link below; a looked-up PSA cert fills PSA's photo)</span><input name="file" type="file" accept="image/*"></label>
+    <label class="wide"><span>Photo link</span><input name="photo" type="url" placeholder="https://…" value="${esc(e.photo_url||'')}"></label>
+    <label><span>Show until</span><input name="exp" type="date" value="${e.expires_at?fsDate(e.expires_at):fsIn(FS_DAYS)}"></label>
+    <label><span>Order (lower first)</span><input name="sort" type="number" value="${e.sort??0}"></label>
+    <div style="display:flex;gap:8px;align-items:end"><button>${e.id?'Save changes':'Add slab'}</button>${e.id?'<button type="button" class="ghost" data-fscancel>Cancel</button>':''}</div>
+  </form>`:'<p class="mt">Add a vendor first.</p>'}<p class="msg" id="fsm"></p>
+  <div class="tw box" style="padding:0;margin-top:12px"><table><thead><tr><th></th><th>Card</th><th>Slab</th><th>Price</th><th>Vendor</th><th>Clicks (7d / all)</th><th>Wants notified</th><th>Status</th><th>Until</th><th></th></tr></thead><tbody>
+  ${FS.rows.length?FS.rows.map(x=>`<tr${x.status==='pending'?' style="background:rgba(245,124,0,.07)"':''}><td>${x.photo_url?`<img src="${esc(x.photo_url)}" alt="" style="width:40px;height:64px;object-fit:contain;border-radius:4px;background:var(--bg)">`:''}</td>
+    <td><a href="${fsCardUrl(x.card_id)}" target="_blank">${esc(x.name)}</a><div class="tag">${esc(x.number)}</div></td>
+    <td>${esc(x.grader+' '+x.grade)}${x.cert?`<div class="tag">#${esc(x.cert)}${x.psa_verified?' ✓ verified':''}</div>`:''}</td><td>${x.price==null?'Ask':'$'+Number(x.price).toLocaleString()}</td>
+    <td>${esc(x.vendor||x.vendor_name||'')}${x.note?`<div class="tag">${esc(x.note)}</div>`:''}</td><td>${x.clicks_7d} / ${x.clicks}</td><td>${x.notified}</td><td>${fsState(x)}${x.review_note?`<div class="tag">${esc(x.review_note)}</div>`:''}</td><td>${day(x.expires_at)}</td>
+    <td style="white-space:nowrap">${x.status==='pending'?`<button data-fsok="${x.id}">Approve</button> <button class="ghost" data-fsno="${x.id}">Reject</button> `:''}<button class="ghost" data-fse="${x.id}">Edit</button>${x.status==='live'?` <button class="ghost" data-fsr="${x.id}">Renew ${FS_DAYS}d</button> ${x.sold?'':`<button class="ghost" data-fss="${x.id}">Mark sold</button> `}<button class="ghost" data-fsh="${x.id}">${x.active?'Hide':'Show'}</button>`:''} <button class="ghost" data-fsd="${x.id}">Delete</button></td></tr>`).join('')
+    :'<tr><td colspan="10" class="mt" style="padding:14px">No featured slabs yet.</td></tr>'}
+  </tbody></table></div>`;
+  // Vendors
+  const vf=$('#fsvf'),vm=$('#fsvm'),vmsg=(t,err)=>{vm.className='msg '+(err?'err':'ok');vm.textContent=t};
+  vf.onsubmit=async ev=>{ev.preventDefault();vmsg('');
+    const kind=vf.kind.value;let c=vf.contact.value.trim();if(kind!=='website')c=c.replace(/^@/,'').replace(/^https?:\/\/(www\.)?(instagram\.com|whatnot\.com\/user)\//i,'').replace(/[/?#].*$/,'');
+    if(kind==='website'&&!/^https:\/\//.test(c))return vmsg('Website links need to start with https://',true);
+    const row={name:vf.name.value.trim(),contact_kind:kind,contact:c,email:vf.email.value.trim().toLowerCase()||null,max_slabs:+vf.max.value||5};
+    const r=FS.vedit&&FS.vedit.id?await sb.from('featured_vendors').update(row).eq('id',FS.vedit.id):await sb.from('featured_vendors').insert(row);
+    if(r.error)return vmsg(r.error.message,true);const was=!!(FS.vedit&&FS.vedit.id);FS.vedit=null;await loadFs();$('#fsvm').className='msg ok';$('#fsvm').textContent=was?'Vendor saved.':'Vendor added.'};
+  el.querySelectorAll('[data-fsve]').forEach(b=>b.onclick=()=>{FS.vedit=FS.vendors.find(v=>v.id===+b.dataset.fsve);loadFs().then(()=>$('#fsvf').scrollIntoView({block:'center'}))});
+  el.querySelectorAll('[data-fsva]').forEach(b=>b.onclick=async()=>{const v=FS.vendors.find(x=>x.id===+b.dataset.fsva);const r=await sb.from('featured_vendors').update({active:!v.active}).eq('id',v.id);if(r.error)alert(r.error.message);loadFs()});
+  const vx=el.querySelector('[data-fsvcancel]');if(vx)vx.onclick=()=>{FS.vedit=null;loadFs()};
+  // Slabs
+  const f=$('#fsf'),m=$('#fsm'),msg=(t,err)=>{m.className='msg '+(err?'err':'ok');m.textContent=t};
+  FS.psa=e.psa_verified?{cert:e.cert,ok:true}:null;
+  const pb=el.querySelector('[data-fspsa]');
+  if(pb)pb.onclick=async()=>{const cert=f.cert.value.replace(/\D/g,'');const o=$('#fspsa');if(!cert)return msg('Type the PSA cert number first.',true);
+    pb.disabled=true;o.textContent='Looking up…';msg('');
+    try{const c0=cards.find(x=>x.label===f.card.value.trim());
+      const r=await sb.functions.invoke('psa-lookup',{body:{cert,card_id:c0?c0.id:undefined}});if(r.error)throw r.error;const p=r.data||{};
+      if(p.status!=='ok'){o.textContent=p.status==='not_found'?'PSA has no slab with that cert.':p.status==='bad_cert'?'That doesn’t look like a cert number.':'PSA lookups are used up for today; it’ll be looked up later. Fill the rest by hand.';FS.psa=null;return}
+      const id=p.matched_card_id;const c=id&&cards.find(x=>x.id===id);
+      if(c)f.card.value=c.label;f.grader.value='PSA';if(p.grade)f.grade.value=p.grade;if(p.front&&!f.photo.value)f.photo.value=p.front;
+      FS.psa={cert,ok:!!c};o.textContent=c?'✓ Verified PSA cert: '+(p.grade_label||p.grade||''):'PSA found it ('+(p.subject||'')+' '+(p.card_number||'')+') but it doesn’t match a card here. Pick the card by hand; it won’t show as verified.'}
+    catch(er){o.textContent='';msg(er.message||String(er),true)}finally{pb.disabled=false}};
+  if(f)f.onsubmit=async ev=>{ev.preventDefault();const b=f.querySelector('button:not(.ghost)');b.disabled=true;msg('');
+    try{const c=cards.find(x=>x.label===f.card.value.trim())||cards.find(x=>x.id.toLowerCase()===f.card.value.trim().toLowerCase());
+      if(!c)throw new Error('Pick the card from the list (start typing its name or number).');
+      let photo=f.photo.value.trim();const file=f.file.files[0];
+      if(file){const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'');const path=c.id.replace(':','-')+'-'+Date.now()+'.'+ext;
+        const up=await sb.storage.from('featured-slabs').upload(path,file,{contentType:file.type||'image/jpeg',upsert:false});if(up.error)throw up.error;
+        photo=sb.storage.from('featured-slabs').getPublicUrl(path).data.publicUrl}
+      if(!photo)throw new Error('Add a slab photo (upload, link, or look up the PSA cert).');
+      const cert=f.cert.value.replace(/\D/g,'')||null;
+      const row={vendor_id:+f.vendor.value,card_id:c.id,grader:f.grader.value,grade:f.grade.value.trim(),cert,price:f.price.value===''?null:+f.price.value,
+        photo_url:photo,note:f.note.value.trim()||null,psa_verified:!!(FS.psa&&FS.psa.ok&&FS.psa.cert===cert&&f.grader.value==='PSA'),
+        expires_at:new Date((f.exp.value||fsIn(FS_DAYS))+'T23:59:59').toISOString(),sort:+f.sort.value||0};
+      if(!(FS.edit&&FS.edit.id))row.status='live';
+      const r=FS.edit&&FS.edit.id?await sb.from('featured_slabs').update(row).eq('id',FS.edit.id):await sb.from('featured_slabs').insert(row);
+      if(r.error)throw r.error;const was=!!(FS.edit&&FS.edit.id);FS.edit=null;await loadFs();$('#fsm').className='msg ok';$('#fsm').textContent=was?'Saved.':'Added. It’s live now.'}
+    catch(er){msg(er.message||String(er),true);b.disabled=false}};
+  const byId=id=>FS.rows.find(x=>x.id===+id);
+  const upd=async(id,patch)=>{const r=await sb.from('featured_slabs').update(patch).eq('id',+id);if(r.error)alert(r.error.message);loadFs()};
+  el.querySelectorAll('[data-fsok]').forEach(b=>b.onclick=()=>upd(b.dataset.fsok,{status:'live',review_note:null,expires_at:new Date(Date.now()+FS_DAYS*864e5).toISOString()}));
+  el.querySelectorAll('[data-fsno]').forEach(b=>b.onclick=()=>{const n=prompt('Reject this slab. Note for the vendor (optional):','');if(n===null)return;upd(b.dataset.fsno,{status:'rejected',review_note:n.trim()||null})});
+  el.querySelectorAll('[data-fse]').forEach(b=>b.onclick=()=>{FS.edit=byId(b.dataset.fse);loadFs().then(()=>{const x=$('#fsf');if(x)x.scrollIntoView({block:'center'})})});
+  el.querySelectorAll('[data-fsr]').forEach(b=>b.onclick=()=>upd(b.dataset.fsr,{expires_at:new Date(Date.now()+FS_DAYS*864e5).toISOString(),active:true}));
+  el.querySelectorAll('[data-fss]').forEach(b=>b.onclick=async()=>{const x=byId(b.dataset.fss);const v=prompt('What did it sell for? (USD; goes into your price review as a private sale. Leave empty if you don’t know.)',x.price??'');if(v===null)return;
+    const p=v.trim()===''?null:+String(v).replace(/[^0-9.]/g,'');if(p!==null&&!(p>0))return alert('Enter a price above 0, or leave it empty.');
+    const r=await sb.rpc('admin_featured_sold',{p_id:x.id,p_price:p});if(r.error)alert(r.error.message);loadFs()});
+  el.querySelectorAll('[data-fsh]').forEach(b=>b.onclick=()=>upd(b.dataset.fsh,{active:!byId(b.dataset.fsh).active}));
+  el.querySelectorAll('[data-fsd]').forEach(b=>b.onclick=async()=>{if(!confirm('Delete this featured slab for good?'))return;const r=await sb.from('featured_slabs').delete().eq('id',+b.dataset.fsd);if(r.error)alert(r.error.message);loadFs()});
+  const cx=el.querySelector('[data-fscancel]');if(cx)cx.onclick=()=>{FS.edit=null;loadFs()};
 }
 load();
 }

@@ -335,3 +335,18 @@
   document.addEventListener('jonin:alerts',function(e){var n=(e.detail&&e.detail.ids||{})[id]||0;
     b.textContent=n?'🔔 Alerting':'🔔 Alert';b.setAttribute('aria-pressed',n?'true':'false');b.title=n?'You have '+n+' alert'+(n===1?'':'s')+' on this card':''});
 })();
+/* Alerts pitch under Shop on eBay (David, Dec 5 2026). Proof line: how many listings of this card Jonin saw in the last
+   30 days (card_alert_proof, db/093), shown only from PROOF_MIN up so a quiet card never looks dead. Once the member has
+   an alert on this card, the button says so and the explainer steps aside. PLACEHOLDER wording and PROOF_MIN. */
+(function(){
+  var box=document.querySelector('.apitch');if(!box)return;
+  var a=box.querySelector('.alertlink'),pl=box.querySelector('.apl'),pf=box.querySelector('[data-aproof]'),id=a&&a.getAttribute('data-qalert');if(!id)return;
+  var PROOF_MIN=2;
+  fetch('https://cfzpayanhvvqtkuqfgof.supabase.co/rest/v1/rpc/card_alert_proof',{method:'POST',
+    headers:{apikey:'sb_publishable_ZR1zggWL9FxxwfwoIASwSg_YDV3Nvfe','Content-Type':'application/json'},body:JSON.stringify({p_card_id:id})})
+    .then(function(r){return r.ok?r.json():null}).then(function(n){n=+n||0;if(n<PROOF_MIN||!pf)return;
+      pf.innerHTML='Would have caught <b>'+n+' listings</b> in the last 30 days.';pf.hidden=false}).catch(function(){});
+  document.addEventListener('jonin:alerts',function(e){var n=(e.detail&&e.detail.ids||{})[id]||0;
+    a.innerHTML=n?'<span aria-hidden="true">🔔</span> Alert on · Edit':'<span aria-hidden="true">🔔</span> Get pinged when this lists';
+    if(pl)pl.hidden=!!n;if(pf&&n)pf.hidden=true});
+})();

@@ -648,7 +648,11 @@ body.sbon .wtoast{bottom:84px}
 .hcta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:4px}
 .shopbtn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border-radius:12px;background:var(--acc);color:var(--onacc,var(--ont,#fff));font:700 17px Inter,sans-serif;text-decoration:none;box-shadow:0 8px 24px -12px var(--acc)}
 .shopbtn:hover{background:var(--acc2);color:var(--onacc,var(--ont,#fff))}.shopbtn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-.alertlink{font-size:14px;font-weight:600;color:var(--ink);text-decoration:underline;text-decoration-color:var(--edge);text-underline-offset:3px}.alertlink:hover{text-decoration-color:var(--ink);color:var(--ink)}
+/* Alerts pitch (Dec 5 2026): button + one-line explainer + proof line under Shop on eBay */
+.apitch{flex:1 1 100%;display:grid;gap:4px;justify-items:start;padding:12px 14px;border:1px solid var(--edge);border-radius:12px;background:var(--deep)}
+.alertlink{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 16px;border-radius:10px;background:none;border:1px solid var(--acc);color:var(--ink);font:700 15px Inter,sans-serif;text-decoration:none}.alertlink:hover{background:var(--panel);color:var(--ink);border-color:var(--acc2)}.alertlink:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.apl{margin:2px 0 0;font-size:13px;color:var(--mute);line-height:1.45}
+.apf{margin:0;font-size:13px;color:var(--ink);font-weight:600}.apf[hidden]{display:none}.apf b{color:var(--acc2)}
 .disc{margin:0;font-size:12px;color:var(--mute)}
 .cp3 .cpsec{margin:0;padding:28px 0;border-bottom:1px solid var(--line);display:grid;gap:12px}
 .cp3 .cpsec>h2,.cp3 .fs>h2,.cp3 .recs summary h2,.clubbox .clubh{margin:0;font:800 24px/1.15 "Baloo 2",sans-serif;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
@@ -1145,3 +1149,6 @@ html.jmem .clubbox{display:none}
 .pglist li{display:flex;flex-direction:column;padding:8px 0;border-bottom:1px solid var(--line,rgba(127,127,127,.18))}
 .pglist .mt,.pglist .tpx{font-size:13px;margin:0;padding:0}
 .pglist a{text-decoration:none}
+
+/* Featured vendor slab box on card pages (Dec 5 2026): after the disclosure on phones too */
+.cp3 .fslabc{order:11}.fslabc.fsl{margin:14px 0 0}

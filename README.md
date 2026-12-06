@@ -232,3 +232,24 @@ by `chars_index()` in `build_pages.py` with `public/characters.js`. Featured lis
   search is a secondary link. `collect_sales.py` stores `listings.shipping/ship_type/seller_pct/seller_score` once db/074
   is applied (it checks for the columns first, so the code can ship before the migration).
 - Tests: `pipeline/test_trust_stops.py`.
+
+## Featured vendor slabs (Dec 5 2026)
+
+`db/094_featured_slabs.sql` + `public/featured-slabs.js`. David adds a few big slabs from trusted vendors in
+`/admin/` → Featured slabs (photo upload to the public `featured-slabs` bucket, admin-only writes). Live slabs
+(active, not sold, not expired; 30-day default) show in the homepage carousel (`#fslabs`), on `/slabs/`, on the
+matching card page, and as `featured` items in My alerts + the header bell for members with that card on their Wants
+(`featured_slab_notices`, filled by triggers). Buyers message the vendor on Instagram (ig.me); each click logs a
+`site_events` row (`kind = 'featured-slab-click'`, `term` = slab id), counted in the admin table.
+
+Part 2 (Dec 6 2026, `db/095_featured_vendors.sql`): vendors David invites live in `featured_vendors` (name, one contact:
+Instagram / Whatnot / website, sign-in email, slab limit 5). Vendors manage their slabs at `/vendor/` (`public/vendor.js`):
+PSA cert lookup (psa-lookup) fills card, grade and PSA's photo and marks the slab verified; other graders upload a photo
+to `featured-slabs/v<vendor id>/`. Vendor slabs start `pending` (David gets an email) until he approves them in
+`/admin/` → Featured slabs. Marking sold (vendor or David) asks the price and adds a pending `Private` sale
+(edition/printing `?`) to David's price review.
+
+## Alerts pitch (Dec 5 2026)
+
+Card pages: alert button + one-line explainer + proof line from `card_alert_proof()` (`db/093`). After adding a Want,
+`home.js` `wantAsk()` offers to turn Wants into alerts (Set them up / Not now 30 days / Don't remind me).
