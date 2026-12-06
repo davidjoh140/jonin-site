@@ -4,14 +4,13 @@
    term = slab id) so David can show vendors it works.
 
    Fills whichever of these is on the page:
-     #fslabs            homepage carousel: one slab at a time, flips every FLIP_MS, arrows + dots, "See all available"
+     #fslabs            homepage row: big slab photos with a For sale tag, sideways scroll, "See all"
      #fslabs-all        /slabs/ page: every live slab
      [data-fslab-card]  card page box: live slabs of that card (data-fslab-card="<set>:<number>")
-   Each stays hidden when there's nothing to show. PLACEHOLDER wording and FLIP_MS. */
+   Each stays hidden when there's nothing to show. PLACEHOLDER wording. */
 (function () {
   var SUPA = 'https://cfzpayanhvvqtkuqfgof.supabase.co', KEY = 'sb_publishable_ZR1zggWL9FxxwfwoIASwSg_YDV3Nvfe';
-  var FLIP_MS = 5000;
-  var NOTE = 'Sold by trusted vendors, not Jonin. You deal with the seller directly.';
+    var NOTE = 'Sold by trusted vendors, not Jonin. You deal with the seller directly.';
   var car = document.getElementById('fslabs'), all = document.getElementById('fslabs-all'), cardBox = document.querySelector('[data-fslab-card]');
   if (!car && !all && !cardBox) return;
 
@@ -48,6 +47,13 @@
       '.fsl-d{display:flex;gap:6px;margin:0 4px}.fsl-d i{width:8px;height:8px;border-radius:50%;background:var(--line,#352C40)}.fsl-d i.on{background:var(--acc,#F57C00)}' +
       '.fsl-f{margin:10px 0 0;font-size:12px;color:var(--mute,#B8AEA6)}.fsc .fs-vf{margin:0 0 4px;font:700 12px Inter,sans-serif;color:#3FB27F}' +
       '.fsl-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}.fsl-g .fsc{border:1px solid var(--line,#352C40);border-radius:14px;padding:12px;background:var(--panel,#241E2D)}' +
+      '#v-cards>#fslabs{order:8;width:100%}.fsr{margin:14px 0 6px}.fsr-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 10px}.fsr-h h2{margin:0;font:800 20px/1.1 "Baloo 2",sans-serif}.fsr-s{font-size:13px;color:var(--mute,#B8AEA6)}.fsr-h a{margin-left:auto;font-weight:700;font-size:14px;color:var(--acc2,#FF9A3D);text-decoration:none}' +
+      '.fsr-w{position:relative}.fsr-t{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:4px}.fsr-t::-webkit-scrollbar{display:none}.fsr-t:focus-visible{outline:2px solid var(--acc,#F57C00);outline-offset:4px;border-radius:8px}' +
+      '.fsr-i{flex:0 0 auto;width:clamp(190px,24vw,260px);margin:0;scroll-snap-align:start;min-width:0}.fsr-ph{position:relative;display:block;aspect-ratio:3/5;border-radius:10px;overflow:hidden}.fsr-ph img{width:100%;height:100%;object-fit:contain;display:block;transition:transform .2s}.fsr-ph:hover img{transform:scale(1.02)}' +
+      '.fsr-tag{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);padding:3px 9px;border-radius:7px;background:rgba(23,18,29,.86);color:#fff;font:700 12.5px Inter,sans-serif;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.25)}' +
+      '.fsr-i figcaption{margin-top:8px;font-size:13.5px;line-height:1.35;color:var(--ink,#FFF4E6)}.fsr-i figcaption span{color:var(--mute,#B8AEA6)}.fsr-i figcaption i{font-style:normal;color:#3FB27F;font-weight:700}.fsr-i figcaption a{display:block;margin-top:3px;font-weight:700;color:var(--acc2,#FF9A3D);text-decoration:none}.fsr-i figcaption a:hover{text-decoration:underline}' +
+      '.fsr-a{position:absolute;top:calc(50% - 40px);z-index:2;width:40px;height:40px;border-radius:50%;border:1px solid var(--line,#352C40);background:var(--panel,#241E2D);color:var(--ink,#FFF4E6);font:700 20px Inter,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)}.fsr-p{left:-8px}.fsr-n{right:-8px}@media(hover:none){.fsr-a{display:none}}' +
+      '@media(max-width:600px){.fsr-i{width:62vw}}' +
       '@media(prefers-reduced-motion:reduce){.fsl-t{transition:none}}@media(max-width:420px){.fsc{grid-template-columns:96px minmax(0,1fr)}.fsc .fs-ph{width:96px}}';
     document.head.appendChild(st);
   }
@@ -77,34 +83,34 @@
     });
   }
 
-  function carousel(rows) {
+  // Homepage (David, Dec 6 2026): big slab photos in a row, no box around them, just a small "For sale" tag and
+  // price on each photo and one short line under it. Scrolls sideways when there are more than fit; arrows on desktop.
+  function homeRow(rows) {
     if (!rows.length) return;
     css();
-    var n = rows.length, i = 0, timer = 0;
-    car.className = 'fsl'; car.setAttribute('aria-roledescription', 'carousel'); car.setAttribute('aria-label', 'Featured slabs for sale');
-    car.innerHTML = '<div class="fsl-h"><h2>Featured slabs for sale</h2><a href="/slabs/">See all ' + n + ' available →</a></div>' +
-      '<div class="fsl-v"><div class="fsl-t">' + rows.map(function (s) { return slide(s, 'home'); }).join('') + '</div></div>' +
-      (n > 1 ? '<div class="fsl-n"><button type="button" data-fsp aria-label="Previous slab">‹</button><span class="fsl-d" aria-hidden="true">' +
-        rows.map(function (_, j) { return '<i' + (j ? '' : ' class="on"') + '></i>'; }).join('') + '</span><button type="button" data-fsn aria-label="Next slab">›</button></div>' : '') +
+    car.className = 'fsr'; car.setAttribute('aria-label', 'Slabs for sale');
+    car.innerHTML = '<div class="fsr-h"><h2>Slabs for sale</h2><span class="fsr-s">from trusted vendors</span><a href="/slabs/">See all ' + rows.length + ' →</a></div>' +
+      '<div class="fsr-w"><button type="button" class="fsr-a fsr-p" data-fsp aria-label="Previous slabs" hidden>‹</button><div class="fsr-t" tabindex="0">' +
+      rows.map(function (s) {
+        var h = handle(s.vendor_ig), cu = /^https:\/\//.test(s.contact_url || '') ? s.contact_url : (h ? 'https://ig.me/m/' + h : ''),
+          slab = esc((s.grader || '') + ' ' + (s.grade || '')), name = esc(s.name || s.card_id), num = esc(s.number || '');
+        return '<figure class="fsr-i"><a class="fsr-ph" href="' + cardUrl(s.card_id) + '">' +
+          (okImg(s.photo_url) ? '<img src="' + esc(s.photo_url) + '" alt="' + slab + ' ' + name + ' ' + num + '" loading="lazy" decoding="async">' : '') +
+          '<span class="fsr-tag">For sale · ' + esc(money(s.price)) + '</span></a>' +
+          '<figcaption><b>' + slab + '</b> ' + name + ' <span>' + num + '</span>' + (s.verified ? ' <i title="PSA cert checked">✓</i>' : '') +
+          (cu ? '<a href="' + esc(cu) + '" target="_blank" rel="noopener" data-fsid="' + esc(s.id) + '" data-fsw="home">Buy from ' + esc(s.vendor_name || 'seller') + ' ↗</a>' : '') +
+          '</figcaption></figure>';
+      }).join('') + '</div><button type="button" class="fsr-a fsr-n" data-fsn aria-label="More slabs" hidden>›</button></div>' +
       '<p class="fsl-f">' + esc(NOTE) + '</p>';
     car.hidden = false;
-    var track = car.querySelector('.fsl-t'), dots = car.querySelectorAll('.fsl-d i'), slides = car.querySelectorAll('.fsc');
-    function go(k) {
-      i = (k + n) % n; track.style.transform = 'translateX(' + (-100 * i) + '%)';
-      [].forEach.call(dots, function (d, j) { d.classList.toggle('on', j === i); });
-      [].forEach.call(slides, function (sl, j) { sl.setAttribute('aria-hidden', j === i ? 'false' : 'true'); [].forEach.call(sl.querySelectorAll('a'), function (a) { a.tabIndex = j === i ? 0 : -1; }); });
-    }
-    function play() { stop(); if (n > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) timer = setInterval(function () { if (!document.hidden) go(i + 1); }, FLIP_MS); }
-    function stop() { if (timer) clearInterval(timer); timer = 0; }
-    var p = car.querySelector('[data-fsp]'), nx = car.querySelector('[data-fsn]');
-    if (p) p.onclick = function () { go(i - 1); play(); };
-    if (nx) nx.onclick = function () { go(i + 1); play(); };
-    car.addEventListener('mouseenter', stop); car.addEventListener('mouseleave', play);
-    car.addEventListener('focusin', stop); car.addEventListener('focusout', play);
-    var x0 = null;   // swipe on phones
-    car.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; stop(); }, { passive: true });
-    car.addEventListener('touchend', function (e) { if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) go(i + (dx < 0 ? 1 : -1)); play(); });
-    go(0); play(); wire(car, rows);
+    var t = car.querySelector('.fsr-t'), p = car.querySelector('[data-fsp]'), nx = car.querySelector('[data-fsn]');
+    function arrows() { var more = t.scrollWidth > t.clientWidth + 4; p.hidden = !more || t.scrollLeft < 4; nx.hidden = !more || t.scrollLeft + t.clientWidth > t.scrollWidth - 4; }
+    function step(d) { t.scrollBy({ left: d * t.clientWidth * 0.8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+    p.onclick = function () { step(-1); }; nx.onclick = function () { step(1); };
+    t.addEventListener('scroll', arrows, { passive: true }); addEventListener('resize', arrows);
+    t.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') { e.preventDefault(); step(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); } });
+    [].forEach.call(t.querySelectorAll('img'), function (im) { im.addEventListener('load', arrows); });
+    arrows(); wire(car, rows);
   }
 
   function grid(rows) {
@@ -128,7 +134,7 @@
     .then(function (r) { return r.ok ? r.json() : []; })
     .then(function (rows) {
       rows = rows || [];
-      if (car) carousel(rows);
+      if (car) homeRow(rows);
       if (all) grid(rows);
       if (cardBox) cardPage(rows.filter(function (s) { return s.card_id === cardBox.getAttribute('data-fslab-card'); }));
     }).catch(function () { if (all) all.innerHTML = '<p class="mt">Could not load slabs. Refresh to try again.</p>'; });
