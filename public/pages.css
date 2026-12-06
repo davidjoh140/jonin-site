@@ -1169,7 +1169,7 @@ main:has(.cp4) .crumb{font-size:14px}
 .cp4 .hcta[hidden]{display:none}
 /* Card details in the left column */
 .cp4 .sdet{display:grid;gap:12px;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
-.cp4 .sdet h2{margin:0;font:800 20px/1.15 "Baloo 2",sans-serif}
+.cp4 .sdet .sdh{margin:0;font:800 20px/1.15 "Baloo 2",sans-serif}
 .cp4 .sdet dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin:0;padding:0;border:0;background:none;border-radius:0}
 .cp4 .sdet dl>div{display:grid;gap:2px;align-content:start;padding:9px 0;margin:0;border:0;border-top:1px solid var(--line);background:none;min-width:0}
 .cp4 .sdet dl>div:nth-child(-n+2){border-top:0;padding-top:0}
@@ -1178,7 +1178,7 @@ main:has(.cp4) .crumb{font-size:14px}
 .cp4 .sdet dd{font-size:15px;overflow-wrap:anywhere}
 .cp4 .sdet .ddsub{display:block;font-size:13px;color:var(--mute)}
 .cp4 .sdet .ctext{margin:0;padding:12px 0 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none}
-.cp4 .sdet .ctext h3{margin:0 0 8px;font:700 12px/1.3 Inter,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.cp4 .sdet .ctext .sdh2{margin:0 0 8px;font:700 12px/1.3 Inter,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
 .cp4 .sdet .ctext p{font-size:14.5px}
 .cp4 .sdet .ctext .tr{font-size:13.5px}
 /* Listing rows */

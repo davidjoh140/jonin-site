@@ -2223,7 +2223,9 @@ def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None
     new = cp4(c)
     slot = f'<div class="fsslot" data-fsslot data-kind="{"graded" if c.get("gh") and not c.get("pr") else "raw"}"{grade_ranges_attr(c)}></div>'
     if new:   # .cp4: details + card text in the left column; #ad line, then sales, then listings under the price
-        side_det = f'<section class="sdet"><h2>Card details</h2><dl>{det_cells(rows)}</dl>{card_text(c)}</section>\n'
+        # No headings here: the left column comes before the H1 in the page (SEO check: heading before the <h1>).
+        side_det = (f'<section class="sdet" aria-label="Card details"><p class="sdh">Card details</p><dl>{det_cells(rows)}</dl>'
+                    + card_text(c).replace('<h3>Card text</h3>', '<p class="sdh2">Card text</p>') + '</section>\n')
         mid, det_head, det_text = f'<p class="disc">{DISCLOSURE}</p>\n{sales_block(c)}\n{slot}', '', ''
     else:
         side_det, mid = '', f'{slot}\n{sales_block(c)}'
