@@ -1,7 +1,7 @@
 // Jonin Hub → Featured slabs helper (2026-12-06). Deployed as Edge Function 'hub-featured' (verify_jwt off).
 // The Hub artifact talks to Supabase only through SQL, so it calls this with net.http_post (x-drain-token from
 // app_secrets) and reads the answer from net._http_response.
-//   {action:'photo', card_id, b64, type}  -> uploads the slab photo to the public 'featured-slabs' bucket, returns {url}
+//   {action:'photo', card_id, b64, type} or {action:'photo', card_id, url} -> uploads the slab photo to the public 'featured-slabs' bucket, returns {url}
 //   {action:'psa', cert, card_id?}        -> PSA cert lookup (cached in psa_certs; uses the shared PSA daily budget)
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -77,8 +77,16 @@ Deno.serve(async (req) => {
       return json(await psa(cert, body.card_id ? String(body.card_id) : undefined));
     }
     if (body.action === "photo") {
-      const type = /^image\/(jpeg|png|webp)$/.test(body.type) ? body.type : "image/jpeg";
-      const bytes = Uint8Array.from(atob(String(body.b64 || "")), (c) => c.charCodeAt(0));
+      let type = /^image\/(jpeg|png|webp)$/.test(body.type) ? body.type : "image/jpeg";
+      let bytes: Uint8Array;
+      if (body.url) {   // copy a photo from a link into the bucket
+        if (!/^https:\/\//.test(String(body.url))) return json({ error: "https links only" }, 400);
+        const r = await fetch(String(body.url));
+        if (!r.ok) return json({ error: `couldn't fetch the photo (${r.status})` }, 400);
+        const ct = (r.headers.get("content-type") || "").split(";")[0];
+        if (/^image\/(jpeg|png|webp)$/.test(ct)) type = ct;
+        bytes = new Uint8Array(await r.arrayBuffer());
+      } else bytes = Uint8Array.from(atob(String(body.b64 || "")), (c) => c.charCodeAt(0));
       if (bytes.length < 500 || bytes.length > 8e6) return json({ error: "bad image" }, 400);
       const path = String(body.card_id || "slab").replace(/[^A-Za-z0-9-]/g, "-") + "-" + Date.now() + "." + type.split("/")[1].replace("jpeg", "jpg");
       const up = await sb.storage.from("featured-slabs").upload(path, bytes, { contentType: type, upsert: false });
