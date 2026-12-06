@@ -511,5 +511,6 @@ def coll_panel(s, cards, st):
             f'<ul class="cmodes" id="cmodes">{rows}</ul>'
             '<div class="sc-cta" id="sc-cta"><p>Track this set: mark the cards you have and Jonin counts your base set, '
             '1st Edition, foil and master set progress here. <a href="/#signup" data-jt="signup-click" data-jt-from="set-progress">Sign up free</a> '
-            f'or <a href="/#set={e(s["id"])}">start marking cards</a> (saved on this device until you sign up).</p></div>'
+            f'or <a href="/#set={e(s["id"])}">start marking cards</a> (saved on this device until you sign up). '
+            f'Have most of it? <a href="/?addset={e(s["id"])}#mine" data-jt="bulk-set-click">Quick-add the whole set</a>.</p></div>'
             '<div class="sc-act" id="sc-act" hidden></div></section>\n')

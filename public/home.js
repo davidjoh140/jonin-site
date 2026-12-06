@@ -351,11 +351,9 @@ function nudge(){if(ME)return;let seen=null;try{seen=sessionStorage.getItem('jnu
   const t=document.createElement('div');t.className='gtoast';t.setAttribute('role','status');
   t.innerHTML='<span>Saved on this device only. <b>Sign up free so you don’t lose your collection.</b></span><button class="pill" data-auth="up">Sign up</button><button class="x" aria-label="Dismiss">×</button>';
   t.addEventListener('click',e=>{if(e.target.closest('.x')||e.target.closest('[data-auth]'))setTimeout(()=>t.remove(),0)});document.body.appendChild(t);setTimeout(()=>t.remove(),12000)}
-// Founding members: spots left from Supabase (null until loaded = treat as open).
-// Founding offer shows only once spots are confirmed open (audit fix 2026-11-27). Starts from the last count this browser saw.
-let FLEFT=(()=>{try{const v=JSON.parse(localStorage.getItem('jonin_fleft')||'null');return v&&typeof v.n==='number'&&Date.now()-v.t<864e5?v.n:null}catch(_){return null}})();const offerOpen=()=>FLEFT!==null&&FLEFT>0;
-function loadFounding(){if(!sbc())return;/* kept in the card-page frame too: its sign-up box shows the founding offer only while spots are left */sb.rpc('founding_spots_left').then(r=>{if(!r.error&&typeof r.data==='number'){FLEFT=r.data;try{localStorage.setItem('jonin_fleft',JSON.stringify({n:FLEFT,t:Date.now()}))}catch(_){}paintAcct()}}).catch(()=>{})}
-const foundingLine=()=>offerOpen()?`<p class="fnd"><svg class="jstar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.5l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg> <b>Founding offer:</b> the first 20 members get Jonin Club free, forever.${FLEFT!==null?` <b>${plural(FLEFT,'spot')} left.</b>`:''}</p>`:(ME&&MYBADGE==='founding'?'':`<p class="fnd"><svg class="jstar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.5l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg> <b>Jonin Club:</b> alerts the moment a card you want is listed. <a href="/club/">See what's included →</a></p>`);
+// Founding offer (first 20 members) is closed and Club is free for everyone (David, Dec 5 2026): only the Club line shows.
+function loadFounding(){}
+const foundingLine=()=>ME&&MYBADGE==='founding'?'':`<p class="fnd"><svg class="jstar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.5l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg> <b>Jonin Club:</b> free alerts the moment a card you want is listed. <a href="/club/">See what's included →</a></p>`;
 // Set progress for the card's set: cards you have any printing/edition of (same rule as the set pages).
 function setProg(c){if(!D)return null;const ids=new Set();for(const [k,v] of COLL){const a=k.split('|');if(a[3]==='have'&&v>0)ids.add(a[0])}
   SLABS.forEach(x=>{if(slabsHave()&&x.counted)ids.add(x.card_id)});const cs=D.cards.filter(x=>x.s===c.s);return {name:(D.byId[c.s]||{}).name||'This set',have:cs.filter(x=>ids.has(cid(x))).length,total:cs.length}}
@@ -518,7 +516,7 @@ function paintAcct(){const n=ME?0:gCount(),el=$('#acct');if(el&&window.JoninAcct
   const b=$('#ctaband');if(!b)return;let off=false;try{off=Date.now()-(+localStorage.getItem('jcta')||0)<864e5}catch(_){} // closed banner comes back after a day
   // wait until we know whether they're signed in, so signed-in people never see a sign-up banner flash
   b.hidden=!!ME||off||hasSession();if(b.hidden)return;
-  b.innerHTML=ctaHTML(n,offerOpen())}
+  b.innerHTML=ctaHTML(n)}
 function openAuth(mode,msg,prog){const up=mode==='up',reset=mode==='reset';if(typeof getOauth==='function')getOauth();
   // Password reset (Dec 2): the email link signs the member in, then this panel sets the new password (was a browser prompt() that some in-app browsers block).
   if(mode==='newpw'){$('#authform').innerHTML=`<h2>Choose a new password</h2>
@@ -880,13 +878,13 @@ window.addEventListener('jonin:xp',()=>loadFbPts());   // daily battle vote etc.
 function loadFbPts(){if(!ME||!sbc())return;sb.rpc('my_xp').then(r=>{if(!r.error&&r.data){FBPTS=r.data;if(window.JoninAcct&&JoninAcct.rankCheck)JoninAcct.rankCheck(ME.id,r.data);paintAcct();const el=$('#v-mine');if(el&&el.innerHTML)renderMine()}}).catch(()=>{})}
 function rankRow(){if(!FBPTS)return '';const p=FBPTS.xp!=null?FBPTS.xp:(FBPTS.points||0),lo=FBPTS.prev_at||0;const pct=FBPTS.next_at?Math.min(100,Math.round((p-lo)/(FBPTS.next_at-lo)*100)):100;
   return `<div class="share fbrank"><span>Rank:</span><b>${esc(FBPTS.rank)}</b><span class="mt">📜 ${p} ${p===1?'scroll':'scrolls'}${FBPTS.next?` · ${FBPTS.next_at-p} ${FBPTS.next_at-p===1?'scroll':'scrolls'} to ${esc(FBPTS.next)}`:''}</span><span class="fbbar" aria-hidden="true"><i style="width:${pct}%"></i></span><a class="clear" href="/missions/" style="text-decoration:none">Missions: earn scrolls</a></div>`}
-function renderMine(){const el=$('#v-mine');if(ME)setTimeout(slabAsk,800);if(!ME){const n=gCount();if(!n){el.innerHTML='<h1>My collection</h1><p class="mt">Sign up or sign in to track your haves, wants and slabs.</p><div class="row"><button class="pill" data-auth="up">Sign up</button><button class="clear" data-auth="in">Sign in</button></div>'+sellBox();return}
-    listView(el,`<div class="mhead"><h1>My collection</h1><div class="macts"></div></div><div class="gsave"><span><b>Saved on this device only.</b> If you clear your browser or switch phones, it’s gone. Make a free account to keep it and share it.</span><button type="button" class="pill" data-auth="up">Sign up so you don’t lose it</button><button type="button" class="clear" data-auth="in">I have an account</button></div>${sellSlim()}`,COLL,false);return}
+function renderMine(){const el=$('#v-mine');if(ME)setTimeout(slabAsk,800);if(!ME){const n=gCount();if(!n){el.innerHTML='<h1>My collection</h1><p class="mt">Sign up or sign in to track your haves, wants and slabs.</p><div class="row"><button class="pill" data-auth="up">Sign up</button><button class="clear" data-auth="in">Sign in</button></div><p class="mt">Or start right away: add cards on this device.</p><div class="row">'+bulkBtns()+'</div>'+sellBox();return}
+    listView(el,`<div class="mhead"><h1>My collection</h1><div class="macts">${bulkBtns()}</div></div><div class="gsave"><span><b>Saved on this device only.</b> If you clear your browser or switch phones, it’s gone. Make a free account to keep it and share it.</span><button type="button" class="pill" data-auth="up">Sign up so you don’t lose it</button><button type="button" class="clear" data-auth="in">I have an account</button></div>${sellSlim()}`,COLL,false);return}
   const link=MYP?location.origin+'/u/'+encodeURIComponent(MYP.share_slug)+'/':'';
   // Cleanup (2026-11-26): profile/sharing rows live in one collapsible "Profile settings" panel; rank, share link and Get an offer sit in the header.
   const open=SETOPEN||NMEDIT||IGEDIT||FAVEDIT,todo=MYP&&!MYP.fav_character;
     const head=`<div class="mhead"><h1 class="ph">${MYP?avImg(MYP.fav_character,MYP.avatar,48):''}<span>${esc(MYP&&MYP.handle?MYP.handle+"'s collection":'My collection')}</span>${badgeHtml(MYBADGE)}</h1>
-  <div class="macts">${MYP?`<button type="button" class="pill" data-settoggle aria-expanded="${!!open}">⚙ Profile settings${todo&&!open?'<i class="mdot" aria-label="Unfinished"></i>':''}</button>`:''}</div></div>
+  <div class="macts">${bulkBtns()}${MYP?`<button type="button" class="pill" data-settoggle aria-expanded="${!!open}">⚙ Profile settings${todo&&!open?'<i class="mdot" aria-label="Unfinished"></i>':''}</button>`:''}</div></div>
   <div class="msub">${rankChip()}${MYP?(MYP.sharing?`<button type="button" class="mchip" data-copy="${esc(link)}" title="${esc(link)}">🔗 Copy share link</button><a class="mchip" href="#u=${esc(MYP.share_slug)}">View my profile</a>`:`<button type="button" class="mchip off" data-settoggle>🔒 Profile is private</button>`):''}${todo&&!open?'<button type="button" class="mchip nudge" data-settoggle>Pick your favorite character</button>':''}</div>`;
   const panel=MYP&&open?`<div class="mset">${nameRow()}${favRow()}${avRow()}${igRow()}<div class="share"><span>Share link${MYP.sharing?'':' (off)'}:</span>${MYP.sharing?`<code>${esc(link)}</code><button class="clear" data-copy="${esc(link)}">Copy</button>`:''}<button class="clear" data-share>${MYP.sharing?'Turn off sharing':'Turn on sharing'}</button></div>${MYP.sharing?`<div class="share"><span>Slabs on profile:</span><button class="clear" data-showslabs>${MYP.show_slabs?'Hide my slabs':'Show my slabs'}</button><span class="mt">${MYP.show_slabs?'On. Grader and grade only, never cert numbers.':'Off. Your slabs stay private.'}</span></div>`:''}${setupRow()}</div>`:'';
   listView(el,head+panel+sellSlim(),COLL,false)}
@@ -1175,5 +1173,21 @@ fetch('cards.json').then(r=>r.json()).then(async d=>{D=d;setTimeout(liveFill,150
   $('#rars').innerHTML=RARS.map(([k,l])=>`<button class="pill" data-r="${k}" aria-pressed="false">${k?rsym(k)+' ':''}${l}</button>`).join('');$('#types').innerHTML=TYPES.map(k=>`<button class="pill" data-ty="${k}" aria-pressed="false">${k||'All types'}</button>`).join('');
   buildSetList();buildDetails();
   if(EMBED){embedBoot();return}renderSets();searchBoot();const v=readHash();if(DETAILS.some(([k])=>dOn(k)))GF_OPEN=true;view(v);renderCards(true);restoreGrid(v);let rf='';try{rf=document.referrer?new URL(document.referrer).hostname:''}catch(_){}track('view',{page:v,ref:rf.slice(0,80)||null})}).catch(()=>{$('#count').textContent='Could not load cards'});
+
+// Bulk add (David, Dec 5 2026): quick-add a whole set from its checklist, or import a pasted / CSV card list, into Haves.
+// The window (public/bulk-add.js) builds the list; this saves it the same way single adds are saved. Every add counts
+// as normal (+1 copy each time, scrolls and milestones included: David's call).
+window.JoninBulk={data:()=>D,signed:()=>!!ME,combos,cid,
+  async add(items){if(!items.length)return {ok:true,n:0};const touched=new Map(),now=new Date().toISOString();let copies=0;
+    for(const it of items){const q=Math.max(1,Math.min(999,+it.q||1)),id=cid(it.c),k=ck(id,it.p,it.e,'have');
+      if(!touched.has(k))touched.set(k,[COLL.get(k),CONDS.get(k)]);const a=condsOf(k);for(let i=0;i<q;i++)a.push(CONDOK.has(it.cond)?it.cond:'NM');
+      COLL.set(k,(COLL.get(k)||0)+q);CONDS.set(k,a);copies+=q}
+    const done=ok=>{refreshMarks();if(VIEW==='mine')renderMine();if(window.jtrack)jtrack('collection-bulk-add',{n:copies,signed_in:!!ME,ok});return {ok,n:copies}};
+    if(!ME){gSave();paintAcct();return done(true)}
+    const rows=[...touched.keys()].map(k=>{const a=k.split('|');return {user_id:ME.id,card_id:a[0],printing:a[1],edition:a[2],kind:'have',qty:COLL.get(k),conds:condsOf(k),updated_at:now}});
+    let ok=true;for(let i=0;i<rows.length;i+=400){const part=rows.slice(i,i+400),r=await sb.from('collection_items').upsert(part);
+      if(r.error){ok=false;part.forEach(x=>{const k=ck(x.card_id,x.printing,x.edition,'have'),[q0,c0]=touched.get(k);if(q0)COLL.set(k,q0);else COLL.delete(k);if(c0)CONDS.set(k,c0);else CONDS.delete(k)})}}
+    if(ok)mileCheck();return done(ok)}};
+const bulkBtns=()=>'<button type="button" class="pill" data-bulk="set" title="Tick the cards you have from a set checklist and add them all at once">＋ Add a whole set</button><button type="button" class="pill" data-bulk="import" title="Paste a card list or upload a CSV">⇪ Import a list</button>';
 }
 

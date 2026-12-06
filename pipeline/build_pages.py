@@ -257,8 +257,9 @@ HEAD = '''<!DOCTYPE html>
 <main>
 '''
 FOOT = '''</main>
-<footer>{igf}Jonin is a fan-made database for the original Bandai Naruto Collectible Card Game (2006–2013). Not affiliated with Bandai, Shueisha or Masashi Kishimoto. As an eBay Partner, Jonin may be compensated if you make a purchase (#ad). <span class="flinks"><a href="/sets/">Sets</a> · <a href="/price-guide/">Prices</a> · <a href="/lists/">Rankings</a> · <a href="/articles/">Guides</a> · <a href="/about/">About</a> · <a href="/help/">How Jonin works</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></span></footer>
+<footer>{igf}Jonin is a fan-made database for the original Bandai Naruto Collectible Card Game (2006–2013). Not affiliated with Bandai, Shueisha or Masashi Kishimoto. As an eBay Partner, Jonin may be compensated if you make a purchase (#ad). <span class="flinks"><a href="/sets/">Sets</a> · <a href="/characters/">Characters</a> · <a href="/price-guide/">Prices</a> · <a href="/top-100/">Top 100</a> · <a href="/lists/">Rankings</a> · <a href="/sealed/">Sealed</a> · <a href="/news/">News</a> · <a href="/articles/">Guides</a> · <a href="/club/">Jonin Club</a> · <a href="/sell/">Sell your cards</a> · <a href="/about/">About</a> · <a href="/help/">How Jonin works</a> · <a href="/updates/">What’s new</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></span></footer>
 <script src="/feedback.js?v={fbv}" defer></script>
+<script src="/whatsnew.js?v={wnv}" defer></script>
 </body></html>
 '''.replace('{igf}', IG_FOOT)
 
@@ -1270,6 +1271,55 @@ def discord_page():
     css = '<link rel="stylesheet" href="/alerts.css?v=' + file_version('alerts.css') + '">\n</head>'
     page = page.replace('</head>', css, 1)
     return drop_canonical(page)
+
+
+UPDATES_SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'updates.json')
+
+
+def load_updates():
+    """What's new entries from pipeline/updates.json, newest first (David, Dec 6 2026)."""
+    with open(UPDATES_SRC, encoding='utf-8') as f:
+        ups = json.load(f)['updates']
+    ns = [u['n'] for u in ups]
+    if len(set(ns)) != len(ns):
+        raise SystemExit('updates.json: every n must be unique')
+    return sorted(ups, key=lambda u: -u['n'])
+
+
+def updates_day(d):
+    dt = datetime.date.fromisoformat(d)
+    return f'{dt.strftime("%B")} {dt.day}, {dt.year}'
+
+
+def updates_page(ups):
+    """/updates/: every change users should know about, newest first, grouped by day. Built from pipeline/updates.json;
+    public/whatsnew.js shows returning visitors a small popup when there's an entry they haven't seen.
+    noindex (a log, not a search landing page), so not in a sitemap."""
+    title = "What's new on Jonin | Jonin"
+    desc = 'Every new feature, fix and guide on Jonin, the Naruto CCG card database, newest first.'
+    days, rows = [], {}
+    for u in ups:
+        if u['date'] not in rows:
+            days.append(u['date'])
+            rows[u['date']] = []
+        links = ''.join(f'<a href="{e(url)}">{e(txt)} →</a>' for txt, url in u.get('links') or [])
+        rows[u['date']].append(f'<article class="upd" id="u{u["n"]}"><h3>{e(u["title"])}</h3><p>{e(u["body"])}</p>'
+                               + (f'<p class="ul">{links}</p>' if links else '') + '</article>')
+    groups = ''.join(f'<section class="upday"><h2><time datetime="{d}">{updates_day(d)}</time></h2>{"".join(rows[d])}</section>'
+                     for d in days)
+    body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › What’s new</nav>
+<style>.updw{{max-width:720px;margin:0 auto 48px}}.updw>p.mt{{margin-top:4px}}.upday{{margin-top:26px}}.upday h2{{font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:var(--acc,#F57C00);margin:0 0 10px}}.upd{{background:var(--deep,#17121D);border:1px solid var(--edge,#3A3046);border-radius:12px;padding:14px 16px;margin:0 0 10px}}.upd h3{{margin:0 0 6px;font-size:18px}}.upd p{{margin:0}}.upd .ul{{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px 16px}}.upd .ul a{{font-weight:600}}</style>
+<div class="updw"><h1>What’s new</h1><p class="mt">New features, fixes and guides on Jonin, newest first. Spotted a problem or have an idea? <a data-fb href="#feedback">Send feedback</a>.</p>
+{groups}</div>
+'''
+    page = HEAD.format(title=e(title), desc=e(desc), url=SITE + '/updates/', img=e(SITE + '/og.png'), tw='summary', ld='<meta name="robots" content="noindex">') + body + FOOT
+    return drop_canonical(page)
+
+
+def updates_feed(ups):
+    """/updates.json for public/whatsnew.js: just what the popup needs (newest 10)."""
+    return json.dumps({'updates': [{'n': u['n'], 'date': u['date'], 'title': u['title']} for u in ups[:10]]},
+                      ensure_ascii=False, separators=(',', ':')) + '\n'
 
 
 def leaderboard_page():
@@ -2769,7 +2819,7 @@ def search_index(sets, chars, char_lists, mv_chars, list_urls, sealed, articles,
 
 def main():
     global HEAD, FOOT
-    FOOT = FOOT.replace('{fbv}', file_version('feedback.js'))
+    FOOT = FOOT.replace('{fbv}', file_version('feedback.js')).replace('{wnv}', file_version('whatsnew.js'))
     HEAD = HEAD.replace('{igh}', IG_HEADER).replace('{cssv}', css_version()).replace('{premv}', file_version('prem.css')).replace('{fbv}', file_version('feedback.js')).replace('{acctv}', file_version('acct.js'))
     d = json.load(open(os.path.join(ROOT, 'cards.json'), encoding='utf-8'))
     # Small card list for /alerts/ (David, Dec 1 alerts cleanup): set names + [set, number, name, versions, editions, thumb, rarity],
@@ -2887,6 +2937,10 @@ def main():
     changed += write(os.path.join(ROOT, 'slabs', 'index.html'), slabs_page())
     changed += write(os.path.join(ROOT, 'vendor', 'index.html'), vendor_page())
     changed += write(os.path.join(ROOT, 'discord', 'index.html'), discord_page())
+    # What's new (David, Dec 6 2026): /updates/ page + the small feed public/whatsnew.js reads for the popup.
+    ups = load_updates()
+    changed += write(os.path.join(ROOT, 'updates', 'index.html'), updates_page(ups))
+    changed += write(os.path.join(ROOT, 'updates.json'), updates_feed(ups))
     changed += write(os.path.join(ROOT, 'battle', 'index.html'), battle_page())
     changed += write(os.path.join(ROOT, '404.html'), not_found_page(chars))
     # Character list for the /welcome/ setup page (same order as the homepage sidebar).
@@ -2962,10 +3016,18 @@ def main():
     fsj = f'<script src="/featured-slabs.js?v={file_version("featured-slabs.js")}" defer></script>'
     hs2 = re.sub(r'<script src="/featured-slabs\.js\?v=[0-9a-f]+" defer></script>', fsj, hs2) if '/featured-slabs.js' in hs2 \
         else hs2.replace('</body>', fsj + '\n</body>', 1)
+    # Bulk add window (public/bulk-add.js, Dec 5 2026): whole-set quick-add and list import for My collection.
+    ba = f'<script src="/bulk-add.js?v={file_version("bulk-add.js")}" defer></script>'
+    hs2 = re.sub(r'<script src="/bulk-add\.js\?v=[0-9a-f]+" defer></script>', ba, hs2) if '/bulk-add.js' in hs2 \
+        else hs2.replace('</body>', ba + '\n</body>', 1)
     # Collector-guide hint under the homepage search (public/guide-search.js, reads /articles/search.json).
     gs = f'<script src="/guide-search.js?v={file_version("guide-search.js")}" defer></script>'
     hs2 = re.sub(r'<script src="/guide-search\.js\?v=[0-9a-f]+" defer></script>', gs, hs2) if '/guide-search.js' in hs2 \
         else hs2.replace('</body>', gs + '\n</body>', 1)
+    # What's new popup (public/whatsnew.js, Dec 6 2026), same as every other page's footer.
+    wn = f'<script src="/whatsnew.js?v={file_version("whatsnew.js")}" defer></script>'
+    hs2 = re.sub(r'<script src="/whatsnew\.js\?v=[0-9a-f]+" defer></script>', wn, hs2) if '/whatsnew.js' in hs2 \
+        else hs2.replace('</body>', wn + '\n</body>', 1)
     changed += write(home, hs2)
     # Sitemaps (F04, plan v2): one file per kind of page, listed in a sitemap index at /sitemap.xml, so Search Console
     # reports indexing per kind. Only built, indexable pages go in (seo_check.py enforces it).
