@@ -1149,3 +1149,6 @@ html.jmem .clubbox{display:none}
 .pglist li{display:flex;flex-direction:column;padding:8px 0;border-bottom:1px solid var(--line,rgba(127,127,127,.18))}
 .pglist .mt,.pglist .tpx{font-size:13px;margin:0;padding:0}
 .pglist a{text-decoration:none}
+
+/* Featured vendor slab box on card pages (Dec 5 2026): after the disclosure on phones too */
+.cp3 .fslabc{order:11}.fslabc.fsl{margin:14px 0 0}

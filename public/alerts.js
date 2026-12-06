@@ -331,8 +331,32 @@
       '<div class="lr-buy"><div class="lr-px"><b>' + (money(h.price) || '—') + '</b>' + (h.kind === 'AUCTION' && live ? '<small>Current bid</small>' : '') + '</div>' +
         '<div class="lr-act">' + cta + '</div></div></article>';
   }
+  // Featured vendor slab of a card on the member's Wants (db/094, David Dec 5 2026). Not an eBay listing: the buyer
+  // messages the vendor on Instagram, and the click is counted like the carousel's (site_events featured-slab-click).
+  function featuredRow(h) {
+    var c = card(h.card_id), st = SETS[c.s], live = available(h), ig = String(h.vendor_ig || '').replace(/^@/, '').replace(/[^A-Za-z0-9._]/g, '');
+    var img = h.image_url && okUrl(h.image_url) ? h.image_url : thumbSrc(h.card_id);
+    var name = esc(c.name || h.card_id), num = c.n ? '<span class="lr-no">' + esc(c.n) + '</span>' : '';
+    var status = !live ? '<span class="st">' + (h.state === 'sold' ? 'Sold' : 'No longer featured') + '</span>' : '';
+    var cta = live && ig ? '<a class="al-btn pri" href="https://ig.me/m/' + esc(ig) + '" target="_blank" rel="noopener" data-fsid="' + esc(h.slab_id) + '" data-fscard="' + esc(h.card_id) + '">Message @' + esc(ig) + '</a>' : '';
+    return '<article class="lr' + (h.new && live ? ' new' : '') + (live ? '' : ' off') + '">' +
+      '<a class="lr-img" href="/card/' + slug(h.card_id) + '/" tabindex="-1" aria-hidden="true"><img src="' + esc(img) + '" alt="" loading="lazy" decoding="async" width="60" height="84" onerror="this.onerror=null;this.src=\'' + esc(thumbSrc(h.card_id)) + '\'"></a>' +
+      '<div class="lr-body"><h3 class="lr-name"><a href="/card/' + slug(h.card_id) + '/" title="Card page: prices and sales">' + name + '</a>' + num + '</h3>' +
+        '<p>' + (st ? esc(st.name) : '') + ' · On your Wants</p>' +
+        '<p class="lr-var">' + esc(((h.grader || '') + ' ' + (h.grade || '')).trim()) + (h.note ? ' · ' + esc(h.note) : '') + '</p>' +
+        '<p>' + status + esc('Featured slab from ' + (h.vendor_name || 'a trusted vendor') + ' · ' + ago(h.sent_at)) + '</p></div>' +
+      '<div class="lr-buy"><div class="lr-px"><b>' + (h.price == null ? 'Ask' : money(h.price)) + '</b><small>Sold by the vendor, not Jonin</small></div>' +
+        '<div class="lr-act">' + cta + '</div></div></article>';
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('[data-fsid]'); if (!a) return;
+    try { var vid = ''; try { vid = localStorage.getItem('jv') || ''; } catch (_) {}
+      fetch(SUPA + '/rest/v1/site_events', { method: 'POST', keepalive: true, headers: { apikey: KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({ kind: 'featured-slab-click', term: a.getAttribute('data-fsid'), card_id: String(a.getAttribute('data-fscard') || '').slice(0, 24), page: 'alerts', visitor: vid }) }).catch(function () {}); } catch (_) {}
+  });
   function row(h) {
     if (h.sealed) return sealedRow(h);
+    if (h.featured) return featuredRow(h);
     var c = card(h.card_id), st = SETS[c.s], live = available(h), url = okUrl(h.url) ? h.url : '';
     var img = h.image_url && okUrl(h.image_url) ? h.image_url : thumbSrc(h.card_id);
     var name = esc(c.name || h.title || h.card_id), num = c.n ? '<span class="lr-no">' + esc(c.n) + '</span>' : '';
@@ -557,7 +581,7 @@
     var c = card(h.card_id), st = SETS[h.sealed ? h.set_id : c.s];
     h._k = (h.sealed ? [h.product_name, 'sealed', st && st.name, h.title] : [c.name, c.n, st && st.name, h.title, c.r]).join(' ').toLowerCase();
     // every inbox / history link carries the affiliate tag: jonin_card-alert_<card> or jonin_sealed-alert_<product>
-    h.url = h.sealed ? epn(h.url, 'sealed-alert', h.product_id) : epn(h.url, 'card-alert', h.card_id ? slug(h.card_id) : '');
+    if (!h.featured) h.url = h.sealed ? epn(h.url, 'sealed-alert', h.product_id) : epn(h.url, 'card-alert', h.card_id ? slug(h.card_id) : '');
     if (h.sealed) h.id = null;
     if (FROM_HISTORY) { h.id = null; h.new = false; h.sent_at = h.sent_at || ''; }
     h.mv = marketFor(h);

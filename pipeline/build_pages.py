@@ -1209,6 +1209,21 @@ def missions_page(chars):
     return HEAD.format(title=e(title), desc=e(desc), url=url, img=e(SITE + '/og.png'), tw='summary_large_image', ld=ld) + body + FOOT
 
 
+def slabs_page():
+    """/slabs/: every live featured vendor slab (David, Dec 5 2026; db/094). Static shell; /featured-slabs.js fills it.
+    Vendor listings come and go, so noindex and not in a sitemap for now."""
+    title = 'Featured Naruto CCG slabs for sale | Jonin'
+    desc = 'Big graded Naruto CCG slabs for sale from vendors Jonin trusts. Message the seller directly on Instagram.'
+    body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › Featured slabs</nav>
+<h1>Featured slabs for sale</h1>
+<p class="mt" style="margin:0 0 16px">Big graded cards from vendors we trust. Tap to message the seller on Instagram.</p>
+<div id="fslabs-all"><p class="mt">Loading slabs…</p></div>
+<script src="/featured-slabs.js?v={file_version('featured-slabs.js')}" defer></script>
+'''
+    page = HEAD.format(title=e(title), desc=e(desc), url=SITE + '/slabs/', img=e(SITE + '/og.png'), tw='summary', ld='<meta name="robots" content="noindex">') + body + FOOT
+    return drop_canonical(page)
+
+
 def alerts_page():
     """/alerts/: Jonin Club want-list alerts (David 2026-12-01). Static shell; /alerts.js loads the member's alerts, Wants
     and delivery settings from Supabase (db/067_want_alerts.sql). Members only, so noindex and not in a sitemap."""
@@ -1817,7 +1832,9 @@ def hero_block(c, s):
     # as Available to buy, and placed before the generic eBay search, which is now a secondary link.
     live = '<a class="hlive" href="#buy" data-hlive hidden></a>'
     return (f'<div class="hero"><h1>{e(c["name"])} <span class="h1n">{e(c["n"])}</span></h1><p class="hmeta">{meta}</p>{tabs}'
-            f'<div class="hvals">{vals}</div>{live}<div class="hcta">{shop}{alert}</div><p class="disc">{DISCLOSURE}</p></div>')
+            f'<div class="hvals">{vals}</div>{live}<div class="hcta">{shop}{alert}</div><p class="disc">{DISCLOSURE}</p>'
+            # Featured vendor slab of this card, if one is live (public/featured-slabs.js, db/094; David Dec 5 2026).
+            f'<div class="fslabc" data-fslab-card="{e(c["s"] + ":" + c["n"])}" hidden></div></div>')
 
 
 def grade_key(k):
@@ -2080,7 +2097,7 @@ def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None
 <article class="cardpage cp3">
 <div class="side"><div class="art" data-card="{e(c["s"] + ":" + c["n"])}" data-alt="{e(card_alt(c, s))}">{art}</div>{printing_switch(c)}<script src="/card-art.js?v={file_version('card-art.js')}" defer></script>
 <div class="cacts"><button type="button" class="cact" data-collgo data-jt="track-click">＋ Add to collection</button><button type="button" class="cact" data-wantgo data-jt="want-click">♡ Want</button><button type="button" class="cact" data-qalert="{e(c["s"] + ":" + c["n"])}" data-alertgo data-jt="alert-click">🔔 Alert</button></div>
-<section class="coll" id="coll" data-card="{e(c["s"] + ":" + c["n"])}" data-name="{e(c["name"] + " · " + c["n"])}"></section><script src="/card-coll.js?v={file_version('card-coll.js')}" defer></script><script src="/quick-alert.js?v={file_version('quick-alert.js')}" defer></script>
+<section class="coll" id="coll" data-card="{e(c["s"] + ":" + c["n"])}" data-name="{e(c["name"] + " · " + c["n"])}"></section><script src="/card-coll.js?v={file_version('card-coll.js')}" defer></script><script src="/quick-alert.js?v={file_version('quick-alert.js')}" defer></script><script src="/featured-slabs.js?v={file_version('featured-slabs.js')}" defer></script>
 </div>
 <div class="info">
 <div class="cnav">{f'<a href="/card/{slug(prev)}/" aria-label="Previous card: {e(prev["name"])} {e(prev["n"])}" data-key="prev">‹</a>' if prev else ''}{f'<a href="/card/{slug(nxt)}/" aria-label="Next card: {e(nxt["name"])} {e(nxt["n"])}" data-key="next">›</a>' if nxt else ''}</div>
@@ -2853,6 +2870,7 @@ def main():
         changed += 1
     changed += write(os.path.join(ROOT, 'leaderboard', 'index.html'), leaderboard_page())
     changed += write(os.path.join(ROOT, 'alerts', 'index.html'), alerts_page())
+    changed += write(os.path.join(ROOT, 'slabs', 'index.html'), slabs_page())
     changed += write(os.path.join(ROOT, 'discord', 'index.html'), discord_page())
     changed += write(os.path.join(ROOT, 'battle', 'index.html'), battle_page())
     changed += write(os.path.join(ROOT, '404.html'), not_found_page(chars))
@@ -2925,6 +2943,10 @@ def main():
     hs2 = re.sub(r'/home\.js\?v=[0-9a-f]+', '/home.js?v=' + file_version('home.js'), hs2)
     # Quick alert popup (public/quick-alert.js) for the 🔔 on grid cards; keep its ?v= in step too.
     hs2 = re.sub(r'/quick-alert\.js\?v=[0-9a-f]+', '/quick-alert.js?v=' + file_version('quick-alert.js'), hs2)
+    # Featured vendor slabs carousel (public/featured-slabs.js, db/094; David Dec 5 2026) fills <section id="fslabs">.
+    fsj = f'<script src="/featured-slabs.js?v={file_version("featured-slabs.js")}" defer></script>'
+    hs2 = re.sub(r'<script src="/featured-slabs\.js\?v=[0-9a-f]+" defer></script>', fsj, hs2) if '/featured-slabs.js' in hs2 \
+        else hs2.replace('</body>', fsj + '\n</body>', 1)
     # Collector-guide hint under the homepage search (public/guide-search.js, reads /articles/search.json).
     gs = f'<script src="/guide-search.js?v={file_version("guide-search.js")}" defer></script>'
     hs2 = re.sub(r'<script src="/guide-search\.js\?v=[0-9a-f]+" defer></script>', gs, hs2) if '/guide-search.js' in hs2 \
