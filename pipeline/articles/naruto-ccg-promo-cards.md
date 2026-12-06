@@ -103,7 +103,9 @@ The later Untouchable, Ultimate Battle and Rebirth tin promos are filed as their
 
 ## The final promo
 
-- **Never Ending Love** [[P:PR092]]. The last card Bandai ever released for the game, sent to Organized Play stores in 2013 and designed by 2012 champion Kevin Perron. Read [the story of the last card](/articles/naruto-ccg-last-card/).
+- **Never Ending Love** [[P:PR092]]. The last card Bandai ever made for the game. In 2013 Bandai announced that Ultimate Ninja Storm 3 would be the final set and, as a thank-you to players, sent this gold foil Mission card to every Organized Play store that asked for it. It was designed by 2012 champion Kevin Perron, whose name runs along the top of the card, and its quote reads "Thank you..." Because it went to stores rather than to winners, it's far cheaper than the event promos.
+
+{{cards P:PR092}}
 
 ## Retail blister promos
 
