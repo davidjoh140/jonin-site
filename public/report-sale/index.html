@@ -125,7 +125,7 @@ function form(){
  '<div class="row2"><div><label for="r-price">Sale price (USD)</label><input id="r-price" name="price" type="number" min="1" step="0.01" inputmode="decimal" placeholder="$"></div>'+
  '<div><label for="r-date">Date sold</label><input id="r-date" name="sold_on" type="date" max="'+today()+'" value="'+today()+'"></div></div>'+
  '<div><label>How they paid</label>'+chips('paid_by',['Cash','Online','Trade'],'')+'<p class="fine" id="tnote" hidden style="margin:6px 0 0">For a trade, put the value both sides agreed on.</p></div>'+
- '<div><label for="r-buyer">Buyer\'s handle'+(ver?' <span class="opt">(optional)</span>':'')+'</label><input id="r-buyer" name="buyer" type="text" maxlength="80" placeholder="Instagram or Jonin username"><p class="fine" style="margin:6px 0 0">Only Jonin sees this. It\'s used to confirm the sale.</p></div>'+
+ '<div><label for="r-buyer">Buyer\'s handle <span class="opt">(optional)</span></label><input id="r-buyer" name="buyer" type="text" maxlength="80" placeholder="Instagram or Jonin username"><p class="fine" style="margin:6px 0 0">Only Jonin sees this. It helps confirm the sale faster.</p></div>'+
  '<div><label for="r-note">Anything else? <span class="opt">(optional)</span></label><textarea id="r-note" name="note" maxlength="500" placeholder="Where it sold (show, Instagram, Whatnot…)"></textarea></div>'+
  '<p class="err" id="ferr" role="alert"></p>'+
  '<div><button class="sbtn" id="sbtn" type="submit">Report sale</button></div>'+
@@ -215,7 +215,6 @@ async function submit(e){e.preventDefault();var err=document.getElementById('fer
  if(!(+p.price>0)){err.textContent='Add the sale price in US dollars.';return}
  if(!p.sold_on){err.textContent='Add the date it sold.';return}
  if(!p.paid_by){err.textContent='Pick how they paid.';return}
- if(!ver&&!p.buyer){err.textContent='Add the buyer\'s handle.';return}
  if(shot.busy){err.textContent='Hang on, still reading the photo.';return}
  btn.disabled=true;btn.textContent='Sending…';
  if(shot.file){try{p.photo=await uploadPhoto()}catch(x){err.textContent=x.message;btn.disabled=false;btn.textContent='Report sale';return}p.scan=scanSummary()}
