@@ -624,7 +624,7 @@ async function setItem(c,p,ed,kind,qty,conds,quiet){const id=cid(c),k=ck(id,p,ed
   if(qty>0&&!before&&window.jtrack)jtrack('collection-add',{kind,signed_in:!!ME});
   if(!ME){gSave();paintAcct();return}
   const r=qty>0?await sb.from('collection_items').upsert(Object.assign({user_id:ME.id,card_id:id,printing:p,edition:ed,kind,qty,updated_at:new Date().toISOString()},kind==='have'?{conds:condsOf(k)}:{})):await sb.from('collection_items').delete().match({user_id:ME.id,card_id:id,printing:p,edition:ed,kind});
-  if(r.error){if(before)COLL.set(k,before);else COLL.delete(k);if(cbefore)CONDS.set(k,cbefore);else CONDS.delete(k);renderMyColl(c);refreshMarks();const b=$('#mycoll');if(b)b.insertAdjacentHTML('beforeend','<p class="mt" style="color:#ff8b8b;margin:0">Could not save. Check your connection and try again.</p>')}else if(qty>0&&kind==='have')mileCheck()}
+  if(r.error){if(before)COLL.set(k,before);else COLL.delete(k);if(cbefore)CONDS.set(k,cbefore);else CONDS.delete(k);renderMyColl(c);refreshMarks();const b=$('#mycoll');if(b)b.insertAdjacentHTML('beforeend','<p class="mt" style="color:#ff8b8b;margin:0">Could not save. Check your connection and try again.</p>')}else if(qty>0&&kind==='have')mileCheck();else if(qty>0&&kind==='want'&&!before&&!quiet)wantAsk()}
 const combos=c=>{const eds=(c.ed||[]).filter(Boolean);const ps=(c.v&&c.v.length?c.v:['Normal']);return (eds.length?eds:['']).flatMap(e=>ps.map(p=>[p,e]))};
 const GRADERS=['PSA','BGS','CGC','SGC','TAG','Other'];
 // PSA cert lookup (2026-11-26): typing a PSA cert calls the psa-lookup Edge Function, which fills in the grade, checks the
@@ -840,6 +840,32 @@ function listView(el,title,src,ro){LAST=[el,title,src,ro];const st=collStats(src
   ${ms?`<div class="row misshead"><b>Missing from ${esc(setLabel(ms.s))} · ${esc(ms.s.name)}: ${plural(ms.miss.length,'card')}</b><button class="clear" data-copy="${esc(ms.miss.map(c=>c.n+'  '+c.name).join('\n'))}">Copy list</button>${ro?'':'<span class="mt">Open a card and tap ♡ Want to add it to your wants.</span>'}<button class="clear" data-miss="${esc(ms.s.id)}">Back to my haves</button></div>`:''}
   ${MTAB==='lists'&&!ro?'':`${ms?'':cfBar(base,SL)}<div class="grid" id="mgrid">${mGrid(items,SL,ro,base.length)}</div>`}`}
 // Want-list alerts (David, 2026-12-02): Club members see a one-click "Alert me on my Wants" bar on the Wants tab while any
+// Prompt after adding a Want (David, Dec 5 2026): "Get pinged when it's listed?" for signed-in members whose Wants have
+// no alert yet. Set them up = my_alerts_from_wants (same as the My collection bar). Not now = ask again in WANT_WAIT.
+// Don't remind me = never again in this browser. Waits for the "Added to your wants" toast (Undo) to go first, and never
+// stacks on another prompt. PLACEHOLDER wording and WANT_WAIT.
+const WANT_WAIT=30*864e5,WKEY='jwantask';
+function wantState(){try{return localStorage.getItem(WKEY)||''}catch(_){return ''}}
+function wantSet(v){try{localStorage.setItem(WKEY,v)}catch(_){}}
+function wantAsk(){if(!ME||!sbc())return;const st=wantState();if(st==='never'||(st&&Date.now()-(+st||0)<WANT_WAIT))return;
+  try{if(sessionStorage.getItem('jwantv'))return}catch(_){}
+  sb.rpc('my_xp').then(r=>{const n=r&&!r.error&&r.data?r.data.wants_open||0:0;if(!n)return;
+    const topd=(EMBED&&window.frameElement)?window.frameElement.ownerDocument:document;let tries=0;
+    (function wait(){const busy=document.querySelector('.gtoast.qat,.sellask,.mile,.slabask,.wantask')||topd.querySelector('.wtoast,.gtoast.qat,.sellask,.mile,.slabask,.wantask');
+      if(busy&&++tries<20)return setTimeout(wait,500);if(busy)return;
+      try{sessionStorage.setItem('jwantv','1')}catch(_){}
+      const t=document.createElement('div');t.className='gtoast wantask';t.setAttribute('role','dialog');t.setAttribute('aria-label','Turn on alerts');
+      t.innerHTML=`<span class="st"><b>🔔 Get pinged when it’s listed?</b> ${n===1?'Your Want has':'Your '+n+' Wants have'} no alert yet. Free, on the site, Discord or email.</span><button type="button" class="pill" data-wyes>Set ${n===1?'it':'them'} up</button><button type="button" class="clear" data-wlater>Not now</button><button type="button" class="clear" data-wnever>Don’t remind me</button>`;
+      t.addEventListener('click',e=>{
+        if(e.target.closest('[data-wlater]')){wantSet(String(Date.now()));jt('want-ask',{a:'later'});t.remove()}
+        else if(e.target.closest('[data-wnever]')){wantSet('never');jt('want-ask',{a:'never'});t.remove()}
+        else if(e.target.closest('[data-wyes]')){const b=e.target.closest('[data-wyes]');b.disabled=true;b.textContent='Turning on…';
+          sb.rpc('my_alerts_from_wants').then(r=>{if(r.error)throw r.error;const d=r.data||{},k=d.added||0;wantSet(String(Date.now()));jt('want-ask',{a:'yes',n:k});
+            t.innerHTML=`<span class="st"><b>🔔 Alerts on for ${k} ${k===1?'Want':'Wants'}.</b>${d.scrolls?` +${d.scrolls} scrolls.`:''} <a href="/alerts/#alerts">Edit filters →</a></span><button class="x" aria-label="Close">×</button>`;
+            t.querySelector('.x').onclick=()=>t.remove();setTimeout(()=>t.remove(),8000);
+            if(window.JoninQA&&JoninQA.load)JoninQA.load(true);try{if(EMBED&&parent.JoninQA&&parent.JoninQA.load)parent.JoninQA.load(true)}catch(_){}loadFbPts()})
+          .catch(er=>{b.disabled=false;b.textContent='Try again'})}});
+      document.body.appendChild(t)})()}).catch(()=>{})}
 // Want has no alert. Count comes from my_xp.wants_open (Supabase wants_without_alert). Nothing turns on until they click.
 function wantAlertBar(){const n=MEMBER&&FBPTS?FBPTS.wants_open||0:0;if(!n)return '';const R=FBPTS.rules||{},sc=!FBPTS.first_alert&&R.first_alert;
   return `<div class="sellslim wab"><span><b>🔔 Get alerted the minute one is listed.</b> ${n===1?'1 Want has':n+' Wants have'} no alert yet.${sc?` First alert earns <b>+${sc} 📜</b>.`:''}</span><button type="button" class="pill" data-wantalerts>Alert me on ${n===1?'it':'all '+n}</button></div>`}

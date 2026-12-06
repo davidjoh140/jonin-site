@@ -1807,8 +1807,12 @@ def hero_block(c, s):
     shop = (f'<a class="shopbtn" href="{e(shop_url(c, ped, "card-shop"))}" target="_blank" rel="sponsored noopener" '
             f'data-jt="ebay-click" data-jt-kind="shop" data-jt-placement="hero" data-jt-edition="{e(ped)}" data-jt-card="{slug(c)}"'
             f'{hrefs} data-eds="{e("|".join(eds))}">{e(shop_label(c, ped))}<span aria-hidden="true"> ↗</span></a>')
-    alert = (f'<a class="alertlink" href="/alerts/?add={quote(c["s"] + ":" + c["n"])}" data-qalert="{e(c["s"] + ":" + c["n"])}" data-jt="alerts-click">'
-             'Get an alert when one is listed</a>')
+    # Alerts pitch (David, Dec 5 2026): a real button where people want the card, a one-line explainer, and a
+    # "would have caught N listings" proof line that card-art.js fills from card_alert_proof() (db/093). PLACEHOLDER wording.
+    alert = (f'<div class="apitch"><a class="alertlink" href="/alerts/?add={quote(c["s"] + ":" + c["n"])}" data-qalert="{e(c["s"] + ":" + c["n"])}" '
+             'data-jt="alerts-click" data-jt-placement="hero-pitch"><span aria-hidden="true">🔔</span> Get pinged when this lists</a>'
+             '<p class="apl">Free. A ping on the site, by Discord DM or email the moment a copy hits eBay.</p>'
+             '<p class="apf" data-aproof hidden></p></div>')
     # "11 listings now · cheapest raw $X total" (Week 1 trust stops, Dec 1): filled by card-art.js from the same listings
     # as Available to buy, and placed before the generic eBay search, which is now a secondary link.
     live = '<a class="hlive" href="#buy" data-hlive hidden></a>'
