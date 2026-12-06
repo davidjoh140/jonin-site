@@ -1,6 +1,9 @@
 {
   "_about": "What's new on Jonin (/updates/ and the popup in public/whatsnew.js). Newest first. Claude adds one entry per change users should know or see, in the same PR as the change, so it goes live with it. n must be unique and go up by one for each new entry: the popup shows returning visitors every entry with an n higher than the last one they saw. Plain text only; put links in links as [text, url].",
   "updates": [
+    {"n": 18, "date": "2026-12-06", "title": "Card info on the slab preview",
+     "body": "The big slab preview now shows the card's set, rarity, card number, character, printing and edition, so you know exactly which version is for sale.",
+     "links": [["Featured slabs", "/slabs/"]]},
     {"n": 17, "date": "2026-12-06", "title": "Bigger slab preview on the Featured slabs page",
      "body": "Tap any slab on the Featured slabs page to see a big photo, the price and a Message to buy button. The card page is one more tap away.",
      "links": [["Featured slabs", "/slabs/"]]},
