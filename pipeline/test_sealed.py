@@ -200,3 +200,17 @@ def test_tins_match_their_own_line_first():
     assert m("Naruto CCG Ultimate Ninja Way tin Revenge and Rebirth packs sealed") == "t8-tin"      # set 4's name isn't Rebirth
     # single tin promo cards stay out
     assert m("Naruto CCG Naruto Uzumaki Ultimate Battle Tins Chibi Foil Promo PR 072") is None
+
+
+def test_tin_line_alternate_spellings():
+    m = lambda title: (sealed.match(title, TINS, SETS) or [{}])[0].get("id")
+    assert m("Naruto CCG Untouchables Tin C Jiraiya Sealed") == "t2-tin-c"
+    assert m("Naruto CCG Series 7 Tin Kakashi Itachi Sealed") == "t2-tin"
+    assert m("Naruto CCG Fierce Ambitions Tin Series 6 Naruto Sakura sealed") == "t1-tin-a"
+    assert m("Naruto Shippuden Ultimate Battles Chibi Tin Duel of the Uchiha Sealed") == "t3-tin-duel-of-the-uchiha"
+    assert m("Naruto CCG Chibi Tin Sealed") == "t3-tin"
+    assert m("Naruto CCG Series 9 Tin Sasuke Factory Sealed") == "t4-tin-sasuke"
+    assert m("Naruto CCG Guardians of the Village Kakashi Tin Sealed") == "t6-tin-kakashi"
+    assert m("Naruto CCG Unbound Powers Tin Naruto Tin Sealed") == "t7-tin-naruto"
+    assert m("Naruto CCG Ultimate Ninja Ways Tin 2 of 4 Sealed") == "t8-tin-sasuke"
+    assert m("Naruto CCG Series 7 Booster Pack Sealed") is None or m("Naruto CCG Series 7 Booster Pack Sealed") != "t2-tin"

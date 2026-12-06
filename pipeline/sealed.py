@@ -125,7 +125,16 @@ PLURAL_ITEMS = {"booster_pack": r" (?:packs|boosters) ", "blister_pack": r" (?:p
 
 # Tin line names sellers write differently from the catalog (2026-12-06: "Untouchable Series 7 Tin",
 # "Fierce Ambition Naruto Tin" matched nothing at line level). PLACEHOLDER list.
-TIN_LINE_ALIASES = {"t1-tin": ["fierce ambition"], "t2-tin": ["untouchable"], "t3-tin": ["ultimate battles"]}
+TIN_LINE_ALIASES = {
+    "t1-tin": ["fierce ambition", "series 6 tin", "tin series 6"],
+    "t2-tin": ["untouchable", "untouchables tin", "series 7 tin", "tin series 7"],
+    "t3-tin": ["ultimate battles", "ultimate battle chibi", "chibi tin", "series 8 tin", "tin series 8"],
+    "t4-tin": ["series 9 tin", "tin series 9"],
+    "t5-tin": ["unstoppable forces"],
+    "t6-tin": ["guardians of the village", "guardian of village", "guardians village"],
+    "t7-tin": ["unbound powers"],
+    "t8-tin": ["ultimate ninja ways"],
+}
 
 
 def match_tin(t, tins):
