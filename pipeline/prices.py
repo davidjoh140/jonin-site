@@ -87,6 +87,26 @@ def parse_printing(title, card, printing_from_matcher=""):
     return UNKNOWN, False
 
 
+# David, 2026-12-05: boosters for sets 13-25 were only printed 1st Edition (Unlimited copies came from tins,
+# theme decks and European prints), so a title there with no edition named counts as 1st Edition.
+# Sets 26-28 are Unlimited only (their cards carry just that edition). Elsewhere no-edition stays unknown.
+FIRST_DEFAULT_SETS = {str(n) for n in range(13, 26)}
+# "1st Hokage", "First Place" etc. are not an edition
+NOT_AN_EDITION = re.compile(r"\b(?:1ST|FIRST)\s+(?:HOKAGE|PLACE|PRIZE)\b")
+
+
+def set_of(card):
+    return str(card.get("set_id") or (card.get("id") or "").split(":")[0])
+
+
+def default_edition(card):
+    """Edition to assume when a title names none: 1st Edition in sets 13-25, otherwise Unlimited if the card has it."""
+    eds = [e for e in (card.get("editions") or []) if e]
+    if set_of(card) in FIRST_DEFAULT_SETS and "1st Edition" in eds:
+        return "1st Edition"
+    return "Unlimited" if "Unlimited" in eds else ""
+
+
 def parse_edition(title, card, printing=""):
     """(edition, assumed). Cards printed in only one edition (or none) get it for free."""
     eds = [e for e in (card.get("editions") or []) if e]
@@ -94,7 +114,7 @@ def parse_edition(title, card, printing=""):
         return "", False
     if len(eds) == 1:
         return eds[0], False
-    t = title.upper()
+    t = NOT_AN_EDITION.sub(" ", title.upper())
     # PLACEHOLDER until editions can be stored per printing: Black & Gold is 1st Edition only (David, 2026-11-30)
     if printing == "Black & Gold foil" and "1st Edition" in eds:
         # A set 16/17 "Black & Gold ... Unlimited" can't be right as written: most likely the regular Super Rare
@@ -106,6 +126,8 @@ def parse_edition(title, card, printing=""):
         return "1st Edition", False
     if re.search(r"\bUNLIMITED\b|\bUNL\b", t) and "Unlimited" in eds:
         return "Unlimited", False
+    if set_of(card) in FIRST_DEFAULT_SETS and "1st Edition" in eds:
+        return "1st Edition", True
     if cfg.ASSUME_UNLIMITED_IF_NO_1ST and "Unlimited" in eds:
         return "Unlimited", True
     return UNKNOWN, False
@@ -180,7 +202,7 @@ def to_listing(it, matcher, seen_iso, big=lambda u: u):
     if price.get("currency", "USD") != "USD":
         return None
     cond, csrc = it.get("_condition") or parse_condition(title)
-    notes = [reason] + (["assumed Normal"] if ap else []) + (["assumed Unlimited"] if ae else [])
+    notes = [reason] + (["assumed Normal"] if ap else []) + ([f"assumed {edition}"] if ae else [])
     return {"external_id": f"ebay:{it['itemId']}", "card_id": card["id"], "title": title,
             "price": float(price.get("value") or 0), "currency": "USD", "grader": grader, "grade": grade,
             "printing": printing, "edition": edition, "kind": "AUCTION" if auction else "FIXED_PRICE",

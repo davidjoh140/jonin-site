@@ -2263,7 +2263,8 @@
     "editions": [
      "1st Edition",
      "Unlimited"
-    ]
+    ],
+    "set_id": "24"
    },
    "approved": {
     "grade": [
@@ -2281,7 +2282,7 @@
     "printing": "?",
     "edition": "1st Edition"
    },
-   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+   "note": "printing: title doesn't say, goes to review (David approved 'Normal'); edition: '1st Hokage' is not an edition, but set 24 defaults to 1st Edition (David, 2026-12-05)"
   },
   {
    "sale_id": 124,

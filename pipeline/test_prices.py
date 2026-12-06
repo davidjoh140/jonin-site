@@ -243,3 +243,17 @@ def test_usd_price_uses_converted_price_for_foreign_sellers():
     assert usd_price(usd) == (12.5, "USD")
     bare = ET.fromstring(f'<SellingStatus {ns}><CurrentPrice currencyID="CAD">20</CurrentPrice></SellingStatus>')
     assert usd_price(bare) == (20.0, "CAD")
+
+
+def test_edition_rules_dec5():
+    mid = {"id": "18:N-912", "set_id": "18", "printings": ["Normal"], "editions": ["1st Edition", "Unlimited"]}
+    early = {"id": "4:N-100", "set_id": "4", "printings": ["Normal"], "editions": ["1st Edition", "Unlimited"]}
+    late = {"id": "27:N-1600", "set_id": "27", "printings": ["Normal"], "editions": ["Unlimited"]}
+    assert prices.parse_edition("Gama 912 foil", mid) == ("1st Edition", True)        # 13-25: no edition = 1st
+    assert prices.parse_edition("Gama 912 foil Unlimited", mid) == ("Unlimited", False)
+    assert prices.parse_edition("Hashirama 1st Hokage N-100", early) == (prices.UNKNOWN, False)
+    assert prices.parse_edition("First Place promo N-100", early) == (prices.UNKNOWN, False)
+    assert prices.parse_edition("N-1600 1st edition", late) == ("Unlimited", False)   # 26-28 Unlimited only
+    assert prices.default_edition(mid) == "1st Edition"
+    assert prices.default_edition(early) == "Unlimited"
+    assert prices.default_edition({"id": "18:X", "editions": ["1st Edition", "Unlimited"]}) == "1st Edition"

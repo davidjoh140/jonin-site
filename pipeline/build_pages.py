@@ -2380,7 +2380,7 @@ def set_page(s, cards, sets=(), chars=(), char_lists=None, by_set=None, votes=No
     prints = tot['master']
     n_sealed = tot['sealed']
     facts = [('Released', e(s.get('rel') or 'Not confirmed')), ('Unique cards', f'{n:,}' if n else 'Not documented'),
-             ('Editions', ' · '.join(e(x) for x in eds) or '—')]
+             ('Editions', (e(SB.editions_line(s)) + guide_more('naruto-ccg-1st-edition-vs-unlimited', 'How to tell')) if eds else '—')]
     if n and prints != n:
         facts.append(('Master set', f'{prints:,} printings <span class="spx-why" title="Every printing and edition of every card: each foil, 1st Edition and Unlimited.">ⓘ</span>'))
     facts.append(('Foils', foil_html))
