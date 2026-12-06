@@ -1893,7 +1893,7 @@ def graded_box(c, ed):
     ged = next((x for x in card_eds(c) if x and x in (c.get('ghv') or '')), '')
     if gt and (not multi or ed == ged or not ged):
         n = c.get('ghn') or 0
-        sub = (f'only 1 recorded sale' if n == 1 else f'from {n} sales') + ' · <a href="#prices">all grades</a>'
+        sub = ('only 1 recorded sale' if n == 1 else f'from {n} sales') + ' · <a href="#prices">all grades</a>'
         return (f'<div class="vside vgrd"><span class="vslab">Graded · {e(c.get("ghg") or "")}</span>'
                 f'<b class="vsnum">{e(gt)}</b><span class="vsub">{sub}</span></div>')
     rs = [r for r in ed_sales(c, ed) if grade_of(r[1]).startswith('PSA ')]
