@@ -14,8 +14,8 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: { python-version: "3.12" }
       - run: pip install -c pipeline/requirements.txt requests pillow boto3
       - name: Move Card Index scan uploads into Storage
@@ -45,7 +45,7 @@ jobs:
         run: echo "n=$(cd pipeline && python find_sealed_images.py --pending 2>/dev/null | tail -1 || echo 0)" >> "$GITHUB_OUTPUT"
       - name: Cache the background-removal model (sealed photos)
         if: steps.sealedphotos.outputs.n != '0' && steps.sealedphotos.outputs.n != ''
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             ~/.u2net
@@ -90,7 +90,7 @@ jobs:
         run: echo "n=$(python pipeline/slab_tiles.py --pending)" >> "$GITHUB_OUTPUT"
       - name: Cache the background-removal model
         if: steps.slabs.outputs.n != '0'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with: { path: ~/.u2net, key: rembg-isnet-general-use }
       - name: Crop, flatten and blur certs on new slab photos
         if: steps.slabs.outputs.n != '0'
