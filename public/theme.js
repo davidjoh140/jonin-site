@@ -1,4 +1,6 @@
-/* Character theme picker for jonin.cards. Load in <head> (no defer) so the theme applies before first paint. */
+/* Character theme picker for jonin.cards. Load in <head> (no defer) so the theme applies before first paint.
+   Theme picker removed (David, Dec 6 2026): everyone sees the Jonin colors, a saved theme is ignored, no picker in
+   the header and no Theme row in the account menu (acct.js reads JONIN_THEMES, now not set). THEMES_ON brings it back. */
 (function(){
   var T=[
     {id:'jonin',f:'/apple-touch-icon.png',  n:'Jonin',   d:'Night & Akatsuki red', bg:'#1B1622',a:'#B5121B',c:'#F57C00'},
@@ -11,8 +13,8 @@
     {id:'sakura',f:'/theme-faces/sakura.webp', n:'Sakura',  d:'Cherry blossom pink',  bg:'#1A1216',a:'#D94B7F',c:'#F48FB1'},
     {id:'leaf',f:'/theme-faces/rock-lee.webp',   n:'Hidden Leaf',d:'Forest green',      bg:'#0F1712',a:'#2E8B4A',c:'#7FCB6B'}
   ];
-  var K='jtheme',root=document.documentElement;
-  function get(){try{return localStorage.getItem(K)||'jonin'}catch(_){return 'jonin'}}
+  var K='jtheme',root=document.documentElement,THEMES_ON=false;
+  function get(){if(!THEMES_ON)return 'jonin';try{return localStorage.getItem(K)||'jonin'}catch(_){return 'jonin'}}
   function find(id){for(var i=0;i<T.length;i++)if(T[i].id===id)return T[i];return T[0]}
   function apply(id){
     var t=find(id);
@@ -21,11 +23,12 @@
     return t;
   }
   apply(get());
-  window.JONIN_THEMES=T;
+  if(THEMES_ON)window.JONIN_THEMES=T;
   window.joninSetTheme=function(id){var t=apply(id);try{localStorage.setItem(K,t.id)}catch(_){}var b=document.querySelector('.tp .tpb');if(b){b.querySelector('.tsw').setAttribute('style',st(t));b.querySelector('.tpn').textContent=t.n;document.querySelectorAll('.tp [data-t]').forEach(function(y){y.setAttribute('aria-checked',y.getAttribute('data-t')===t.id)})}return t.id};
   function st(t){return '--a:'+t.bg+';--b:'+t.a+';--c:'+t.c+";--f:url('"+t.f+"')"}
   function sw(t){return 'style="'+st(t)+'"'}
   function build(){
+    if(!THEMES_ON)return;
     var hw=document.querySelector('header .hw');if(!hw||hw.querySelector('.tp')||hw.querySelector('#acct'))return; // pages with the profile button keep the theme in its menu
     var cur=find(get());
     var w=document.createElement('div');w.className='tp';
