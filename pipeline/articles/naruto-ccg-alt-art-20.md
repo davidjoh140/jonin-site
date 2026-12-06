@@ -3,7 +3,7 @@ title: Naruto CCG Alt Art /20 cards: the 20 rarest cards in Tales of the Gallant
 seo_title: Naruto CCG Alt Art /20: All 20 Cards & Checklist
 description: Explore all 20 Tales of the Gallant Sage alternate-art cards, compare artwork and learn how to identify these limited Bandai Naruto CCG printings.
 date: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-06
 cover: 20:N-1067-ALT
 short: Alt Art /20 cards
 category: rare-cards
@@ -11,7 +11,7 @@ tags: Alt Art /20, Alternate art, Alt art, Tales of the Gallant Sage, Rainbow fo
 related: naruto-ccg-1st-edition-vs-unlimited, naruto-ccg-rarity-symbols, naruto-ccg-foil-types
 sets: 20
 tools: gallant-sage, most-valuable
-sources: ICv2, January 2011: Bandai's announcement of 20 special rainbow foil ninja cards, 20 copies each | https://icv2.com/articles/comics/view/19145/special-rainbow-foil-ninja-cards
+sources: ICv2, January 2011: Bandai's announcement of 20 special ninja cards, 20 copies each | https://icv2.com/articles/comics/view/19145/special-rainbow-foil-ninja-cards
 corrections: If you own one of these cards, have a photo of one, or bought or sold one, we'd like to hear about it. Sales help most when they include the listing link.
 draft: false
 ---
@@ -21,7 +21,7 @@ That number comes from Bandai itself. When it announced the promotion in January
 
 ## How to spot one
 
-The only way to tell an alt art apart is the art itself. There's no serial number and no "/20" printed on the card. Each one is a full art with different artwork from the regular version, and Bandai's announcement described them as special rainbow foils. The checklist below links every alt art to its regular card, so you can compare the two artworks side by side.
+The only way to tell an alt art apart is the art itself. There's no serial number and no "/20" printed on the card. Each one is a full art with different artwork from the regular version and a very shiny finish. Bandai's announcement called them "special rainbow foil" cards, but they aren't a separate foil type: they're alternate arts. The checklist below links every alt art to its regular card, so you can compare the two artworks side by side.
 
 That's why one can turn up in a listing or a binder under a plain title, with the seller not knowing what they have. If you have Gallant Sage cards, compare them to the 20 below.
 

@@ -3,7 +3,7 @@ title: How to start collecting the original Naruto CCG: a beginner's guide
 seo_title: How to Start Collecting Naruto Cards: Beginner's Guide
 description: New to the original Bandai Naruto CCG? Learn what the game is, how to read a card, ways to collect, where to buy safely and how to track your collection.
 date: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-06
 cover: 1:N-020
 short: Beginner's guide
 category: getting-started
@@ -30,7 +30,7 @@ Several Naruto card games exist, and they get mixed together in listings. Jonin 
 Three small marks change what a card is and what it's worth. Each one has its own guide.
 
 1. **Rarity.** Dots at the bottom of the card show whether it's a Common, Uncommon, Rare or Super Rare. See the [rarity symbols guide](/articles/naruto-ccg-rarity-symbols/).
-2. **Edition.** A "1st Edition" stamp means 1st Edition. No stamp means Unlimited. See the [1st Edition vs Unlimited guide](/articles/naruto-ccg-1st-edition-vs-unlimited/).
+2. **Edition.** A "1st Edition" stamp means 1st Edition. No stamp usually means Unlimited, except on red-dot starter cards, Alt Art /20s and most promos, which have no edition at all. See the [1st Edition vs Unlimited guide](/articles/naruto-ccg-1st-edition-vs-unlimited/).
 3. **Foil.** Many cards came in several foil patterns as well as a non-foil version. See the [foil types guide](/articles/naruto-ccg-foil-types/).
 
 {{tip Two copies of the same card can sell for very different prices because of these marks. Always check all three before you buy or sell.}}
@@ -60,7 +60,7 @@ If you already have cards and want to know what they're worth, the [what are my 
 
 Most original Naruto cards change hands on eBay, at card shows and in collector groups online. A few things help you buy safely:
 
-- **Ask for clear photos** of the front, the back and the bottom edge, where the rarity dots and edition stamp are.
+- **Ask for clear photos** of the front, the back, the bottom edge (rarity dots, and the edition stamp on sets 1 to 11) and the top left corner (the edition stamp on sets 12 to 28).
 - **Watch for other games.** Listings sometimes mix Kayou or Mythos cards in with Bandai cards.
 - **Check the grade on slabs.** For graded cards, look up the certification number on the grader's website. The [PSA grading guide](/articles/naruto-ccg-psa-grading-guide/) explains how grades affect price.
 - **Know the top cards.** Some rare cards have been listed under plain titles by sellers who didn't know what they had. Knowing the checklist helps you spot them.

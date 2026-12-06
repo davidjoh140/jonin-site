@@ -3,7 +3,7 @@ title: Naruto CCG promo cards: where they came from and what they're worth
 seo_title: Naruto CCG Promo Cards: Gen Con, Tins & Event Promos
 description: Original Bandai Naruto CCG promo cards by source: Gen Con, Shonen Jump Championship, organized play, collector tins and retail blisters, with top sales.
 date: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-06
 cover: P:PR087
 short: Promo cards
 category: rare-cards
@@ -83,9 +83,25 @@ Bandai's collector tins came with booster packs and an exclusive promo card. PSA
 
 {{cards P:PRUS001, P:PR044, P:PR045}}
 
+**2008 Unstoppable Force tins.** Three tins: Naruto, Sasuke and Kimimaro.
+
+- Sasuke Uchiha [[P:PR035]] (Sasuke tin)
+- Super Rares [[10:N-US-122]] (Naruto tin), [[10:N-US-123]] and [[10:N-US-124]] (Kimimaro tin). PSA labels these "2008 Naruto CCG Unstoppable Force Tins."
+
+**2009 Guardian of the Village tins.** Three tins, one Super Rare each.
+
+- Naruto Uzumaki [[13:N-524]], Kakashi Hatake [[13:N-526]] and Gaara of the Desert [[13:N-525]]
+
+**2010 Fierce Ambitions tins.** Each tin had one gold foil promo and one Black & Gold Super Rare.
+
+- Rescue The Fifth Kazekage! [[P:M622]] (tin A), Cursed Eyes [[P:M623]] (tin B) and Fierce Ambition [[P:M621]] (tin C)
+- The 10 [Fierce Ambitions Black & Gold Super Rares](/set/t1/), which come with and without the 1st Edition stamp
+
+The later Untouchable, Ultimate Battle and Rebirth tin promos are filed as their own sets: [Untouchables](/set/t2/), [Ultimate Battle](/set/t3/) and [Rebirth](/set/t4/). Every tin is in the [sealed catalog](/sealed/tins/).
+
 ## Retail blister promos
 
-Some promos came in 3-pack blisters sold at stores.
+Some promos came in 3-pack blisters sold at stores. The 2010 Target 3-pack blister ($9.99) had three booster packs and one of six promos: [[P:PR054]], [[P:PR055]], [[P:PR056]], [[P:PR057]], [[P:PR058]] and [[P:PR059]].
 
 - **Itachi Uchiha** [[P:PR058]]. A Target exclusive from the 2010 Target 3-pack blister, according to its PSA label. As of December 2, 2026, its top recorded sale is $6,150, the highest of any blister promo.
 - **Naruto Uzumaki & Hinata Hyuga** [[P:PR041]] and **Naruto Uzumaki** [[P:PR083]] also came in 3-pack blisters.
@@ -101,7 +117,7 @@ Jonin's checklist lists these as promos for specific sets. We're still confirmin
 
 ## Still being researched
 
-We don't yet know the source of the other promos in the checklist, including the early PR cards (PR001 to PR040), the PS and EX promos, and the M621 to M623 promos. You can see every one, with sales, on the [promo checklist](/set/p/).
+We don't yet know the source of the other promos in the checklist, including the early PR cards (PR001 to PR040) and the PS and EX promos. Two of the early ones have a separate diamond foil card with an R added to the number, [[P:PR007R]] and [[P:PR009R]]: these are different cards, not foil versions of PR007 and PR009. You can see every one, with sales, on the [promo checklist](/set/p/).
 
 ## Promo card FAQ
 

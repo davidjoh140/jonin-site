@@ -356,13 +356,21 @@ def table_wrap(label, inner, live=False):
             f'<table class="edtbl">{cap}{inner}</table></div>')
 
 
+def unl_cell(s):
+    """Unlimited column: sets whose edition line says Unlimited only came from outside booster packs (sets 13-25,
+    David Dec 5) read "Not in packs" instead of a plain Yes."""
+    if s.get('unl') == 'Yes' and re.search(r'only from|not from booster packs', s.get('ednote') or ''):
+        return 'Not in booster packs'
+    return s.get('unl') or '—'
+
+
 def editions_table(sets_by_id):
     """{{editions}}: every main set with its 1st Edition / Unlimited status and stamp position, read from the
     sets table (sets.first_edition, sets.unlimited, sets.stamp_position) on each build, so it stays current."""
     rows = []
     for s in sorted((x for x in sets_by_id.values() if x.get('kind') == 'Main'), key=lambda x: int(x['id']) if str(x['id']).isdigit() else 999):
         rows.append(f'<tr><td class="n">{B.e(s["id"])}</td><td><a href="/set/{B.set_slug(s)}/">{B.e(s["name"])}</a></td>'
-                    f'<td>{B.e(s.get("first") or "—")}</td><td>{B.e(s.get("unl") or "—")}</td><td>{B.e(s.get("stamp") or "—")}</td></tr>')
+                    f'<td>{B.e(s.get("first") or "—")}</td><td>{B.e(unl_cell(s))}</td><td>{B.e(s.get("stamp") or "—")}</td></tr>')
     return table_wrap('1st Edition and Unlimited by set',
                       '<thead><tr><th scope="col">Set</th><th scope="col">Name</th><th scope="col">1st Edition</th>'
                       '<th scope="col">Unlimited</th><th scope="col">Stamp</th></tr></thead><tbody>' + ''.join(rows) + '</tbody>', live=True)

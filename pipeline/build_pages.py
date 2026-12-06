@@ -1504,7 +1504,7 @@ def foil_note(c, s):
         out.append(f'This is the {e(ev)} promo printing.' + (f' The regular pack version is {card_a(main)} from {e(CARD_INDEX["set:" + main["s"]]["name"])}.' if main and main['name'] == c['name'] else ''))
     elif 'Alt Art /20' in vs:
         base = CARD_INDEX.get('n:' + c['n'].replace('-ALT', ''))
-        out.append('One of the 20 rainbow foil alternate arts Bandai made to mark Tales of the Gallant Sage, the 20th set. '
+        out.append('One of the 20 alternate arts Bandai made to mark Tales of the Gallant Sage, the 20th set, printed full art with a very shiny finish. '
                    'Only 20 copies of this art exist, randomly inserted into booster and blister packs.'
                    + (f' The regular version is {card_a(base)}.' if base else ''))
     elif vs == {'Normal', 'Diamond foil', 'Wavy foil'}:
