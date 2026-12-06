@@ -27,7 +27,7 @@
     var has = s.pop != null, hi = s.pop_higher, g = esc((s.grader || '') + ' ' + (s.grade || ''));
     if (!has) return (s.grader || 'PSA') === 'PSA' ? '<p class="fsd-nt"><a class="fs-pl" href="' + esc(popUrl(s)) + '" target="_blank" rel="noopener">PSA pop report ↗</a></p>' : '';
     return '<div class="fsd-pop"><div><b>' + esc(s.pop) + '</b><span>at ' + g + '</span></div>' + (hi != null ? '<div><b>' + esc(hi) + '</b><span>graded higher</span></div>' : '') +
-      ((s.grader || 'PSA') === 'PSA' ? '<a class="fs-pl" href="' + esc(popUrl(s)) + '" target="_blank" rel="noopener">' + (s.pop <= 5 ? 'Low pop · ' : '') + 'PSA pop report ↗</a>' : '') + '</div>';
+      ((s.grader || 'PSA') === 'PSA' ? '<a class="fs-pl" href="' + esc(popUrl(s)) + '" target="_blank" rel="noopener">' + (s.pop < 5 ? 'Low pop · ' : '') + 'PSA pop report ↗</a>' : '') + '</div>';
   }
   // Vendor name links to their jonin.cards profile when it's public (featured_slabs_live.profile_url, db/097).
   function vendorLink(s) { var n = esc(s.vendor_name || 'Seller'); return /^\/u\/[A-Za-z0-9_-]+\/$/.test(s.profile_url || '') ? '<a class="fs-pf" href="' + esc(s.profile_url) + '">' + n + '</a>' : '<b>' + n + '</b>'; }
