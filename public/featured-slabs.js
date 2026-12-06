@@ -89,6 +89,8 @@
       '@media(max-width:720px){.fsd{max-height:none;height:100%;max-width:100vw;border-radius:0;overflow-y:auto}.fsd-b{grid-template-columns:1fr}.fsd-ph{border-radius:0;padding:14px}.fsd-ph img{max-height:62vh}.fsd-i{padding:20px 18px 0;max-height:none;overflow:visible}.fsd h3{font-size:24px}.fsd-pr{font-size:38px}' +
       '.fsd-buy{position:sticky;bottom:0;z-index:1;margin:18px -18px 0;border-radius:0;border-width:1px 0 0;background:var(--panel,#241E2D);padding:12px 18px calc(12px + env(safe-area-inset-bottom));display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 14px;order:5;box-shadow:0 -8px 20px rgba(0,0,0,.35)}.fsd-buy .fsd-pr{font-size:28px}.fsd-buy .fsd-cta{margin:0;min-height:52px;font-size:16px}.fsd-via{grid-column:1/-1;margin:4px 0 0;font-size:12.5px}.fsd-ft{order:4;margin-bottom:16px}.fsd-x{position:fixed;background:rgba(36,30,45,.9)}}' +
       '.fsd-2{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 10px;margin-top:16px;padding:12px 16px;border:1px solid var(--line,#352C40);border-radius:12px;color:var(--ink,#FFF4E6);font:700 16px Inter,sans-serif;text-decoration:none}.fsd-2 small{grid-row:2;font:500 13.5px Inter,sans-serif;color:#D9D0C8}.fsd-2 svg{grid-row:1/3;grid-column:2;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}.fsd-2:hover{background:rgba(255,255,255,.05);border-color:#6B5E79}' +
+      '.fsd-inf,.fsd-pop{flex:none}.fsd-inf{margin:16px 0 0;border:1px solid var(--line,#352C40);border-radius:12px;overflow:hidden;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line,#352C40)}.fsd-inf div{padding:10px 16px;min-width:0;background:var(--panel,#241E2D)}.fsd-inf div.w{grid-column:1/-1}' +
+      '.fsd-inf dt{font:600 13px Inter,sans-serif;color:#D9D0C8}.fsd-inf dd{margin:2px 0 0;font:700 15.5px/1.3 Inter,sans-serif;color:var(--ink,#FFF4E6);overflow-wrap:anywhere}.fsd-inf dd a{color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#6B5E79}.fsd-inf dd small{font:500 13px Inter,sans-serif;color:#D9D0C8}' +
       '.fsl-g .fs-ph[data-fsprev]{cursor:zoom-in}@media(max-width:720px){.fsd-2{order:4;margin-bottom:12px}}' +
       'a.fs-pl{font-weight:600;color:var(--acc2,#FF9A3D);text-decoration:none}a.fs-pl:hover{text-decoration:underline}.fs-pp b{color:var(--ink,#FFF4E6);font-variant-numeric:tabular-nums}.fs-pp .fsd-t{height:20px;font-size:11px;vertical-align:1px}' +
       '@media(prefers-reduced-motion:reduce){.fsl-t{transition:none}}@media(max-width:420px){.fsc{grid-template-columns:96px minmax(0,1fr)}.fsc .fs-ph{width:96px}}';
@@ -145,6 +147,35 @@
       var s = rows.filter(function (x) { return String(x.id) === t.getAttribute('data-fsprev'); })[0]; if (s) preview(s, rows);
     });
   }
+  // Basic card info for the preview (David, Dec 6 2026; db/100). The slab's own printing and edition are read from
+  // its note ("1st Edition · Diamond foil"); when the card only comes in one printing or edition, that one is used.
+  // Whatever's left of the note shows under the title. Rows with nothing known are left out.
+  function cardInfo(s) {
+    var arr = function (a) { return Array.isArray(a) ? a : []; }, pr = arr(s.printings), ed = arr(s.editions), rest = [], p = '', e = '';
+    String(s.note || '').split(/\s*[·,|]\s*/).forEach(function (t) {
+      if (!t) return;
+      if (!e && /^(1st|first)\b|^unlimited$/i.test(t)) { e = /unlimited/i.test(t) ? 'Unlimited' : '1st Edition'; return; }
+      if (!p && /foil|^normal$|^non-?foil$/i.test(t)) {
+        var hit = pr.filter(function (x) { return x.toLowerCase() === t.toLowerCase(); })[0];
+        if (!hit && /^foil$/i.test(t)) { var f = pr.filter(function (x) { return /foil/i.test(x); }); if (f.length === 1) hit = f[0]; }
+        p = hit || t; return;
+      }
+      rest.push(t);
+    });
+    if (!p && pr.length === 1) p = pr[0];
+    if (!e && ed.length === 1) e = ed[0];
+    var sid = String(s.set_id || String(s.card_id).split(':')[0]), sn = s.set_name || sid;
+    var setSub = [s.set_kind === 'Main' ? 'Series ' + sid : '', s.set_released || ''].filter(Boolean).join(' · ');
+    var row = function (l, v, w) { return v ? '<div' + (w ? ' class="w"' : '') + '><dt>' + l + '</dt><dd>' + v + '</dd></div>' : ''; };
+    var rows = [
+      row('Set', '<a href="/set/' + encodeURIComponent(sid.toLowerCase()) + '/">' + esc(sn) + '</a>' + (setSub ? ' <small>' + esc(setSub) + '</small>' : ''), true),
+      row('Rarity', esc(s.rarity || '')), row('Card #', esc(s.number || '')),
+      row('Character', esc(s.character || '')), row('Printing', esc(p)), row('Edition', esc(e))
+    ].filter(Boolean);
+    // Keep the grid even: a lone last cell spans the full width.
+    if ((rows.length - 1) % 2) rows[rows.length - 1] = rows[rows.length - 1].replace('<div>', '<div class="w">');
+    return { html: '<dl class="fsd-inf">' + rows.join('') + '</dl>', rest: rest.join(' · ') };
+  }
   function preview(s, rows, where) {
     where = where || 'home';
     var d = document.getElementById('fs-dlg');
@@ -154,6 +185,7 @@
     var h = handle(s.vendor_ig), cu = /^https:\/\//.test(s.contact_url || '') ? s.contact_url : (h ? 'https://ig.me/m/' + h : '');
     var cl = { instagram: 'Message on Instagram', whatnot: 'Contact on Whatnot', website: 'Contact seller' }[s.contact_kind || 'instagram'] || 'Message to buy';
     var g = esc(((s.grader || '') + ' ' + (s.grade || '')).trim()), psa = (s.grader || 'PSA') === 'PSA', low = s.pop != null && s.pop < 5;
+    var ci = cardInfo(s);
     var stat = function (v, l) { return '<div class="fsd-st"><span>' + l + '</span><b>' + v + '</b></div>'; };
     var vn = esc(s.vendor_name || 'Seller'), pf = /^\/u\/[A-Za-z0-9_-]+\/$/.test(s.profile_url || '') ? s.profile_url : '';
     var via = { instagram: 'Opens an Instagram DM with the seller', whatnot: 'Opens the seller on Whatnot', website: "Opens the seller's website" }[s.contact_kind || 'instagram'] || 'Contact the seller directly';
@@ -163,9 +195,10 @@
       '<div class="fsd-i">' +
         '<div class="fsd-tags"><span class="fsd-t fsd-t-g">' + g + '</span>' + (s.verified ? '<span class="fsd-t fsd-t-v">Cert verified</span>' : '') + (low ? '<span class="fsd-t fsd-t-l">Low pop</span>' : '') + '</div>' +
         '<h3>' + esc(s.name || s.card_id) + '</h3>' +
-        '<p class="fsd-sub">' + esc(s.number || '') + (s.note ? ' · ' + esc(s.note) : '') + '</p>' +
+        (ci.rest ? '<p class="fsd-sub">' + esc(ci.rest) + '</p>' : '') +
         '<div class="fsd-buy"><div class="fsd-pr"><span>For sale</span>' + esc(money(s.price)) + '</div>' + buy +
           (cu ? '<p class="fsd-via">' + via + '. Jonin isn’t part of the sale.</p>' : '') + '</div>' +
+        ci.html +
         (s.pop != null || psa ? '<div class="fsd-pop"><div class="fsd-grid">' +
           (s.pop != null ? stat(esc(s.pop), 'PSA pop at ' + esc(s.grade || '')) + (s.pop_higher != null ? stat(esc(s.pop_higher), 'Graded higher') : '') : stat('—', 'PSA pop')) +
           '</div>' + (psa ? '<a class="fsd-lk" href="' + esc(popUrl(s)) + '" target="_blank" rel="noopener">See the full PSA population report<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>' : '') + '</div>' : '') +
