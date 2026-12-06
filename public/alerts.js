@@ -106,9 +106,8 @@
   }
   function notClub() {
     var add = new URLSearchParams(location.search).get('add'), c = add && card(add);
-    app.innerHTML = '<div class="al-empty"><b>Alerts are part of Jonin Club</b><p>Pick the cards you’re hunting, set the version, edition, grade, condition and price, and get pinged on the site, by Discord DM or by email the moment one is listed.</p>' +
-      '<p class="al-note" style="margin:0 0 12px">$9.99 a month or $89 a year. Cancel anytime.</p>' +
-      '<p><a class="al-btn pri" href="/club/' + (add ? '?card=' + encodeURIComponent(add) + '&name=' + encodeURIComponent(c.name || '') : '') + '#join" data-jt="alerts-join">Join Jonin Club</a> <a class="al-btn" href="/club/">What’s included</a></p></div>';
+    app.innerHTML = '<div class="al-empty"><b>Alerts are part of Jonin Club, free with your account</b><p>Pick the cards you’re hunting, set the version, edition, grade, condition and price, and get pinged on the site, by Discord DM or by email the moment one is listed.</p>' +
+      '<p><a class="al-btn pri" href="/club/' + (add ? '?card=' + encodeURIComponent(add) + '&name=' + encodeURIComponent(c.name || '') : '') + '#join" data-jt="alerts-join">See Jonin Club</a> <a class="al-btn" href="/club/">What’s included</a></p></div>';
   }
   function skeleton() {
     var r = '';

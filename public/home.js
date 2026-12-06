@@ -351,11 +351,9 @@ function nudge(){if(ME)return;let seen=null;try{seen=sessionStorage.getItem('jnu
   const t=document.createElement('div');t.className='gtoast';t.setAttribute('role','status');
   t.innerHTML='<span>Saved on this device only. <b>Sign up free so you don’t lose your collection.</b></span><button class="pill" data-auth="up">Sign up</button><button class="x" aria-label="Dismiss">×</button>';
   t.addEventListener('click',e=>{if(e.target.closest('.x')||e.target.closest('[data-auth]'))setTimeout(()=>t.remove(),0)});document.body.appendChild(t);setTimeout(()=>t.remove(),12000)}
-// Founding members: spots left from Supabase (null until loaded = treat as open).
-// Founding offer shows only once spots are confirmed open (audit fix 2026-11-27). Starts from the last count this browser saw.
-let FLEFT=(()=>{try{const v=JSON.parse(localStorage.getItem('jonin_fleft')||'null');return v&&typeof v.n==='number'&&Date.now()-v.t<864e5?v.n:null}catch(_){return null}})();const offerOpen=()=>FLEFT!==null&&FLEFT>0;
-function loadFounding(){if(!sbc())return;/* kept in the card-page frame too: its sign-up box shows the founding offer only while spots are left */sb.rpc('founding_spots_left').then(r=>{if(!r.error&&typeof r.data==='number'){FLEFT=r.data;try{localStorage.setItem('jonin_fleft',JSON.stringify({n:FLEFT,t:Date.now()}))}catch(_){}paintAcct()}}).catch(()=>{})}
-const foundingLine=()=>offerOpen()?`<p class="fnd"><svg class="jstar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.5l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg> <b>Founding offer:</b> the first 20 members get Jonin Club free, forever.${FLEFT!==null?` <b>${plural(FLEFT,'spot')} left.</b>`:''}</p>`:(ME&&MYBADGE==='founding'?'':`<p class="fnd"><svg class="jstar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.5l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg> <b>Jonin Club:</b> alerts the moment a card you want is listed. <a href="/club/">See what's included →</a></p>`);
+// Founding offer (first 20 members) is closed and Club is free for everyone (David, Dec 5 2026): only the Club line shows.
+function loadFounding(){}
+const foundingLine=()=>ME&&MYBADGE==='founding'?'':`<p class="fnd"><svg class="jstar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.5l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg> <b>Jonin Club:</b> free alerts the moment a card you want is listed. <a href="/club/">See what's included →</a></p>`;
 // Set progress for the card's set: cards you have any printing/edition of (same rule as the set pages).
 function setProg(c){if(!D)return null;const ids=new Set();for(const [k,v] of COLL){const a=k.split('|');if(a[3]==='have'&&v>0)ids.add(a[0])}
   SLABS.forEach(x=>{if(slabsHave()&&x.counted)ids.add(x.card_id)});const cs=D.cards.filter(x=>x.s===c.s);return {name:(D.byId[c.s]||{}).name||'This set',have:cs.filter(x=>ids.has(cid(x))).length,total:cs.length}}
@@ -518,7 +516,7 @@ function paintAcct(){const n=ME?0:gCount(),el=$('#acct');if(el&&window.JoninAcct
   const b=$('#ctaband');if(!b)return;let off=false;try{off=Date.now()-(+localStorage.getItem('jcta')||0)<864e5}catch(_){} // closed banner comes back after a day
   // wait until we know whether they're signed in, so signed-in people never see a sign-up banner flash
   b.hidden=!!ME||off||hasSession();if(b.hidden)return;
-  b.innerHTML=ctaHTML(n,offerOpen())}
+  b.innerHTML=ctaHTML(n)}
 function openAuth(mode,msg,prog){const up=mode==='up',reset=mode==='reset';if(typeof getOauth==='function')getOauth();
   // Password reset (Dec 2): the email link signs the member in, then this panel sets the new password (was a browser prompt() that some in-app browsers block).
   if(mode==='newpw'){$('#authform').innerHTML=`<h2>Choose a new password</h2>
