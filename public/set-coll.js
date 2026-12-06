@@ -170,7 +170,7 @@
     var missN = (st.miss[state.mode] || []).length, act = document.getElementById('sc-act');
     act.hidden = false;
     if (!st.base.own) {
-      act.innerHTML = '<a class="primary sm" href="/#set=' + encodeURIComponent(SID) + '">Start this set: add cards you have</a>';
+      act.innerHTML = '<a class="primary sm" href="/#set=' + encodeURIComponent(SID) + '">Start this set: add cards you have</a>' + quickAdd();
       var me0 = document.querySelector('.mine-only'); if (me0) me0.hidden = false;
       valueLine(); return;
     }
@@ -178,7 +178,7 @@
       (missN ? '<button type="button" class="primary sm" data-act="miss">Show my ' + missN + ' missing (' + esc(LABEL[state.mode]) + ')</button>'
              : '<span class="sc-done">' + esc(LABEL[state.mode]) + ' complete ✓</span>') +
       (missN ? '<button type="button" class="ghostbtn sm" data-act="copy">Copy missing list</button>' : '') +
-      '<a class="ghostbtn sm" href="/#set=' + encodeURIComponent(SID) + '">Add cards you have</a>' +
+      '<a class="ghostbtn sm" href="/#set=' + encodeURIComponent(SID) + '">Add cards you have</a>' + quickAdd() +
       (state.who === 'member' ? '<a class="ghostbtn sm" href="/#mine">My collection</a>' : '') +
       (st.loose ? '<p class="sc-note">' + st.loose + ' card' + (st.loose === 1 ? ' is' : 's are') + ' saved without an edition or with a printing this set doesn’t list: ' +
         'they count for the base set, not the master set. Open the card to pick its exact version.</p>' : '') +
@@ -187,6 +187,8 @@
     [].forEach.call(document.querySelectorAll('.mine-opt'), function (o) { o.hidden = false; o.disabled = false; });
     valueLine();
   }
+  /* Bulk add (Dec 5 2026): opens the set's checklist on My collection (public/bulk-add.js). */
+  function quickAdd() { return '<a class="ghostbtn sm" href="/?addset=' + encodeURIComponent(SID) + '#mine" data-jt="bulk-set-click">Quick-add from checklist</a>'; }
   function valueLine() {
     var el = document.getElementById('myvalue');
     if (!el) return;
