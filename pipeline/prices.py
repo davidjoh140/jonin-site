@@ -300,3 +300,31 @@ def parse_condition(title, ebay_value_id=None, description=""):
     if len(found) == 1:
         return found[0], "description"
     return UNKNOWN, ""
+
+
+KEEP_COND = ("david", "hub")      # David's own picks are never overwritten
+
+
+def condition_scan(sale, got):
+    """Fill a raw sale's condition from eBay's lookup (GetItem summary) and flag a title/eBay disagreement.
+    David (Dec 6 2026): every listing has eBay's Condition field, so a raw sale should never need a hand entry.
+    The title still beats the field, but when they disagree the sale gets a note so he can check it.
+    Returns the changes for the sale row ({} when nothing changes). Pure, so it can be tested."""
+    s = (got or {}).get("summary") or {}
+    if "_ebay_cond" not in s:
+        return {}                                     # no eBay answer: leave it for another run
+    upd = {"ebay_cond": s["_ebay_cond"]}
+    if (sale.get("grader") or "") not in ("", "Raw") or sale.get("condition_source") == "graded":
+        return upd                                    # slabs have a grade, not a condition
+    cond, src = sale.get("condition"), sale.get("condition_source") or ""
+    new = s.get("_condition")
+    if src not in KEEP_COND and cond in (None, "", UNKNOWN) and new and new[0] not in ("", UNKNOWN):
+        cond, src = new
+        upd["condition"], upd["condition_source"] = cond, src
+    eb = s["_ebay_cond"]
+    if eb and cond and cond != UNKNOWN and src not in ("ebay",) and cond != eb:
+        who = {"title": "Title", "description": "Description", "david": "Your pick", "hub": "Your pick"}.get(src, "Condition")
+        note = f"condition check: {who} says {cond}, eBay's condition field says {eb}"
+        if note not in (sale.get("match_reason") or ""):
+            upd["match_reason"] = " · ".join(x for x in (sale.get("match_reason"), note) if x)
+    return upd
