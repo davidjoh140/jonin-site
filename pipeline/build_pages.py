@@ -1012,6 +1012,9 @@ def price_guide(cards, sets, sets_by_id, mv_chars):
         ('Where do these prices come from?',
          'Completed sales only: final eBay prices, accepted Best Offers and recorded private sales. Asking prices never count. '
          '<a href="/help/#which-sales">How sales are counted</a>.'),
+        ('Can I add a private sale?',
+         'Yes. If you sold or bought a Naruto slab privately, <a href="/report-sale/">report the sale</a> with a free Jonin '
+         'account. It counts once it\'s confirmed.'),
         KAYOU_QA,
     ]
     faq, faq_ld_ = faq_block(qas)
@@ -1019,6 +1022,7 @@ def price_guide(cards, sets, sets_by_id, mv_chars):
 <section class="sethead"><h1>Naruto card price guide</h1>
 {updated_html(upd)}
 <p class="lede">{answer}</p>
+<p class="mt fine">Sold or bought a slab privately? <a href="/report-sale/">Report the sale</a> so it counts in the prices.</p>
 {not_kayou()}
 <div class="chips">{jump}</div>
 <p class="mt fine">Cards are grouped by their highest recorded sale across every version, and the guide updates on its own as new sales come in. {SALES_RULE}{HOW_SALES} · <a href="{WORTH_GUIDE}">How to tell what your cards are worth</a> · <a href="/sealed/">Sealed prices</a> · <a href="/club/">Exact prices by version (free with an account)</a></p></section>
@@ -1981,7 +1985,9 @@ def sales_block(c):
             '<span>Every sale by edition, foil and grade, with estimates</span><b>Sign in free →</b></a>')
     return (f'<section class="cpsec px" id="sales"><h2>Recent sales</h2>'
             f'<p class="mt fine">{e(ps) + " " if ps else ""}Sold prices, not current asking prices.{HOW_SALES}</p>'
-            f'{rb or NO_SALES}{lock}</section>')
+            f'{rb or NO_SALES}{lock}'
+            f'<p class="mt fine rps"><a href="/report-sale/?card={quote(c["s"] + ":" + c["n"])}">Sold this card privately? '
+            'Report the sale →</a></p></section>')
 
 
 def rank_links(c, ranks, pops):

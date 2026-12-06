@@ -1,6 +1,9 @@
 {
   "_about": "What's new on Jonin (/updates/ and the popup in public/whatsnew.js). Newest first. Claude adds one entry per change users should know or see, in the same PR as the change, so it goes live with it. n must be unique and go up by one for each new entry: the popup shows returning visitors every entry with an n higher than the last one they saw. Plain text only; put links in links as [text, url].",
   "updates": [
+    {"n": 22, "date": "2026-12-06", "title": "Report a private slab sale",
+     "body": "Sold or bought a Naruto slab outside eBay? Report the sale with your free Jonin account and it counts in that card's prices once it's confirmed. Every card page has a Report the sale link under Recent sales.",
+     "links": [["Report a sale", "/report-sale/"], ["Price guide", "/price-guide/"]]},
     {"n": 21, "date": "2026-12-06", "title": "Rarest cards corrected, plus the story of the last card",
      "body": "The rarest cards guide now has the card numbers for the silver and gold UV chibis, the Bandai sake promo, and the right story on the Kishimoto-signed card: a gold foil Naruto PR053, about 12 signed. The promo guide now covers Never Ending Love, the last card Bandai ever made for the game, and several sets and tins have better release dates.",
      "links": [["Rarest Naruto cards", "/articles/rarest-naruto-cards/"], ["Promo cards", "/articles/naruto-ccg-promo-cards/#the-final-promo"], ["Every set in order", "/articles/naruto-ccg-set-list/"]]},
