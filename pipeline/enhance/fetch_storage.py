@@ -1,6 +1,7 @@
 """Pull scans that only live in Supabase Storage (not on the scan-originals branch) so run.py can enhance them.
 
   python fetch_storage.py <out dir> "<printing>"      e.g. "Alt Art /20"
+  python fetch_storage.py <out dir> foils            all diamond / wavy / spiral / prism foil photos (Dec 5 2026)
 
 Downloads every public `scans` row with that printing whose image is in Storage (storage:scans/...) to
 <out dir>/Storage/<printing>/<card number>.<ext>, and adds an enhanced_scans row for it with the card already
@@ -14,8 +15,19 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import supa  # noqa: E402
 
 
+FOILS = ["Diamond foil", "Wavy foil", "Spiral foil", "Prism foil"]
+
+
 def main():
-    out, printing = sys.argv[1], sys.argv[2]
+    out, arg = sys.argv[1], sys.argv[2]
+    for printing in (FOILS if arg == "foils" else [arg]):
+        fetch(out, printing)
+
+
+def fetch(out, printing):
+    # Foil printings share a card with its Normal master, so they get a tag: their master is
+    # masters/<set>/<number>_<printing>.webp and never overwrites the Normal one.
+    tag = re.sub(r"[^a-z0-9]+", "-", printing.lower()).strip("-") if printing in FOILS else None
     folder = "Storage/" + re.sub(r"[^A-Za-z0-9]+", "-", printing).strip("-")
     rows = supa.select("scans", {"select": "id,card_id,image_url", "printing": f"eq.{printing}",
                                  "public": "eq.true", "image_url": "like.storage:scans/*", "order": "id"})
@@ -34,7 +46,7 @@ def main():
         with open(os.path.join(out, rel), "wb") as f:
             f.write(res.content)
         new.append({"src_path": rel, "card_id": r["card_id"], "status": "unmatched", "printing": printing,
-                    "note": f"from Storage scan {r['id']}"})
+                    "tag": tag, "note": f"from Storage scan {r['id']}"})
     if new:
         supa.insert("enhanced_scans", new, ignore_duplicates=True, returning=False)
     print(f"downloaded {len(new)} to {out}/{folder}", flush=True)

@@ -20,9 +20,11 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(HERE))
 import supa       # noqa: E402
 import process    # noqa: E402
+import foil       # noqa: E402
 
 TINS = {"Fierce Ambitions": "T1", "Untouchables": "T2", "Ultimate Battle": "T3", "Rebirth": "T4"}
 TP = {"17.5": "TP1", "19.5": "TP2", "21.5": "TP3", "23.5": "TP4"}
+FOIL_PRINTINGS = {"Diamond foil", "Wavy foil", "Spiral foil", "Prism foil"}
 NAME_RX = re.compile(r"^([A-Za-z]+?)(US)?([0-9]+)([a-z]?)((?: \[[^\]]+\])*)\.(?:jpe?g|png|webp)$")
 
 
@@ -75,7 +77,7 @@ def main():
                    if f.lower().endswith((".jpg", ".jpeg", ".png", ".webp")))
     mine = [f for i, f in enumerate(files) if i % shards == shard]
     done = {r["src_path"] for r in supa.select("enhanced_scans", {"select": "src_path", "status": "neq.unmatched"})}
-    hand = {r["src_path"]: r for r in supa.select("enhanced_scans", {"select": "src_path,card_id,tag", "status": "eq.unmatched",
+    hand = {r["src_path"]: r for r in supa.select("enhanced_scans", {"select": "src_path,card_id,tag,printing,note", "status": "eq.unmatched",
                                                                       "card_id": "not.is.null"})}   # matched by hand
     allc = supa.select("cards", {"select": "id,set_id,number"})
     cards = {(c["set_id"], c["number"]): c["id"] for c in allc}
@@ -92,6 +94,13 @@ def main():
                       aws_secret_access_key=os.environ["R2_SECRET_ACCESS_KEY"])
     bucket = os.environ.get("R2_BUCKET", "jonin-scans")
     anime, net = process.load_models(HERE)
+    # Foil cleanup (David, Dec 5 2026): FOIL_STRENGTH=light|medium evens out foil photos before the upscale.
+    strength = os.environ.get("FOIL_STRENGTH", "").strip().lower()
+    shared = None
+    if strength:
+        foil_files = [os.path.join(root, f) for f in files if hand.get(f, {}).get("printing") in FOIL_PRINTINGS]
+        shared = foil.shared_chroma_of(Image.open(f) for f in foil_files)
+        print(f"foil cleanup '{strength}' on, shared colour target {shared}", flush=True)
     ok = bad = 0
     for i, rel in enumerate(todo):
         folder, name = os.path.split(rel)
@@ -108,7 +117,12 @@ def main():
             continue
         try:
             t = time.time()
-            img = process.enhance(Image.open(os.path.join(root, rel)), anime, net)
+            src = Image.open(os.path.join(root, rel))
+            note = None
+            if strength and hand.get(rel, {}).get("printing") in FOIL_PRINTINGS:
+                src, rep = foil.clean(src, strength, shared)
+                note = f"foil cleanup v1 {strength}; " + (hand[rel].get("note") or "")
+            img = process.enhance(src, anime, net)
             buf = io.BytesIO()
             img.save(buf, "WEBP", quality=90, method=5)
             key = f"masters/{set_id}/{num}{'_' + slug(tag) if tag else ''}.webp"
@@ -116,8 +130,11 @@ def main():
                           CacheControl="public, max-age=31536000")
             th = io.BytesIO()
             img.resize((200, 280), Image.LANCZOS).save(th, "WEBP", quality=72)
-            supa.upsert("enhanced_scans", [{"src_path": rel, "card_id": card_id, "tag": tag, "r2_key": key,
-                                            "status": "pending", "thumb_b64": base64.b64encode(th.getvalue()).decode()}], "src_path")
+            row = {"src_path": rel, "card_id": card_id, "tag": tag, "r2_key": key,
+                   "status": "pending", "thumb_b64": base64.b64encode(th.getvalue()).decode()}
+            if note:
+                row["note"] = note[:300]    # marks the scan as foil-cleaned; re-runs skip it (it's no longer 'unmatched')
+            supa.upsert("enhanced_scans", [row], "src_path")
             ok += 1
             if ok % 10 == 0 or i < 3:
                 print(f"{i + 1}/{len(todo)} {rel} -> {key} ({time.time() - t:.0f}s)", flush=True)
