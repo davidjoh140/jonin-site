@@ -2921,6 +2921,10 @@ def main():
     hs2 = re.sub(r'/home\.js\?v=[0-9a-f]+', '/home.js?v=' + file_version('home.js'), hs2)
     # Quick alert popup (public/quick-alert.js) for the 🔔 on grid cards; keep its ?v= in step too.
     hs2 = re.sub(r'/quick-alert\.js\?v=[0-9a-f]+', '/quick-alert.js?v=' + file_version('quick-alert.js'), hs2)
+    # Bulk add window (public/bulk-add.js, Dec 5 2026): whole-set quick-add and list import for My collection.
+    ba = f'<script src="/bulk-add.js?v={file_version("bulk-add.js")}" defer></script>'
+    hs2 = re.sub(r'<script src="/bulk-add\.js\?v=[0-9a-f]+" defer></script>', ba, hs2) if '/bulk-add.js' in hs2 \
+        else hs2.replace('</body>', ba + '\n</body>', 1)
     # Collector-guide hint under the homepage search (public/guide-search.js, reads /articles/search.json).
     gs = f'<script src="/guide-search.js?v={file_version("guide-search.js")}" defer></script>'
     hs2 = re.sub(r'<script src="/guide-search\.js\?v=[0-9a-f]+" defer></script>', gs, hs2) if '/guide-search.js' in hs2 \
