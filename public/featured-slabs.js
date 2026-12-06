@@ -141,7 +141,7 @@
     var stat = function (v, l) { return '<div class="fsd-st"><span>' + l + '</span><b>' + v + '</b></div>'; };
     var vn = esc(s.vendor_name || 'Seller'), pf = /^\/u\/[A-Za-z0-9_-]+\/$/.test(s.profile_url || '') ? s.profile_url : '';
     var via = { instagram: 'Opens an Instagram DM with the seller', whatnot: 'Opens the seller on Whatnot', website: "Opens the seller's website" }[s.contact_kind || 'instagram'] || 'Contact the seller directly';
-    var buy = cu ? '<a class="fsd-cta" href="' + esc(cu) + '" target="_blank" rel="noopener" data-fsid="' + esc(s.id) + '" data-fsw="home">Buy from ' + vn + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>' : '';
+    var buy = cu ? '<a class="fsd-cta" href="' + esc(cu) + '" target="_blank" rel="noopener" data-fsid="' + esc(s.id) + '" data-fsw="home">Message to buy<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>' : '';
     d.innerHTML = '<div class="fsd-b"><button type="button" class="fsd-x" data-fsx aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
       '<div class="fsd-ph">' + (okImg(s.photo_url) ? '<a href="' + esc(s.photo_url) + '" target="_blank" rel="noopener" title="Open full size"><img src="' + esc(s.photo_url) + '" alt="' + g + ' ' + esc(s.name || '') + ' ' + esc(s.number || '') + '"></a>' : '') + '</div>' +
       '<div class="fsd-i">' +
