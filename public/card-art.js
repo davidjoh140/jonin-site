@@ -364,3 +364,14 @@
   function fit(){var top=84,room=innerHeight-side.offsetHeight-16;side.style.top=Math.min(top,room)+'px'}
   fit();addEventListener('resize',fit);if('ResizeObserver' in window)new ResizeObserver(fit).observe(side);
 })();
+/* .cp4 Value panel tabs (David, Dec 6 2026): Recent sales / By grade / Price history. "all grades" links (#prices)
+   open the By grade tab. */
+(function(){
+  var bar=document.querySelector('.cp4 .ptabs');if(!bar)return;
+  var btns=[].slice.call(bar.querySelectorAll('[data-pt]')),panes=[].slice.call(document.querySelectorAll('.cp4 .ptab'));
+  function pick(k){btns.forEach(function(b){b.setAttribute('aria-selected',b.getAttribute('data-pt')===k?'true':'false')});
+    panes.forEach(function(p){p.hidden=p.getAttribute('data-pt')!==k})}
+  bar.addEventListener('click',function(e){var b=e.target.closest('[data-pt]');if(b)pick(b.getAttribute('data-pt'))});
+  document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href="#prices"]');if(!a)return;
+    e.preventDefault();pick('grades');bar.scrollIntoView({behavior:'smooth',block:'start'})});
+})();

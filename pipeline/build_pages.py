@@ -1687,6 +1687,24 @@ def cost_icons(html):
     return re.sub(r'\[\[([土水火風雷]|\d+)\]\]', one, html)
 
 
+def cp4_panels(c, s, slot, ranks, pops):
+    """.cp4 right column (David, Dec 6 2026): header, the #ad line, then the Value panel (headline value, tabs for
+    Recent sales / By grade / Price history, the live-listings line) and the Buy panel (Available to buy, filled by
+    card-art.js). The About this card panel is the .cpdet section after these. Every block keeps its own id and
+    classes, so card-art.js and acct.js work as before; the hidden tabs stay in the HTML for Google."""
+    head, top = hero_block(c, s, parts=True)
+    panes = [('sales', 'Recent sales', sales_block(c)), ('grades', 'By grade', grade_table(c)),
+             ('hist', 'Price history', records_block(c, ranks, pops).replace('<details class="cpsec recs">', '<details class="cpsec recs" open>'))]
+    panes = [x for x in panes if x[2]]
+    tabs = ''.join(f'<button type="button" role="tab" data-pt="{k}" aria-selected="{"true" if i == 0 else "false"}">{lab}</button>'
+                   for i, (k, lab, _) in enumerate(panes))
+    body = ''.join(f'<div class="ptab" data-pt="{k}" role="tabpanel"{"" if i == 0 else " hidden"}>{h}</div>' for i, (k, _, h) in enumerate(panes))
+    return (f'{head}\n<p class="disc">{DISCLOSURE}</p>\n'
+            f'<section class="pnl pval" aria-label="Value">{top}<a class="hlive" href="#buy" data-hlive hidden></a>'
+            + (f'<div class="ptabs" role="tablist" aria-label="Sales">{tabs}</div>{body}' if panes else '')
+            + f'</section>\n<section class="pnl pbuy">{slot}</section>')
+
+
 def card_text(c):
     """The card's printed text, typed from the scan (card_text table). Trait line, ability name, rules text, flavor quote."""
     t = c.get('tx')
@@ -1919,8 +1937,9 @@ def cp4(c):
     return CP4_PREVIEW == 'all' or f"{c['s']}:{c['n']}" in CP4_PREVIEW
 
 
-def hero_block(c, s):
-    """Right column, first screen: name, metadata, edition picker, headline value, Shop on eBay, alert, disclosure."""
+def hero_block(c, s, parts=False):
+    """Right column, first screen: name, metadata, edition picker, headline value, Shop on eBay, alert, disclosure.
+    parts=True (.cp4): (header, value top) — the value goes in the Value panel."""
     new = cp4(c)
     eds = card_eds(c)
     multi = len(eds) > 1
@@ -1951,9 +1970,10 @@ def hero_block(c, s):
     if new:
         # The eBay search stays here for no-JS visitors; card-art.js moves it to the foot of Available to buy.
         vals = vals.replace(' · limited data', ' <span class="vtag" title="Only a few sales so far, so this range can move">Limited data</span>')
-        return (f'<div class="hero"><h1>{e(c["name"])} <span class="h1n">{e(c["n"])}</span></h1><p class="hmeta">{meta}</p>{tabs}'
-                f'<div class="hvals">{vals}</div>{live}<div class="hcta">{shop}</div>'
+        head = (f'<div class="hero"><h1>{e(c["name"])} <span class="h1n">{e(c["n"])}</span></h1><p class="hmeta">{meta}</p>{tabs}'
+                f'<div class="hcta">{shop}</div>'
                 f'<div class="fslabc" data-fslab-card="{e(c["s"] + ":" + c["n"])}" hidden></div></div>')
+        return (head, f'<div class="hvals">{vals}</div>') if parts else head
     return (f'<div class="hero"><h1>{e(c["name"])} <span class="h1n">{e(c["n"])}</span></h1><p class="hmeta">{meta}</p>{tabs}'
             f'<div class="hvals">{vals}</div>{live}<div class="hcta">{shop}{alert}</div><p class="disc">{DISCLOSURE}</p>'
             # Featured vendor slab of this card, if one is live (public/featured-slabs.js, db/094; David Dec 5 2026).
@@ -2222,11 +2242,9 @@ def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None
              '<a href="/price-guide/">Naruto CCG price guide</a></p>')
     new = cp4(c)
     slot = f'<div class="fsslot" data-fsslot data-kind="{"graded" if c.get("gh") and not c.get("pr") else "raw"}"{grade_ranges_attr(c)}></div>'
-    if new:   # .cp4: details + card text in the left column; #ad line, then sales, then listings under the price
-        # No headings here: the left column comes before the H1 in the page (SEO check: heading before the <h1>).
-        side_det = (f'<section class="sdet" aria-label="Card details"><p class="sdh">Card details</p><dl>{det_cells(rows)}</dl>'
-                    + card_text(c).replace('<h3>Card text</h3>', '<p class="sdh2">Card text</p>') + '</section>\n')
-        mid, det_head, det_text = f'<p class="disc">{DISCLOSURE}</p>\n{sales_block(c)}\n{slot}', '', ''
+    if new:   # .cp4 (David, Dec 6): panels Value (price + sales tabs), Buy (listings), About this card (this section)
+        side_det, mid = '', ''
+        det_head, det_text = f'<h2>About this card</h2><dl>{det_cells(rows)}</dl>{card_text(c)}', ''
     else:
         side_det, mid = '', f'{slot}\n{sales_block(c)}'
         det_head, det_text = f'<h2>Card details</h2><dl>{det_cells(rows)}</dl>', card_text(c)
@@ -2238,12 +2256,12 @@ def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None
 {side_det}</div>
 <div class="info">
 <div class="cnav">{f'<a href="/card/{slug(prev)}/" aria-label="Previous card: {e(prev["name"])} {e(prev["n"])}" data-key="prev">‹</a>' if prev else ''}{f'<a href="/card/{slug(nxt)}/" aria-label="Next card: {e(nxt["name"])} {e(nxt["n"])}" data-key="next">›</a>' if nxt else ''}</div>
-{hero_block(c, s)}
+{cp4_panels(c, s, slot, ranks, pops) if new else hero_block(c, s)}
 {mid}
-{grade_table(c)}
-{records_block(c, ranks, pops)}
+{'' if new else grade_table(c)}
+{'' if new else records_block(c, ranks, pops)}
 {club_box(c)}
-<section class="cpsec cpdet">{det_head}
+<section class="cpsec cpdet{' pnl pabout' if new else ''}">{det_head}
 {about_card(c, s, set_cards, char_lists or {}, chars_by_name or {})}{foil_note(c, s)}
 <h3 class="resh">Collector resources</h3>{quick_links(c, s, set_cards, char_lists or {}, chars_by_name or {})}{card_guides(c, s)}{links}{det_text}
 <p class="mt sellnote"><a href="/sell/" data-jt="sell-click" data-jt-from="card-page">Have this card? Sell to Jonin or a trusted buyer →</a></p>
