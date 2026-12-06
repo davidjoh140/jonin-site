@@ -87,7 +87,7 @@ const setLabel=s=>s.kind==='Main'?'Set '+s.id:s.kind==='Promo'?'Promo':s.id;
 const SYMV='2';const symUrl=u=>u?u+(u.includes('?')?'&':'?')+'v='+SYMV:'';
 const setTag=id=>{const s=D.byId[id]||{id,name:id};return `<span class="stag">${s.symbol?`<img class="ssym" src="${esc(symUrl(s.symbol))}" alt="" loading="lazy">`:''}<span>${esc(s.name||id)}</span></span>`};
 const baseName=n=>n.replace(/\s*\(.*?\)\s*/g,'').trim();
-function readHash(){const h=location.hash.slice(1);if(h==='sets'){location.replace('/sets/');return 'cards'}if(h==='mine')return 'mine';if(h==='lists'){MTAB='lists';return 'mine'}if(h.startsWith('u='))return 'user';S=S0();h.split('&').forEach(p=>{const i=p.indexOf('=');if(i<0)return;const k=p.slice(0,i),v=decodeURIComponent(p.slice(i+1));if(!v)return;
+function readHash(){const h=location.hash.slice(1);if(h==='sets'){location.replace('/sets/');return 'cards'}if(h==='mine')return 'mine';if(h==='lists'){MTAB='lists';return 'mine'}if(h==='slabs'){MTAB='slab';return 'mine'}if(h.startsWith('u='))return 'user';S=S0();h.split('&').forEach(p=>{const i=p.indexOf('=');if(i<0)return;const k=p.slice(0,i),v=decodeURIComponent(p.slice(i+1));if(!v)return;
   if(k==='chars'||k==='rars'||k==='kw')S[k]=v.split(',').filter(Boolean);else if(k==='rar')S.rars=[v];else if(k==='quick'){const[a,b]=v.split(':');if(a==='char')S.chars=[b];if(a==='rar')S.rars=[b]}else if(k in S)S[k]=v});return 'cards'}
 function writeHash(){const h=Object.entries(S).filter(([k,v])=>Array.isArray(v)?v.length:v).map(([k,v])=>k+'='+encodeURIComponent(Array.isArray(v)?v.join(','):v)).join('&');history.replaceState(null,'',h?'#'+h:location.pathname)}
 const active=()=>Object.values(S).some(v=>Array.isArray(v)?v.length:v);
@@ -684,7 +684,7 @@ async function saveSlab(c){const f=$('#slabf');if(!f)return;const msg=$('#slabms
   SLABFORM='';setTimeout(sellAsk,2500);if(row.counted){const k=ck(row.card_id,row.printing,row.edition,'have');await setItem(c,row.printing,row.edition,'have',(COLL.get(k)||0)+1)}renderMyColl(c);refreshMarks()}
 async function delSlab(c,id){const i=SLABS.findIndex(s=>String(s.id)===id);if(i<0)return;const [old]=SLABS.splice(i,1);renderMyColl(c);refreshMarks();
   const unhave=()=>{if(!old.counted)return;const k=ck(old.card_id,old.printing,old.edition,'have');return setItem(c,old.printing,old.edition,'have',Math.max(0,(COLL.get(k)||0)-1))};
-  if(!ME){gSave();await unhave();paintAcct();return}const r=await sb.from('collection_slabs').delete().eq('id',old.id);if(r.error){SLABS.splice(i,0,old);renderMyColl(c);refreshMarks();return}await unhave()}
+  if(!ME){gSave();await unhave();paintAcct();return}const r=await sb.from('collection_slabs').delete().eq('id',old.id);if(r.error){SLABS.splice(i,0,old);renderMyColl(c);refreshMarks();return}await unhave();if(VENDOR&&vMatch(old)){toast('That slab’s listing was taken down too.');loadVendor()}}
 async function toggleSlabsHave(){const v=!slabsHave();if(!ME){GSH=v;gSave();renderMine();return}if(!MYP)return;const r=await sb.from('profiles').update({slabs_count_as_haves:v}).eq('id',ME.id).select().maybeSingle();if(!r.error&&r.data)MYP=r.data;renderMine()}
 function collClick(t,e){
   if(t.dataset.auth){e.preventDefault();openAuth(t.dataset.auth)}
@@ -888,45 +888,68 @@ function renderMine(){const el=$('#v-mine');if(ME)setTimeout(slabAsk,800);if(!ME
   <div class="msub">${rankChip()}${MYP?(MYP.sharing?`<button type="button" class="mchip" data-copy="${esc(link)}" title="${esc(link)}">🔗 Copy share link</button><a class="mchip" href="#u=${esc(MYP.share_slug)}">View my profile</a>`:`<button type="button" class="mchip off" data-settoggle>🔒 Profile is private</button>`):''}${todo&&!open?'<button type="button" class="mchip nudge" data-settoggle>Pick your favorite character</button>':''}</div>`;
   const panel=MYP&&open?`<div class="mset">${nameRow()}${favRow()}${avRow()}${igRow()}<div class="share"><span>Share link${MYP.sharing?'':' (off)'}:</span>${MYP.sharing?`<code>${esc(link)}</code><button class="clear" data-copy="${esc(link)}">Copy</button>`:''}<button class="clear" data-share>${MYP.sharing?'Turn off sharing':'Turn on sharing'}</button></div>${MYP.sharing?`<div class="share"><span>Slabs on profile:</span><button class="clear" data-showslabs>${MYP.show_slabs?'Hide my slabs':'Show my slabs'}</button><span class="mt">${MYP.show_slabs?'On. Grader and grade only, never cert numbers.':'Off. Your slabs stay private.'}</span></div>`:''}${setupRow()}</div>`:'';
   listView(el,head+panel+sellSlim()+vendorBox(),COLL,false)}
-// Vendor selling (David, Dec 6 2026): an invited vendor (featured_vendors row linked to their account) can put one of their
-// own slabs up for sale right from their collection: on the card page's slab row, or in the "Sell your slabs" box on
-// My collection. It goes into David's Featured slabs queue through vendor_add_slab (status pending + email to David),
-// the same as jonin.cards/vendor/. Price empty = Ask. The slab's version goes in the note when they leave it empty.
+// Slabs for sale (David, Dec 6 2026; db/102): any signed-in member can list a slab from their collection, on the card
+// page's slab row or in "Sell your slabs" on My collection → Slabs. Every listing waits for David's approval in Jonin Hub
+// (verified sellers in his main queue, unverified ones grouped by person). Approved listings show on /slabs/, the
+// homepage strip and the card's page; buyers contact the seller directly. Sellers need a contact (Instagram, Whatnot or
+// website) first. "Sold" and "Take down" just end the listing; David marks sales that went through Jonin himself.
+// VENDOR holds my_listings(): {verified, contact_kind, contact, contact_url, listings:[…]}.
 let VENDOR=null,VSELL='',VSMSG='';
 function vRefresh(){if(VIEW==='mine'&&$('#v-mine'))renderMine();const c=sel>=0?list[sel]:null;if(c&&$('#mycoll'))renderMyColl(c)}
-async function loadVendor(){if(!ME||!sb)return;try{const r=await sb.rpc('vendor_me');VENDOR=r.error?null:(r.data||null)}catch(_){VENDOR=null}if(VENDOR){vCss();vRefresh()}}
-const vCert=c=>String(c||'').replace(/\D/g,'');
+async function loadVendor(){if(!ME||!sb)return;try{const r=await sb.rpc('my_listings');VENDOR=r.error?null:(r.data||null)}catch(_){VENDOR=null}if(VENDOR){vCss();vRefresh()}}
 const vInt=(box,n)=>{const v=(box.querySelector('[name='+n+']')||{}).value;return v===undefined||String(v).trim()===''?null:Math.max(0,Math.round(+v))||0};
-function vMatch(s){return ((VENDOR&&VENDOR.slabs)||[]).find(f=>!f.sold&&f.status!=='rejected'&&f.card_id===s.card_id&&(vCert(s.cert)?vCert(f.cert)===vCert(s.cert):(f.grader===s.grader&&String(f.grade)===String(s.grade))))}
-function vSellBit(s){if(!VENDOR)return '';const f=vMatch(s);
-  if(f)return `<span class="vsst">${f.status==='pending'?'For sale · waiting for Jonin':'For sale · '+(f.price==null?'Ask':'$'+Number(f.price).toLocaleString())}</span>`;
-  return VSELL===String(s.id)?'':`<button type="button" class="pill vsb" data-vsell="${esc(s.id)}">Sell this</button>`}
-function vSellForm(s){if(!VENDOR||VSELL!==String(s.id))return '';const ph=/^https:\/\//.test(s.psa_front||'');
-  return `<div class="vsf" data-vsf="${esc(s.id)}"><label>Price ($)<input name="vp" type="number" min="1" step="1" inputmode="numeric" placeholder="Empty = Ask"></label>
+const vMoney=p=>p==null?'Make offer':'$'+Number(p).toLocaleString();
+const vOpen=f=>f.active&&!f.sold&&(f.status==='pending'||f.status==='live');
+function vMatch(s){return ((VENDOR&&VENDOR.listings)||[]).find(f=>f.slab_id===s.id&&vOpen(f))}
+function vLast(s){return ((VENDOR&&VENDOR.listings)||[]).find(f=>f.slab_id===s.id)}
+function vSellBit(s){if(!ME||!VENDOR||VSELL===String(s.id))return '';const f=vMatch(s);
+  if(f){const exp=f.status==='live'&&!f.live;return `<span class="vsst${exp?' vsx':''}">${f.status==='pending'?'Listed · waiting for Jonin':exp?'Listing expired':'For sale · '+vMoney(f.price)}</span><button type="button" class="clear vsm" data-vsell="${esc(s.id)}">Manage</button>`}
+  const l=vLast(s);return `${l&&l.status==='rejected'?`<span class="vsst vsx" title="${esc(l.review_note||'')}">Not approved${l.review_note?': '+esc(l.review_note):''}</span>`:''}<button type="button" class="pill vsb" data-vsell="${esc(s.id)}">List for sale</button>`}
+const vContactRow=()=>VENDOR&&VENDOR.contact?'':`<label>Buyers reach me on<select name="vck"><option value="instagram">Instagram</option><option value="whatnot">Whatnot</option><option value="website">My website</option></select></label><label>Handle or https:// link<input name="vc" maxlength="120" placeholder="yourhandle" value="${esc((MYP&&MYP.instagram)||'')}"></label>`;
+function vSellForm(s){if(!ME||!VENDOR||VSELL!==String(s.id))return '';const f=vMatch(s),msg=`<span class="mt" data-vsmsg>${esc(VSMSG)}</span>`;
+  if(f){const exp=f.status==='live'&&!f.live;return `<div class="vsf" data-vsf="${esc(s.id)}" data-vlid="${esc(f.id)}"><label>Price ($)<input name="vp" type="number" min="1" step="1" inputmode="numeric" placeholder="Empty = Make offer" value="${f.price==null?'':esc(f.price)}"></label>
+    <label class="wide">Short note (optional)<input name="vn" maxlength="90" value="${esc(f.note||'')}"></label>
+    <div class="row"><button type="button" class="pill" data-vact="edit">Save</button>${f.status==='live'?`<button type="button" class="clear" data-vact="renew">${exp?'Put it back up':'Renew 30 days'}</button>`:''}<button type="button" class="clear" data-vact="sold">Sold it</button><button type="button" class="clear" data-vact="remove">Take down</button><button type="button" class="clear" data-vcancel>Close</button>${msg}</div>
+    <p class="mt" style="margin:0">${f.status==='pending'?'Jonin checks every listing before it goes up.':`Up until ${new Date(f.expires_at).toLocaleDateString()} · ${f.clicks} buyer click${f.clicks==1?'':'s'} so far.`}</p></div>`}
+  const ph=/^https:\/\//.test(s.psa_front||'');
+  return `<div class="vsf" data-vsf="${esc(s.id)}">${vContactRow()}<label>Price ($)<input name="vp" type="number" min="1" step="1" inputmode="numeric" placeholder="Empty = Make offer"></label>
   ${ph?'<span class="mt">Uses PSA’s photo of this slab.</span>':'<label class="wide">Photo of the slab front<input name="vf" type="file" accept="image/*"></label>'}
   <label>Pop at this grade<input name="vpp" type="number" min="0" step="1" inputmode="numeric" placeholder="Optional"></label><label>Pop graded higher<input name="vph" type="number" min="0" step="1" inputmode="numeric" placeholder="Optional"></label>
   <label class="wide">Short note (optional)<input name="vn" maxlength="90" placeholder="Cleanest copy around"></label>
-  <div class="row"><button type="button" class="pill" data-vsend="${esc(s.id)}">Put up for sale</button><button type="button" class="clear" data-vcancel>Cancel</button><span class="mt" data-vsmsg>${esc(VSMSG)}</span></div>
-  <p class="mt" style="margin:0">Jonin gives it a quick check, then it shows on the front page, /slabs/ and this card’s page. Buyers message you directly.</p></div>`}
-function vendorBox(){if(!VENDOR)return '';const byId=id=>D&&D.cards.find(x=>cid(x)===id);
+  <div class="row"><button type="button" class="pill" data-vsend="${esc(s.id)}">List for sale</button><button type="button" class="clear" data-vcancel>Cancel</button>${msg}</div>
+  <p class="mt" style="margin:0">Jonin checks every listing${VENDOR.verified?'':' (and your account, the first time)'}, then it shows on <a href="/slabs/">Slabs for sale</a>, the front page and this card’s page. Buyers message you directly; Jonin isn’t part of the sale.</p></div>`}
+function vendorBox(){if(!ME||!VENDOR||MTAB!=='slab'||!SLABS.length)return '';const byId=id=>D&&D.cards.find(x=>cid(x)===id);
   const rows=SLABS.map(s=>{const c=byId(s.card_id);return `<div class="slab"><span class="sg">${esc(s.grader)} ${esc(s.grade)}</span><a href="/card/${esc(String(s.card_id).toLowerCase().replace(':','-'))}/">${esc(c?c.name+' · '+c.n:s.card_id)}</a><span class="mt">${esc(s.printing||'')}${s.edition?' · '+esc(s.edition):''}</span>${vSellBit(s)}${vSellForm(s)}</div>`}).join('');
-  return `<div class="vbox"><div class="slh"><b>Sell your slabs</b><a href="/vendor/">Your listings →</a></div><p class="mt" style="margin:0 0 6px">You’re a Jonin vendor. Tap <b>Sell this</b> on a slab to put it up for sale.</p>${rows||'<p class="mt">Add your slabs first: open a card, then Your collection → + Add a slab.</p>'}</div>`}
+  const n=((VENDOR.listings)||[]).filter(vOpen).length;
+  return `<div class="vbox"><div class="slh"><b>Sell your slabs</b><a href="/slabs/">Slabs for sale →</a></div><p class="mt" style="margin:0 0 6px">${n?plural(n,'slab')+' listed. ':''}Tap <b>List for sale</b> on a slab. ${VENDOR.verified?'<span class="vsst" style="margin:0">✓ Verified seller</span>':''}${VENDOR.contact?` Buyers reach you at <a href="${esc(VENDOR.contact_url||'#')}" target="_blank" rel="noopener">${esc(VENDOR.contact_kind==='website'?VENDOR.contact.replace(/^https:\/\/(www\.)?/,''):'@'+VENDOR.contact)}</a> <button type="button" class="clear" data-vcedit>Change</button>`:''}</p>${VSELL==='contact'?`<div class="vsf" data-vsf="contact">${vContactEdit()}</div>`:''}${rows}</div>`}
+function vContactEdit(){return `<label>Buyers reach me on<select name="vck">${[['instagram','Instagram'],['whatnot','Whatnot'],['website','My website']].map(([k,t])=>`<option value="${k}"${VENDOR.contact_kind===k?' selected':''}>${t}</option>`).join('')}</select></label><label>Handle or https:// link<input name="vc" maxlength="120" value="${esc(VENDOR.contact||'')}"></label><div class="row"><button type="button" class="pill" data-vcsave>Save</button><button type="button" class="clear" data-vcancel>Cancel</button><span class="mt" data-vsmsg>${esc(VSMSG)}</span></div>`}
+async function vSaveContact(box){const k=box.querySelector('[name=vck]'),c=box.querySelector('[name=vc]');if(!k||!c)return;const r=await sb.rpc('set_sell_contact',{p_kind:k.value,p_contact:c.value});if(r.error)throw r.error;VENDOR.contact_kind=r.data.kind;VENDOR.contact=r.data.contact;VENDOR.contact_url=r.data.url}
 async function vSend(id){const s=SLABS.find(x=>String(x.id)===id),box=document.querySelector('[data-vsf="'+id+'"]');if(!s||!box)return;
   const m=box.querySelector('[data-vsmsg]'),b=box.querySelector('[data-vsend]'),pv=box.querySelector('[name=vp]').value.trim(),price=pv===''?null:+pv;
-  if(price!=null&&!(price>0)){m.textContent='Enter a price above 0, or leave it empty for Ask.';return}
+  if(price!=null&&!(price>0)){m.textContent='Enter a price above 0, or leave it empty for Make offer.';return}
   b.disabled=true;m.textContent='Sending…';
-  try{let photo=/^https:\/\//.test(s.psa_front||'')?s.psa_front:null;const fi=box.querySelector('[name=vf]'),file=fi&&fi.files[0];
+  try{if(!VENDOR.contact)await vSaveContact(box);
+    let photo=/^https:\/\//.test(s.psa_front||'')?s.psa_front:null;const fi=box.querySelector('[name=vf]'),file=fi&&fi.files[0];
     if(!photo&&!file)throw new Error('Add a photo of the front of the slab.');
-    if(file){const ext=((file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,''))||'jpg',path='v'+VENDOR.id+'/'+String(s.card_id).replace(/[^A-Za-z0-9]/g,'-')+'-'+Date.now()+'.'+ext;
+    if(file){const ext=((file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,''))||'jpg',path='u'+ME.id+'/'+String(s.card_id).replace(/[^A-Za-z0-9]/g,'-')+'-'+Date.now()+'.'+ext;
       const up=await sb.storage.from('featured-slabs').upload(path,file,{contentType:file.type||'image/jpeg'});if(up.error)throw up.error;photo=sb.storage.from('featured-slabs').getPublicUrl(path).data.publicUrl}
-    const note=box.querySelector('[name=vn]').value.trim()||[s.edition,s.printing&&s.printing!=='Normal'?s.printing:''].filter(Boolean).join(' · ');
-    const r=await sb.rpc('vendor_add_slab',{p_card_id:s.card_id,p_grader:s.grader,p_grade:s.grade,p_cert:s.cert||null,p_price:price,p_photo_url:photo,p_note:note||null,p_pop:vInt(box,'vpp'),p_pop_higher:vInt(box,'vph')});if(r.error)throw r.error;
-    VSELL='';VSMSG='';toast('Sent. Jonin will check it and put it up for sale.');if(window.jtrack)try{jtrack('vendor-sell',{card:s.card_id})}catch(_){}await loadVendor()}
+    const r=await sb.rpc('list_my_slab',{p_slab:s.id,p_price:price,p_note:box.querySelector('[name=vn]').value.trim()||null,p_photo_url:photo,p_pop:vInt(box,'vpp'),p_pop_higher:vInt(box,'vph')});if(r.error)throw r.error;
+    VSELL='';VSMSG='';toast('Listed. Jonin will check it, then it goes up for sale.');if(window.jtrack)try{jtrack('slab-list',{card:s.card_id})}catch(_){}await loadVendor()}
   catch(er){m.textContent=er.message||String(er);b.disabled=false}}
-document.addEventListener('click',e=>{const t=e.target.closest('[data-vsell],[data-vsend],[data-vcancel]');if(!t)return;
-  if(t.dataset.vsell!=null){VSELL=t.dataset.vsell;VSMSG='';vRefresh()}else if(t.dataset.vsend!=null)vSend(t.dataset.vsend);else{VSELL='';vRefresh()}});
+async function vAct(box,act){const m=box.querySelector('[data-vsmsg]'),id=+box.dataset.vlid,pv=(box.querySelector('[name=vp]')||{}).value,price=pv==null||String(pv).trim()===''?null:+pv;
+  if(act==='edit'&&price!=null&&!(price>0)){m.textContent='Enter a price above 0, or leave it empty for Make offer.';return}
+  if(act==='remove'&&!confirm('Take this slab off sale? It stays in your collection.'))return;
+  if(act==='sold'&&!confirm('Mark it sold? The listing comes down and the slab stays in your collection (remove it there if it’s gone).'))return;
+  m.textContent='Saving…';const r=await sb.rpc('my_listing_action',{p_id:id,p_action:act,p_price:price,p_note:(box.querySelector('[name=vn]')||{}).value||null});
+  if(r.error){m.textContent=r.error.message;return}VSELL='';VSMSG='';toast({edit:'Saved.',renew:'Renewed for 30 days.',remove:'Taken down.',sold:'Nice sale! Listing taken down.'}[act]);await loadVendor();vRefresh()}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-vsell],[data-vsend],[data-vcancel],[data-vact],[data-vcedit],[data-vcsave]');if(!t)return;
+  if(t.dataset.vsell!=null){VSELL=t.dataset.vsell;VSMSG='';vRefresh()}else if(t.dataset.vsend!=null)vSend(t.dataset.vsend);
+  else if(t.dataset.vact!=null){const box=t.closest('[data-vlid]');if(box)vAct(box,t.dataset.vact)}
+  else if(t.dataset.vcedit!=null){VSELL='contact';VSMSG='';vRefresh()}
+  else if(t.dataset.vcsave!=null){const box=t.closest('[data-vsf]');vSaveContact(box).then(()=>{VSELL='';VSMSG='';toast('Saved.');vRefresh()}).catch(er=>{VSMSG=er.message||String(er);vRefresh()})}
+  else{VSELL='';VSMSG='';vRefresh()}});
 function vCss(){if(document.getElementById('vs-css'))return;const st=document.createElement('style');st.id='vs-css';
-  st.textContent='.vsb{min-height:30px;padding:0 12px;font-size:13px;margin-left:auto}.vsst{margin-left:auto;font:700 12.5px Inter,sans-serif;color:#3FB27F;white-space:nowrap}.vsf{flex-basis:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px 12px;padding:10px 0 4px}.vsf label{display:grid;gap:4px;font-size:13px}.vsf input:not([type=file]){min-height:40px;border-radius:10px;border:1px solid var(--line,#352C40);background:var(--deep,#17121D);color:var(--ink,#FFF4E6);padding:0 10px;font:16px Inter,sans-serif;width:100%}.vsf .wide,.vsf .row,.vsf p{grid-column:1/-1}.vbox{border:1px solid var(--edge,#3A3046);border-radius:14px;padding:12px 14px;margin:12px 0}.vbox .slh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}.vbox .slh a{font-weight:700;font-size:13.5px;color:var(--acc2,#FF9A3D);text-decoration:none}.vbox .slab{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line,#352C40)}.vbox .slab>a{color:var(--ink,#FFF4E6);font-weight:600}.slab{flex-wrap:wrap}';
+  st.textContent='.vsb{min-height:30px;padding:0 12px;font-size:13px;margin-left:auto}.vsst{margin-left:auto;font:700 12.5px Inter,sans-serif;color:#3FB27F;white-space:nowrap}.vsst.vsx{color:var(--mt,#B8A9C9)}.vsm{min-height:30px;font-size:13px}.vsf select{min-height:40px;border-radius:10px;border:1px solid var(--line,#352C40);background:var(--deep,#17121D);color:var(--ink,#FFF4E6);padding:0 10px;font:16px Inter,sans-serif}.vsf{flex-basis:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px 12px;padding:10px 0 4px}.vsf label{display:grid;gap:4px;font-size:13px}.vsf input:not([type=file]){min-height:40px;border-radius:10px;border:1px solid var(--line,#352C40);background:var(--deep,#17121D);color:var(--ink,#FFF4E6);padding:0 10px;font:16px Inter,sans-serif;width:100%}.vsf .wide,.vsf .row,.vsf p{grid-column:1/-1}.vbox{border:1px solid var(--edge,#3A3046);border-radius:14px;padding:12px 14px;margin:12px 0}.vbox .slh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}.vbox .slh a{font-weight:700;font-size:13.5px;color:var(--acc2,#FF9A3D);text-decoration:none}.vbox .slab{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line,#352C40)}.vbox .slab>a{color:var(--ink,#FFF4E6);font-weight:600}.slab{flex-wrap:wrap}';
   document.head.appendChild(st)}
 let SETOPEN=false;
 // Slim sell line (2026-11-26): one thin row under the header; the card list still gets copied on click (data-sellgo).

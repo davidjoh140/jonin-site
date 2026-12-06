@@ -511,7 +511,11 @@ async function fsCards(){if(FS.cards)return FS.cards;const d=await (await fetch(
 function fsState(r){if(r.status==='pending')return '<span class="st invited">Waiting for you</span>';if(r.status==='rejected')return '<span class="st">Rejected</span>';
   if(r.sold)return '<span class="st">Sold'+(r.sold_price?' $'+Number(r.sold_price).toLocaleString():'')+'</span>';if(!r.active)return '<span class="st">Hidden</span>';
   if(new Date(r.expires_at)<new Date())return '<span class="st">Expired</span>';return '<span class="st active">Live</span>'}
+// Featured slabs moved to Jonin Hub → Featured slabs (Dec 6 2026). Listings now come from members' collections (db/102);
+// the old vendor tools below are kept unused (loadFsOld) for reference.
 async function loadFs(){let el=$('#fsl');if(!el){app.insertAdjacentHTML('beforeend','<section id="fsl"></section>');el=$('#fsl')}
+  el.innerHTML='<h2 class="big">Featured slabs</h2><p class="mt">Slabs for sale are managed in <a href="https://claude.ai/artifact/Ay7MPQfKNGMbU7xRVB6ucg#fslabs" target="_blank" rel="noopener">Jonin Hub → Featured slabs</a> now. Members list slabs from their own collection; you approve them there.</p>'}
+async function loadFsOld(){let el=$('#fsl');if(!el){app.insertAdjacentHTML('beforeend','<section id="fsl"></section>');el=$('#fsl')}
   const r=await sb.rpc('admin_featured_slabs');
   if(r.error){el.innerHTML=`<h2 class="big">Featured slabs</h2><p class="msg err">${esc(r.error.message)}</p>`;return}
   const d=r.data||{};FS.rows=Array.isArray(d)?d:(d.slabs||[]);FS.vendors=d.vendors||[];

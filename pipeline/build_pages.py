@@ -1211,31 +1211,17 @@ def missions_page(chars):
 
 
 def slabs_page():
-    """/slabs/: every live featured vendor slab (David, Dec 5 2026; db/094). Static shell; /featured-slabs.js fills it.
-    Vendor listings come and go, so noindex and not in a sitemap for now."""
-    title = 'Featured Naruto CCG slabs for sale | Jonin'
-    desc = 'Big graded Naruto CCG slabs for sale from vendors Jonin trusts. Contact the seller directly.'
-    body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › Featured slabs</nav>
-<h1>Featured slabs for sale</h1>
-<p class="mt" style="margin:0 0 16px">Big graded cards from vendors we trust. Tap to contact the seller directly.</p>
+    """/slabs/: slabs for sale from members' collections, approved by David (Dec 5 2026; db/094, db/102), plus a Sold tab.
+    Static shell; /featured-slabs.js fills it. Listings come and go, so noindex and not in a sitemap for now."""
+    title = 'Naruto CCG slabs for sale | Jonin'
+    desc = 'Graded Naruto CCG slabs for sale from Jonin members, checked by Jonin. Contact the seller directly.'
+    body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › Slabs for sale</nav>
+<h1>Slabs for sale</h1>
+<p class="mt" style="margin:0 0 16px">Graded cards from Jonin members, checked by Jonin. Tap to contact the seller directly. Have one to sell? Add it to <a href="/#slabs">your collection</a> and tap List for sale.</p>
 <div id="fslabs-all"><p class="mt">Loading slabs…</p></div>
 <script src="/featured-slabs.js?v={file_version('featured-slabs.js')}" defer></script>
 '''
     page = HEAD.format(title=e(title), desc=e(desc), url=SITE + '/slabs/', img=e(SITE + '/og.png'), tw='summary', ld='<meta name="robots" content="noindex">') + body + FOOT
-    return drop_canonical(page)
-
-
-def vendor_page():
-    """/vendor/: "My featured slabs" for vendors David invites (David, Dec 6 2026; db/095). Static shell; /vendor.js
-    loads the signed-in vendor's slabs. Private tool, so noindex and not in a sitemap."""
-    title = 'My featured slabs | Jonin'
-    desc = 'For vendors Jonin works with: feature your graded Naruto CCG slabs on jonin.cards.'
-    body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/slabs/">Featured slabs</a> › My featured slabs</nav>
-<h1>My featured slabs</h1>
-<div id="vendor"><p class="mt">Loading…</p></div>
-<script src="/vendor.js?v={file_version('vendor.js')}" defer></script>
-'''
-    page = HEAD.format(title=e(title), desc=e(desc), url=SITE + '/vendor/', img=e(SITE + '/og.png'), tw='summary', ld='<meta name="robots" content="noindex">') + body + FOOT
     return drop_canonical(page)
 
 
@@ -2935,7 +2921,6 @@ def main():
     changed += write(os.path.join(ROOT, 'leaderboard', 'index.html'), leaderboard_page())
     changed += write(os.path.join(ROOT, 'alerts', 'index.html'), alerts_page())
     changed += write(os.path.join(ROOT, 'slabs', 'index.html'), slabs_page())
-    changed += write(os.path.join(ROOT, 'vendor', 'index.html'), vendor_page())
     changed += write(os.path.join(ROOT, 'discord', 'index.html'), discord_page())
     # What's new (David, Dec 6 2026): /updates/ page + the small feed public/whatsnew.js reads for the popup.
     ups = load_updates()

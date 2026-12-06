@@ -29,3 +29,6 @@
 /sealed/guardian-of-the-village-tin/ /sealed/tins/ 301
 /sealed/unbound-power-tin/ /sealed/tins/ 301
 /sealed/ultimate-ninja-way-tin/ /sealed/tins/ 301
+# Vendor page retired (David, 2026-12-06): members list slabs from their collection now (db/102).
+/vendor /#slabs 302
+/vendor/ /#slabs 302

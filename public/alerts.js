@@ -346,7 +346,7 @@
       '<div class="lr-body"><h3 class="lr-name"><a href="/card/' + slug(h.card_id) + '/" title="Card page: prices and sales">' + name + '</a>' + num + '</h3>' +
         '<p>' + (st ? esc(st.name) : '') + ' · On your Wants</p>' +
         '<p class="lr-var">' + esc(((h.grader || '') + ' ' + (h.grade || '')).trim()) + (h.note ? ' · ' + esc(h.note) : '') + '</p>' +
-        '<p>' + status + esc('Featured slab from ' + (h.vendor_name || 'a trusted vendor') + ' · ' + ago(h.sent_at)) + '</p></div>' +
+        '<p>' + status + esc('Slab for sale from ' + (h.vendor_name || 'a Jonin seller') + ' · ' + ago(h.sent_at)) + '</p></div>' +
       '<div class="lr-buy"><div class="lr-px"><b>' + (h.price == null ? 'Ask' : money(h.price)) + '</b><small>Sold by the vendor, not Jonin</small></div>' +
         '<div class="lr-act">' + cta + '</div></div></article>';
   }
