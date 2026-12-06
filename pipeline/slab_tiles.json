@@ -99,6 +99,10 @@
   "note": "edge80 ratio 0.59 area 0.93 skew 3.4",
   "status": "ok"
  },
+ "naruto-uzumaki-ps001-bgs-8-2902.jpg": {
+  "note": "no clean slab crop (no label found on top)",
+  "status": "noslab"
+ },
  "naruto-uzumaki-sage-mode-n-1395-psa-10-639.jpg": {
   "note": "edge20 ratio 0.60 area 0.56 skew 4.0",
   "status": "ok"
@@ -223,6 +227,10 @@
   "note": "edge20 ratio 0.59 area 0.97 skew 1.1",
   "status": "ok"
  },
+ "sasuke-uchiha-ps002-bgs-8-2901.jpg": {
+  "note": "no clean slab crop (no label found on top)",
+  "status": "noslab"
+ },
  "sasuke-uchiha-state-2-n-1194-bgs-9-5-191.jpg": {
   "note": "no clean slab crop (no label found on top)",
   "status": "noslab"
@@ -250,6 +258,10 @@
  "the-5th-kazekage-n-1485-bgs-9-5-713.jpg": {
   "note": "no clean slab crop (no label found on top)",
   "status": "noslab"
+ },
+ "the-6th-hokage-n-1513-bgs-10-2907.jpg": {
+  "note": "edge20 ratio 0.64 area 0.95 skew 0.6",
+  "status": "ok"
  },
  "the-6th-hokage-n-1513-psa-10-287.jpg": {
   "note": "edge20 ratio 0.59 area 0.98 skew 1.0",
