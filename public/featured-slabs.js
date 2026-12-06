@@ -7,10 +7,22 @@
      #fslabs            homepage: turns on the "For sale" ticker under the header (+ preview popup)
      #fslabs-all        /slabs/ page: every live slab
      [data-fslab-card]  card page box: live slabs of that card (data-fslab-card="<set>:<number>")
-   Each stays hidden when there's nothing to show. PLACEHOLDER wording. */
+   Each stays hidden when there's nothing to show. PLACEHOLDER wording.
+   Want matches (db/100, David Dec 6 2026): for a signed-in member, slabs of cards on their Wants (or fitting one of
+   their eBay alerts) get an "On your want list" badge, and the homepage shows a banner for the newest unseen match
+   until they open it or close it. /slabs/?s=<id> opens that slab's preview (used by the DM / email alerts). */
 (function () {
   var SUPA = 'https://cfzpayanhvvqtkuqfgof.supabase.co', KEY = 'sb_publishable_ZR1zggWL9FxxwfwoIASwSg_YDV3Nvfe';
     var NOTE = 'Sold by trusted vendors, not Jonin. You deal with the seller directly.';
+  var TK = 'sb-cfzpayanhvvqtkuqfgof-auth-token', MINE = {};
+  function session() { var x = null; try { x = JSON.parse(localStorage.getItem(TK) || 'null'); } catch (_) {} if (x && x.currentSession) x = x.currentSession; return x && x.access_token && x.user && (!x.expires_at || x.expires_at * 1000 > Date.now()) ? x : null; }
+  function mrpc(name, body) {
+    var x = session(); if (!x) return Promise.resolve(null);
+    return fetch(SUPA + '/rest/v1/rpc/' + name, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + x.access_token, 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) })
+      .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  }
+  function want(s) { return !!MINE[String(s.id)]; }
+  var WANT_TAG = 'On your want list';
   var car = document.getElementById('fslabs'), all = document.getElementById('fslabs-all'), cardBox = document.querySelector('[data-fslab-card]');
   if (!car && !all && !cardBox) return;
 
@@ -93,6 +105,13 @@
       '.fsd-inf dt{font:600 13px Inter,sans-serif;color:#D9D0C8}.fsd-inf dd{margin:2px 0 0;font:700 15.5px/1.3 Inter,sans-serif;color:var(--ink,#FFF4E6);overflow-wrap:anywhere}.fsd-inf dd a{color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#6B5E79}.fsd-inf dd small{font:500 13px Inter,sans-serif;color:#D9D0C8}' +
       '.fsl-g .fs-ph[data-fsprev]{cursor:zoom-in}@media(max-width:720px){.fsd-2{order:4;margin-bottom:12px}}' +
       'a.fs-pl{font-weight:600;color:var(--acc2,#FF9A3D);text-decoration:none}a.fs-pl:hover{text-decoration:underline}.fs-pp b{color:var(--ink,#FFF4E6);font-variant-numeric:tabular-nums}.fs-pp .fsd-t{height:20px;font-size:11px;vertical-align:1px}' +
+      '.fs-wt{display:inline-flex;align-items:center;gap:5px;margin:0 0 4px;padding:2px 8px;border-radius:6px;background:rgba(255,193,61,.16);color:#FFC94F;font:800 12px Inter,sans-serif}.fs-wt:before{content:"★"}' +
+      '.fsc.fs-w{box-shadow:inset 0 0 0 2px rgba(255,193,61,.55)}.fsd-t-w{background:rgba(255,193,61,.16);color:#FFC94F}.fsd-t-w:before{content:"★";margin-right:6px}' +
+      '.ftk-w{color:#FFC94F;font-weight:800}' +
+      '.fwb{display:flex;align-items:center;gap:12px;padding:10px max(12px,2vw);background:linear-gradient(90deg,rgba(255,193,61,.18),rgba(245,124,0,.10));border-bottom:1px solid rgba(255,193,61,.45);color:var(--ink,#FFF4E6);font:600 14.5px Inter,sans-serif}' +
+      '.fwb img{flex:none;height:44px;width:27px;object-fit:cover;border-radius:4px}.fwb-t{flex:1;min-width:0}.fwb-t b{display:block;font:800 12px Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#FFC94F}.fwb-t span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+      '.fwb-v{flex:none;min-height:38px;padding:0 14px;border:0;border-radius:10px;background:var(--acc,#F57C00);color:#1B1622;font:800 14px Inter,sans-serif;cursor:pointer}.fwb-v:hover{background:var(--acc2,#FF9A3D)}' +
+      '.fwb-x{flex:none;width:34px;height:34px;border:0;border-radius:50%;background:none;color:var(--ink,#FFF4E6);font:700 18px Inter,sans-serif;cursor:pointer}.fwb-x:hover{background:rgba(255,255,255,.08)}' +
       '@media(prefers-reduced-motion:reduce){.fsl-t{transition:none}}@media(max-width:420px){.fsc{grid-template-columns:96px minmax(0,1fr)}.fsc .fs-ph{width:96px}}';
     document.head.appendChild(st);
   }
@@ -104,9 +123,9 @@
     var cl = { instagram: 'Message on Instagram', whatnot: 'Contact on Whatnot', website: 'Contact seller' }[s.contact_kind || 'instagram'] || 'Contact seller';
     var who = s.contact_label || (h ? '@' + h : '');
     var img = okImg(s.photo_url) ? '<img src="' + esc(s.photo_url) + '" alt="' + esc((s.grader || '') + ' ' + (s.grade || '') + ' ' + (s.name || '')) + '" loading="lazy" decoding="async">' : '';
-    return '<article class="fsc">' +
+    return '<article class="fsc' + (want(s) ? ' fs-w' : '') + '">' +
       '<a class="fs-ph" href="' + cardUrl(s.card_id) + '" tabindex="-1" aria-hidden="true"' + (pv ? ' data-fsprev="' + esc(s.id) + '"' : '') + '>' + img + '</a>' +
-      '<div>' + (s.verified ? '<p class="fs-vf" title="PSA cert checked against this card">✓ Verified PSA cert</p>' : '') + '<h3><span class="fs-gb">' + esc((s.grader || '') + ' ' + (s.grade || '')) + '</span>' +
+      '<div>' + (want(s) ? '<p class="fs-wt">' + WANT_TAG + '</p>' : '') + (s.verified ? '<p class="fs-vf" title="PSA cert checked against this card">✓ Verified PSA cert</p>' : '') + '<h3><span class="fs-gb">' + esc((s.grader || '') + ' ' + (s.grade || '')) + '</span>' +
         (showCard === false ? name + ' <small>' + num + '</small>' : '<a href="' + cardUrl(s.card_id) + '"' + (pv ? ' data-fsprev="' + esc(s.id) + '"' : '') + '>' + name + ' <small>' + num + '</small></a>') + '</h3>' +
       '<p class="fs-px">' + esc(money(s.price)) + '</p>' +
       (s.note ? '<p class="fs-nt">' + esc(s.note) + '</p>' : '') +
@@ -135,7 +154,7 @@
       return '<button type="button" class="ftk-i" data-fsprev="' + esc(s.id) + '">' +
         (okImg(s.photo_url) ? '<img src="' + esc(s.photo_url) + '" alt="" loading="lazy" decoding="async">' : '') +
         '<span class="ftk-g">' + esc((s.grader || '') + ' ' + (s.grade || '')) + '</span> ' + esc(s.name || s.card_id) + ' <span class="ftk-n">' + esc(s.number || '') + '</span>' +
-        '<b>' + esc(money(s.price)) + '</b></button>';
+        '<b>' + esc(money(s.price)) + '</b>' + (want(s) ? ' <span class="ftk-w" title="' + WANT_TAG + '">★ Want</span>' : '') + '</button>';
     };
     var rep = Math.max(1, Math.ceil(6 / rows.length)), one = '';
     for (var k = 0; k < rep; k++) one += rows.map(item).join('');
@@ -226,7 +245,7 @@
     d.innerHTML = '<div class="fsd-b"><button type="button" class="fsd-x" data-fsx aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
       '<div class="fsd-ph">' + (okImg(s.photo_url) ? '<a href="' + esc(s.photo_url) + '" target="_blank" rel="noopener" title="Open full size"><img src="' + esc(s.photo_url) + '" alt="' + g + ' ' + esc(s.name || '') + ' ' + esc(s.number || '') + '"></a>' : '') + '</div>' +
       '<div class="fsd-i">' +
-        '<div class="fsd-tags"><span class="fsd-t fsd-t-g">' + g + '</span>' + (s.verified ? '<span class="fsd-t fsd-t-v">Cert verified</span>' : '') + (low ? '<span class="fsd-t fsd-t-l">Low pop</span>' : '') + '</div>' +
+        '<div class="fsd-tags"><span class="fsd-t fsd-t-g">' + g + '</span>' + (s.verified ? '<span class="fsd-t fsd-t-v">Cert verified</span>' : '') + (low ? '<span class="fsd-t fsd-t-l">Low pop</span>' : '') + (want(s) ? '<span class="fsd-t fsd-t-w">' + WANT_TAG + '</span>' : '') + '</div>' +
         '<h3>' + esc(s.name || s.card_id) + '</h3>' +
         (ci.rest ? '<p class="fsd-sub">' + esc(ci.rest) + '</p>' : '') +
         '<div class="fsd-buy"><div class="fsd-pr"><span>For sale</span>' + esc(money(s.price)) + '</div>' + buy +
@@ -248,6 +267,23 @@
     if (window.jtrack) try { jtrack('featured-slab-preview', { slab: s.id, card: s.card_id, page: where }); } catch (_) {}
   }
 
+  // Homepage banner: newest live slab on the member's Wants they haven't seen yet. Closes for good on View or ×.
+  function banner(rows, matches) {
+    var m = (matches || []).filter(function (x) { return x.banner; })[0]; if (!m) return;
+    var s = rows.filter(function (x) { return String(x.id) === String(m.slab_id); })[0]; if (!s) return;
+    css();
+    var b = document.createElement('div'); b.className = 'fwb'; b.setAttribute('role', 'status');
+    b.innerHTML = (okImg(s.photo_url) ? '<img src="' + esc(s.photo_url) + '" alt="">' : '') +
+      '<div class="fwb-t"><b>A slab you want just went up</b><span>' + esc(((s.grader || '') + ' ' + (s.grade || '')).trim()) + ' ' + esc(s.name || s.card_id) + ' ' + esc(s.number || '') + ' · ' + esc(money(s.price)) + '</span></div>' +
+      '<button type="button" class="fwb-v">View</button><button type="button" class="fwb-x" aria-label="Close">×</button>';
+    var tk = document.querySelector('.ftk'), hd = document.querySelector('header');
+    if (tk) tk.insertAdjacentElement('afterend', b); else if (hd) hd.insertAdjacentElement('afterend', b); else car.appendChild(b);
+    var close = function () { b.remove(); mrpc('my_featured_banner_close', { p_slab: s.id }); };
+    b.querySelector('.fwb-x').addEventListener('click', close);
+    b.querySelector('.fwb-v').addEventListener('click', function () { close(); preview(s, rows, 'want-banner'); });
+    if (window.jtrack) try { jtrack('featured-want-banner', { slab: s.id, card: s.card_id }); } catch (_) {}
+  }
+
   function grid(rows) {
     css();
     all.innerHTML = rows.length ? '<div class="fsl-g">' + rows.map(function (s) { return slide(s, 'slabs', true, true); }).join('') + '</div><p class="fsl-f">' + esc(NOTE) + '</p>'
@@ -259,6 +295,8 @@
       var s = rows.filter(function (x) { return String(x.id) === t.getAttribute('data-fsprev'); })[0];
       if (s) { e.preventDefault(); preview(s, rows, 'slabs'); }
     });
+    var q = /[?&]s=(\d+)/.exec(location.search), d = q && rows.filter(function (x) { return String(x.id) === q[1]; })[0];
+    if (d) preview(d, rows, 'alert-link');
   }
 
   function cardPage(rows) {
@@ -273,9 +311,11 @@
   var arg = cardBox && !car && !all ? { p_card_id: cardBox.getAttribute('data-fslab-card') } : {};
   fetch(SUPA + '/rest/v1/rpc/featured_slabs_live', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(arg) })
     .then(function (r) { return r.ok ? r.json() : []; })
-    .then(function (rows) {
-      rows = rows || [];
-      if (car) ticker(rows);
+    .then(function (rows) { return (rows && rows.length ? mrpc('my_featured_matches') : Promise.resolve(null)).then(function (m) { return [rows || [], m || []]; }); })
+    .then(function (res) {
+      var rows = res[0], matches = res[1];
+      matches.forEach(function (x) { MINE[String(x.slab_id)] = 1; });
+      if (car) { ticker(rows); banner(rows, matches); }
       if (all) grid(rows);
       if (cardBox) cardPage(rows.filter(function (s) { return s.card_id === cardBox.getAttribute('data-fslab-card'); }));
     }).catch(function () { if (all) all.innerHTML = '<p class="mt">Could not load slabs. Refresh to try again.</p>'; });
