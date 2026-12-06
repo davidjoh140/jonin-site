@@ -26,36 +26,87 @@ def ranked(cards, kind):
 
 def photo(c, kind):
     """The sold slab's photo on the graded list, when we still have it and it passed the slab check (same rule as the
-    most-valuable lists), else the card scan."""
+    most-valuable lists), else ''."""
     ph = c['t100'][kind][6] if kind == 'g' else ''
     if ph and re.match(r'^https://', ph) and B.slab_tiles().get(ph.rsplit('/', 1)[-1], {}).get('status') not in ('noslab', 'check'):
         return ph
     return ''
 
 
+def foil_scan(c, kind):
+    """The scan of the printing that sold (the foil), from export_cards.printing_scan; '' on older cards.json."""
+    t = c['t100'][kind]
+    u = t[7] if len(t) > 7 else ''
+    return u if re.match(r'^https://', u or '') else ''
+
+
 def art(c, kind, eager):
+    """Graded: the slab that sold, else the foil scan, else the card scan. Raw: the foil scan, else the card scan
+    (David, Dec 6 2026)."""
     e, load = B.e, 'eager' if eager else 'lazy'
+    ver = c['t100'][kind][2]
     ph = photo(c, kind)
     if ph:
-        return (f'<img class="slab" loading="{load}" src="{e(ph)}" alt="{e(c["name"])} {e(c["n"])} {e(c["t100"][kind][2])} '
+        return (f'<img class="slab" loading="{load}" src="{e(ph)}" alt="{e(c["name"])} {e(c["n"])} {e(ver)} '
                 f'Naruto card, the copy that sold" width="600" height="1000">')
-    src = c.get('th') or c.get('img') or ''
+    src = foil_scan(c, kind) or c.get('img') or c.get('th') or ''
     if re.match(r'^https://', src):
-        return f'<img loading="{load}" src="{e(src)}" alt="{e(c["name"])} {e(c["n"])} Naruto CCG card" width="750" height="1050">'
-    return f'<span class="noimg sm"><b>{e(c["n"])}</b></span>'
+        return (f'<img loading="{load}" src="{e(src)}" alt="{e(c["name"])} {e(c["n"])} {e(ver.rsplit(" · ", 1)[0])} '
+                f'Naruto CCG card" width="750" height="1050">')
+    return f'<span class="noimg"><b>{e(c["n"])}</b></span>'
+
+
+EDITION_SHORT = {'1st Edition': '1st Ed.', 'Unlimited': 'Unlimited'}
+
+
+def chips(ver, kind):
+    """One chip row in the same order on every tile: grade, finish, edition (PLACEHOLDER order, David to confirm).
+    ver is export_cards.version_label: '1st Edition · Diamond foil · PSA 10' (blank parts left out)."""
+    e = B.e
+    parts = [p for p in (ver or '').split(' · ') if p]
+    grade = parts.pop() if parts and (parts[-1] == 'Raw' or re.match(r'^[A-Z]{2,4} ', parts[-1])) else ''
+    ed = next((p for p in parts if p in EDITION_SHORT), '')
+    fin = next((p for p in parts if p not in EDITION_SHORT), '')
+    out = ''
+    if kind == 'g' and grade:
+        out += f'<span class="t1c t1g">{e(grade)}</span>'
+    if fin:
+        sw = f'<span class="fx f-{B.FOIL_KEY[fin]}" aria-hidden="true"></span>' if fin in B.FOIL_KEY else ''
+        out += f'<span class="t1c">{sw}{e(B.print_label(fin))}</span>'
+    if ed:
+        out += f'<span class="t1c">{e(EDITION_SHORT[ed])}</span>'
+    return f'<span class="t1chips">{out}</span>' if out else ''
+
+
+SOURCES = {'ebay': 'eBay', 'alt': 'Alt', 'fanatics': 'Fanatics', 'goldin': 'Goldin', 'pwcc': 'PWCC', 'heritage': 'Heritage'}
+
+
+def source_tag(url, src, key=''):
+    """Short, same-format sale source: 'eBay ↗' (affiliate-tagged link), 'Alt ↗', or plain 'Private sale'."""
+    e = B.e
+    ebay = 'ebay.com' in (url or '')
+    name = 'eBay' if ebay else SOURCES.get((src or '').lower(), '' if (src or '') in ('', 'Private', 'Other') else src)
+    if not url:
+        return f'<span class="t1src">{e(name or "Private sale")}</span>'
+    href = url + (('&' if '?' in url else '?') + B.epn('top100-sold', key).lstrip('&') if ebay else '')
+    return (f'<a class="t1src" href="{e(href)}" target="_blank" rel="{"sponsored " if ebay else ""}noopener" '
+            f'title="See the sale">{e(name or "See sale")} ↗</a>')
 
 
 def row(c, kind, i, sets_by_id):
     e = B.e
-    rank, price, ver, sold, url, src, _ph = c['t100'][kind]
+    rank, price, ver, sold, url, src = c['t100'][kind][:6]
     s = sets_by_id[c['s']]
-    link = B.AB.sale_link(url, src).removeprefix(' · ')
     when = B.sale_month(sold)
-    return (f'<li class="mvtrow t1row"><span class="mvn">{rank}</span><a class="mvtart" href="/card/{B.slug(c)}/">{art(c, kind, i < 3)}</a>'
-            f'<div class="mvtinfo"><a class="mvtname" href="/card/{B.slug(c)}/">{e(c["name"])} <span class="h2n">{e(c["n"])}</span></a>'
-            f'<span class="mt">{e(s["name"])} · {e(ver) or "—"}</span>'
-            f'<span class="t1buy" data-card="{e(B.card_key(c))}" data-kind="{kind}"></span></div>'
-            f'<div class="mvtprice"><b>{B.money(price)}</b><span class="mt">{e(when) or "—"}{" · " + link if link else ""}</span></div></li>')
+    top = ' t1top' if rank <= 3 else ''
+    return (f'<li class="t1tile{top}"><a class="t1art" href="/card/{B.slug(c)}/">'
+            f'<span class="t1rank" aria-label="Rank {rank}">#{rank}</span>{art(c, kind, i < 6)}</a>'
+            f'<div class="t1body"><a class="t1name" href="/card/{B.slug(c)}/">{e(c["name"])}</a>'
+            f'<span class="t1set">{e(c["n"])} · {e(s["name"])}</span>'
+            + chips(ver, kind)
+            + f'<span class="t1price">{B.money(price)}</span>'
+            f'<span class="t1when">{e(when) or "Date unknown"} · {source_tag(url, src, B.slug(c))}</span>'
+            f'<span class="t1buy" data-card="{e(B.card_key(c))}" data-kind="{kind}"></span></div></li>')
 
 
 def page(cards, sets_by_id):
@@ -87,16 +138,19 @@ def page(cards, sets_by_id):
     desc = (f"The {TOP100_N} most expensive Naruto cards ever sold (original Bandai Naruto CCG), graded and raw, ranked by real sales. "
             f"#1 {'; #1 '.join(bits)}.")
     upd = max([c['t100'][k][3] for k in lists for c in lists[k]], default='')
-    jump = ''.join(f'<a class="{"primary" if i == 0 else "ghostbtn"}" href="#{slug_}">{label} top {len(lists[k])}</a>'
-                   for i, (k, slug_, label, _) in enumerate(KINDS) if lists[k])
+    # Graded / Raw tabs (David, Dec 6 2026). Plain anchor links without JS; top100.js turns them into tabs.
+    jump = ('<div class="t1tabs" role="tablist">'
+            + ''.join(f'<a class="t1tab" role="tab" href="#{slug_}" data-tab="{slug_}" aria-selected="{"true" if i == 0 else "false"}">'
+                      f'{label} top {len(lists[k])}</a>' for i, (k, slug_, label, _) in enumerate(KINDS) if lists[k])
+            + '</div>')
     secs = ''
     for k, slug_, label, what in KINDS:
         if not lists[k]:
             continue
         n = len(lists[k])
-        secs += (f'<section class="mvtop" id="{slug_}">'
+        secs += (f'<section class="t1sec" id="{slug_}" role="tabpanel">'
                  + B.sec_head(f'The {n} most expensive {label.lower()} Naruto CCG cards', f'{what} · highest recorded sale')
-                 + f'<ol class="mvtlist">{"".join(row(c, k, i, sets_by_id) for i, c in enumerate(lists[k]))}</ol></section>\n')
+                 + f'<ol class="t1grid">{"".join(row(c, k, i, sets_by_id) for i, c in enumerate(lists[k]))}</ol></section>\n')
     body = ('<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/lists/">Rankings</a> › Top 100</nav>\n'
             f'<section class="sethead"><h1>Most expensive Naruto cards ever sold: Top {TOP100_N}</h1>\n'
             + B.updated_html(upd) + '\n'
@@ -106,8 +160,10 @@ def page(cards, sets_by_id):
             'best sale of that kind. Every row shows the cheapest copy for sale right now.</p>\n'
             f'<p class="mt">{B.SALES_RULE}{B.HOW_SALES} Updates on its own as new sales come in.</p>\n'
             + B.not_kayou() + '\n'
-            f'<p class="btns">{jump}</p></section>\n'
+            '</section>\n'
             + B.AD_P + '\n'
+            + f'<link rel="stylesheet" href="/top100.css?v={B.file_version("top100.css")}">\n'
+            + jump + '\n'
             + secs
             + '<p class="lsnote">Listings are live from eBay.</p>\n'
             '<p class="mt" style="margin-top:22px"><a href="/most-valuable/">Most valuable cards by character</a> · '

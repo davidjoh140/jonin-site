@@ -401,10 +401,39 @@ def top100_lists(sales, n=None):
     return {kind: [v[1] for v in sorted(b.values(), key=lambda v: (-v[0][0], v[1]["card_id"]))[:n]] for kind, b in best.items()}
 
 
-def attach_top100(data, sales, fetch=None):
-    """Adds "t100": {"g"|"r": [rank, price, version, date, url, source, photo]} to the cards on /top-100/.
-    Graded rows get the sold copy's photo (the slab) when we still have it; raw rows use the card scan."""
+def printing_scans(scans, url_for=lambda p: p):
+    """{(card_id, printing): [(edition, url, rank), ...]} from the public scans, best first (Top 100 photos, Dec 6 2026)."""
+    out = {}
+    for sc in scans:
+        u = sc.get("image_url") or ""
+        if not sc.get("public") or not u or not sc.get("printing"):
+            continue
+        u = url_for(u[len("storage:scans/"):]) if u.startswith("storage:scans/") else u
+        rank = (QUALITY_RANK.get(sc.get("quality") or "", 0), sc.get("id", 0))
+        out.setdefault((sc["card_id"], sc["printing"]), []).append((sc.get("edition") or "", u, rank))
+    for v in out.values():
+        v.sort(key=lambda t: t[2], reverse=True)
+    return out
+
+
+def printing_scan(pscans, sale):
+    """The scan of the exact printing that sold (David, Dec 6 2026: the raw list shows the foil, not the base card).
+    Same edition first, then a scan with no edition set, then any edition of that printing; "" when there's none."""
+    rows = pscans.get((sale.get("card_id"), sale.get("printing") or ""), ())
+    ed = sale.get("edition") or ""
+    for want in (lambda r: ed and r[0] == ed, lambda r: r[0] in ("", "?"), lambda r: True):
+        for r in rows:
+            if want(r) and r[1].startswith("https://"):
+                return r[1]
+    return ""
+
+
+def attach_top100(data, sales, fetch=None, pscans=None):
+    """Adds "t100": {"g"|"r": [rank, price, version, date, url, source, photo, printing scan]} to the cards on /top-100/.
+    Graded rows get the sold copy's photo (the slab) when we still have it; every row also gets the scan of the printing
+    that sold (the foil), used on the raw list and when a graded row has no slab photo."""
     cards = {c["s"] + ":" + c["n"]: c for c in data["cards"]}
+    pscans = pscans or {}
     shown = 0
     for kind, rows in top100_lists(sales).items():
         for i, x in enumerate(rows):
@@ -414,7 +443,7 @@ def attach_top100(data, sales, fetch=None):
             url = x.get("url") or ""
             c.setdefault("t100", {})[kind] = [i + 1, _num(x["price"]), version_label(x), (x.get("sold_at") or "")[:10],
                                              url if url.startswith("https://") else "", x.get("source") or "",
-                                             sale_photo(x, fetch, c) if kind == "g" else ""]
+                                             sale_photo(x, fetch, c) if kind == "g" else "", printing_scan(pscans, x)]
             shown += 1
     return shown
 
@@ -800,8 +829,9 @@ def main():
                                          "status": "eq.approved"})
         sales = dedupe_sales([s for s in approved if prices.counts_as_sale_price(s)])   # A02 + A04 (Week 1 trust stops)
         decks = supa.select("deck_cards", {"select": "product_id,card_id,number,name,qty,section,sort,source"})
+        scans = supa.select("scans", {"select": "*", "public": "eq.true"})
         data = build(supa.select("sets"), supa.select("cards"),
-                     supa.select("scans", {"select": "*", "public": "eq.true"}),
+                     scans,
                      image_url,
                      supa.select("products"),
                      (supa.select("checklist_version") or [{}])[0].get("version"),
@@ -810,7 +840,7 @@ def main():
                      supa.select("card_attrs", {"select": "card_id,field,value,status", "status": "eq.approved"}),
                      decks)
         revealed = reveal_top_prices(data, sales)
-        top100 = attach_top100(data, sales)
+        top100 = attach_top100(data, sales, pscans=printing_scans(scans, image_url))
         write_article_sales(sales)
         write_card_sales(sales)
         write_recent_big_sales(sales, approved)
