@@ -506,10 +506,10 @@
   function fsNav(){
     var links=document.querySelectorAll('header nav a.fsn');if(!links.length)return;
     if(!document.getElementById('fsn-css')){var st=document.createElement('style');st.id='fsn-css';
-      st.textContent='header nav a.fsn{color:var(--acc,#F57C00);white-space:nowrap}header nav a.fsn:hover{color:var(--acc2,#FF9A2E)}header nav a.fsn .fsc{font:600 9px/1 Inter,sans-serif;vertical-align:super;margin-left:1px;opacity:.85}';
+      st.textContent='header nav a.fsn{color:var(--acc,#F57C00);white-space:nowrap}header nav a.fsn:hover{color:var(--acc2,#FF9A2E)}header nav a.fsn .fsn-n{font:600 9px/1 Inter,sans-serif;vertical-align:super;margin-left:1px;opacity:.85}';
       document.head.appendChild(st)}
     if(location.pathname.indexOf('/slabs/')===0)for(var i=0;i<links.length;i++)links[i].classList.add('on');
-    function paint(n){for(var i=0;i<links.length;i++){var b=links[i].querySelector('.fsc');if(!b)continue;if(n>0){b.textContent=n;b.hidden=false}else b.hidden=true}}
+    function paint(n){for(var i=0;i<links.length;i++){var b=links[i].querySelector('.fsn-n');if(!b)continue;if(n>0){b.textContent=n;b.hidden=false}else b.hidden=true}}
     var SK='jonin_fscount',c=ls(SK);if(c)paint(c.n);
     if(!c||Date.now()-c.t>6e5)fetch(SUPA+'/rest/v1/rpc/featured_slabs_live',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:'{}'})
       .then(function(r){return r.ok?r.json():null}).then(function(rows){if(!Array.isArray(rows))return;var n=rows.length;
