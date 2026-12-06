@@ -233,6 +233,7 @@ No tin has been found with S21, S24 or S25 packs. [Open] Whether the Unstoppable
 - **PR087 Naruto Sage Mode:** "2012 Gen Con Indy Exclusive" per the PSA label (a PSA 10 sold for $20k on Fanatics).
 
 **Other events**
+- **PR092 Never Ending Love:** the final promo (2013), gold Super Rare foil Mission, sent to Organized Play stores on request; designed by 2012 champion Kevin Perron [AWBS]
 - **PR088 Sasuke:** Shonen Jump Championship promo (a PSA 10 BIN was listed at $12.5k).
 - The **$401,013 Sasuke Shonen Jump promo PSA 10** "sale" (Nov 2) is treated as fake and kept out of Jonin content.
 - **P:N-1511 Itachi:** Organized Play 1st-place winner promo (seal on 26:N-1511).
@@ -243,8 +244,9 @@ No tin has been found with S21, S24 or S25 packs. [Open] Whether the Unstoppable
 - Promo numbers shared with set cards use a **B suffix** in the DB (PR018B, PR024B, PR025B, PR026B).
 
 **Grails** (from the rarest-cards article)
-- UV chibis (silver/gold, 10 cards, 5 of each)
-- Kishimoto-signed 2010 SJC promo
+- UV chibis: silver and gold UV reprints of 10 TP3 chibis (N-1176, 1177, 1184, 1193–1197, 1204, 1205), 5 sets from a 2012 sweepstakes, 5 of each; only 1 set has surfaced [Ace Collecting via AWBS, Dec 6]
+- Koji Otsuka "sake" promo K001 (2007, 9/9, ENDLESS SAKE): ~5–10 made, diamond and flat foil, all numbered K001. Not in the DB [Ace via AWBS]
+- Kishimoto-signed **gold foil PR053** Naruto (2010 SJC): ~12 signed and personalized, one raffled per SJC event (Bandai's Apr 2010 prize notice). ~50 unsigned gold PR053s went to Bandai staff [Ace via AWBS]
 - Alt Art /20
 - Gen Con diamond PS promos
 - Set 1 1st Edition diamonds N-001 / 002 / 025 / 026

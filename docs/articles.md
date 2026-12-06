@@ -78,7 +78,7 @@ Topics are sections of `/articles/`, not separate pages. A topic only shows once
 |---|---|---|
 | `getting-started` | Getting started | none yet |
 | `identification` | Card identification | rarity symbols, 1st Edition vs Unlimited, foil types |
-| `sets-history` | Sets & history | set list |
+| `sets-history` | Sets & history | set list, the last card (PR092) |
 | `rare-cards` | Rare cards & variants | Alt Art /20 |
 | `sealed` | Sealed collecting | none yet |
 | `market` | Prices & market | 10 biggest sales |
