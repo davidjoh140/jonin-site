@@ -262,3 +262,22 @@ def test_edition_rules_dec5():
     assert prices.default_edition(mid) == "1st Edition"
     assert prices.default_edition(early) == "Unlimited"
     assert prices.default_edition({"id": "18:X", "editions": ["1st Edition", "Unlimited"]}) == "1st Edition"
+
+
+def test_foil_text_is_not_a_foil():
+    """David, 2026-12-06: 'Gold Text' / 'Rainbow Text' / 'Foil Name' is a Rare's shiny name, not a foil card."""
+    nf = {"printings": ["Normal", "Flat foil"], "rarity": "Rare"}
+    dw = {"printings": ["Normal", "Diamond foil", "Wavy foil"], "rarity": "Rare"}
+    for t in ["Sand Shower Barrage J944 1st Edition Foil Text Rare LP", "Bad Dream 463 Rainbow Holo Foil Text",
+              "Itachi & Sasuke Foil Lettering 1055", "Monkey King Enma N-965 Rainbow Text", "Chidori Gold Foil Text"]:
+        assert prices.parse_printing(t, nf) == ("Normal", True), t
+    assert prices.parse_printing("Secret Conspiracy 125 Gold Text Rare", dw) == ("Normal", True)
+    assert prices.parse_printing("Combined Transformation US031 (Foil Name)", dw) == ("Normal", True)
+    assert prices.parse_printing("Some card Rainbow Text", {"printings": ["Normal"]}) == ("Normal", False)
+    # another foil word still counts
+    assert prices.parse_printing("Toad Sage #118 Diamond Foil Name", dw) == ("Diamond foil", False)
+    assert prices.parse_printing("5th Kazekage Foil & Gold Text #1660", nf) == ("Flat foil", False)
+    assert prices.parse_printing("Flat Foil Chidori 976 gold text", nf) == ("Flat foil", False)
+    assert prices.parse_printing("Kakashi Black & Gold text", {"printings": ["Super Rare foil", "Black & Gold foil"]}) \
+        == ("Black & Gold foil", False)
+    assert prices.strip_foil_text("Pressure 479 Rainbow Text Rare").split() == ["PRESSURE", "479", "RARE"]

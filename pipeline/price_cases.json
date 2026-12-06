@@ -1129,11 +1129,11 @@
      "Raw",
      ""
     ],
-    "printing": "?",
+    "printing": "Normal",
     "edition": "1st Edition",
     "condition": "LP"
    },
-   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+   "note": "printing: foil-text phrase only, defaults to Normal (David's rule 2026-12-06; he approved 'Normal')"
   },
   {
    "sale_id": 80,
@@ -1161,10 +1161,10 @@
      "Raw",
      ""
     ],
-    "printing": "?",
+    "printing": "Normal",
     "edition": "1st Edition"
    },
-   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+   "note": "printing: foil-text phrase only, defaults to Normal (David's rule 2026-12-06; he approved 'Normal')"
   },
   {
    "sale_id": 82,
@@ -1737,11 +1737,11 @@
      "Raw",
      ""
     ],
-    "printing": "?",
+    "printing": "Normal",
     "edition": "1st Edition",
     "condition": "LP"
    },
-   "note": "printing: title doesn't say, goes to review (David approved 'Normal')"
+   "note": "printing: foil-text phrase only, defaults to Normal (David's rule 2026-12-06; he approved 'Normal')"
   },
   {
    "sale_id": 101,
