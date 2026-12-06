@@ -66,7 +66,7 @@
   function thumbSrc(id) { var c = card(id); return c.th || c.img || '/og.png'; }
 
   /* ---------- market value ---------- */
-  function gradeKey(g) { var n = parseFloat(g); return isNaN(n) ? String(g || '') : String(n); }
+  function gradeKey(g) { var n = parseFloat(g), rest = String(g || '').replace(/^[\d.]+\s*/, ''); return isNaN(n) ? String(g || '') : String(n) + (rest ? ' ' + rest : ''); }   // keeps "10 Pristine" / "10 Black Label" apart from "10"
   function known(v) { return v != null && v !== '' && v !== '?'; }
   // Only compare like with like: the listing's version, edition and grader+grade must be stated (or the card only comes
   // one way) and match a price_estimates row exactly. Raw cards with a stated condition use the condition estimate;

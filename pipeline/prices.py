@@ -52,6 +52,10 @@ def parse_grade(title):
         grader, grade = GRADERS[m.group(2)], m.group(1)
     if grader == "BGS" and re.search(r"BLACK\s*LABEL", t) and grade == "10":
         return "BGS", "10 Black Label"
+    # CGC Pristine 10 is its own grade, priced apart from a plain CGC 10 (David, 2026-12-05).
+    # "Pristine Auction" is a sale venue, not the grade.
+    if grader == "CGC" and re.search(r"\bPRISTINE\b(?!\s*AUCTION)", t) and grade == "10":
+        return "CGC", "10 Pristine"
     return grader, grade
 
 
