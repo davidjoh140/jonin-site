@@ -1,5 +1,5 @@
--- 100 Featured slab want alerts (David, Dec 6 2026). NOT applied yet: apply in Supabase SQL editor, then deploy
--- the send-featured-alerts edge function (verify_jwt off), then merge the PR.
+-- 100 Featured slab want alerts (David, Dec 6 2026). Applied to Supabase Dec 6 2026 (migration
+-- featured_want_alerts); send-featured-alerts deployed (verify_jwt off).
 -- When a featured slab goes live, everyone who wants that card hears about it:
 --   * who: members with the card on their collection Wants (always), plus members with an eBay alert on that card
 --     whose filters the slab fits (grade, grader, edition/printing, price range, format). A slab with no price
