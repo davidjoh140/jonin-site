@@ -19,6 +19,8 @@
   function handle(h) { return String(h || '').replace(/^@/, '').replace(/[^A-Za-z0-9._]/g, ''); }
   function cardUrl(id) { return '/card/' + encodeURIComponent(String(id).toLowerCase().replace(':', '-')) + '/'; }
   function okImg(u) { return /^https:\/\//.test(u || ''); }
+  // Vendor name links to their jonin.cards profile when it's public (featured_slabs_live.profile_url, db/097).
+  function vendorLink(s) { var n = esc(s.vendor_name || 'Seller'); return /^\/u\/[A-Za-z0-9_-]+\/$/.test(s.profile_url || '') ? '<a class="fs-pf" href="' + esc(s.profile_url) + '">' + n + '</a>' : '<b>' + n + '</b>'; }
   var VID = ''; try { VID = localStorage.getItem('jv') || ''; } catch (_) {}
   function click(s, where) {
     try {
@@ -50,8 +52,8 @@
       '#v-cards>#fslabs{order:8;width:100%}.fsr{margin:14px 0 6px}.fsr-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 10px}.fsr-h h2{margin:0;font:800 20px/1.1 "Baloo 2",sans-serif}.fsr-s{font-size:13px;color:var(--mute,#B8AEA6)}.fsr-h a{margin-left:auto;font-weight:700;font-size:14px;color:var(--acc2,#FF9A3D);text-decoration:none}' +
       '.fsr-w{position:relative}.fsr-t{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:4px}.fsr-t::-webkit-scrollbar{display:none}.fsr-t:focus-visible{outline:2px solid var(--acc,#F57C00);outline-offset:4px;border-radius:8px}' +
       '.fsr-i{flex:0 0 auto;width:clamp(190px,24vw,260px);margin:0;scroll-snap-align:start;min-width:0}.fsr-ph{position:relative;display:block;aspect-ratio:3/5;border-radius:10px;overflow:hidden}.fsr-ph img{width:100%;height:100%;object-fit:contain;display:block;transition:transform .2s}.fsr-ph:hover img{transform:scale(1.02)}' +
-      '.fsr-tag{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);padding:3px 9px;border-radius:7px;background:rgba(23,18,29,.86);color:#fff;font:700 12.5px Inter,sans-serif;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.25)}' +
-      '.fsr-i figcaption{margin-top:8px;font-size:13.5px;line-height:1.35;color:var(--ink,#FFF4E6)}.fsr-i figcaption span{color:var(--mute,#B8AEA6)}.fsr-i figcaption i{font-style:normal;color:#3FB27F;font-weight:700}.fsr-i figcaption a{display:block;margin-top:3px;font-weight:700;color:var(--acc2,#FF9A3D);text-decoration:none}.fsr-i figcaption a:hover{text-decoration:underline}' +
+      '.fsr-tag{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:flex;align-items:baseline;gap:7px;padding:4px 12px 5px;border-radius:9px;background:#fff;color:#17121D;font:800 19px/1.1 "Baloo 2",Inter,sans-serif;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.35)}.fsr-tag small{font:700 10.5px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#C8102E}' +
+      '.fsr-i figcaption{margin-top:8px;font-size:13.5px;line-height:1.35;color:var(--ink,#FFF4E6)}.fsr-i figcaption span{color:var(--mute,#B8AEA6)}.fsr-i figcaption i{font-style:normal;color:#3FB27F;font-weight:700}.fsr-by{display:block;margin-top:3px;color:var(--mute,#B8AEA6)}.fsr-by a{font-weight:700;color:var(--acc2,#FF9A3D);text-decoration:none}a.fs-pf{font-weight:700;color:var(--ink,#FFF4E6);text-decoration:underline;text-underline-offset:2px}.fsr-i figcaption a:hover{text-decoration:underline}' +
       '.fsr-a{position:absolute;top:calc(50% - 40px);z-index:2;width:40px;height:40px;border-radius:50%;border:1px solid var(--line,#352C40);background:var(--panel,#241E2D);color:var(--ink,#FFF4E6);font:700 20px Inter,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)}.fsr-p{left:-8px}.fsr-n{right:-8px}@media(hover:none){.fsr-a{display:none}}' +
       '@media(max-width:600px){.fsr-i{width:62vw}}' +
       '@media(prefers-reduced-motion:reduce){.fsl-t{transition:none}}@media(max-width:420px){.fsc{grid-template-columns:96px minmax(0,1fr)}.fsc .fs-ph{width:96px}}';
@@ -71,7 +73,7 @@
         (showCard === false ? name + ' <small>' + num + '</small>' : '<a href="' + cardUrl(s.card_id) + '">' + name + ' <small>' + num + '</small></a>') + '</h3>' +
       '<p class="fs-px">' + esc(money(s.price)) + '</p>' +
       (s.note ? '<p class="fs-nt">' + esc(s.note) + '</p>' : '') +
-      '<p class="fs-vd">Listed by <b>' + esc(s.vendor_name) + '</b>' + (who ? ' · ' + esc(who) : '') + '</p>' +
+      '<p class="fs-vd">Listed by ' + vendorLink(s) + (who ? ' · ' + esc(who) : '') + '</p>' +
       (cu ? '<a class="fs-ig" href="' + esc(cu) + '" target="_blank" rel="noopener" data-fsid="' + esc(s.id) + '" data-fsw="' + where + '" aria-label="' + esc(cl + ' ' + (s.vendor_name || '')) + '">' + esc(cl) + ' ↗</a>' : '') +
       '</div></article>';
   }
@@ -96,9 +98,9 @@
           slab = esc((s.grader || '') + ' ' + (s.grade || '')), name = esc(s.name || s.card_id), num = esc(s.number || '');
         return '<figure class="fsr-i"><a class="fsr-ph" href="' + cardUrl(s.card_id) + '">' +
           (okImg(s.photo_url) ? '<img src="' + esc(s.photo_url) + '" alt="' + slab + ' ' + name + ' ' + num + '" loading="lazy" decoding="async">' : '') +
-          '<span class="fsr-tag">For sale · ' + esc(money(s.price)) + '</span></a>' +
+          '<span class="fsr-tag"><small>For sale</small>' + esc(money(s.price)) + '</span></a>' +
           '<figcaption><b>' + slab + '</b> ' + name + ' <span>' + num + '</span>' + (s.verified ? ' <i title="PSA cert checked">✓</i>' : '') +
-          (cu ? '<a href="' + esc(cu) + '" target="_blank" rel="noopener" data-fsid="' + esc(s.id) + '" data-fsw="home">Buy from ' + esc(s.vendor_name || 'seller') + ' ↗</a>' : '') +
+          '<span class="fsr-by">' + vendorLink(s) + (cu ? ' · <a href="' + esc(cu) + '" target="_blank" rel="noopener" data-fsid="' + esc(s.id) + '" data-fsw="home">Message to buy ↗</a>' : '') + '</span>' +
           '</figcaption></figure>';
       }).join('') + '</div><button type="button" class="fsr-a fsr-n" data-fsn aria-label="More slabs" hidden>›</button></div>' +
       '<p class="fsl-f">' + esc(NOTE) + '</p>';
