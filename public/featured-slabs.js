@@ -19,6 +19,16 @@
   function handle(h) { return String(h || '').replace(/^@/, '').replace(/[^A-Za-z0-9._]/g, ''); }
   function cardUrl(id) { return '/card/' + encodeURIComponent(String(id).toLowerCase().replace(':', '-')) + '/'; }
   function okImg(u) { return /^https:\/\//.test(u || ''); }
+  // PSA pop (hand-entered per slab for now, db/098). The pop report link goes to PSA's page for the card's set
+  // (copy of pipeline/psa_sets.json; update both together).
+  var PSA_SETS = {"1":"2006/naruto-ccg-series-1-path-hokage/224462","2":"2006/naruto-ccg-series-2-coils-snake/224780","3":"2006/naruto-ccg-series-3-curse-sand/224465","4":"2007/naruto-ccg-series-4-revenge-rebirth/224467","5":"2007/naruto-ccg-series-5-dream-legacy/224234","6":"2007/naruto-ccg-series-6-eternal-rivalry/224226","7":"2007/naruto-ccg-series-7-quest-power/224852","8":"2008/naruto-ccg-series-8-battle-destiny/224854","9":"2008/naruto-ccg-series-9-chosen/224464","10":"2008/naruto-ccg-series-10-lineage-legends/224460","11":"2008/naruto-ccg-series-11-approaching-wind/224459","12":"2009/naruto-ccg-series-12-new-chronicle/228769","13":"2009/naruto-ccg-series-13-fateful-reunion/224856","14":"2009/naruto-ccg-series-14-emerging-alliance/224858","15":"2009/naruto-ccg-series-15-foretold-prophecy/224463","16":"2010/naruto-ccg-series-16-broken-promise/224859","17":"2010/naruto-ccg-series-17-will-fire/234830","18":"2010/naruto-ccg-series-18-fangs-snake/224781","19":"2010/naruto-ccg-series-19-path-pain/224405","20":"2011/naruto-ccg-series-20-tales-gallant-sage/224328","21":"2011/naruto-ccg-series-21-shattered-truth/224326","22":"2011/naruto-ccg-series-22-weapons-war/224457","23":"2011/naruto-ccg-series-23-invasion/230138","24":"2012/naruto-ccg-series-24-sages-legacy/225147","25":"2012/naruto-ccg-series-25-kage-summit/225149","26":"2012/naruto-ccg-series-26-avengers-wrath/224862","27":"2012/naruto-ccg-series-27-heros-ascension/224622","28":"2013/naruto-ccg-series-28-ultimate-ninja-storm-3/224407","TP1":"2010/naruto-ccg-tournament-pack-1/230139","TP2":"2010/naruto-ccg-tournament-pack-2/232468","TP3":"2011/naruto-ccg-tournament-pack-3/235895","TP4":"2012/naruto-ccg-tournament-pack-4/230143","T2":"2010/naruto-ccg-untouchable-tins/230974","T3":"2011/naruto-ccg-ultimate-battle-tins/224461","T4":"2011/naruto-ccg-rebirth-tins/224867"};
+  function popUrl(s) { var k = PSA_SETS[String(s.set_id || String(s.card_id).split(':')[0])]; return 'https://www.psacard.com/pop/tcg-cards' + (k ? '/' + k : ''); }
+  function popBox(s) {
+    var has = s.pop != null, hi = s.pop_higher, g = esc((s.grader || '') + ' ' + (s.grade || ''));
+    if (!has) return (s.grader || 'PSA') === 'PSA' ? '<p class="fsd-nt"><a class="fs-pl" href="' + esc(popUrl(s)) + '" target="_blank" rel="noopener">PSA pop report ↗</a></p>' : '';
+    return '<div class="fsd-pop"><div><b>' + esc(s.pop) + '</b><span>at ' + g + '</span></div>' + (hi != null ? '<div><b>' + esc(hi) + '</b><span>graded higher</span></div>' : '') +
+      ((s.grader || 'PSA') === 'PSA' ? '<a class="fs-pl" href="' + esc(popUrl(s)) + '" target="_blank" rel="noopener">' + (s.pop <= 5 ? 'Low pop · ' : '') + 'PSA pop report ↗</a>' : '') + '</div>';
+  }
   // Vendor name links to their jonin.cards profile when it's public (featured_slabs_live.profile_url, db/097).
   function vendorLink(s) { var n = esc(s.vendor_name || 'Seller'); return /^\/u\/[A-Za-z0-9_-]+\/$/.test(s.profile_url || '') ? '<a class="fs-pf" href="' + esc(s.profile_url) + '">' + n + '</a>' : '<b>' + n + '</b>'; }
   var VID = ''; try { VID = localStorage.getItem('jv') || ''; } catch (_) {}
@@ -60,7 +70,7 @@
       '.fsd-b{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;padding:20px}.fsd-p{width:100%;max-height:72vh;object-fit:contain;border-radius:10px}.fsd-x{position:absolute;right:10px;top:8px;width:40px;height:40px;border:0;border-radius:50%;background:none;color:var(--ink,#FFF4E6);font:400 28px Inter,sans-serif;cursor:pointer}' +
       '.fsd-i{align-self:center}.fsd-k{margin:0;font:800 11.5px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#C8102E}.fsd-k span{color:#3FB27F;letter-spacing:0;text-transform:none}.fsd-pr{margin:4px 0 6px;font:800 40px/1 "Baloo 2",sans-serif}' +
       '.fsd h3{margin:0 0 8px;font:700 17px/1.3 Inter,sans-serif}.fsd h3 a{color:var(--ink,#FFF4E6)}.fsd-nt{margin:4px 0;font-size:14px;color:var(--mute,#B8AEA6)}.fsd .fs-ig{display:inline-flex;align-items:center;min-height:44px;margin:10px 0 4px;padding:0 16px;border-radius:10px;background:var(--acc,#F57C00);color:var(--onacc,#1B1622);font:700 15px Inter,sans-serif;text-decoration:none}' +
-      '.fsd-a a{font-weight:700;color:var(--acc2,#FF9A3D);text-decoration:none}@media(max-width:600px){.fsd-b{grid-template-columns:1fr;padding:16px}.fsd-p{max-height:52vh}.fsd-pr{font-size:34px}}' +
+      '.fsd-pop{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:10px 0 6px;padding:10px 12px;border:1px solid var(--line,#352C40);border-radius:10px}.fsd-pop div{display:flex;align-items:baseline;gap:6px}.fsd-pop b{font:800 24px/1 "Baloo 2",sans-serif}.fsd-pop span{font-size:13px;color:var(--mute,#B8AEA6)}a.fs-pl{font-weight:700;font-size:13.5px;color:var(--acc2,#FF9A3D);text-decoration:none}a.fs-pl:hover{text-decoration:underline}.fs-nt b{color:var(--ink,#FFF4E6)}.fsd-a a{font-weight:700;color:var(--acc2,#FF9A3D);text-decoration:none}@media(max-width:600px){.fsd-b{grid-template-columns:1fr;padding:16px}.fsd-p{max-height:52vh}.fsd-pr{font-size:34px}}' +
       '@media(prefers-reduced-motion:reduce){.fsl-t{transition:none}}@media(max-width:420px){.fsc{grid-template-columns:96px minmax(0,1fr)}.fsc .fs-ph{width:96px}}';
     document.head.appendChild(st);
   }
@@ -78,6 +88,7 @@
         (showCard === false ? name + ' <small>' + num + '</small>' : '<a href="' + cardUrl(s.card_id) + '">' + name + ' <small>' + num + '</small></a>') + '</h3>' +
       '<p class="fs-px">' + esc(money(s.price)) + '</p>' +
       (s.note ? '<p class="fs-nt">' + esc(s.note) + '</p>' : '') +
+      (s.pop != null ? '<p class="fs-nt">PSA pop <b>' + esc(s.pop) + '</b>' + (s.pop_higher != null ? ' · ' + esc(s.pop_higher) + ' higher' : '') + ' · <a class="fs-pl" href="' + esc(popUrl(s)) + '" target="_blank" rel="noopener">pop report ↗</a></p>' : '') +
       '<p class="fs-vd">Listed by ' + vendorLink(s) + (who ? ' · ' + esc(who) : '') + '</p>' +
       (cu ? '<a class="fs-ig" href="' + esc(cu) + '" target="_blank" rel="noopener" data-fsid="' + esc(s.id) + '" data-fsw="' + where + '" aria-label="' + esc(cl + ' ' + (s.vendor_name || '')) + '">' + esc(cl) + ' ↗</a>' : '') +
       '</div></article>';
@@ -126,7 +137,7 @@
       '<div class="fsd-i"><p class="fsd-k">For sale' + (s.verified ? ' · <span>✓ Verified PSA cert</span>' : '') + '</p>' +
       '<p class="fsd-pr">' + esc(money(s.price)) + '</p>' +
       '<h3>' + esc((s.grader || '') + ' ' + (s.grade || '')) + ' · <a href="' + cardUrl(s.card_id) + '">' + esc(s.name || s.card_id) + ' ' + esc(s.number || '') + '</a></h3>' +
-      (s.note ? '<p class="fsd-nt">' + esc(s.note) + '</p>' : '') +
+      (s.note ? '<p class="fsd-nt">' + esc(s.note) + '</p>' : '') + popBox(s) +
       '<p class="fsd-nt">Listed by ' + vendorLink(s) + '</p>' +
       (cu ? '<a class="fs-ig" href="' + esc(cu) + '" target="_blank" rel="noopener" data-fsid="' + esc(s.id) + '" data-fsw="home">' + esc(cl) + ' ↗</a>' : '') +
       '<p class="fsd-a"><a href="/slabs/">See all ' + rows.length + ' slabs for sale →</a></p><p class="fsl-f">' + esc(NOTE) + '</p></div></div>';

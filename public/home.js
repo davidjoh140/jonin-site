@@ -896,6 +896,7 @@ let VENDOR=null,VSELL='',VSMSG='';
 function vRefresh(){if(VIEW==='mine'&&$('#v-mine'))renderMine();const c=sel>=0?list[sel]:null;if(c&&$('#mycoll'))renderMyColl(c)}
 async function loadVendor(){if(!ME||!sb)return;try{const r=await sb.rpc('vendor_me');VENDOR=r.error?null:(r.data||null)}catch(_){VENDOR=null}if(VENDOR){vCss();vRefresh()}}
 const vCert=c=>String(c||'').replace(/\D/g,'');
+const vInt=(box,n)=>{const v=(box.querySelector('[name='+n+']')||{}).value;return v===undefined||String(v).trim()===''?null:Math.max(0,Math.round(+v))||0};
 function vMatch(s){return ((VENDOR&&VENDOR.slabs)||[]).find(f=>!f.sold&&f.status!=='rejected'&&f.card_id===s.card_id&&(vCert(s.cert)?vCert(f.cert)===vCert(s.cert):(f.grader===s.grader&&String(f.grade)===String(s.grade))))}
 function vSellBit(s){if(!VENDOR)return '';const f=vMatch(s);
   if(f)return `<span class="vsst">${f.status==='pending'?'For sale · waiting for Jonin':'For sale · '+(f.price==null?'Ask':'$'+Number(f.price).toLocaleString())}</span>`;
@@ -903,7 +904,8 @@ function vSellBit(s){if(!VENDOR)return '';const f=vMatch(s);
 function vSellForm(s){if(!VENDOR||VSELL!==String(s.id))return '';const ph=/^https:\/\//.test(s.psa_front||'');
   return `<div class="vsf" data-vsf="${esc(s.id)}"><label>Price ($)<input name="vp" type="number" min="1" step="1" inputmode="numeric" placeholder="Empty = Ask"></label>
   ${ph?'<span class="mt">Uses PSA’s photo of this slab.</span>':'<label class="wide">Photo of the slab front<input name="vf" type="file" accept="image/*"></label>'}
-  <label class="wide">Short note (optional)<input name="vn" maxlength="90" placeholder="Pop 3, cleanest copy around"></label>
+  <label>Pop at this grade<input name="vpp" type="number" min="0" step="1" inputmode="numeric" placeholder="Optional"></label><label>Pop graded higher<input name="vph" type="number" min="0" step="1" inputmode="numeric" placeholder="Optional"></label>
+  <label class="wide">Short note (optional)<input name="vn" maxlength="90" placeholder="Cleanest copy around"></label>
   <div class="row"><button type="button" class="pill" data-vsend="${esc(s.id)}">Put up for sale</button><button type="button" class="clear" data-vcancel>Cancel</button><span class="mt" data-vsmsg>${esc(VSMSG)}</span></div>
   <p class="mt" style="margin:0">Jonin gives it a quick check, then it shows on the front page, /slabs/ and this card’s page. Buyers message you directly.</p></div>`}
 function vendorBox(){if(!VENDOR)return '';const byId=id=>D&&D.cards.find(x=>cid(x)===id);
@@ -918,7 +920,7 @@ async function vSend(id){const s=SLABS.find(x=>String(x.id)===id),box=document.q
     if(file){const ext=((file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,''))||'jpg',path='v'+VENDOR.id+'/'+String(s.card_id).replace(/[^A-Za-z0-9]/g,'-')+'-'+Date.now()+'.'+ext;
       const up=await sb.storage.from('featured-slabs').upload(path,file,{contentType:file.type||'image/jpeg'});if(up.error)throw up.error;photo=sb.storage.from('featured-slabs').getPublicUrl(path).data.publicUrl}
     const note=box.querySelector('[name=vn]').value.trim()||[s.edition,s.printing&&s.printing!=='Normal'?s.printing:''].filter(Boolean).join(' · ');
-    const r=await sb.rpc('vendor_add_slab',{p_card_id:s.card_id,p_grader:s.grader,p_grade:s.grade,p_cert:s.cert||null,p_price:price,p_photo_url:photo,p_note:note||null});if(r.error)throw r.error;
+    const r=await sb.rpc('vendor_add_slab',{p_card_id:s.card_id,p_grader:s.grader,p_grade:s.grade,p_cert:s.cert||null,p_price:price,p_photo_url:photo,p_note:note||null,p_pop:vInt(box,'vpp'),p_pop_higher:vInt(box,'vph')});if(r.error)throw r.error;
     VSELL='';VSMSG='';toast('Sent. Jonin will check it and put it up for sale.');if(window.jtrack)try{jtrack('vendor-sell',{card:s.card_id})}catch(_){}await loadVendor()}
   catch(er){m.textContent=er.message||String(er);b.disabled=false}}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-vsell],[data-vsend],[data-vcancel]');if(!t)return;
