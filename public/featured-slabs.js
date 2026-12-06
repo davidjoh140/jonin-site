@@ -1,6 +1,6 @@
 /* Featured vendor slabs (David, Dec 5 2026; db/094_featured_slabs.sql).
-   A few big slabs from vendors David trusts, added by hand in /admin/ → Featured slabs. Buyers message the vendor
-   directly on Instagram; Jonin isn't part of the sale and only counts clicks (site_events kind 'featured-slab-click',
+   A few big slabs from vendors David trusts, added by hand in /admin/ → Featured slabs. Buyers contact the vendor
+   directly (Instagram, Whatnot or their site; db/095); Jonin isn't part of the sale and only counts clicks (site_events kind 'featured-slab-click',
    term = slab id) so David can show vendors it works.
 
    Fills whichever of these is on the page:
@@ -46,7 +46,7 @@
       '.fsc .fs-ig{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:10px;background:var(--acc,#F57C00);color:var(--onacc,#1B1622);font:700 14px Inter,sans-serif;text-decoration:none}.fsc .fs-ig:hover{background:var(--acc2,#FF9A3D)}' +
       '.fsl-n{display:flex;align-items:center;gap:8px;margin-top:10px}.fsl-n button{min-width:36px;min-height:36px;border-radius:10px;border:1px solid var(--line,#352C40);background:none;color:var(--ink,#FFF4E6);font:700 16px Inter,sans-serif;cursor:pointer}' +
       '.fsl-d{display:flex;gap:6px;margin:0 4px}.fsl-d i{width:8px;height:8px;border-radius:50%;background:var(--line,#352C40)}.fsl-d i.on{background:var(--acc,#F57C00)}' +
-      '.fsl-f{margin:10px 0 0;font-size:12px;color:var(--mute,#B8AEA6)}' +
+      '.fsl-f{margin:10px 0 0;font-size:12px;color:var(--mute,#B8AEA6)}.fsc .fs-vf{margin:0 0 4px;font:700 12px Inter,sans-serif;color:#3FB27F}' +
       '.fsl-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}.fsl-g .fsc{border:1px solid var(--line,#352C40);border-radius:14px;padding:12px;background:var(--panel,#241E2D)}' +
       '@media(prefers-reduced-motion:reduce){.fsl-t{transition:none}}@media(max-width:420px){.fsc{grid-template-columns:96px minmax(0,1fr)}.fsc .fs-ph{width:96px}}';
     document.head.appendChild(st);
@@ -54,15 +54,19 @@
 
   function slide(s, where, showCard) {
     var h = handle(s.vendor_ig), name = esc(s.name || s.card_id), num = esc(s.number || '');
+    // db/095: each vendor has one contact (Instagram DM, Whatnot or their website); older rows fall back to Instagram.
+    var cu = /^https:\/\//.test(s.contact_url || '') ? s.contact_url : (h ? 'https://ig.me/m/' + h : '');
+    var cl = { instagram: 'Message on Instagram', whatnot: 'Contact on Whatnot', website: 'Contact seller' }[s.contact_kind || 'instagram'] || 'Contact seller';
+    var who = s.contact_label || (h ? '@' + h : '');
     var img = okImg(s.photo_url) ? '<img src="' + esc(s.photo_url) + '" alt="' + esc((s.grader || '') + ' ' + (s.grade || '') + ' ' + (s.name || '')) + '" loading="lazy" decoding="async">' : '';
     return '<article class="fsc">' +
       '<a class="fs-ph" href="' + cardUrl(s.card_id) + '" tabindex="-1" aria-hidden="true">' + img + '</a>' +
-      '<div><h3><span class="fs-gb">' + esc((s.grader || '') + ' ' + (s.grade || '')) + '</span>' +
+      '<div>' + (s.verified ? '<p class="fs-vf" title="PSA cert checked against this card">✓ Verified PSA cert</p>' : '') + '<h3><span class="fs-gb">' + esc((s.grader || '') + ' ' + (s.grade || '')) + '</span>' +
         (showCard === false ? name + ' <small>' + num + '</small>' : '<a href="' + cardUrl(s.card_id) + '">' + name + ' <small>' + num + '</small></a>') + '</h3>' +
       '<p class="fs-px">' + esc(money(s.price)) + '</p>' +
       (s.note ? '<p class="fs-nt">' + esc(s.note) + '</p>' : '') +
-      '<p class="fs-vd">Listed by <b>' + esc(s.vendor_name) + '</b>' + (h ? ' · @' + esc(h) : '') + '</p>' +
-      (h ? '<a class="fs-ig" href="https://ig.me/m/' + esc(h) + '" target="_blank" rel="noopener" data-fsid="' + esc(s.id) + '" data-fsw="' + where + '" aria-label="Message @' + esc(h) + ' on Instagram">Message on Instagram ↗</a>' : '') +
+      '<p class="fs-vd">Listed by <b>' + esc(s.vendor_name) + '</b>' + (who ? ' · ' + esc(who) : '') + '</p>' +
+      (cu ? '<a class="fs-ig" href="' + esc(cu) + '" target="_blank" rel="noopener" data-fsid="' + esc(s.id) + '" data-fsw="' + where + '" aria-label="' + esc(cl + ' ' + (s.vendor_name || '')) + '">' + esc(cl) + ' ↗</a>' : '') +
       '</div></article>';
   }
   function wire(root, rows) {

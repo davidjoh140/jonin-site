@@ -242,6 +242,13 @@ matching card page, and as `featured` items in My alerts + the header bell for m
 (`featured_slab_notices`, filled by triggers). Buyers message the vendor on Instagram (ig.me); each click logs a
 `site_events` row (`kind = 'featured-slab-click'`, `term` = slab id), counted in the admin table.
 
+Part 2 (Dec 6 2026, `db/095_featured_vendors.sql`): vendors David invites live in `featured_vendors` (name, one contact:
+Instagram / Whatnot / website, sign-in email, slab limit 5). Vendors manage their slabs at `/vendor/` (`public/vendor.js`):
+PSA cert lookup (psa-lookup) fills card, grade and PSA's photo and marks the slab verified; other graders upload a photo
+to `featured-slabs/v<vendor id>/`. Vendor slabs start `pending` (David gets an email) until he approves them in
+`/admin/` → Featured slabs. Marking sold (vendor or David) asks the price and adds a pending `Private` sale
+(edition/printing `?`) to David's price review.
+
 ## Alerts pitch (Dec 5 2026)
 
 Card pages: alert button + one-line explainer + proof line from `card_alert_proof()` (`db/093`). After adding a Want,

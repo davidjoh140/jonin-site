@@ -338,7 +338,10 @@
     var img = h.image_url && okUrl(h.image_url) ? h.image_url : thumbSrc(h.card_id);
     var name = esc(c.name || h.card_id), num = c.n ? '<span class="lr-no">' + esc(c.n) + '</span>' : '';
     var status = !live ? '<span class="st">' + (h.state === 'sold' ? 'Sold' : 'No longer featured') + '</span>' : '';
-    var cta = live && ig ? '<a class="al-btn pri" href="https://ig.me/m/' + esc(ig) + '" target="_blank" rel="noopener" data-fsid="' + esc(h.slab_id) + '" data-fscard="' + esc(h.card_id) + '">Message @' + esc(ig) + '</a>' : '';
+    // db/095: vendors can be reached on Instagram, Whatnot or their own site (contact_url); older rows use vendor_ig.
+    var cu = /^https:\/\//.test(h.contact_url || '') ? h.contact_url : (ig ? 'https://ig.me/m/' + ig : '');
+    var cl = { instagram: 'Message' + (ig ? ' @' + ig : ' on Instagram'), whatnot: 'Contact on Whatnot', website: 'Contact seller' }[h.contact_kind || 'instagram'] || 'Contact seller';
+    var cta = live && cu ? '<a class="al-btn pri" href="' + esc(cu) + '" target="_blank" rel="noopener" data-fsid="' + esc(h.slab_id) + '" data-fscard="' + esc(h.card_id) + '">' + esc(cl) + '</a>' : '';
     return '<article class="lr' + (h.new && live ? ' new' : '') + (live ? '' : ' off') + '">' +
       '<a class="lr-img" href="/card/' + slug(h.card_id) + '/" tabindex="-1" aria-hidden="true"><img src="' + esc(img) + '" alt="" loading="lazy" decoding="async" width="60" height="84" onerror="this.onerror=null;this.src=\'' + esc(thumbSrc(h.card_id)) + '\'"></a>' +
       '<div class="lr-body"><h3 class="lr-name"><a href="/card/' + slug(h.card_id) + '/" title="Card page: prices and sales">' + name + '</a>' + num + '</h3>' +
