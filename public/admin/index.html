@@ -504,6 +504,7 @@ let FS={rows:[],vendors:[],cards:null,edit:null,vedit:null,psa:null};
 const FS_DAYS=30;   // PLACEHOLDER: how long a slab stays up before it needs renewing
 const fsDate=d=>{const x=new Date(d);return x.toISOString().slice(0,10)};
 const fsIn=(days)=>fsDate(Date.now()+days*864e5);
+const fsCardUrl=id=>'/'+'card/'+esc(String(id).toLowerCase().replace(':','-'))+'/';
 const FS_KIND={instagram:'Instagram',whatnot:'Whatnot',website:'Website'};
 async function fsCards(){if(FS.cards)return FS.cards;const d=await (await fetch('/cards.json')).json();const sets={};(d.sets||[]).forEach(x=>sets[x.id]=x.name);
   FS.cards=(d.cards||[]).map(c=>({id:c.s+':'+c.n,label:c.name+' · '+c.n+' · '+(sets[c.s]||'Set '+c.s)}));return FS.cards}
@@ -555,7 +556,7 @@ async function loadFs(){let el=$('#fsl');if(!el){app.insertAdjacentHTML('beforee
   </form>`:'<p class="mt">Add a vendor first.</p>'}<p class="msg" id="fsm"></p>
   <div class="tw box" style="padding:0;margin-top:12px"><table><thead><tr><th></th><th>Card</th><th>Slab</th><th>Price</th><th>Vendor</th><th>Clicks (7d / all)</th><th>Wants notified</th><th>Status</th><th>Until</th><th></th></tr></thead><tbody>
   ${FS.rows.length?FS.rows.map(x=>`<tr${x.status==='pending'?' style="background:rgba(245,124,0,.07)"':''}><td>${x.photo_url?`<img src="${esc(x.photo_url)}" alt="" style="width:40px;height:64px;object-fit:contain;border-radius:4px;background:var(--bg)">`:''}</td>
-    <td><a href="/card/${esc(String(x.card_id).toLowerCase().replace(':','-'))}/" target="_blank">${esc(x.name)}</a><div class="tag">${esc(x.number)}</div></td>
+    <td><a href="${fsCardUrl(x.card_id)}" target="_blank">${esc(x.name)}</a><div class="tag">${esc(x.number)}</div></td>
     <td>${esc(x.grader+' '+x.grade)}${x.cert?`<div class="tag">#${esc(x.cert)}${x.psa_verified?' ✓ verified':''}</div>`:''}</td><td>${x.price==null?'Ask':'$'+Number(x.price).toLocaleString()}</td>
     <td>${esc(x.vendor||x.vendor_name||'')}${x.note?`<div class="tag">${esc(x.note)}</div>`:''}</td><td>${x.clicks_7d} / ${x.clicks}</td><td>${x.notified}</td><td>${fsState(x)}${x.review_note?`<div class="tag">${esc(x.review_note)}</div>`:''}</td><td>${day(x.expires_at)}</td>
     <td style="white-space:nowrap">${x.status==='pending'?`<button data-fsok="${x.id}">Approve</button> <button class="ghost" data-fsno="${x.id}">Reject</button> `:''}<button class="ghost" data-fse="${x.id}">Edit</button>${x.status==='live'?` <button class="ghost" data-fsr="${x.id}">Renew ${FS_DAYS}d</button> ${x.sold?'':`<button class="ghost" data-fss="${x.id}">Mark sold</button> `}<button class="ghost" data-fsh="${x.id}">${x.active?'Hide':'Show'}</button>`:''} <button class="ghost" data-fsd="${x.id}">Delete</button></td></tr>`).join('')
