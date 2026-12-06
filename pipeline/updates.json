@@ -2,7 +2,7 @@
   "_about": "What's new on Jonin (/updates/ and the popup in public/whatsnew.js). Newest first. Claude adds one entry per change users should know or see, in the same PR as the change, so it goes live with it. n must be unique and go up by one for each new entry: the popup shows returning visitors every entry with an n higher than the last one they saw. Plain text only; put links in links as [text, url].",
   "updates": [
     {"n": 16, "date": "2026-12-06", "title": "Slabs for sale on the front page",
-     "body": "Big graded slabs from trusted vendors now show near the top of the front page, with the asking price on each. Tap a slab to see the card, or message the seller directly to buy. Jonin isn't part of the sale.",
+     "body": "Graded slabs from trusted vendors now run in a For sale ticker across the top of the front page. Tap one for a closer look, the price and the seller, then message them directly to buy. Jonin isn't part of the sale.",
      "links": [["See all slabs for sale", "/slabs/"]]},
     {"n": 15, "date": "2026-12-06", "title": "New: this Updates page",
      "body": "Every change to Jonin that you should know about is posted here, newest first. When something new lands you'll get a small heads-up the next time you visit.",

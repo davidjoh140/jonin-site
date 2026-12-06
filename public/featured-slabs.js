@@ -4,7 +4,7 @@
    term = slab id) so David can show vendors it works.
 
    Fills whichever of these is on the page:
-     #fslabs            homepage row: big slab photos with a For sale tag, sideways scroll, "See all"
+     #fslabs            homepage: turns on the "For sale" ticker under the header (+ preview popup)
      #fslabs-all        /slabs/ page: every live slab
      [data-fslab-card]  card page box: live slabs of that card (data-fslab-card="<set>:<number>")
    Each stays hidden when there's nothing to show. PLACEHOLDER wording. */
@@ -19,6 +19,16 @@
   function handle(h) { return String(h || '').replace(/^@/, '').replace(/[^A-Za-z0-9._]/g, ''); }
   function cardUrl(id) { return '/card/' + encodeURIComponent(String(id).toLowerCase().replace(':', '-')) + '/'; }
   function okImg(u) { return /^https:\/\//.test(u || ''); }
+  // PSA pop (hand-entered per slab for now, db/098). The pop report link goes to PSA's page for the card's set
+  // (copy of pipeline/psa_sets.json; update both together).
+  var PSA_SETS = {"1":"2006/naruto-ccg-series-1-path-hokage/224462","2":"2006/naruto-ccg-series-2-coils-snake/224780","3":"2006/naruto-ccg-series-3-curse-sand/224465","4":"2007/naruto-ccg-series-4-revenge-rebirth/224467","5":"2007/naruto-ccg-series-5-dream-legacy/224234","6":"2007/naruto-ccg-series-6-eternal-rivalry/224226","7":"2007/naruto-ccg-series-7-quest-power/224852","8":"2008/naruto-ccg-series-8-battle-destiny/224854","9":"2008/naruto-ccg-series-9-chosen/224464","10":"2008/naruto-ccg-series-10-lineage-legends/224460","11":"2008/naruto-ccg-series-11-approaching-wind/224459","12":"2009/naruto-ccg-series-12-new-chronicle/228769","13":"2009/naruto-ccg-series-13-fateful-reunion/224856","14":"2009/naruto-ccg-series-14-emerging-alliance/224858","15":"2009/naruto-ccg-series-15-foretold-prophecy/224463","16":"2010/naruto-ccg-series-16-broken-promise/224859","17":"2010/naruto-ccg-series-17-will-fire/234830","18":"2010/naruto-ccg-series-18-fangs-snake/224781","19":"2010/naruto-ccg-series-19-path-pain/224405","20":"2011/naruto-ccg-series-20-tales-gallant-sage/224328","21":"2011/naruto-ccg-series-21-shattered-truth/224326","22":"2011/naruto-ccg-series-22-weapons-war/224457","23":"2011/naruto-ccg-series-23-invasion/230138","24":"2012/naruto-ccg-series-24-sages-legacy/225147","25":"2012/naruto-ccg-series-25-kage-summit/225149","26":"2012/naruto-ccg-series-26-avengers-wrath/224862","27":"2012/naruto-ccg-series-27-heros-ascension/224622","28":"2013/naruto-ccg-series-28-ultimate-ninja-storm-3/224407","TP1":"2010/naruto-ccg-tournament-pack-1/230139","TP2":"2010/naruto-ccg-tournament-pack-2/232468","TP3":"2011/naruto-ccg-tournament-pack-3/235895","TP4":"2012/naruto-ccg-tournament-pack-4/230143","T2":"2010/naruto-ccg-untouchable-tins/230974","T3":"2011/naruto-ccg-ultimate-battle-tins/224461","T4":"2011/naruto-ccg-rebirth-tins/224867"};
+  function popUrl(s) { var k = PSA_SETS[String(s.set_id || String(s.card_id).split(':')[0])]; return 'https://www.psacard.com/pop/tcg-cards' + (k ? '/' + k : ''); }
+  function popBox(s) {
+    var has = s.pop != null, hi = s.pop_higher, g = esc((s.grader || '') + ' ' + (s.grade || ''));
+    if (!has) return (s.grader || 'PSA') === 'PSA' ? '<p class="fsd-nt"><a class="fs-pl" href="' + esc(popUrl(s)) + '" target="_blank" rel="noopener">PSA pop report ↗</a></p>' : '';
+    return '<div class="fsd-pop"><div><b>' + esc(s.pop) + '</b><span>at ' + g + '</span></div>' + (hi != null ? '<div><b>' + esc(hi) + '</b><span>graded higher</span></div>' : '') +
+      ((s.grader || 'PSA') === 'PSA' ? '<a class="fs-pl" href="' + esc(popUrl(s)) + '" target="_blank" rel="noopener">' + (s.pop < 5 ? 'Low pop · ' : '') + 'PSA pop report ↗</a>' : '') + '</div>';
+  }
   // Vendor name links to their jonin.cards profile when it's public (featured_slabs_live.profile_url, db/097).
   function vendorLink(s) { var n = esc(s.vendor_name || 'Seller'); return /^\/u\/[A-Za-z0-9_-]+\/$/.test(s.profile_url || '') ? '<a class="fs-pf" href="' + esc(s.profile_url) + '">' + n + '</a>' : '<b>' + n + '</b>'; }
   var VID = ''; try { VID = localStorage.getItem('jv') || ''; } catch (_) {}
@@ -49,13 +59,18 @@
       '.fsl-d{display:flex;gap:6px;margin:0 4px}.fsl-d i{width:8px;height:8px;border-radius:50%;background:var(--line,#352C40)}.fsl-d i.on{background:var(--acc,#F57C00)}' +
       '.fsl-f{margin:10px 0 0;font-size:12px;color:var(--mute,#B8AEA6)}.fsc .fs-vf{margin:0 0 4px;font:700 12px Inter,sans-serif;color:#3FB27F}' +
       '.fsl-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}.fsl-g .fsc{border:1px solid var(--line,#352C40);border-radius:14px;padding:12px;background:var(--panel,#241E2D)}' +
-      '#v-cards>#fslabs{order:8;width:100%}.fsr{margin:14px 0 6px}.fsr-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 10px}.fsr-h h2{margin:0;font:800 20px/1.1 "Baloo 2",sans-serif}.fsr-s{font-size:13px;color:var(--mute,#B8AEA6)}.fsr-h a{margin-left:auto;font-weight:700;font-size:14px;color:var(--acc2,#FF9A3D);text-decoration:none}' +
-      '.fsr-w{position:relative}.fsr-t{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:4px}.fsr-t::-webkit-scrollbar{display:none}.fsr-t:focus-visible{outline:2px solid var(--acc,#F57C00);outline-offset:4px;border-radius:8px}' +
-      '.fsr-i{flex:0 0 auto;width:clamp(190px,24vw,260px);margin:0;scroll-snap-align:start;min-width:0}.fsr-ph{position:relative;display:block;aspect-ratio:3/5;border-radius:10px;overflow:hidden}.fsr-ph img{width:100%;height:100%;object-fit:contain;display:block;transition:transform .2s}.fsr-ph:hover img{transform:scale(1.02)}' +
-      '.fsr-tag{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:flex;align-items:baseline;gap:7px;padding:4px 12px 5px;border-radius:9px;background:#fff;color:#17121D;font:800 19px/1.1 "Baloo 2",Inter,sans-serif;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.35)}.fsr-tag small{font:700 10.5px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#C8102E}' +
-      '.fsr-i figcaption{margin-top:8px;font-size:13.5px;line-height:1.35;color:var(--ink,#FFF4E6)}.fsr-i figcaption span{color:var(--mute,#B8AEA6)}.fsr-i figcaption i{font-style:normal;color:#3FB27F;font-weight:700}.fsr-by{display:block;margin-top:3px;color:var(--mute,#B8AEA6)}.fsr-by a{font-weight:700;color:var(--acc2,#FF9A3D);text-decoration:none}a.fs-pf{font-weight:700;color:var(--ink,#FFF4E6);text-decoration:underline;text-underline-offset:2px}.fsr-i figcaption a:hover{text-decoration:underline}' +
-      '.fsr-a{position:absolute;top:calc(50% - 40px);z-index:2;width:40px;height:40px;border-radius:50%;border:1px solid var(--line,#352C40);background:var(--panel,#241E2D);color:var(--ink,#FFF4E6);font:700 20px Inter,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)}.fsr-p{left:-8px}.fsr-n{right:-8px}@media(hover:none){.fsr-a{display:none}}' +
-      '@media(max-width:600px){.fsr-i{width:62vw}}' +
+      '.ftk{display:flex;align-items:center;gap:10px;height:40px;padding:0 max(12px,2vw);border-bottom:1px solid var(--line2,#2A2333);background:var(--deep,#17121D);overflow:hidden}' +
+      '.ftk-l{flex:none;font:800 11px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#C8102E;padding:4px 8px;border-radius:6px;text-decoration:none}' +
+      '.ftk-v{flex:1;min-width:0;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent);mask:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}' +
+      '.ftk-t{display:flex;width:max-content;animation:ftk var(--ftk-s,20s) linear infinite}.ftk:hover .ftk-t,.ftk:focus-within .ftk-t{animation-play-state:paused}.ftk-c{display:flex}@keyframes ftk{to{transform:translateX(-50%)}}' +
+      '.ftk-i{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 18px 0 0;margin:0;border:0;background:none;color:var(--ink,#FFF4E6);font:600 13.5px Inter,sans-serif;white-space:nowrap;cursor:pointer}.ftk-i:hover{color:var(--acc2,#FF9A3D)}.ftk-i img{height:30px;width:18px;object-fit:cover;border-radius:3px}' +
+      '.ftk-g{font-weight:800;color:#C8102E;background:#fff;border-radius:4px;padding:0 5px;font-size:12px}.ftk-n{color:var(--mute,#B8AEA6);font-weight:500}.ftk-i b{font:800 15px "Baloo 2",Inter,sans-serif;color:var(--acc2,#FF9A3D);margin-left:4px}.ftk-i+.ftk-i:before{content:"";width:4px;height:4px;border-radius:50%;background:var(--line,#4A3F57);margin-right:12px}' +
+      '@media(prefers-reduced-motion:reduce){.ftk-t{animation:none}.ftk-v{overflow-x:auto}.ftk-c+.ftk-c{display:none}}' +
+      '.fsd{border:0;padding:0;border-radius:16px;background:var(--panel,#241E2D);color:var(--ink,#FFF4E6);max-width:min(720px,94vw);width:100%}.fsd::backdrop{background:rgba(10,7,14,.72)}' +
+      '.fsd-b{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;padding:20px}.fsd-p{width:100%;max-height:72vh;object-fit:contain;border-radius:10px}.fsd-x{position:absolute;right:10px;top:8px;width:40px;height:40px;border:0;border-radius:50%;background:none;color:var(--ink,#FFF4E6);font:400 28px Inter,sans-serif;cursor:pointer}' +
+      '.fsd-i{align-self:center}.fsd-k{margin:0;font:800 11.5px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#C8102E}.fsd-k span{color:#3FB27F;letter-spacing:0;text-transform:none}.fsd-pr{margin:4px 0 6px;font:800 40px/1 "Baloo 2",sans-serif}' +
+      '.fsd h3{margin:0 0 8px;font:700 17px/1.3 Inter,sans-serif}.fsd h3 a{color:var(--ink,#FFF4E6)}.fsd-nt{margin:4px 0;font-size:14px;color:var(--mute,#B8AEA6)}.fsd .fs-ig{display:inline-flex;align-items:center;min-height:44px;margin:10px 0 4px;padding:0 16px;border-radius:10px;background:var(--acc,#F57C00);color:var(--onacc,#1B1622);font:700 15px Inter,sans-serif;text-decoration:none}' +
+      '.fsd-pop{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:10px 0 6px;padding:10px 12px;border:1px solid var(--line,#352C40);border-radius:10px}.fsd-pop div{display:flex;align-items:baseline;gap:6px}.fsd-pop b{font:800 24px/1 "Baloo 2",sans-serif}.fsd-pop span{font-size:13px;color:var(--mute,#B8AEA6)}a.fs-pl{font-weight:700;font-size:13.5px;color:var(--acc2,#FF9A3D);text-decoration:none}a.fs-pl:hover{text-decoration:underline}.fs-nt b{color:var(--ink,#FFF4E6)}.fsd-a a{font-weight:700;color:var(--acc2,#FF9A3D);text-decoration:none}@media(max-width:600px){.fsd-b{grid-template-columns:1fr;padding:16px}.fsd-p{max-height:52vh}.fsd-pr{font-size:34px}}' +
       '@media(prefers-reduced-motion:reduce){.fsl-t{transition:none}}@media(max-width:420px){.fsc{grid-template-columns:96px minmax(0,1fr)}.fsc .fs-ph{width:96px}}';
     document.head.appendChild(st);
   }
@@ -73,6 +88,7 @@
         (showCard === false ? name + ' <small>' + num + '</small>' : '<a href="' + cardUrl(s.card_id) + '">' + name + ' <small>' + num + '</small></a>') + '</h3>' +
       '<p class="fs-px">' + esc(money(s.price)) + '</p>' +
       (s.note ? '<p class="fs-nt">' + esc(s.note) + '</p>' : '') +
+      (s.pop != null ? '<p class="fs-nt">PSA pop <b>' + esc(s.pop) + '</b>' + (s.pop_higher != null ? ' · ' + esc(s.pop_higher) + ' higher' : '') + ' · <a class="fs-pl" href="' + esc(popUrl(s)) + '" target="_blank" rel="noopener">pop report ↗</a></p>' : '') +
       '<p class="fs-vd">Listed by ' + vendorLink(s) + (who ? ' · ' + esc(who) : '') + '</p>' +
       (cu ? '<a class="fs-ig" href="' + esc(cu) + '" target="_blank" rel="noopener" data-fsid="' + esc(s.id) + '" data-fsw="' + where + '" aria-label="' + esc(cl + ' ' + (s.vendor_name || '')) + '">' + esc(cl) + ' ↗</a>' : '') +
       '</div></article>';
@@ -85,34 +101,48 @@
     });
   }
 
-  // Homepage (David, Dec 6 2026): big slab photos in a row, no box around them, just a small "For sale" tag and
-  // price on each photo and one short line under it. Scrolls sideways when there are more than fit; arrows on desktop.
-  function homeRow(rows) {
+  // Homepage (David, Dec 6 2026): a thin "For sale" ticker right under the header, so slabs don't push the search
+  // down. It slowly scrolls (pauses on hover/focus; still, swipeable row with reduced motion). Tapping a slab opens a
+  // preview: big slab photo, price, vendor (profile link when public) and Message to buy.
+  function ticker(rows) {
     if (!rows.length) return;
     css();
-    car.className = 'fsr'; car.setAttribute('aria-label', 'Slabs for sale');
-    car.innerHTML = '<div class="fsr-h"><h2>Slabs for sale</h2><span class="fsr-s">from trusted vendors</span><a href="/slabs/">See all ' + rows.length + ' →</a></div>' +
-      '<div class="fsr-w"><button type="button" class="fsr-a fsr-p" data-fsp aria-label="Previous slabs" hidden>‹</button><div class="fsr-t" tabindex="0">' +
-      rows.map(function (s) {
-        var h = handle(s.vendor_ig), cu = /^https:\/\//.test(s.contact_url || '') ? s.contact_url : (h ? 'https://ig.me/m/' + h : ''),
-          slab = esc((s.grader || '') + ' ' + (s.grade || '')), name = esc(s.name || s.card_id), num = esc(s.number || '');
-        return '<figure class="fsr-i"><a class="fsr-ph" href="' + cardUrl(s.card_id) + '">' +
-          (okImg(s.photo_url) ? '<img src="' + esc(s.photo_url) + '" alt="' + slab + ' ' + name + ' ' + num + '" loading="lazy" decoding="async">' : '') +
-          '<span class="fsr-tag"><small>For sale</small>' + esc(money(s.price)) + '</span></a>' +
-          '<figcaption><b>' + slab + '</b> ' + name + ' <span>' + num + '</span>' + (s.verified ? ' <i title="PSA cert checked">✓</i>' : '') +
-          '<span class="fsr-by">' + vendorLink(s) + (cu ? ' · <a href="' + esc(cu) + '" target="_blank" rel="noopener" data-fsid="' + esc(s.id) + '" data-fsw="home">Message to buy ↗</a>' : '') + '</span>' +
-          '</figcaption></figure>';
-      }).join('') + '</div><button type="button" class="fsr-a fsr-n" data-fsn aria-label="More slabs" hidden>›</button></div>' +
-      '<p class="fsl-f">' + esc(NOTE) + '</p>';
-    car.hidden = false;
-    var t = car.querySelector('.fsr-t'), p = car.querySelector('[data-fsp]'), nx = car.querySelector('[data-fsn]');
-    function arrows() { var more = t.scrollWidth > t.clientWidth + 4; p.hidden = !more || t.scrollLeft < 4; nx.hidden = !more || t.scrollLeft + t.clientWidth > t.scrollWidth - 4; }
-    function step(d) { t.scrollBy({ left: d * t.clientWidth * 0.8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
-    p.onclick = function () { step(-1); }; nx.onclick = function () { step(1); };
-    t.addEventListener('scroll', arrows, { passive: true }); addEventListener('resize', arrows);
-    t.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') { e.preventDefault(); step(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); } });
-    [].forEach.call(t.querySelectorAll('img'), function (im) { im.addEventListener('load', arrows); });
-    arrows(); wire(car, rows);
+    var hd = document.querySelector('header'), bar = document.createElement('div');
+    bar.className = 'ftk'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Slabs for sale');
+    var item = function (s) {
+      return '<button type="button" class="ftk-i" data-fsprev="' + esc(s.id) + '">' +
+        (okImg(s.photo_url) ? '<img src="' + esc(s.photo_url) + '" alt="" loading="lazy" decoding="async">' : '') +
+        '<span class="ftk-g">' + esc((s.grader || '') + ' ' + (s.grade || '')) + '</span> ' + esc(s.name || s.card_id) + ' <span class="ftk-n">' + esc(s.number || '') + '</span>' +
+        '<b>' + esc(money(s.price)) + '</b></button>';
+    };
+    var rep = Math.max(1, Math.ceil(6 / rows.length)), one = '';
+    for (var k = 0; k < rep; k++) one += rows.map(item).join('');
+    bar.innerHTML = '<a class="ftk-l" href="/slabs/">For sale</a><div class="ftk-v"><div class="ftk-t" style="--ftk-s:' + (rows.length * rep * 7) + 's">' +
+      '<div class="ftk-c">' + one + '</div><div class="ftk-c" aria-hidden="true">' + one.replace(/<button /g, '<button tabindex="-1" ') + '</div></div></div>';
+    if (hd) hd.insertAdjacentElement('afterend', bar); else car.appendChild(bar);
+    bar.addEventListener('click', function (e) {
+      var t = e.target.closest && e.target.closest('[data-fsprev]'); if (!t) return;
+      var s = rows.filter(function (x) { return String(x.id) === t.getAttribute('data-fsprev'); })[0]; if (s) preview(s, rows);
+    });
+  }
+  function preview(s, rows) {
+    var d = document.getElementById('fs-dlg');
+    if (!d) { d = document.createElement('dialog'); d.id = 'fs-dlg'; d.className = 'fsd'; document.body.appendChild(d);
+      d.addEventListener('click', function (e) { if (e.target === d || (e.target.closest && e.target.closest('[data-fsx]'))) d.close(); });
+      wire(d, rows); }
+    var h = handle(s.vendor_ig), cu = /^https:\/\//.test(s.contact_url || '') ? s.contact_url : (h ? 'https://ig.me/m/' + h : '');
+    var cl = { instagram: 'Message on Instagram', whatnot: 'Contact on Whatnot', website: 'Contact seller' }[s.contact_kind || 'instagram'] || 'Message to buy';
+    d.innerHTML = '<div class="fsd-b"><button type="button" class="fsd-x" data-fsx aria-label="Close">×</button>' +
+      (okImg(s.photo_url) ? '<img class="fsd-p" src="' + esc(s.photo_url) + '" alt="' + esc((s.grader || '') + ' ' + (s.grade || '') + ' ' + (s.name || '')) + '">' : '') +
+      '<div class="fsd-i"><p class="fsd-k">For sale' + (s.verified ? ' · <span>✓ Verified PSA cert</span>' : '') + '</p>' +
+      '<p class="fsd-pr">' + esc(money(s.price)) + '</p>' +
+      '<h3>' + esc((s.grader || '') + ' ' + (s.grade || '')) + ' · <a href="' + cardUrl(s.card_id) + '">' + esc(s.name || s.card_id) + ' ' + esc(s.number || '') + '</a></h3>' +
+      (s.note ? '<p class="fsd-nt">' + esc(s.note) + '</p>' : '') + popBox(s) +
+      '<p class="fsd-nt">Listed by ' + vendorLink(s) + '</p>' +
+      (cu ? '<a class="fs-ig" href="' + esc(cu) + '" target="_blank" rel="noopener" data-fsid="' + esc(s.id) + '" data-fsw="home">' + esc(cl) + ' ↗</a>' : '') +
+      '<p class="fsd-a"><a href="/slabs/">See all ' + rows.length + ' slabs for sale →</a></p><p class="fsl-f">' + esc(NOTE) + '</p></div></div>';
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+    if (window.jtrack) try { jtrack('featured-slab-preview', { slab: s.id, card: s.card_id }); } catch (_) {}
   }
 
   function grid(rows) {
@@ -136,7 +166,7 @@
     .then(function (r) { return r.ok ? r.json() : []; })
     .then(function (rows) {
       rows = rows || [];
-      if (car) homeRow(rows);
+      if (car) ticker(rows);
       if (all) grid(rows);
       if (cardBox) cardPage(rows.filter(function (s) { return s.card_id === cardBox.getAttribute('data-fslab-card'); }));
     }).catch(function () { if (all) all.innerHTML = '<p class="mt">Could not load slabs. Refresh to try again.</p>'; });
