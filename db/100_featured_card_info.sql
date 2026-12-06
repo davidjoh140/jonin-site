@@ -3,13 +3,14 @@
 -- editions the card comes in, so the big slab preview can show Set, Rarity, Card #, Character, Printing and Edition.
 -- Printing/edition of the slab itself still comes from the slab's note (e.g. "1st Edition · Diamond foil"); when the
 -- card only exists in one printing or edition, the preview fills that in on its own.
+-- Every row in that box is a link (rarity_code feeds the homepage filter #rars=<code>).
 
 create or replace function public.featured_slabs_live(p_card_id text default null)
 returns jsonb language sql stable security definer set search_path to 'public' as $$
   select coalesce(jsonb_agg(jsonb_build_object(
     'id', f.id, 'card_id', f.card_id, 'name', c.name, 'number', c.number, 'set_id', c.set_id,
     'set_name', s.name, 'set_kind', s.kind, 'set_released', s.released,
-    'rarity', c.rarity, 'character', c.character, 'printings', c.printings, 'editions', c.editions,
+    'rarity', c.rarity, 'rarity_code', c.rarity_code, 'character', c.character, 'printings', c.printings, 'editions', c.editions,
     'grader', f.grader, 'grade', f.grade, 'price', f.price, 'photo_url', f.photo_url, 'verified', f.psa_verified,
     'pop', f.pop, 'pop_higher', f.pop_higher,
     'vendor_name', coalesce(v.name, f.vendor_name),

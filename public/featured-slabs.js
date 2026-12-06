@@ -147,6 +147,24 @@
       var s = rows.filter(function (x) { return String(x.id) === t.getAttribute('data-fsprev'); })[0]; if (s) preview(s, rows);
     });
   }
+  // Character pages: card id → character page slug, from /char-cards.json (built with the character pages). Loaded
+  // the first time a preview opens; until then (or for characters with no page) the link is a filtered card search.
+  var CHAR = null, charLoading = false;
+  function charSlug(s) {
+    if (!CHAR) return '';
+    var hits = CHAR[s.card_id] || [], nm = String(s.character || '').toLowerCase();
+    var best = hits.filter(function (h) { return nm.indexOf(h.label.toLowerCase()) === 0; })[0] || hits[0];
+    return best ? best.slug : '';
+  }
+  function loadChars(done) {
+    if (CHAR || charLoading) return; charLoading = true;
+    Promise.all([fetch('/char-cards.json').then(function (r) { return r.json(); }), fetch('/chars.json').then(function (r) { return r.json(); })])
+      .then(function (x) {
+        var lab = {}; (x[1] || []).forEach(function (c) { lab[c.slug] = c.label || c.slug; });
+        CHAR = {}; Object.keys(x[0] || {}).forEach(function (sl) { (x[0][sl] || []).forEach(function (id) { (CHAR[id] = CHAR[id] || []).push({ slug: sl, label: lab[sl] || sl }); }); });
+        done();
+      }).catch(function () {});
+  }
   // Basic card info for the preview (David, Dec 6 2026; db/100). The slab's own printing and edition are read from
   // its note ("1st Edition · Diamond foil"); when the card only comes in one printing or edition, that one is used.
   // Whatever's left of the note shows under the title. Rows with nothing known are left out.
@@ -166,11 +184,19 @@
     if (!e && ed.length === 1) e = ed[0];
     var sid = String(s.set_id || String(s.card_id).split(':')[0]), sn = s.set_name || sid;
     var setSub = [s.set_kind === 'Main' ? 'Series ' + sid : '', s.set_released || ''].filter(Boolean).join(' · ');
+    // Every value is a link (David, Dec 6 2026): set → set page, rarity → card search filtered to that rarity,
+    // card # → card page, character → their character page (or a search filtered to them when they don't have one),
+    // printing → foil types guide, edition → 1st Edition vs Unlimited guide.
+    var a = function (href, txt, attr) { return txt ? '<a href="' + esc(href) + '"' + (attr || '') + '>' + esc(txt) + '</a>' : ''; };
     var row = function (l, v, w) { return v ? '<div' + (w ? ' class="w"' : '') + '><dt>' + l + '</dt><dd>' + v + '</dd></div>' : ''; };
+    var ch = s.character || '', cs = charSlug(s);
     var rows = [
-      row('Set', '<a href="/set/' + encodeURIComponent(sid.toLowerCase()) + '/">' + esc(sn) + '</a>' + (setSub ? ' <small>' + esc(setSub) + '</small>' : ''), true),
-      row('Rarity', esc(s.rarity || '')), row('Card #', esc(s.number || '')),
-      row('Character', esc(s.character || '')), row('Printing', esc(p)), row('Edition', esc(e))
+      row('Set', a('/set/' + encodeURIComponent(sid.toLowerCase()) + '/', sn) + (setSub ? ' <small>' + esc(setSub) + '</small>' : ''), true),
+      row('Rarity', s.rarity_code ? a('/#rars=' + encodeURIComponent(s.rarity_code), s.rarity) : esc(s.rarity || '')),
+      row('Card #', a(cardUrl(s.card_id), s.number)),
+      row('Character', a(cs ? '/character/' + cs + '/' : '/#chars=' + encodeURIComponent(ch), ch, cs ? '' : ' data-fsch="' + esc(s.card_id) + '"')),
+      row('Printing', a('/articles/naruto-ccg-foil-types/', p)),
+      row('Edition', a('/articles/naruto-ccg-1st-edition-vs-unlimited/', e))
     ].filter(Boolean);
     // Keep the grid even: a lone last cell spans the full width.
     if ((rows.length - 1) % 2) rows[rows.length - 1] = rows[rows.length - 1].replace('<div>', '<div class="w">');
@@ -181,6 +207,13 @@
     var d = document.getElementById('fs-dlg');
     if (!d) { d = document.createElement('dialog'); d.id = 'fs-dlg'; d.className = 'fsd'; document.body.appendChild(d);
       d.addEventListener('click', function (e) { if (e.target === d || (e.target.closest && e.target.closest('[data-fsx]'))) d.close(); });
+      // Search links ("/#rars=SR") from the homepage itself only change the #hash, which the homepage doesn't watch,
+      // so reload it with the new filters.
+      d.addEventListener('click', function (e) {
+        var l = e.target.closest && e.target.closest('a[href^="/#"]');
+        if (!l || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || location.pathname !== '/') return;
+        e.preventDefault(); d.close(); location.hash = l.getAttribute('href').slice(1); location.reload();
+      });
       wire(d, rows); }
     var h = handle(s.vendor_ig), cu = /^https:\/\//.test(s.contact_url || '') ? s.contact_url : (h ? 'https://ig.me/m/' + h : '');
     var cl = { instagram: 'Message on Instagram', whatnot: 'Contact on Whatnot', website: 'Contact seller' }[s.contact_kind || 'instagram'] || 'Message to buy';
@@ -208,6 +241,10 @@
         (where === 'slabs' ? '' : '<p class="fsd-ft"><a href="/slabs/">All ' + rows.length + ' slabs for sale</a></p>') +
       '</div></div>';
     if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+    loadChars(function () {
+      var l = d.querySelector('[data-fsch]'); if (!l) return;
+      var cs = charSlug(s); if (cs && l.getAttribute('data-fsch') === s.card_id) { l.href = '/character/' + cs + '/'; l.removeAttribute('data-fsch'); }
+    });
     if (window.jtrack) try { jtrack('featured-slab-preview', { slab: s.id, card: s.card_id, page: where }); } catch (_) {}
   }
 
