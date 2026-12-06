@@ -1158,7 +1158,10 @@ html.jmem .clubbox{display:none}
 /* Card page cleanup (.cp4, David Dec 6 2026; build_pages.py CP4_PREVIEW). Brighter grey text in every theme, bigger
    small print, Card details + card text in the left column (which stays in view, card-art.js), Recent sales under
    the price, "Limited data" tag, clearer listing rows. PLACEHOLDER sizes and colors. */
-main:has(.cp4){--mute:color-mix(in srgb,var(--ink) 80%,var(--bg))}
+main:has(.cp4){--mute:color-mix(in srgb,var(--ink) 88%,var(--bg))}
+/* More contrast (David, Dec 6): a darker page behind the text, in every theme. */
+body:has(.cp4){background:color-mix(in srgb,var(--bg) 62%,#000)}
+.cp4 .shtt,.cp4 .pvsr,.cp4 .fine,.cp4 .vsub{color:var(--ink)}
 main:has(.cp4) .crumb{font-size:14px}
 .cp4 .side{max-height:none;overflow:visible;padding:0;margin:0;gap:14px}
 .cp4 .vsub{font-size:14px;line-height:1.5}
