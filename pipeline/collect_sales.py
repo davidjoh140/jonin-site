@@ -206,6 +206,7 @@ def ebay_item(utok, external_id, missing_ok=False):
     text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", " ", html)))[:5000]
     cond, src = prices.parse_condition(summary["title"], desc.get("40001"), text)
     summary["_condition"] = (cond, src)
+    summary["_ebay_cond"] = prices.EBAY_COND.get(desc.get("40001"), "")   # the field alone, for the check (Dec 6)
     # Cert number from the listing's item specifics (David 2026-11-29, A11 #3: keep the cert when we can get it).
     specs = {}
     for nv in item.findall("e:ItemSpecifics/e:NameValueList", NS):
@@ -552,6 +553,8 @@ def main():
                         cond, csrc = got["summary"]["_condition"]
                         if cond != prices.UNKNOWN or not li.get("condition"):
                             li["condition"], li["condition_source"] = cond, csrc
+                    if got:                                   # Dec 6: flag title vs eBay condition field
+                        li.update({k: v for k, v in prices.condition_scan(li, got).items() if k != "ebay_cond"})
                     time.sleep(0.2)
                 except TokenError as e:
                     stats["ebay_token"] = f"rejected: {e}"[:200]
@@ -595,6 +598,10 @@ def main():
             if utok:
                 import ebay_check
                 stats["sold_check"] = ebay_check.sweep(utok, t)
+                try:                                          # needs db/107 (sales.ebay_cond)
+                    stats["condition_check"] = ebay_check.condition_sweep(utok, t)
+                except Exception as e:
+                    stats["condition_check"] = f"error: {e}"[:200]
             else:
                 stats["sold_check"] = "skipped: no eBay token"
         except Exception as e:                                # never stops card prices

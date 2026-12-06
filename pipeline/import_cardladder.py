@@ -122,7 +122,7 @@ def main():
                 if sale and same_day_key(sale) in same_day:  # David (Dec 1): remove pairs
                     sale, why = None, "duplicate (same card, version, price and day as a sale already in Jonin)"
                 if sale and sale["source"] == "eBay":       # Dec 6: eBay must say it sold
-                    gate = ebay_check.card_ladder_gate(utok, sale["external_id"], raw["sold_on"])
+                    gate = ebay_check.card_ladder_gate(utok, sale["external_id"], raw["sold_on"], sale=sale)
                     if gate == "retry":
                         stats["ebay_retry"] += 1
                         continue                             # eBay didn't answer: leave it for the next run

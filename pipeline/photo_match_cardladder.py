@@ -200,7 +200,7 @@ def main():
                             result = "duplicate (same card, version, price and day)"
                             stats["duplicate"] += 1
                         elif sale["source"] == "eBay" and (gate := ebay_check.card_ladder_gate(
-                                utok, sale["external_id"], raw["sold_on"])):
+                                utok, sale["external_id"], raw["sold_on"], sale=sale)):
                             if gate == "retry":                # eBay didn't answer: look again next run
                                 stats["ebay_retry"] = stats.get("ebay_retry", 0) + 1
                                 continue
