@@ -91,6 +91,11 @@
   // listings" opens the full panel (grade ladder, filters, sort) that was here before, so nothing is lost.
   // Join the Discord link under the listings (step 5 of the Discord growth list, David Dec 2 2026). PLACEHOLDER wording.
   var DCL='<a class="shdc" href="https://discord.gg/BarT4ePfHx" target="_blank" rel="noopener" data-jt="discord-click" data-jt-placement="card-listings">💬 Free big-card alerts on Discord</a>';
+  // Card page cleanup (.cp4, David Dec 6 2026): the page has one #ad line, above Recent sales, so none here; the
+  // "Search eBay for this card" button moves from the hero to the foot of this section; "Above recent sold range"
+  // says how far above.
+  var CP4=!!document.querySelector('.cp4'),ADN=CP4?'':'<p class="adn" style="margin:4px 0 12px;font-size:12px;color:var(--mute)">#ad · As an eBay Partner, Jonin may be compensated if you make a purchase.</p>',SB=CP4?document.querySelector('.hcta .shopbtn'):null;
+  function sbAt(where){if(!SB)return;var h=document.querySelector('.cp4 .hcta');(where||h).appendChild(SB);if(h)h.hidden=!!where}
   var sec=document.createElement('section');sec.className='fs sh cpsec';sec.id='buy';sec.innerHTML='<h2>Available to buy</h2><div class="shlist" aria-busy="true" aria-label="Loading listings"><span class="shr sk"></span><span class="shr sk"></span><span class="shr sk"></span></div>';
   var slot=document.querySelector('[data-fsslot]');
   if(slot)slot.appendChild(sec);else{var px=info.querySelector('section.px');if(px)info.insertBefore(sec,px);else info.appendChild(sec)}
@@ -127,7 +132,7 @@
       // Quick alert popup (public/quick-alert.js), also when copies are listed (David, Dec 1). href = fallback to /alerts/.
       function alertLink(pl){return '<a class="shalert" href="/alerts/?add='+encodeURIComponent(id)+'" data-qalert="'+esc(id)+'" data-jt="alerts-click" data-jt-placement="'+pl+'">🔔 Alert me when a new one is listed</a>'}
       var q='https://www.ebay.com/sch/i.html?_nkw='+encodeURIComponent(('naruto ccg '+name+' '+id.split(':')[1]).trim())+'&'+EPNS;
-      if(!rows.length){sec.classList.add('empty');sec.innerHTML='<h2>Available to buy</h2><p class="adn" style="margin:4px 0 12px;font-size:12px;color:var(--mute)">#ad · As an eBay Partner, Jonin may be compensated if you make a purchase.</p><p class="none">No copies listed right now. <a href="'+esc(q)+'" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-placement="listings-empty" data-jt-card="'+cslug+'">Search eBay</a> · <a href="/alerts/?add='+encodeURIComponent(id)+'" data-qalert="'+esc(id)+'" data-jt="alerts-click" data-jt-placement="listings-empty">🔔 Alert me when one is listed</a></p>';return}
+      if(!rows.length){sec.classList.add('empty');sec.innerHTML='<h2>Available to buy</h2>'+ADN+'<p class="none">No copies listed right now. '+(SB?'':'<a href="'+esc(q)+'" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-placement="listings-empty" data-jt-card="'+cslug+'">Search eBay</a> · ')+'<a href="/alerts/?add='+encodeURIComponent(id)+'" data-qalert="'+esc(id)+'" data-jt="alerts-click" data-jt-placement="listings-empty">🔔 Alert me when one is listed</a></p>'+(SB?'<div class="shfoot"></div>':'');sbAt(sec.querySelector('.shfoot'));return}
       var hasCond=rows.some(function(x){return 'condition' in x}),newCut=Date.now()-NEW_DAYS*864e5;
       // Repeat listings (David, 2026-11-29): same title, price, type, edition, printing and grade = one row, "N available".
       var grp={},all=[];
@@ -175,6 +180,7 @@
       // band for its grade and edition. One sale: "Above the only recorded sale". Auctions are never flagged (the bid
       // isn't the final price).
       function above(x){var r=bandsFor(x.edition)[x.g];if(x.kind==='AUCTION'||!r)return '';if(cost(x)<=r[1])return '';
+        if(CP4){var pct=Math.round((cost(x)/r[1]-1)*100);return pct+'% above '+((r[2]||0)>=2?'recent sold range':'the only recorded sale')}
         return (r[2]||0)>=2?'Above recent sold range':'Above the only recorded sale'}
       function kfmt(n){n=+n;return n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,'')+'M':n>=1e3?(n/1e3).toFixed(1).replace(/\.0$/,'')+'k':String(n)}
       function seller(x){if(x.seller_pct==null&&x.seller_score==null)return '';
@@ -203,7 +209,7 @@
         // Muse audit 2026-11-30: one count. Repeat listings are grouped, so say "18 copies in 14 listings" when they differ.
         // Week 1 trust stops (Dec 1): one unit everywhere, listings (a repeat listing still says "N available").
         var nEd=st.ed?rows.filter(function(x){return !x.edition||x.edition==='?'||x.edition===st.ed}).length:rows.length;
-        var h='<h2>Available to buy <span class="fsn">'+plural(nEd,'listing')+(st.ed?' ('+esc(st.ed)+')':'')+' · live from eBay</span></h2>'+'<p class="adn" style="margin:4px 0 12px;font-size:12px;color:var(--mute)">#ad · As an eBay Partner, Jonin may be compensated if you make a purchase.</p>';
+        var h='<h2>Available to buy <span class="fsn">'+plural(nEd,'listing')+(st.ed?' ('+esc(st.ed)+')':'')+' · live from eBay</span></h2>'+''+ADN+'';
         if(!st.full){
           // Compact view: Buy It Now / Auction / All switch with counts, auctions visible without expanding, the headline
           // kind (raw or graded) first, cheapest credible total cost first, raw and graded copies under their own labels.
@@ -225,7 +231,7 @@
           h+='<div class="shlist">'+(body||'<p class="none">No '+esc(st.ed)+' copies listed right now. <a href="'+esc(q)+'" target="_blank" rel="sponsored noopener">Search eBay</a></p>')+'</div>';
           h+='<div class="shfoot">'+(all.length>1?'<button class="shmore shall" type="button">Browse all '+plural(cnt(all),'listing')+'</button>':'')+
             DCL+'</div>';
-          sec.innerHTML=h;return}
+          sec.innerHTML=h;sbAt(sec.querySelector('.shfoot'));return}
         if(ladder.length>1)h+='<div class="shl" role="group" aria-label="Filter by grade">'+ladder.map(function(b){var on=st.bucket===b.label;
           return '<button type="button" class="sht1'+(on?' on':'')+(/g-gold/.test(b.cls)?' gold':'')+'" data-k="bucket" data-v="'+esc(b.label)+'" aria-pressed="'+on+'"><span class="'+b.cls+'">'+esc(b.label)+'</span><b>'+(b.min!=null?'from '+money(b.min):'bid '+money(b.bid))+'</b><small>'+b.n+' listed</small>'+(sold[b.label]?'<small class="shsold" title="Rough sold range from '+sold[b.label][2]+' sale'+(sold[b.label][2]===1?'':'s')+'">Sold '+band(sold[b.label])+'</small>':'')+'</button>'}).join('')+'</div>';
         h+='<div class="shf">'+chip('kind','','All '+rows.length,!st.kind&&!st.bucket)+chip('kind','raw','Raw '+nRaw,st.kind==='raw')+chip('kind','graded','Graded '+(rows.length-nRaw),st.kind==='graded')+
@@ -247,7 +253,7 @@
         if(!st.all&&list.length>SHOW)h+='<button class="shmore" type="button">Show all '+list.length+' listings</button>';
         h+='<p class="none">Not finding it? '+alertLink('listings-all')+' · '+DCL+' · <a href="'+esc(q)+'" target="_blank" rel="sponsored noopener">Search eBay →</a></p>';
         var foc=document.activeElement&&sec.contains(document.activeElement)?document.activeElement.getAttribute('data-k'):null;
-        sec.innerHTML=h;
+        sec.innerHTML=h;sbAt(null);
         if(foc==='min'||foc==='max'){var el=sec.querySelector('input[data-k="'+foc+'"]');if(el){el.focus();var v=el.value;el.value='';el.value=v}}
       }
       sec.addEventListener('click',function(e){
@@ -307,7 +313,8 @@
   fill();document.addEventListener('jonin:ed',function(){setTimeout(fill,0)});
   var seen={},mq=window.matchMedia('(max-width:760px)');
   function vis(el){if(!el)return false;var r=el.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight}
-  function upd(){var on=mq.matches&&shop.getBoundingClientRect().bottom<0&&!vis(document.getElementById('buy'));bar.classList.toggle('on',on);bar.setAttribute('aria-hidden',on?'false':'true');a.tabIndex=on?0:-1;document.body.classList.toggle('sbon',on)}
+  var top=document.querySelector('.cp4 .hvals')||shop;   // .cp4: the shop button lives under the listings
+  function upd(){var on=mq.matches&&top.getBoundingClientRect().bottom<0&&!vis(document.getElementById('buy'));bar.classList.toggle('on',on);bar.setAttribute('aria-hidden',on?'false':'true');a.tabIndex=on?0:-1;document.body.classList.toggle('sbon',on)}
   var io=new IntersectionObserver(function(es){es.forEach(function(en){var k=en.target===shop?'shop':'buy';seen[k]=en.isIntersecting});upd()});
   io.observe(shop);
   (function watchBuy(n){var b=document.getElementById('buy');if(b)io.observe(b);else if(n<40)setTimeout(function(){watchBuy(n+1)},250)})(0);
@@ -349,4 +356,11 @@
   document.addEventListener('jonin:alerts',function(e){var n=(e.detail&&e.detail.ids||{})[id]||0;
     a.innerHTML=n?'<span aria-hidden="true">🔔</span> Alert on · Edit':'<span aria-hidden="true">🔔</span> Get pinged when this lists';
     if(pl)pl.hidden=!!n;if(pf&&n)pf.hidden=true});
+})();
+/* Card page cleanup (.cp4, David Dec 6 2026): the left column (scan, buttons, Card details, card text) stays in view.
+   When it's taller than the screen it scrolls with the page until its end shows, then holds there. */
+(function(){
+  var side=document.querySelector('.cp4 .side');if(!side)return;
+  function fit(){var top=84,room=innerHeight-side.offsetHeight-16;side.style.top=Math.min(top,room)+'px'}
+  fit();addEventListener('resize',fit);if('ResizeObserver' in window)new ResizeObserver(fit).observe(side);
 })();
