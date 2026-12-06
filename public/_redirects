@@ -1,3 +1,5 @@
+/report /report-sale/ 301
+/report/ /report-sale/ 301
 /premium /club/ 301
 /premium/ /club/ 301
 /premium/* /club/:splat 301

@@ -270,3 +270,16 @@ main :is(.cpdet h3,h3.resh,.mvrs h3):not(#_){font:700 12.5px/1.3 Inter,sans-seri
 .newbie:not(#_){margin:var(--tgap) 0 0}
 /* Phone: most-valuable rows were 6px wider than the screen (long card names / sale rows) */
 @media (max-width:600px){.mvrow:not(#_){grid-template-columns:32px 96px minmax(0,1fr)}.mvinfo:not(#_){min-width:0;overflow-wrap:anywhere}}
+
+/* Prices menu (2026-12-06): hovering Prices shows Price guide + Report a sale.
+   Phones/tablets just follow the Prices link (the price guide links the report form too). */
+.pxm{position:relative;display:inline-flex;align-items:center;flex:none}
+html body header .hw>nav>.pxm,header nav>.pxm{flex:none}
+.pxd{position:absolute;left:-12px;top:100%;padding-top:8px;z-index:40;visibility:hidden;opacity:0;transform:translateY(-4px);transition:opacity .15s,transform .15s,visibility 0s .15s}
+.pxb{display:grid;gap:2px;min-width:168px;padding:6px;border:1px solid var(--edge,var(--line));border-radius:10px;background:var(--panel);box-shadow:0 10px 28px rgba(0,0,0,.28)}
+.pxb a{display:block;padding:7px 10px;border-radius:6px;color:var(--ink)!important;font-size:14px;white-space:nowrap;text-decoration:none}
+.pxb a:hover,.pxb a:focus-visible{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)!important}
+@media (hover:hover) and (min-width:1025px){
+  .pxm:hover .pxd,.pxm:focus-within .pxd{visibility:visible;opacity:1;transform:none;transition:opacity .15s .08s,transform .15s .08s,visibility 0s .08s}
+}
+@media (prefers-reduced-motion:reduce){.pxd{transition:none!important}}
