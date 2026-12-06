@@ -14,7 +14,11 @@ on:
         required: false
         default: ""
       from_printing:
-        description: "Only enhance scans with this printing that live in Supabase Storage, e.g. Alt Art /20 (blank = the scan-originals branch)"
+        description: "Only enhance scans with this printing that live in Supabase Storage, e.g. Alt Art /20, or foils for all diamond/wavy/spiral/prism (blank = the scan-originals branch)"
+        required: false
+        default: ""
+      foil_strength:
+        description: "Foil cleanup before the upscale: light or medium (blank = off)"
         required: false
         default: ""
 permissions:
@@ -66,6 +70,7 @@ jobs:
           ENHANCE_LIMIT: ${{ github.event.inputs.limit }}
           OMP_NUM_THREADS: "4"
           FROM_PRINTING: ${{ github.event.inputs.from_printing }}
+          FOIL_STRENGTH: ${{ github.event.inputs.foil_strength }}
         run: |
           cd pipeline/enhance
           src=../../orig/originals
