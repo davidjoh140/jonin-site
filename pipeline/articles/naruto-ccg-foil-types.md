@@ -6,6 +6,7 @@ date: 2026-11-30
 updated: 2026-12-06
 cover: 9:N-333
 short: Foil types
+teaser: Diamond, wavy, prism, spiral and more, side by side.
 category: identification
 essential: 3
 tags: Foil, Foil types, Diamond foil, Wavy foil, Prism foil, Spiral foil, Flat foil, Black & Gold, Super Rare

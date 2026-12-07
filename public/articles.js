@@ -31,23 +31,40 @@
     }
   }
 
-  // ---- directory filter ----
-  var box = document.getElementById('afilter');
-  if (box) {
-    var rows = [].slice.call(page.querySelectorAll('.arow[data-s]'));
+  // ---- directory filter: topic chips + search box, together, over the one guide grid ----
+  var grid = document.getElementById('guides');
+  if (grid) {
+    var tiles = [].slice.call(grid.querySelectorAll('.htile'));
+    var chips = [].slice.call(page.querySelectorAll('.ahub-topics .chip[data-cat]'));
+    var box = document.getElementById('afilter');
     var out = document.getElementById('afilter-n');
-    var t;
-    box.addEventListener('input', function () {
+    var cat = '', t;
+    function apply() {
+      var ws = box ? box.value.toLowerCase().trim().split(/\s+/).filter(Boolean) : [], n = 0;
+      tiles.forEach(function (r) {
+        var hit = (!cat || r.getAttribute('data-cat') === cat) &&
+          ws.every(function (w) { return r.getAttribute('data-s').indexOf(w) >= 0; });
+        r.hidden = !hit; if (hit) n++;
+      });
+      if (out) out.textContent = ws.length ? (n ? n + ' guide' + (n === 1 ? '' : 's') + ' match' : 'No guides match. Try fewer words.') : '';
+      return n;
+    }
+    function pick(k) {
+      cat = k;
+      chips.forEach(function (c) { var on = c.getAttribute('data-cat') === k; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      apply();
+    }
+    chips.forEach(function (c) {
+      c.addEventListener('click', function () { pick(c.getAttribute('data-cat')); track('article-topic', { topic: c.getAttribute('data-cat') || 'all' }); });
+    });
+    // old links like /articles/#identification (article kickers) open the grid filtered to that topic
+    var h = location.hash.slice(1);
+    if (h && chips.some(function (c) { return c.getAttribute('data-cat') === h; })) { pick(h); grid.scrollIntoView(); }
+    if (box) box.addEventListener('input', function () {
       clearTimeout(t);
       t = setTimeout(function () {
-        var ws = box.value.toLowerCase().trim().split(/\s+/).filter(Boolean), n = 0;
-        rows.forEach(function (r) {
-          var hit = ws.every(function (w) { return r.getAttribute('data-s').indexOf(w) >= 0; });
-          r.hidden = !hit; if (hit) n++;
-        });
-        page.querySelectorAll('.ahub-cat').forEach(function (s) { s.hidden = !s.querySelector('.arow:not([hidden])'); });
-        out.textContent = ws.length ? (n ? n + ' article' + (n === 1 ? '' : 's') + ' match' : 'No articles match. Try fewer words.') : '';
-        if (ws.length && box.value.length >= 3) { clearTimeout(box._jt); box._jt = setTimeout(function () { track('article-search', { term: box.value.slice(0, 60), results: n }); }, 1200); }
+        var n = apply();
+        if (box.value.length >= 3) { clearTimeout(box._jt); box._jt = setTimeout(function () { track('article-search', { term: box.value.slice(0, 60), results: n }); }, 1200); }
       }, 80);
     });
   }

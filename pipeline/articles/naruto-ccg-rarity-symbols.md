@@ -6,6 +6,7 @@ date: 2026-12-01
 updated: 2026-12-06
 cover: 8:N-259
 short: Rarity symbols
+teaser: Tell common, uncommon, rare and super rare apart at a glance.
 category: identification
 essential: 1
 tags: Rarity, Rarity symbols, Rarity dots, Red dots, Starter cards, Promos, Super Rare, Common, Uncommon, Rare

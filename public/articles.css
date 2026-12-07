@@ -2,49 +2,66 @@
    pages.css and every other page's ?v= stamp stay unchanged. Uses the site colour tokens, so character themes apply. */
 
 /* ---- directory ---- */
-.ahub-head{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:40px;align-items:center;margin:6px 0 8px}
-.ahub-intro{max-width:720px}
-.ahub-head h1{margin:0 0 10px}
-.ahub-head .lede{font-size:17px;line-height:1.6;margin:0 0 8px}
+.ahub-head{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:32px;align-items:center;margin:0 0 4px}
+.ahub-intro{max-width:700px}
+.ahub-head h1{margin:0 0 8px}
+.ahub-head .lede{font-size:16.5px;line-height:1.55;margin:0 0 8px}
 .ahub-intro>.mt{margin:0}
-/* fan of card scans beside the intro (decorative, desktop only) */
-.ahub-fan{position:relative;height:236px}
-.ahub-fan img{position:absolute;left:50%;bottom:8px;width:120px;height:auto;aspect-ratio:750/1050;object-fit:cover;border-radius:7px;
-  background:var(--line);box-shadow:0 10px 28px rgba(0,0,0,.45);transform-origin:50% 130%;
-  transform:translateX(-50%) translateX(calc(var(--i) * 46px)) rotate(calc(var(--i) * 8deg)) translateY(calc(var(--i) * var(--i) * 5px));
+/* fan of card scans beside the intro (decorative, desktop only); compact so it never crowds the next section */
+.ahub-fan{position:relative;height:170px}
+.ahub-fan img{position:absolute;left:50%;bottom:4px;width:92px;height:auto;aspect-ratio:750/1050;object-fit:cover;border-radius:6px;
+  background:var(--line);box-shadow:0 8px 22px rgba(0,0,0,.45);transform-origin:50% 130%;
+  transform:translateX(-50%) translateX(calc(var(--i) * 36px)) rotate(calc(var(--i) * 7deg)) translateY(calc(var(--i) * var(--i) * 4px));
   transition:transform .25s ease}
-.ahub-fan:hover img{transform:translateX(-50%) translateX(calc(var(--i) * 56px)) rotate(calc(var(--i) * 10deg)) translateY(calc(var(--i) * var(--i) * 6px - 6px))}
+.ahub-fan:hover img{transform:translateX(-50%) translateX(calc(var(--i) * 44px)) rotate(calc(var(--i) * 9deg)) translateY(calc(var(--i) * var(--i) * 5px - 4px))}
 @media (max-width:900px){.ahub-head{grid-template-columns:minmax(0,1fr)}.ahub-fan{display:none}}
-.ahub h2{font:700 26px/1.2 "Baloo 2",sans-serif;margin:0 0 4px}
-.ahub section{margin-top:36px}
+.ahub h2{font:700 24px/1.2 "Baloo 2",sans-serif;margin:0 0 4px}
+.ahub h2 small{font:600 15px Inter,sans-serif;color:var(--mute);margin-left:6px}
+.ahub section{margin-top:32px}
+.ahub section.ahub-start{margin-top:20px}
 .ahub section>p.mt{margin:0 0 14px}
-/* essentials: a numbered reading path, 4 across on desktop */
-.essentials{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px}
+/* essentials: a numbered reading path, 4 across on desktop. The whole scan, large, over a lightly
+   blurred copy of itself (David, Dec 6: no cutoff, bigger card) */
+.essentials{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px}
 .essentials li{position:relative}
-.essentials li:not(:last-child)::after{content:"";position:absolute;top:84px;right:-17px;width:14px;height:14px;
+.essentials li:not(:last-child)::after{content:"";position:absolute;top:118px;right:-16px;width:14px;height:14px;
   background:var(--acc);clip-path:polygon(25% 0,100% 50%,25% 100%,25% 72%,65% 50%,25% 28%);opacity:.8;pointer-events:none}
 .essentials a{display:flex;flex-direction:column;height:100%;box-sizing:border-box;overflow:hidden;background:var(--panel);
   border:1px solid var(--line);border-radius:14px;color:var(--ink);text-decoration:none;transition:border-color .15s,transform .15s}
 .essentials a:hover,.essentials a:focus-visible{border-color:var(--acc);transform:translateY(-2px)}
-.essentials .eart{position:relative;display:flex;align-items:center;justify-content:center;height:182px;overflow:hidden;
+.essentials .eart{position:relative;display:flex;align-items:center;justify-content:center;height:252px;overflow:hidden;
   background:var(--line);border-bottom:1px solid var(--line)}
-.essentials .ebg{position:absolute;inset:-20px;width:calc(100% + 40px);height:calc(100% + 40px);object-fit:cover;filter:blur(18px) saturate(1.3) brightness(.55)}
-.essentials .eth{position:relative;width:104px;height:auto;aspect-ratio:750/1050;object-fit:cover;border-radius:6px;
-  box-shadow:0 8px 22px rgba(0,0,0,.5);transform:rotate(-4deg);transition:transform .2s}
-.essentials a:hover .eth{transform:rotate(0) scale(1.04)}
-.essentials .noth{display:block;position:relative;width:104px;aspect-ratio:750/1050;border-radius:6px;background:var(--panel)}
-.essentials .enum{position:absolute;left:12px;bottom:10px;font:800 40px/1 "Baloo 2",sans-serif;color:var(--acc);text-shadow:0 2px 10px rgba(0,0,0,.6)}
-.essentials b{display:block;font-size:17px;line-height:1.3;margin:14px 16px 8px}
-.essentials .emin{margin:auto 16px 14px;font-size:13px;color:var(--mute)}
-.ahub-topics{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:28px}
-.ahub-topics>span{font-size:13px;color:var(--mute);margin-right:4px}
-.ahub-topics .chip{padding:7px 12px}
+.essentials .ebg{position:absolute;inset:-12px;width:calc(100% + 24px);height:calc(100% + 24px);object-fit:cover;filter:blur(8px) saturate(1.2) brightness(.7)}
+.essentials .eth{position:relative;width:156px;height:auto;aspect-ratio:750/1050;object-fit:cover;border-radius:7px;
+  box-shadow:0 8px 22px rgba(0,0,0,.5);transform:rotate(-3deg);transition:transform .2s}
+.essentials a:hover .eth{transform:rotate(0) translateY(-4px)}
+.essentials .noth{display:block;position:relative;width:156px;aspect-ratio:750/1050;border-radius:7px;background:var(--panel)}
+.essentials .enum{position:absolute;left:12px;bottom:8px;font:800 36px/1 "Baloo 2",sans-serif;color:var(--acc);text-shadow:0 2px 10px rgba(0,0,0,.7)}
+.essentials b{display:block;font-size:17px;line-height:1.3;margin:12px 16px 4px}
+.essentials .etz{display:block;margin:0 16px 8px;font-size:14px;line-height:1.45;color:var(--ink2,var(--mute))}
+.essentials .emin{margin:auto 16px 12px;font-size:12.5px;color:var(--mute)}
+/* "All guides": heading with the filter box on the right, topic chips underneath, above the full list */
+.ahub-allh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;margin-bottom:12px}
+.ahub-allh h2{margin:0}
+.ahub-topics{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ahub-topics .chip{padding:7px 12px;cursor:pointer;font-family:Inter,sans-serif}
+.ahub-topics .chip.on{border-color:var(--acc);color:var(--acc)}
 .ahub-topics small{color:var(--mute);margin-left:4px}
-.ahub-cat{scroll-margin-top:16px}
-.ahub .alib{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
-.afilter{margin-top:24px;max-width:520px}
+.ahub-all>p.mt{margin:10px 2px 0}
+.ahub-all>p.mt:empty{display:none}
+/* the one guide grid: compact tiles, whole card thumb + title + topic/read time, rows always filled */
+.hgrid{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
+.htile[hidden]{display:none}
+.htile a{display:grid;grid-template-columns:80px 1fr;gap:16px;align-items:center;height:100%;box-sizing:border-box;padding:12px 16px 12px 12px;
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none;transition:border-color .15s,transform .15s}
+.htile a:hover,.htile a:focus-visible{border-color:var(--acc);transform:translateY(-2px)}
+.htile .hth,.htile .noth{display:block;width:80px;height:auto;aspect-ratio:750/1050;object-fit:cover;border-radius:6px;background:var(--line);box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.htx{display:flex;flex-direction:column;gap:6px;min-width:0}
+.htx b{font-size:16.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.hmeta{font-size:13px;color:var(--mute)}
+.afilter{flex:0 1 320px;min-width:220px}
 .afilter label{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
-.afilter input{width:100%;box-sizing:border-box;background:var(--panel);border:1px solid var(--edge,var(--line));border-radius:10px;padding:11px 13px;color:var(--ink);font:15px Inter,sans-serif}
+.afilter input{width:100%;box-sizing:border-box;background:var(--panel);border:1px solid var(--edge,var(--line));border-radius:10px;padding:9px 12px;color:var(--ink);font:14.5px Inter,sans-serif}
 .afilter input:focus{outline:2px solid var(--acc);outline-offset:1px}
 .alib{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:12px}
 .arow{position:relative;display:grid;grid-template-columns:72px 1fr;gap:16px;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
@@ -66,6 +83,7 @@
 .atools span{display:block;font-size:13px;line-height:1.45;color:var(--mute)}
 .acontrib p{max-width:720px;line-height:1.6}
 .acontrib .btns,.acorr .btns{margin:12px 0}
+.ahub .hgrid+.atools{margin-top:56px}
 .ahub .acontrib{padding-top:24px;border-top:1px solid var(--line2,var(--line))}
 
 /* ---- article page ---- */
@@ -166,11 +184,13 @@ button.ghostbtn:hover,button.ghostbtn:focus-visible{border-color:var(--acc);colo
 @media (max-width:600px){
   .essentials{grid-template-columns:1fr 1fr;gap:10px}
   .essentials li::after{display:none}
-  .essentials .eart{height:130px}
-  .essentials .eth{width:74px}
-  .essentials .enum{font-size:30px;left:8px;bottom:6px}
-  .essentials b{font-size:15px;margin:10px 10px 6px}
+  .essentials .eart{height:178px}
+  .essentials .eth,.essentials .noth{width:110px}
+  .essentials .enum{font-size:28px;left:8px;bottom:6px}
+  .essentials b{font-size:15px;margin:10px 10px 4px}
+  .essentials .etz{font-size:13px;margin:0 10px 6px}
   .essentials .emin{font-size:12px;margin:auto 10px 10px}
+  .afilter{flex-basis:100%}
   .arow{grid-template-columns:56px 1fr;gap:12px;padding:12px}.arow .ath{width:56px}.arow h3{font-size:17px}
 }
 .edtbl td:first-child{white-space:nowrap}
