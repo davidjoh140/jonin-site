@@ -47,6 +47,9 @@
 .fee{background:var(--bg);border:1px solid var(--line2);border-radius:12px;padding:12px 16px;margin:0 0 18px;font-size:14px;line-height:1.5}
 .fee b{font-size:15px}.fee ul{margin:6px 0 0;padding-left:18px}
 .feeline{margin-top:6px;font-size:14px;color:var(--mute)}.feeline:empty{display:none}
+.cl{width:100%;border-collapse:collapse;margin:0 0 20px;font-size:14px}.cl th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600;padding:0 8px 6px 0;border-bottom:1px solid var(--line2)}
+.cl td{padding:8px 8px 8px 0;border-bottom:1px solid var(--line2);vertical-align:top}.cl td.n{text-align:right;white-space:nowrap}.cl a{color:inherit}.cl .q{color:var(--mute)}
+@media (max-width:560px){.cl th:nth-child(2),.cl td:nth-child(2){display:none}.cl [data-m]{display:block!important}}
 [hidden]{display:none!important}
 @media (max-width:560px){.lotcard{padding:18px 14px 16px;border-radius:14px}.grid{grid-template-columns:repeat(2,1fr)}}
 </style>
@@ -66,6 +69,13 @@ function money(n){return '$'+Number(n).toLocaleString('en-US',{maximumFractionDi
 function gone(k){box.innerHTML='<h1>'+(k==='expired'?'This lot link has expired':k==='closed'?'This lot link is closed':'Lot not found')+'</h1><p>Message Dave if you still want to see it: <a href="mailto:buy@jonin.cards">buy@jonin.cards</a></p>'}
 var BANDS=[[1000,.10],[5000,.07],[Infinity,.05]]; /* keep in sync with lot-view */
 function feeFor(x){var f=0,lo=0;BANDS.forEach(function(b){if(x>lo)f+=(Math.min(x,b[0])-lo)*b[1];lo=b[0]});return Math.round(f*100)/100}
+function cardTable(){var c=L.cards||[];if(!c.length)return '';
+ var unc=c.some(function(x){return x.unconfirmed});
+ return '<h2 style="font-size:20px;margin:0 0 10px">Cards in this lot</h2><table class="cl"><thead><tr><th>Card</th><th>Printing</th><th class="n">Jonin range</th></tr></thead><tbody>'+c.map(function(x){
+  var name=(x.qty>1?x.qty+'× ':'')+esc(x.label)+(x.unconfirmed?' <span class="q" title="Not confirmed from the photos">?</span>':'');
+  var pr=[x.edition,x.printing,x.grader&&x.grader!=='Raw'?x.grader+' '+x.grade:'Raw'].filter(Boolean).join(' · ');
+  return '<tr><td>'+(x.url?'<a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+name+'</a>':name)+(x.note?'<div class="fine">'+esc(x.note)+'</div>':'')+'<div class="fine" style="display:none" data-m>'+esc(pr)+'</div></td><td>'+esc(pr)+'</td><td class="n">'+(x.price?(x.price.low===x.price.high?money(x.price.low):money(x.price.low)+'–'+money(x.price.high))+'<div class="fine">'+x.price.n+' sale'+(x.price.n===1?'':'s')+'</div>':'<span class="fine">no sales yet</span>')+'</td></tr>'}).join('')+'</tbody></table>'+
+  '<p class="fine" style="margin:-10px 0 20px">Read from the seller\'s photos.'+(unc?' "?" = not confirmed from the photos.':'')+' Ranges are recent sales on jonin.cards.</p>'}
 function feeBox(){return L.fee_mode==='free'
  ?'<div class="fee"><b>First deal\'s on Jonin.</b> No finder\'s fee on this lot.</div>'
  :'<div class="fee"><b>Jonin finder\'s fee</b>, on what you pay the seller:<ul><li>10% of the first $1,000</li><li>7% from $1,000 to $5,000</li><li>5% above $5,000</li></ul><span class="fine">Example: a $3,000 offer has a $240 fee. Dave can take it in cards instead.</span></div>'}
@@ -74,7 +84,7 @@ function draw(){
  var exp=new Date(L.expires),a=L.answer;
  var h='<span class="tag">Private lot from Jonin</span><h1>'+esc(L.title||('Lot #'+L.lot))+'</h1>'+
   (L.value?'<span class="chip">Seller\'s rough value: '+esc(L.value)+'</span>':'')+'<span class="chip">'+L.photos.length+' photo'+(L.photos.length===1?'':'s')+'</span>'+
-  (L.note?'<div class="note">'+esc(L.note)+'</div>':'<div style="height:14px"></div>')+
+  (L.note?'<div class="note">'+esc(L.note)+'</div>':'<div style="height:14px"></div>')+cardTable()+
   '<div class="grid">'+L.photos.map(function(n){return '<button type="button" data-n="'+n+'" aria-label="Open photo '+n+'"><img loading="lazy" alt="Photo '+n+'" src="'+FN+'?t='+encodeURIComponent(t)+'&n='+n+'"></button>'}).join('')+'</div>'+
   '<div class="box">'+feeBox();
  if(a&&!editing){h+='<h2>Thanks, Dave has your answer</h2><div class="ans">'+ansLine(a)+(a.note?'<div class="note" style="margin:8px 0 0">'+esc(a.note)+'</div>':'')+'</div><button class="lbtn" type="button" id="chg">Change my answer</button>'}

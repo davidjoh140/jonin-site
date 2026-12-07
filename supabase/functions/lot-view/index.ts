@@ -1,5 +1,5 @@
 // Vendor lot links (David OK 2026-12-07). Powers jonin.cards/lot/?t=<token>.
-//   GET  ?t=TOKEN          -> lot JSON (title, note, value range, photo numbers, current answer). No seller info, ever.
+//   GET  ?t=TOKEN          -> lot JSON (title, note, value range, photo numbers, card list, current answer). No seller info, ever.
 //   GET  ?t=TOKEN&n=3      -> photo 3 as JPEG, only if David picked it for this link. Served from sell_lead_photos.b64
 //                             (already shrunk to 1400px JPEG), falling back to the private sell-photos bucket.
 //   POST {t, kind, amount, note} -> vendor's answer: kind = offer | pass | more_photos. Emails david@jonin.cards.
@@ -29,6 +29,20 @@ async function getShare(t: string) {
   if (data.revoked_at) return { gone: "closed" as const };
   if (new Date(data.expires_at) < new Date()) return { gone: "expired" as const };
   return { row: data };
+}
+
+const cardUrl = (id: string) => "https://jonin.cards/card/" + encodeURIComponent(id.toLowerCase().replace(":", "-")) + "/";
+// Card list for the lead (lead_cards), each with Jonin's price range for that printing/edition/grade when there is one.
+async function cardList(hubLeadId: string) {
+  const { data: rows } = await sb.from("lead_cards").select("card_id,label,printing,edition,grader,grade,qty,unconfirmed,note").eq("hub_lead_id", hubLeadId).order("sort").order("id");
+  if (!rows?.length) return [];
+  const ids = [...new Set(rows.map((x) => x.card_id).filter(Boolean))];
+  const { data: pr } = ids.length ? await sb.from("price_ranges").select("card_id,printing,edition,grader,grade,low,high,sales_count").in("card_id", ids) : { data: [] };
+  return rows.map((x) => {
+    const m = (pr || []).find((p) => p.card_id === x.card_id && (!x.printing || p.printing === x.printing) && (!x.edition || p.edition === x.edition) && p.grader === (x.grader || "Raw") && (p.grade || "") === (x.grade || ""));
+    return { label: x.label, printing: x.printing || "", edition: x.edition || "", grader: x.grader || "Raw", grade: x.grade || "", qty: x.qty || 1, unconfirmed: !!x.unconfirmed, note: x.note || "",
+      url: x.card_id ? cardUrl(x.card_id) : "", price: m ? { low: m.low, high: m.high, n: m.sales_count } : null };
+  });
 }
 
 function unb64(s: string) { const b = atob(s); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
@@ -61,8 +75,9 @@ Deno.serve(async (req) => {
         return new Response(bytes, { headers: { "Content-Type": type, "Cache-Control": "private, max-age=3600", "X-Robots-Tag": "noindex" } });
       }
       await sb.from("lot_shares").update({ view_count: (r.view_count || 0) + 1, first_viewed_at: r.first_viewed_at || new Date().toISOString() }).eq("id", r.id);
+      const cards = await cardList(r.hub_lead_id);
       return json(req, {
-        lot: r.id, title: r.title || "", note: r.note || "", value: r.value_range || "", photos: r.photo_ns, vendor: r.vendor_name || "",
+        cards, lot: r.id, title: r.title || "", note: r.note || "", value: r.value_range || "", photos: r.photo_ns, vendor: r.vendor_name || "",
         expires: r.expires_at, answer_by: r.answer_by, fee_mode: r.fee_mode || "scale", answer: r.response ? { kind: r.response, amount: r.offer_amount, fee: r.fee_amount, note: r.response_note || "", at: r.responded_at } : null,
       });
     }
