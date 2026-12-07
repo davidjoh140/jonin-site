@@ -468,7 +468,7 @@ return '<button type="button" class="crow" data-q="'+e(v.replace(/^char:/,''))+'
 var b=document.getElementById('ctaband'),off=false,ses=false;try{off=Date.now()-(+localStorage.getItem('jcta')||0)<864e5;for(var i=0;i<localStorage.length;i++)if(/^sb-.*-auth-token$/.test(localStorage.key(i)))ses=true}catch(_){}
 if(!off&&!ses){var n=0;try{var g=JSON.parse(localStorage.getItem('jonin_guest_v1')||'{}'),ids={};(g.items||[]).forEach(function(it){ids[String(it[0]).split('|')[0]]=1});(g.slabs||[]).forEach(function(x){ids[x.card_id]=1});n=Object.keys(ids).length}catch(_){}
 b.innerHTML=ctaHTML(n);b.hidden=false}})();</script>
-    <div class="hrow"><div class="htxt"><h1>Naruto CCG Card Database</h1><!--homestats--><p class="hsub"><span class="hs1">Every card in the original Bandai Naruto CCG: search, price and collect the original Naruto trading cards. </span><span class="hst">Bandai · 2006–2013 · 4,348 cards · 28 main sets</span></p><!--/homestats--></div>
+    <div class="hrow"><div class="htxt"><h1>Naruto CCG Card Database</h1><!--homestats--><p class="hsub"><span class="hs1">Every card in the original Bandai Naruto CCG: search, price and collect the original Naruto trading cards. </span><span class="hst">Bandai · 2006–2013 · 4,349 cards · 28 main sets</span></p><!--/homestats--></div>
     <div class="tick" id="tick" role="status" aria-live="polite" hidden><span class="lv" aria-hidden="true"><span class="dot"></span>Live</span><span class="ts ts1"><span class="tn" id="tickn"></span><span class="tl">cards tracked<small>by <span id="tickc"></span></small></span></span><span class="ts ts2" id="ticksec" hidden><span class="tn" id="ticks"></span><span class="tl">sales verified<small>on <span id="tickp"></span></small></span></span></div></div>
     <!-- Featured vendor slabs carousel (public/featured-slabs.js, David Dec 5 2026) -->
     <section id="fslabs" hidden></section>
@@ -481,7 +481,7 @@ b.innerHTML=ctaHTML(n);b.hidden=false}})();</script>
       <span id="details" class="details" hidden></span>
       <span class="gfbrk" aria-hidden="true"></span>
       <span id="types" style="display:contents"></span>
-      <span class="count" id="count">4,348 cards</span><span class="scap" id="scap" hidden></span>
+      <span class="count" id="count">4,349 cards</span><span class="scap" id="scap" hidden></span>
       <button class="clear" id="clear" hidden>↺ Reset</button>
     </div>
     <div class="ctx" id="ctx" hidden></div>
