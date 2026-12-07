@@ -253,6 +253,30 @@ def tile(s, cards, st, order, eager=False):
             f'<div class="stl-me" hidden></div></li>')
 
 
+def top_sets(sets, by_set, n=4):
+    """Most valuable sets (Dec 7 2026 page structure, David picked it): every set ranked by its single best recorded
+    sale (the card's rank in the all-time sales list), so #1 is the set holding the record. Shows that card's exact top
+    sale where the export reveals it (record and each set's top 5 are public), else its free price band."""
+    best = []
+    for s in sets:
+        cs = [c for c in by_set[s['id']] if c.get('top')]
+        if cs:
+            best.append((min(cs, key=lambda c: c['top'][0]), s))
+    best.sort(key=lambda x: x[0]['top'][0])
+    return best[:n]
+
+
+def top_set_tile(c, s, rank, cards):
+    t = c['top']
+    val = B.money(t[4]) if len(t) > 4 and t[4] else (B.BANDS[t[1]] if len(t) > 1 and 0 <= t[1] < len(B.BANDS) else '')
+    grade = (t[2] or '').split(' · ')[-1] if t[2] else ''
+    y = B.set_year(s)
+    return (f'<li><a class="tst{" r1" if rank == 1 else ""}" href="/set/{B.set_slug(s)}/">'
+            f'<span class="tst-art">{art_img(set_art(s, cards), "tst-img", sizes="(max-width: 640px) 46vw, 270px")}<span class="tst-rank">#{rank}</span></span>'
+            f'<span class="tst-l">Top sale</span><b class="tst-p">{e(val)}</b><span class="tst-n">{e(s["name"])}</span>'
+            f'<span class="tst-m">{e(y) + " · " if y else ""}{e(c["name"])} {e(c["n"])}{" · " + e(grade) if grade else ""}</span></a></li>')
+
+
 def index_page(sets, by_set, chars=()):
     SITE = B.SITE
     url = f'{SITE}/sets/'
@@ -363,34 +387,47 @@ def index_page(sets, by_set, chars=()):
            + '<div><h3>Across Jonin</h3><ul><li><a href="/sealed/">Sealed booster boxes, packs and tins</a></li>'
              '<li><a href="/characters/">Cards by character</a></li><li><a href="/lists/">Most valuable and most popular lists</a></li>'
              '<li><a href="/price-guide/">Naruto CCG price guide</a></li><li><a href="/#mine">My collection</a></li></ul></div>'
+           + '<div><h3>Cards vs printings</h3><p>Unique cards count one of each card. Printings count every foil and edition: the master set.</p>'
+             '<div class="shjoin" data-guest><b>Track your sets</b><p>See how close you are to completing every set, right on each set tile. Free with an account.</p>'
+             '<a class="shbtn" href="/#signup" data-jt="signup-click" data-jt-from="sets-hub">Make a free account</a></div></div>'
            + f'<div><h3>By year</h3><ul class="yl">{"".join(f"<li><a href=/year/{y}/>{y} sets and top cards</a></li>" for y in years)}</ul></div>'
            + '</div></section>')
 
-    lede = ('Explore the complete history of the original Bandai Naruto card game. Discover every release, browse complete card '
-            'checklists, and work toward completing your collection.')
-    stat_html = (f'<dl class="shst">'
-                 f'<div><dt>Main sets</dt><dd>{len(mains)}</dd><dd class="shsub">{span}</dd></div>'
-                 f'<div><dt>Unique cards</dt><dd>{fmt(n_cards)}</dd><dd class="shsub">One of each card</dd></div>'
-                 f'<div><dt>Printings</dt><dd>{fmt(n_prints)}</dd><dd class="shsub">Every foil and edition</dd></div>'
-                 f'<div><dt>Special releases</dt><dd>{len(special)}</dd><dd class="shsub">Packs, tins, promos</dd></div></dl>')
+    # Dec 7 2026 page structure (David picked the before/after mockup): 1 hook (title, one line, the stats as one quiet
+    # line, the first three box arts), 2 the answer (Most valuable sets), 3 browse (year strip as the one navigation,
+    # search + release type, the rest behind More filters), 4 reference (guides, cards vs printings, sign-up) at the bottom.
+    lede = ('Every release of the original Bandai Naruto card game, with complete checklists so you can work toward '
+            'finishing each set.')
+    meta = (f'{len(mains)} main sets · {fmt(n_cards)} unique cards · {fmt(n_prints)} printings · '
+            f'{len(special)} tins, tournament packs and promos')
+    first3 = [x for x in release_order(mains)][:3]
+    hero_art = ''.join(f'<a href="/set/{B.set_slug(x)}/" class="sha-{i}">{art_img(set_art(x, by_set[x["id"]]), "sha-img", eager=True, sizes="(max-width: 640px) 30vw, 170px")}</a>'
+                       for i, x in enumerate(first3))
+    y0 = B.set_year(first3[0]) if first3 else ''
+    tops = top_sets(sets, by_set)
+    top_html = (('<section class="tsets" aria-labelledby="ts-h"><div class="exhd"><h2 id="ts-h">Most valuable sets</h2>'
+                 '<a class="exlink" href="/top-100/">Top 100 cards</a></div>'
+                 f'<ol class="tsg">{"".join(top_set_tile(c, x, i + 1, by_set[x["id"]]) for i, (c, x) in enumerate(tops))}</ol>'
+                 '<p class="mt0 tsnote">Ranked by each set’s highest verified sale.</p></section>\n') if tops else '')
     body = (
         f'<link rel="stylesheet" href="/sets.css?v={B.file_version("sets.css")}">\n'
         '<script>try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k)||'
         '(k==="jonin_guest_v1"&&/"items":\\[\\[/.test(localStorage.getItem(k)))){document.documentElement.classList.add("has-coll");break}}}catch(_){}</script>\n'
         f'<div class="shub"><nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › Sets</nav>\n'
-        f'<header class="shd"><div class="shd-t"><h1>Every Naruto CCG Set</h1><p class="lede">{lede}</p></div>{stat_html}</header>\n'
-        '<p class="shcta" data-guest>Sign up free to see how close you are to completing every set, on every set tile. '
-        '<a href="/#signup" data-jt="signup-click" data-jt-from="sets-hub">Track your sets</a></p>\n'
+        f'<header class="shd"><div class="shd-t"><p class="shey">Every set · {span}</p><h1>Every Naruto CCG Set</h1>'
+        f'<p class="lede">{lede}</p><p class="shmeta">{meta}</p></div>'
+        f'<figure class="sha">{hero_art}<figcaption>Where it started: the {y0} sets</figcaption></figure></header>\n'
+        f'{top_html}'
         '<section class="mysets" id="mysets" aria-labelledby="mysets-h" aria-live="polite"><div class="ms-load">Loading your set collections…</div></section>\n'
-        f'<section class="explore" id="explore" aria-labelledby="ex-h"><div class="exhd"><h2 id="ex-h">Explore All Sets</h2>'
-        f'<p class="mt0">Unique cards are one of each card. Printings count every foil and edition: the master set.</p></div>\n'
+        f'<section class="explore" id="explore" aria-labelledby="ex-h"><div class="exhd"><h2 id="ex-h">Browse all sets</h2></div>\n'
+        '<div class="lsticky">'
         f'<nav class="tl" aria-label="Jump to a release year"><ol>{tl}</ol></nav>\n'
         '<div class="lbar" id="lbar" role="search">'
         '<label class="lq"><span class="vh">Search sets</span><input type="search" id="lq" placeholder="Search by name, number, code or year" autocomplete="off"></label>'
         f'<div class="segs" role="group" aria-label="Release type">{seg}</div>'
-        '<button type="button" class="lfbtn" id="lfbtn" aria-expanded="false" aria-controls="lsel">Filters and sort</button>'
+        '<button type="button" class="lfbtn" id="lfbtn" aria-expanded="false" aria-controls="lsel">More filters</button>'
         '<div class="lsel" id="lsel">'
-        f'<label><span class="vh">Release year</span><select id="ly"><option value="">Any year</option>{year_opts}</select></label>'
+        f'<label hidden><span class="vh">Release year</span><select id="ly"><option value="">Any year</option>{year_opts}</select></label>'
         f'<label><span class="vh">Foil treatment</span><select id="lf"><option value="">Any foil</option>{foil_opts}</select></label>'
         '<label><span class="vh">Edition</span><select id="le"><option value="">Any edition</option><option value="1st">Has 1st Edition</option><option value="unl">Has Unlimited</option></select></label>'
         '<label class="lck"><input type="checkbox" id="ls"> Has sealed products</label>'
@@ -403,7 +440,7 @@ def index_page(sets, by_set, chars=()):
         '<option value="pct" class="mine-opt" disabled hidden>Highest completion</option><option value="miss" class="mine-opt" disabled hidden>Fewest missing</option>'
         '<option value="own" class="mine-opt" disabled hidden>Most collected</option></select></label>'
         '</div><div class="lview" role="group" aria-label="View"><button type="button" data-view="grid" aria-pressed="true" title="Grid">Grid</button>'
-        '<button type="button" data-view="list" aria-pressed="false" title="Compact list">List</button></div></div>\n'
+        '<button type="button" data-view="list" aria-pressed="false" title="Compact list">List</button></div></div></div>\n'
         f'<p class="lstat"><span id="lcount" aria-live="polite">{len(sets)} releases</span><span id="lchips"></span>'
         '<button type="button" class="linkbtn" id="lreset" hidden>Reset filters</button></p>\n'
         f'<ol class="lib" id="lib">{lib}</ol>\n'
