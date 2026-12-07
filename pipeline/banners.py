@@ -190,7 +190,7 @@ def shadow(base, c, x, y):
     base.paste(Image.new('RGB', sh.size, (0, 0, 0)), (x - pad + 4 * S, y - pad + 14 * S), sh)
 
 
-CARD_H, SIDE_DX, CX, CY = 390, 175, 855, 292      # PLACEHOLDER layout: card height, side-card offset, row centre
+CARD_H, SIDE_DX, CX, CY = 380, 165, 872, 292      # PLACEHOLDER layout: card height, side-card offset, row centre
 
 
 def card_row(base, cards, tag=None):
@@ -256,7 +256,7 @@ def render(name, title, card_keys, kicker='', sub='', tag=None, stamp_text=None)
     if cards:
         card_row(im, cards, tag)
     d = ImageDraw.Draw(im)
-    left, width = 64 * S, 490 * S
+    left, width = 64 * S, 450 * S
     y = 70 * S
     if stamp_text:
         stamp(im, stamp_text, 60, 58)
@@ -318,7 +318,7 @@ def main():
     S3 = _s3()
     cards = json.loads((ROOT / 'public' / 'cards.json').read_text())['cards']
     specs = [top100_spec(cards),
-             article_spec('naruto-ccg-foil-types', sub='How to tell them apart, with real photos.')]
+             article_spec('naruto-ccg-foil-types', sub='With real photos of every foil.')]
     for sp in specs:
         print('wrote', render(**sp))
     (ROOT / 'pipeline' / 'banners_report.json').write_text(json.dumps(REPORT, indent=1) + '\n')
