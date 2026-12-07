@@ -50,15 +50,15 @@
 .ahub-all>p.mt{margin:10px 2px 0}
 .ahub-all>p.mt:empty{display:none}
 /* the one guide grid: compact tiles, whole card thumb + title + topic/read time, rows always filled */
-.hgrid{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px}
+.hgrid{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
 .htile[hidden]{display:none}
-.htile a{display:grid;grid-template-columns:58px 1fr;gap:14px;align-items:center;height:100%;box-sizing:border-box;padding:10px 14px 10px 10px;
+.htile a{display:grid;grid-template-columns:80px 1fr;gap:16px;align-items:center;height:100%;box-sizing:border-box;padding:12px 16px 12px 12px;
   background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none;transition:border-color .15s,transform .15s}
 .htile a:hover,.htile a:focus-visible{border-color:var(--acc);transform:translateY(-2px)}
-.htile .hth,.htile .noth{display:block;width:58px;height:auto;aspect-ratio:750/1050;object-fit:cover;border-radius:5px;background:var(--line);box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.htile .hth,.htile .noth{display:block;width:80px;height:auto;aspect-ratio:750/1050;object-fit:cover;border-radius:6px;background:var(--line);box-shadow:0 4px 12px rgba(0,0,0,.35)}
 .htx{display:flex;flex-direction:column;gap:6px;min-width:0}
-.htx b{font-size:15.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.hmeta{font-size:12.5px;color:var(--mute)}
+.htx b{font-size:16.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.hmeta{font-size:13px;color:var(--mute)}
 .afilter{flex:0 1 320px;min-width:220px}
 .afilter label{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
 .afilter input{width:100%;box-sizing:border-box;background:var(--panel);border:1px solid var(--edge,var(--line));border-radius:10px;padding:9px 12px;color:var(--ink);font:14.5px Inter,sans-serif}
