@@ -79,3 +79,12 @@ def test_a05_japanese_skipped():
     assert m("Naruto Card Game Naruto Shinobi-19 UR N-019 FOIL 1st Set Bandai 2002 JP") is None
     assert m("Naruto Uzumaki PR忍-1 (PR-1) NARUTO Card Game Japan Bandai TCG Promo Vintage") is None
     assert M.match("Naruto CCG Playing Possum Jutsu 術 167 Wavy Foil 1st Edition First LP", LOT_WORDS, allow_bare=True)[0]["id"] == "6:J-167"
+
+
+def test_untouchables_alt_art_goes_to_tin():
+    cid, conf, _, _ = m("Ino Yamanaka Naruto TCG Alternate Art Alt PROMO N-531 Stranger? CCG Card")
+    assert cid == "T2:N-531" and conf >= 0.85
+    cid, _, _, _ = m("Naruto CCG Kisame Hoshigaki N-324 Alt Art Untouchables tin")
+    assert cid == "T2:N-324"
+    r = m("Naruto CCG Ino Yamanaka N-531 1st Edition Fateful Reunion")
+    assert r and r[0] == "13:N-531"

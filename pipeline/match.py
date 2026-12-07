@@ -15,6 +15,9 @@ NOT_A_CARD = re.compile(r"\bCARDS?\s+(IS\s+|ARE\s+)?NOT\s+INCLUDED\b|\bNO\s+CARD
 # decorative kanji ("Playing Possum Jutsu 術 167"). Jonin is English cards only:
 # "Japanese text" listings are Japanese cards too (David, Nov 30).
 OTHER_LANG = re.compile(r"\b(JAPANESE|JAPAN|JPN?|CHINESE|KOREAN|CARDDASS|NARUTIMATE)\b")
+# Untouchables tin alternate-art (full-art) Ninja cards share their number with the regular set card
+# (David, Dec 6): a title that says alt art / alternate / Untouchables goes to the tin card.
+ALT_ART = re.compile(r"\b(ALT(ERNATE)?\.?\s*ART|ALTERNATE|UNTOUCHABLES?)\b")
 GAME_PHRASES = re.compile(r"\bNARUTO(?=\s+(CCG|TCG|CARD|CARDS|SHIPPUDEN|COLLECTIBLE|TRADING|BANDAI)\b)")
 STOP = {"THE", "OF", "A", "AN", "AND", "TO", "NO", "JUTSU", "STYLE"}
 
@@ -74,7 +77,9 @@ class Matcher:
             name = sum(w in tw for w in nw) / len(nw) if nw else 0
             s = self.sets.get(c["set_id"], {})
             set_hit = bool(set(words(s.get("name", ""))) and set(words(s.get("name", ""))) <= tw) or \
-                bool(s.get("code") and f" {s['code'].upper()} " in t)
+                bool(s.get("code") and f" {s['code'].upper()} " in t) or \
+                bool(ALT_ART.search(t) and (s.get("kind") == "Tin" or "(TIN)" in s.get("name", "").upper())
+                     and "BLACK & GOLD" not in " ".join(c.get("printings") or []).upper())
             scored.append((name, set_hit, c))
         scored.sort(key=lambda x: (x[0], x[1]), reverse=True)
         name, set_hit, card = scored[0]
