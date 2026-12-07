@@ -3,7 +3,7 @@
    the header and no Theme row in the account menu (acct.js reads JONIN_THEMES, now not set). THEMES_ON brings it back. */
 (function(){
   var T=[
-    {id:'jonin',f:'/apple-touch-icon.png',  n:'Jonin',   d:'Night & Akatsuki red', bg:'#1B1622',a:'#B5121B',c:'#F57C00'},
+    {id:'jonin',f:'/apple-touch-icon.png',  n:'Jonin',   d:'Night & Akatsuki red', bg:'#15120F',a:'#C9474B',c:'#E0603F'},
     {id:'naruto',f:'/theme-faces/naruto.webp', n:'Naruto',  d:'Orange & navy',        bg:'#17130F',a:'#FF7A00',c:'#263A6E'},
     {id:'sasuke',f:'/theme-faces/sasuke.webp', n:'Sasuke',  d:'Purple & Chidori blue',bg:'#12121F',a:'#6A3FD6',c:'#7FB2FF'},
     {id:'itachi',f:'/theme-faces/itachi.webp', n:'Itachi',  d:'Black & crimson moon', bg:'#0D0A0B',a:'#C3141E',c:'#E5484D'},

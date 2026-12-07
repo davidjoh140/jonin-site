@@ -9,7 +9,7 @@
   css.textContent =
     '.mcard{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:16px 18px;margin:0 0 16px}' +
     '.mtop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.mtop h2{margin:0 0 6px;font-size:20px}' +
-    '.mxp{flex:none;font:800 15px "Baloo 2",sans-serif;color:#1B1622;background:#F2C14E;border-radius:999px;padding:3px 11px}' +
+    '.mxp{flex:none;font:800 15px "Baloo 2",sans-serif;color:#15120F;background:#F2C14E;border-radius:999px;padding:3px 11px}' +
     '.ghero{display:flex;gap:18px;align-items:center;flex-wrap:wrap;border-color:#F2C14E}.ghero img{width:120px;height:auto;border-radius:10px}' +
     '.ghero b.gp{display:block;font:800 24px "Baloo 2",sans-serif;line-height:1.15}.ghero .gt{color:#F2C14E;font-weight:600;margin-top:4px}' +
     '.gsteps{margin:4px 0 12px;padding-left:20px;line-height:1.7}.grules ul{padding-left:20px;line-height:1.6}' +
