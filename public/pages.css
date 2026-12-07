@@ -1343,3 +1343,9 @@ main:has(.cp4){--kin:#C2A36B;--paper:#EFE6D2}
 .cp4 .shg:not(.g-raw):not(.g-gold),.cp4 .gb:not(.raw):not(.gold),.cp4 .shb:not(.g-raw):not(.g-gold){background:transparent!important;color:var(--t2)!important;border:1px solid #5A4F43!important}
 .cp4 .vlab{background:transparent;color:var(--paper);border:1px solid var(--paper)}
 .cp4 h2[data-hk]::before{background:transparent;color:var(--acc2);border:1.5px solid var(--acc)}
+.cp4 .vtabs{background:var(--pn2);border-color:var(--ln);border-radius:6px;margin-top:8px}
+.cp4 .vtabs button{border-radius:4px;color:var(--t3);font-weight:600}
+.cp4 .vtabs button[aria-selected="true"]{background:var(--pn);color:var(--t1);box-shadow:0 0 0 1px var(--ln),inset 0 -2px 0 var(--acc)}
+.cp4 .hmeta .ssym{height:18px;width:auto;vertical-align:-3px;margin-right:4px}
+.cp4 .psw button{border-radius:6px;background:transparent;border-color:var(--ln);color:var(--t3)}
+.cp4 .psw button[aria-pressed=true]{background:transparent;color:var(--t1);border-color:var(--acc)}

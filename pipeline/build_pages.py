@@ -1930,7 +1930,7 @@ def graded_box(c, ed):
 # left column, which stays in view; Recent sales right under the price, then Available to buy (with the eBay search
 # link at its foot, card-art.js); brighter grey text, "Limited data" as a tag, clearer listing rows.
 # Preview on one card first; set to 'all' to roll it out to every card page.
-CP4_PREVIEW = {'P:PR062'}
+CP4_PREVIEW = 'all'
 
 
 def cp4(c):
