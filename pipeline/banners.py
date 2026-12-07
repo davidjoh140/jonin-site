@@ -54,20 +54,30 @@ S3 = None
 
 
 def load_master(key):
-    """Clean flat scan only: the enhanced master in R2 (masters/<set>/<number>.webp). None if there isn't one.
-    LOCAL_SCANS=dir lets the script be tried without R2 (dir/<set>/<number>.webp)."""
+    """The enhanced flat master in R2 (masters/<set>/<number>.webp), or None."""
     s, n = key.split(':', 1)
-    local = os.environ.get('LOCAL_SCANS')
-    if local:
-        p = Path(local) / s / f'{n}.webp'
-        return (Image.open(p).convert('RGB'), str(p)) if p.exists() else (None, None)
     if S3:
         try:
             body = S3.get_object(Bucket=os.environ.get('R2_BUCKET', 'jonin-scans'), Key=f'masters/{s}/{n}.webp')['Body'].read()
-            return Image.open(io.BytesIO(body)).convert('RGB'), f'r2:masters/{s}/{n}.webp'
+            return Image.open(io.BytesIO(body)).convert('RGB')
         except Exception:
-            return None, None
-    return None, None
+            return None
+    return None
+
+
+def load_src(src):
+    """src: 'master:<card key>', a https URL (foil scans on img.jonin.cards), or a repo path (slab photos)."""
+    try:
+        if src.startswith('master:'):
+            return load_master(src[7:])
+        if src.startswith('https://'):
+            import urllib.request
+            req = urllib.request.Request(src, headers={'User-Agent': 'jonin-banners'})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return Image.open(io.BytesIO(r.read())).convert('RGB')
+        return Image.open(ROOT / src).convert('RGB')
+    except Exception:
+        return None
 
 
 def trim_margins(im, tol=6.0, max_frac=0.08):
@@ -126,10 +136,10 @@ def straighten(im):
     return r.crop((dx, dy, w - dx, h - dy)), round(tilt, 2), True
 
 
-def prepare(key):
-    im, src = load_master(key)
+def prepare(key, src):
+    im = load_src(src)
     if im is None:
-        REPORT.append({'card': key, 'skipped': 'no clean flat scan'})
+        REPORT.append({'card': key, 'src': src, 'skipped': 'could not load'})
         return None
     im, trimmed = trim_margins(im)
     im, tilt, fixed = straighten(im)
@@ -193,13 +203,16 @@ def shadow(base, c, x, y):
 CARD_H, SIDE_DX, CX, CY = 380, 165, 872, 292      # PLACEHOLDER layout: card height, side-card offset, row centre
 
 
+RADIUS = 0.04                                      # corner rounding as a share of width (cards); slabs use less
+
+
 def card_row(base, cards, tag=None):
     """Cards upright and lined up: same height, same top and bottom; the first card is the hero in front."""
     ch = CARD_H * S
     sized = []
     for im in cards:
-        w = int(ch * 0.7143)                           # every card the same size (standard 63x88 card shape)
-        sized.append(rounded(im.resize((w, ch), Image.LANCZOS), int(w * .04)))
+        w = int(ch * im.size[0] / im.size[1])          # same height for all; each keeps its own shape (card or slab)
+        sized.append(rounded(im.resize((w, ch), Image.LANCZOS), int(w * (RADIUS if im.size[0] / im.size[1] > .66 else RADIUS / 2))))
     offs = {1: [0], 2: [SIDE_DX // 2, -SIDE_DX // 2], 3: [0, -SIDE_DX, SIDE_DX]}[len(sized)]
     cx, top = CX * S, (CY - CARD_H // 2) * S
     layers = list(zip(sized, offs))
@@ -244,10 +257,11 @@ def logo(base):
     d.text((fx, y + mh // 2 + 4 * S), 'jonin.cards', font=font('Inter-Medium.otf', 20), fill=MUTE, anchor='lm')
 
 
-def render(name, title, card_keys, kicker='', sub='', tag=None, stamp_text=None):
+def render(name, title, items, kicker='', sub='', tag=None, stamp_text=None):
+    """items: [(card key, image source)] best first; the first 3 that load are used, the first one is the hero."""
     cards = []
-    for k in card_keys:
-        im = prepare(k)
+    for k, src in items:
+        im = prepare(k, src)
         if im is not None:
             cards.append(im)
         if len(cards) == 3:
@@ -293,35 +307,77 @@ def money(n):
     return '$' + format(int(round(n)), ',')
 
 
+SLAB_TILES = json.loads((ROOT / 'pipeline' / 'slab_tiles.json').read_text())
+
+
+def slab_photo(url):
+    """A sold slab photo that slab_tiles.py flattened cleanly (status ok), as a repo path; '' if none."""
+    name = (url or '').rsplit('/', 1)[-1]
+    if name and SLAB_TILES.get(name, {}).get('status') == 'ok' and (ROOT / 'public' / 'img' / 'sales' / name).is_file():
+        return f'public/img/sales/{name}'
+    return ''
+
+
 def top100_spec(cards):
+    """Money page: the highest-ranked graded sales that have a clean slab photo, hero first; the price tag is the hero's."""
     g = sorted((c for c in cards if c.get('t100', {}).get('g')), key=lambda c: c['t100']['g'][0])
-    keys = [f"{c['s']}:{c['n']}" for c in g]
+    rows = [(c, slab_photo(c['t100']['g'][6])) for c in g]
+    rows = [(c, p) for c, p in rows if p]
     tag = None
-    if g:
-        rank, price, ver = g[0]['t100']['g'][:3]
+    if rows:
+        rank, price, ver = rows[0][0]['t100']['g'][:3]
         tag = f'#{rank} · {money(price)} · {ver.split(" · ")[-1]}'
-    return dict(name='top-100', title='The 100 most expensive Naruto cards ever sold', card_keys=keys[:12],
+    return dict(name='top-100', title='The 100 most expensive Naruto cards ever sold',
+                items=[(f"{c['s']}:{c['n']}", p) for c, p in rows[:8]],
                 sub='Graded and raw, ranked by real sold prices.', tag=tag, stamp_text='TOP 100')
 
 
-KEY_RE = re.compile(r'\b(?:\d+|P|T\d|TP\d):[A-Z]+(?:-[A-Z0-9]+)+\b')
+# Foil scans (Card Index, quality "clean"); flat "normal" scans are left out. PLACEHOLDER order of preference:
+FOIL_ORDER = ['alt-art', 'full-foil', 'super-rare-foil', 'black-gold', 'diamond-foil', 'wavy-foil', 'prism-foil',
+              'spiral-foil', 'platinum', 'promo']
 
 
-def article_spec(slug, kicker='Guide', sub=''):
-    text = (ROOT / 'pipeline' / 'articles' / f'{slug}.md').read_text()
-    title = re.search(r'^title:\s*(.+)$', text, re.M).group(1).strip()
-    m = re.search(r'^cover:\s*(\S+)', text, re.M)
-    cover = m.group(1) if m else None
-    keys = ([cover] if cover else []) + [k for k in dict.fromkeys(KEY_RE.findall(text)) if k != cover]
-    return dict(name=f'article-{slug}', title=title, card_keys=keys, kicker=kicker, sub=sub)
+def foil_scans():
+    """{card key: [image URL, best first]} from the public scans table (needs SUPABASE_URL / SUPABASE_SERVICE_KEY)."""
+    import urllib.request
+    url = os.environ.get('SUPABASE_URL', '').rstrip('/')
+    key = os.environ.get('SUPABASE_SERVICE_KEY', '')
+    if not url or not key:
+        return {}
+    q = ('/rest/v1/scans?select=id,card_id,image_url&public=eq.true&quality=eq.clean&replaced_by=is.null'
+         '&image_url=like.storage:scans/ci/*&limit=20000')
+    req = urllib.request.Request(url + q, headers={'apikey': key, 'Authorization': 'Bearer ' + key})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        rows = json.loads(r.read())
+    out = {}
+    for x in rows:
+        path = x['image_url'][len('storage:scans/'):]
+        fname = path.rsplit('/', 1)[-1]
+        if '_normal' in fname:
+            continue
+        kind = next((i for i, k in enumerate(FOIL_ORDER) if k in fname), len(FOIL_ORDER))
+        listing_cut = 'sale' in fname                    # cut from a sale photo: after the Card Index scans
+        out.setdefault(x['card_id'], []).append(((listing_cut, kind, -x['id']), 'https://img.jonin.cards/site/scans/' + path))
+    return {k: [u for _, u in sorted(v)] for k, v in out.items()}
+
+
+def article_spec(slug, foils, kicker='Guide', sub=''):
+    """Article: foil scans of the cover card, then of the cards the article mentions (one image per card)."""
+    sys.path.insert(0, str(ROOT / 'pipeline'))
+    import articles_build as A
+    a = A.parse_article(str(ROOT / 'pipeline' / 'articles' / f'{slug}.md'))
+    keys = ([a['cover']] if a.get('cover') else []) + [k for k in a['refs'] if k != a.get('cover')]
+    items = [(k, foils[k][0]) for k in keys if foils.get(k)]
+    return dict(name=f'article-{slug}', title=a['title'], items=items, kicker=kicker, sub=sub)
 
 
 def main():
     global S3
     S3 = _s3()
     cards = json.loads((ROOT / 'public' / 'cards.json').read_text())['cards']
+    foils = foil_scans()
     specs = [top100_spec(cards),
-             article_spec('naruto-ccg-foil-types', sub='With real photos of every foil.')]
+             article_spec('naruto-ccg-foil-types', foils, sub='With real photos of every foil.')]
     for sp in specs:
         print('wrote', render(**sp))
     (ROOT / 'pipeline' / 'banners_report.json').write_text(json.dumps(REPORT, indent=1) + '\n')
