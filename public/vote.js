@@ -96,7 +96,7 @@
   // until this member has voted on this character (signed-out visitors see it too). Tapping it scrolls to the vote box.
   var pillEl = null, boxSeen = false;
   (function () { var c = document.createElement('style'); c.textContent =
-    '.vpill{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:880;display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;border:1px solid #F2C14E;background:var(--deep,#17121D);color:var(--ink,#FFF4E6);font:600 14px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 12px 30px -10px rgba(0,0,0,.8);white-space:nowrap;max-width:calc(100vw - 150px);overflow:hidden;text-overflow:ellipsis}' +
+    '.vpill{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:880;display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;border:1px solid #F2C14E;background:var(--deep,#110E0C);color:var(--ink,#F7F1E3);font:600 14px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 12px 30px -10px rgba(0,0,0,.8);white-space:nowrap;max-width:calc(100vw - 150px);overflow:hidden;text-overflow:ellipsis}' +
     '.vpill b{font:800 14px "Baloo 2",sans-serif;color:#F2C14E}.vpill[hidden]{display:none}.vxp{display:inline-block;margin-right:6px;padding:2px 9px;border-radius:999px;background:rgba(242,193,78,.14);color:#F2C14E;font-weight:700}' +
     '.vps{display:none}@media(max-width:560px){.vpill{left:auto;right:12px;transform:none;max-width:calc(100vw - 160px)}.vpl{display:none}.vps{display:inline}}';
     document.head.appendChild(c); })();

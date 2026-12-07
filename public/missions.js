@@ -10,7 +10,7 @@
     '.mhero .mrk{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.mhero .mrk b{font:800 28px "Baloo 2",sans-serif;color:#F2C14E;line-height:1}' +
     '.mhero .mrk span{font-size:15px}.mhero .mbar{margin:12px 0 6px;max-width:520px}' +
     '.mlist{display:grid;gap:0}.mtop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.mtop h2{margin:0 0 6px;font-size:20px}' +
-    '.mxp{flex:none;font:800 15px "Baloo 2",sans-serif;color:#1B1622;background:#F2C14E;border-radius:999px;padding:3px 11px}' +
+    '.mxp{flex:none;font:800 15px "Baloo 2",sans-serif;color:#15120F;background:#F2C14E;border-radius:999px;padding:3px 11px}' +
     '.mprog{display:flex;align-items:center;gap:12px;margin:10px 0 12px}' +
     '.mbar{display:block;flex:1;max-width:360px;height:10px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}.mbar i{display:block;height:100%;background:#F2C14E;transition:width .4s}' +
     '.mch .mok{display:none;font-style:normal;color:#6FB27A;font-weight:700}.mch.done{border-color:#6FB27A}.mch.done .mok{display:inline}' +
