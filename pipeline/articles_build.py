@@ -603,6 +603,17 @@ def article_row(a, cards_by_key, lazy=True, show_cat=False):
             f'</div></li>')
 
 
+def hub_tile(a, cards_by_key, lazy=True):
+    """One guide in the directory's single grid (David, Dec 6): card thumb, title, topic + read time. The summary stays
+    in data-s so the search box still finds it."""
+    e = B.e
+    hay = ' '.join([a['title'], a.get('short', ''), a.get('description', ''), TAXONOMY[a['category']][0]] + a['tags'] + a['headings']
+                   + [cards_by_key[k]['name'] for k in a['refs'][:40] if k in cards_by_key]).lower()
+    return (f'<li class="htile" data-cat="{a["category"]}" data-s="{e(hay)}"><a href="/articles/{a["slug"]}/">'
+            f'{thumb(cover_of(a, cards_by_key), "hth", lazy)}<span class="htx"><b>{e(a["title"])}</b>'
+            f'<span class="hmeta">{e(TAXONOMY[a["category"]][0])} · {a["minutes"]} min read</span></span></a></li>')
+
+
 def tools_block(a):
     items = []
     for t in a['tools']:
@@ -738,18 +749,18 @@ def articles_index(arts, cards_by_key):
                  '<p class="mt">New to the original Naruto CCG? Start here, in this order. Together they cover how to read any card.</p>'
                  f'<ol class="essentials">{items}</ol></section>\n')
     # one bar above the full guide list: topic chips + the filter box (David, Dec 6: chips moved down from under the essentials)
-    chips = (''.join(f'<a class="chip" href="#{k}">{e(TAXONOMY[k][0])} <small>{len(by_cat[k])}</small></a>' for k in cats)
-             if len(cats) > 1 else '')
+    chips = (('<button type="button" class="chip on" data-cat="" aria-pressed="true">All</button>'
+              + ''.join(f'<button type="button" class="chip" data-cat="{k}" aria-pressed="false">{e(TAXONOMY[k][0])} <small>{len(by_cat[k])}</small></button>'
+                        for k in cats)) if len(cats) > 1 else '')
     search = ('<div class="afilter" role="search"><label for="afilter" class="vh">Search the guides</label>'
               '<input id="afilter" type="search" placeholder="Search: diamond foil, PSA, Gallant Sage" autocomplete="off">'
               '</div>') if len(live) >= ARTICLE_SEARCH_MIN else ''
     bar = (f'<section class="ahub-all" aria-labelledby="all-h"><div class="ahub-allh"><h2 id="all-h">All guides <small>{len(live)}</small></h2>{search}</div>'
            + (f'<nav class="ahub-topics" aria-label="Browse by topic">{chips}</nav>' if chips else '')
            + ('<p class="mt" id="afilter-n" aria-live="polite"></p>' if search else '') + '</section>\n') if (chips or search) else ''
-    secs = ''.join(f'<section class="ahub-cat" id="{k}" aria-labelledby="{k}-h"><h2 id="{k}-h">{e(TAXONOMY[k][0])}</h2>'
-                   f'<p class="mt">{e(TAXONOMY[k][1])}</p>'
-                   f'<ul class="alib">{"".join(article_row(a, cards_by_key, lazy()) for a in by_cat[k])}</ul></section>\n'
-                   for k in cats) or '<p class="empty">First guide coming soon.</p>'
+    # one grid, no topic sections (David, Dec 6). PLACEHOLDER order: topic order, then essentials first, then title
+    grid = (f'<ul class="hgrid" id="guides">{"".join(hub_tile(a, cards_by_key, lazy()) for k in cats for a in by_cat[k])}</ul>\n'
+            if cats else '<p class="empty">First guide coming soon.</p>')
     tools = ''.join(f'<li><a href="{TOOLS[t][0]}"><b>{e(TOOLS[t][1])} →</b><span>{e(TOOLS[t][2])}</span></a></li>' for t in DIR_TOOLS)
     newest = max((a.get('updated') or a.get('date', '') for a in live), default='')
     body = (f'<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › Guides</nav>\n'
@@ -758,7 +769,7 @@ def articles_index(arts, cards_by_key):
             f'(2006–2013). Collector guides, printing variations, release history and card research, each one linked '
             f'to the real cards in the Jonin database.</p>\n'
             + (f'<p class="mt">{len(live)} guide{"s" if len(live) != 1 else ""} · last updated <time datetime="{e(newest)}">{e(nice_date(newest))}</time></p>\n' if live else '')
-            + f'</div>{hub_fan(live, ess, cards_by_key)}</header>\n<div class="apage ahub">{start}{bar}{secs}'
+            + f'</div>{hub_fan(live, ess, cards_by_key)}</header>\n<div class="apage ahub">{start}{bar}{grid}'
             f'<section class="atools" aria-labelledby="dtools-h"><h2 id="dtools-h">Research in the database</h2><ul>{tools}</ul></section>\n'
             f'<section class="acontrib" aria-labelledby="contrib-h"><h2 id="contrib-h">Help build the archive</h2>'
             "<p>Much of what's known about this game lives in collectors' binders. If you can document a printing, a stamp, "
