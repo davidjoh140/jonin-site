@@ -275,7 +275,7 @@ HEAD = '''<!DOCTYPE html>
 <meta name="twitter:card" content="{tw}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/pages.css?v={cssv}"><link rel="stylesheet" href="/themes.css?v=3"><link rel="stylesheet" href="/prem.css?v={premv}"><script src="/theme.js?v=10"></script>
+<link rel="stylesheet" href="/pages.css?v={cssv}"><link rel="stylesheet" href="/themes.css?v=3"><link rel="stylesheet" href="/prem.css?v={premv}"><script src="/theme.js?v=11"></script>
 {ld}
 </head>
 <body>
@@ -442,7 +442,7 @@ def recent_block(c):
         parts = (v or '').split(' · ')
         gr = parts.pop() if parts and GRADE_RE.match(parts[-1]) else ''
         gold = ' gold' if gr in ('PSA 10', 'BGS 10') else ''
-        ty = (e(' · '.join(parts)) or ('' if gr else 'Sale')) + (f' <span class="gb{gold}">{e(gr)}</span>' if gr else '')
+        ty = (e(' · '.join(parts)) or ('' if gr else 'Sale')) + (f' <span class="gb{gold}{" raw" if gr == "Raw" else ""}">{e(gr)}</span>' if gr else '')
         rows += (f'<{tag}><span>{e(sale_date(d))}</span><span class="pvty">{ty}</span><b>{money(p)}</b>'
                  f'<span class="pvl">{"eBay ↗" if ebay else ""}</span></{tag.split()[0]}>')
     more = ('<a class="pxlock" href="/#signup" data-jt="signup-click" data-jt-from="recent-sales">'
@@ -1687,6 +1687,24 @@ def cost_icons(html):
     return re.sub(r'\[\[([土水火風雷]|\d+)\]\]', one, html)
 
 
+def cp4_panels(c, s, slot, ranks, pops):
+    """.cp4 right column (David, Dec 6 2026): header, the #ad line, then the Value panel (headline value, tabs for
+    Recent sales / By grade / Price history, the live-listings line) and the Buy panel (Available to buy, filled by
+    card-art.js). The About this card panel is the .cpdet section after these. Every block keeps its own id and
+    classes, so card-art.js and acct.js work as before; the hidden tabs stay in the HTML for Google."""
+    head, top = hero_block(c, s, parts=True)
+    panes = [('sales', 'Recent sales', sales_block(c)), ('grades', 'By grade', grade_table(c)),
+             ('hist', 'Price history', records_block(c, ranks, pops).replace('<details class="cpsec recs">', '<details class="cpsec recs" open>'))]
+    panes = [x for x in panes if x[2]]
+    tabs = ''.join(f'<button type="button" role="tab" data-pt="{k}" aria-selected="{"true" if i == 0 else "false"}">{lab}</button>'
+                   for i, (k, lab, _) in enumerate(panes))
+    body = ''.join(f'<div class="ptab" data-pt="{k}" role="tabpanel"{"" if i == 0 else " hidden"}>{h}</div>' for i, (k, _, h) in enumerate(panes))
+    return (f'{head}\n<p class="disc">{DISCLOSURE}</p>\n'
+            f'<section class="pnl pval" aria-label="Value">{top}<a class="hlive" href="#buy" data-hlive hidden></a>'
+            + (f'<div class="ptabs" role="tablist" aria-label="Sales">{tabs}</div>{body}' if panes else '')
+            + f'</section>\n<section class="pnl pbuy">{slot}</section>')
+
+
 def card_text(c):
     """The card's printed text, typed from the scan (card_text table). Trait line, ability name, rules text, flavor quote."""
     t = c.get('tx')
@@ -1907,14 +1925,29 @@ def graded_box(c, ed):
     return ''
 
 
-def hero_block(c, s):
-    """Right column, first screen: name, metadata, edition picker, headline value, Shop on eBay, alert, disclosure."""
+# Card page cleanup (David, Dec 6 2026), class .cp4 on top of .cp3: one Alert button (under the scan, no hero pitch),
+# one #ad line (above the first affiliate links), no doubled "Promos · PR062 · Promo", Card details + card text in the
+# left column, which stays in view; Recent sales right under the price, then Available to buy (with the eBay search
+# link at its foot, card-art.js); brighter grey text, "Limited data" as a tag, clearer listing rows.
+# Preview on one card first; set to 'all' to roll it out to every card page.
+CP4_PREVIEW = 'all'
+
+
+def cp4(c):
+    return CP4_PREVIEW == 'all' or f"{c['s']}:{c['n']}" in CP4_PREVIEW
+
+
+def hero_block(c, s, parts=False):
+    """Right column, first screen: name, metadata, edition picker, headline value, Shop on eBay, alert, disclosure.
+    parts=True (.cp4): (header, value top) — the value goes in the Value panel."""
+    new = cp4(c)
     eds = card_eds(c)
     multi = len(eds) > 1
     ped = free_ed(c) if multi and free_ed(c) else eds[0]
     y = set_year(s)
     meta = ' · '.join(x for x in (f'<a href="/set/{set_slug(s)}/">{sym_img(s)}{e(s["name"])}</a>', f'<span class="cnum">{e(c["n"])}</span>',
-                                     f'<a href="/year/{y}/">{y}</a>' if y else '', e(c['r']) if known_rar(c) else '') if x)
+                                     f'<a href="/year/{y}/">{y}</a>' if y else '',
+                                     e(c['r']) if known_rar(c) and not (new and c['r'].lower() in s['name'].lower()) else '') if x)
     tabs = ''
     if multi:
         tabs = ('<div class="vtabs" role="tablist" aria-label="Edition">'
@@ -1934,6 +1967,13 @@ def hero_block(c, s):
     # "11 listings now · cheapest raw $X total" (Week 1 trust stops, Dec 1): filled by card-art.js from the same listings
     # as Available to buy, and placed before the generic eBay search, which is now a secondary link.
     live = '<a class="hlive" href="#buy" data-hlive hidden></a>'
+    if new:
+        # The eBay search stays here for no-JS visitors; card-art.js moves it to the foot of Available to buy.
+        vals = vals.replace(' · limited data', ' <span class="vtag" title="Only a few sales so far, so this range can move">Limited data</span>')
+        head = (f'<div class="hero"><h1>{e(c["name"])} <span class="h1n">{e(c["n"])}</span></h1><p class="hmeta">{meta}</p>{tabs}'
+                f'<div class="hcta">{shop}</div>'
+                f'<div class="fslabc" data-fslab-card="{e(c["s"] + ":" + c["n"])}" hidden></div></div>')
+        return (head, f'<div class="hvals">{vals}</div>') if parts else head
     return (f'<div class="hero"><h1>{e(c["name"])} <span class="h1n">{e(c["n"])}</span></h1><p class="hmeta">{meta}</p>{tabs}'
             f'<div class="hvals">{vals}</div>{live}<div class="hcta">{shop}{alert}</div><p class="disc">{DISCLOSURE}</p>'
             # Featured vendor slab of this card, if one is live (public/featured-slabs.js, db/094; David Dec 5 2026).
@@ -2004,7 +2044,7 @@ def grade_table(c):
                 else:
                     differs = True
             gold = ' gold' if k in ('PSA 10', 'BGS 10') else ''
-            trs += (f'<tr><th scope="row"><span class="gb{gold}">{e(k)}</span></th>'
+            trs += (f'<tr><th scope="row"><span class="gb{gold}{" raw" if k == "Raw" else ""}">{e(k)}</span></th>'
                     f'<td class="num">{money(lo) if lo == hi else money(lo) + "–" + money(hi)}</td>'
                     f'<td class="cnt">{n} sale{"s" if n != 1 else ""}</td>'
                     f'<td class="act"><a href="{e(shop_url(c, ed, "card-grade", k))}" target="_blank" rel="sponsored noopener" '
@@ -2200,23 +2240,31 @@ def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None
     links = (f'<p class="plinks"><a href="{e(sold(card_q(c), 'slab', c))}" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="slab">eBay sold · slabs ↗</a>'
              f'<a href="{e(sold(card_q(c), 'raw', c))}" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="raw">eBay sold · raw ↗</a>{psa}'
              '<a href="/price-guide/">Naruto CCG price guide</a></p>')
+    new = cp4(c)
+    slot = f'<div class="fsslot" data-fsslot data-kind="{"graded" if c.get("gh") and not c.get("pr") else "raw"}"{grade_ranges_attr(c)}></div>'
+    if new:   # .cp4 (David, Dec 6): panels Value (price + sales tabs), Buy (listings), About this card (this section)
+        side_det, mid = '', ''
+        det_head, det_text = f'<h2 data-hk="札">About this card</h2><dl>{det_cells(rows)}</dl>{card_text(c)}', ''
+    else:
+        side_det, mid = '', f'{slot}\n{sales_block(c)}'
+        det_head, det_text = f'<h2>Card details</h2><dl>{det_cells(rows)}</dl>', card_text(c)
     body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/sets/">Sets</a> › <a href="/set/{set_slug(s)}/">{e(s["name"])}</a> › {e(c["n"])}</nav>
-<article class="cardpage cp3">
+{'<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700&amp;display=swap" rel="stylesheet">' if new else ''}
+<article class="cardpage cp3{' cp4' if new else ''}">
 <div class="side"><div class="art" data-card="{e(c["s"] + ":" + c["n"])}" data-alt="{e(card_alt(c, s))}">{art}</div>{printing_switch(c)}<script src="/card-art.js?v={file_version('card-art.js')}" defer></script>
-<div class="cacts"><button type="button" class="cact" data-collgo data-jt="track-click">＋ Add to collection</button><button type="button" class="cact" data-wantgo data-jt="want-click">♡ Want</button><button type="button" class="cact" data-qalert="{e(c["s"] + ":" + c["n"])}" data-alertgo data-jt="alert-click">🔔 Alert</button></div>
+<div class="cacts"><button type="button" class="cact" data-collgo data-jt="track-click">{'' if new else '＋ '}Add to collection</button><button type="button" class="cact" data-wantgo data-jt="want-click">{'' if new else '♡ '}Want</button><button type="button" class="cact" data-qalert="{e(c["s"] + ":" + c["n"])}" data-alertgo data-jt="alert-click">{'' if new else '🔔 '}Alert</button></div>
 <section class="coll" id="coll" data-card="{e(c["s"] + ":" + c["n"])}" data-name="{e(c["name"] + " · " + c["n"])}"></section><script src="/card-coll.js?v={file_version('card-coll.js')}" defer></script><script src="/quick-alert.js?v={file_version('quick-alert.js')}" defer></script><script src="/featured-slabs.js?v={file_version('featured-slabs.js')}" defer></script>
-</div>
+{side_det}</div>
 <div class="info">
 <div class="cnav">{f'<a href="/card/{slug(prev)}/" aria-label="Previous card: {e(prev["name"])} {e(prev["n"])}" data-key="prev">‹</a>' if prev else ''}{f'<a href="/card/{slug(nxt)}/" aria-label="Next card: {e(nxt["name"])} {e(nxt["n"])}" data-key="next">›</a>' if nxt else ''}</div>
-{hero_block(c, s)}
-<div class="fsslot" data-fsslot data-kind="{'graded' if c.get('gh') and not c.get('pr') else 'raw'}"{grade_ranges_attr(c)}></div>
-{sales_block(c)}
-{grade_table(c)}
-{records_block(c, ranks, pops)}
+{cp4_panels(c, s, slot, ranks, pops) if new else hero_block(c, s)}
+{mid}
+{'' if new else grade_table(c)}
+{'' if new else records_block(c, ranks, pops)}
 {club_box(c)}
-<section class="cpsec cpdet"><h2>Card details</h2><dl>{det_cells(rows)}</dl>
+<section class="cpsec cpdet{' pnl pabout' if new else ''}">{det_head}
 {about_card(c, s, set_cards, char_lists or {}, chars_by_name or {})}{foil_note(c, s)}
-<h3 class="resh">Collector resources</h3>{quick_links(c, s, set_cards, char_lists or {}, chars_by_name or {})}{card_guides(c, s)}{links}{card_text(c)}
+<h3 class="resh">Collector resources</h3>{quick_links(c, s, set_cards, char_lists or {}, chars_by_name or {})}{card_guides(c, s)}{links}{det_text}
 <p class="mt sellnote"><a href="/sell/" data-jt="sell-click" data-jt-from="card-page">Have this card? Sell to Jonin or a trusted buyer →</a></p>
 <p class="slabname"><span>Slab label: {e(slab_name(c, s))}</span><button type="button" class="fbcard" data-fb data-fbcard>Something wrong or missing? Tell us</button></p></section>
 {newbie('card')}

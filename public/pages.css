@@ -1154,3 +1154,198 @@ html.jmem .clubbox{display:none}
 
 /* Featured vendor slab box on card pages (Dec 5 2026): after the disclosure on phones too */
 .cp3 .fslabc{order:11}.fslabc.fsl{margin:14px 0 0}
+
+/* Card page cleanup (.cp4, David Dec 6 2026; build_pages.py CP4_PREVIEW). Brighter grey text in every theme, bigger
+   small print, Card details + card text in the left column (which stays in view, card-art.js), Recent sales under
+   the price, "Limited data" tag, clearer listing rows. PLACEHOLDER sizes and colors. */
+main:has(.cp4) .crumb{font-size:14px}
+.cp4 .side{max-height:none;overflow:visible;padding:0;margin:0;gap:14px}
+.cp4 .vsub{font-size:14px;line-height:1.5}
+.cp4 .vtag{display:inline-block;margin-left:4px;padding:1px 8px;border-radius:6px;border:1px solid #8A5A22;background:#2E2010;color:#FFC46B;font:600 12px/1.6 Inter,sans-serif;vertical-align:1px}
+.cp4 .fine,.cp4 .fsn{font-size:14px}
+.cp4 .disc{font-size:13px;padding-top:2px}
+.cp4 .hero{padding-bottom:20px}
+.cp4 .hcta[hidden]{display:none}
+/* Panels (David, Dec 6): Value, Buy, About this card. Same box, same header row, same spacing. */
+@media (min-width:761px){.cp4 .info{display:grid;gap:20px;align-content:start}}
+.cp4 .hero{padding:0;border:0;gap:6px}
+.cp4 .disc{margin:-8px 0 -6px}
+.cp4 .pnl{display:grid;gap:16px;margin:0;padding:22px 24px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.cp4 .pnl .cpsec,.cp4 .pnl .fsslot .fs{padding:0;border:0;margin:0}
+.cp4 .pnl .fsslot{margin:0}
+.cp4 .pnl h2,.cp4 .pbuy .fs>h2{margin:0;font:800 22px/1.15 "Baloo 2",sans-serif}
+/* Value */
+.cp4 .pval .hvals{padding-bottom:4px}
+.cp4 .pval .vside{background:var(--bg)}
+.cp4 .pval .hlive{margin:0;background:var(--bg)}
+.cp4 .ptabs{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--bg);border:1px solid var(--line);justify-self:start;margin-top:4px}
+.cp4 .ptabs button{min-height:38px;padding:0 16px;border:0;border-radius:9px;background:none;color:var(--mute);font:600 14px Inter,sans-serif;cursor:pointer}
+.cp4 .ptabs button[aria-selected="true"]{background:var(--panel);color:var(--ink);box-shadow:0 0 0 1px var(--edge)}
+.cp4 .ptabs button:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.cp4 .ptab[hidden]{display:none}
+.cp4 .ptab>.cpsec>h2,.cp4 .ptab .recs>summary{display:none}
+.cp4 .ptab .cpsec{gap:10px}
+.cp4 .ptab .recs{display:grid;gap:12px}
+.cp4 .ptab .recgrid{grid-template-columns:1fr}
+/* Buy: the section card-art.js builds is the panel's content; its h2 is the panel title */
+.cp4 .pbuy{padding-top:20px}
+.cp4 .pbuy .fs{display:grid;gap:12px}
+/* About this card */
+.cp4 .pabout{order:0}
+.cp4 .pabout>h2{display:block}
+.cp4 .pabout .aboutc>h3{display:none}
+.cp4 .pabout dl{background:var(--line);border-color:var(--line)}
+.cp4 .pabout dl>div{background:var(--panel)}
+.cp4 .pabout .ctext{background:var(--bg)}
+.cp4 .clubbox{margin:0}
+.cp4 .ptab .ph h3 span{margin-left:10px}
+.cp4 .info>*,.cp4 .pnl>*,.cp4 .ptab .cpsec>*{order:0}
+.cp4 .pval .hlive{order:1}
+.cp4 .clubbox{order:1}.cp4 .newbie{order:2}
+.cp4 .ptab #sales.px,.cp4 .ptab .cpsec{padding:0;border:0}
+.cp4 .pabout .ctext{margin:0;padding:14px 16px;border:1px solid var(--line);border-radius:12px}
+/* Listing rows */
+.cp4 .shtt{font-size:14.5px}
+.cp4 .shk{font-size:13px}
+.cp4 .shship{font-size:12.5px}
+.cp4 .shp small{font-size:12px}
+.cp4 .shp b{font-size:24px}
+.cp4 .shc{font-size:12.5px}
+.cp4 .shc.nc{color:#FFC46B;background:#3A2A10;border:1px solid #6B4A12;border-radius:6px;padding:1px 7px;font-weight:600}
+.cp4 .shabove{font-size:12.5px;color:#FF9C8A;border-color:#8A3A2E;background:#2E1512}
+.cp4 .shdeal{font-size:12.5px}
+.cp4 .shfoot{margin-top:12px}
+.cp4 .shfoot .shopbtn{min-height:44px;padding:0 18px;background:none;color:var(--ink);border:1px solid var(--edge);box-shadow:none;font:600 15px Inter,sans-serif;flex:0 0 auto}
+.cp4 .pvsr{font-size:15px}
+@media (max-width:760px){
+.cp4 .disc{order:7;padding:0;border:0;margin:0}.cp4 .pval{order:8}.cp4 .pbuy{order:9}.cp4 .fslabc{order:9}.cp4 .pabout{order:10}
+.cp4 .clubbox{order:11}.cp4 .newbie{order:12}.cp4 .pnl>*,.cp4 .pnl .cpsec>*{order:0}
+.cp4 .pnl{padding:18px 16px}.cp4 .ptabs{justify-self:stretch}.cp4 .ptabs button{flex:1;padding:0 8px}
+.cp4 .shfoot .shopbtn{flex:1 1 100%}
+}
+
+/* Card page design pass (.cp4, David Dec 6 2026). One color scheme now that the theme picker is gone.
+   Color means one thing each: orange = something to click, green = a deal or good sign, amber = be careful,
+   red = overpriced, gold = PSA 10 / BGS 10. Text in three tones: --t1 prices, names, titles; --t2 descriptions;
+   --t3 labels and dates. Four sizes: 48 headline value, 22 panel titles and prices, 15 body, 12 labels.
+   PLACEHOLDER values for David to tune. */
+main:has(.cp4){--t1:#F7F1E3;--t2:#CBC1B1;--t3:#998E7F;--mute:var(--t2);--pn:#1E1A16;--pn2:#181512;--ln:#2E2822;
+  --acc:#E0603F;--acc2:#EC7A5C;--ok:#6DB58A;--okbg:transparent;--okln:#2E5040;--warn:#F2B33D;--warnbg:transparent;--warnln:#6E5320;
+  --bad:#D2575B;--badbg:transparent;--badln:#5E2627;--gold:#D9B45A;--ink:#F7F1E3;--line:#2E2822;--edge:#3A332B;--panel:#1E1A16;--bg:#15120F}
+body:has(.cp4),body:has(.cp4)>header{background:#15120F}
+body:has(.cp4)>header{border-bottom-color:#2E2822}
+/* Panels: one box, one header row */
+.cp4 .pnl{background:var(--pn);border-color:var(--ln);box-shadow:0 1px 0 #ffffff08 inset,0 18px 40px -28px #000}
+.cp4 .pbuy .fs>h2,.cp4 .pabout>h2{padding-bottom:14px;border-bottom:1px solid var(--ln);color:var(--t1)}
+.cp4 .pbuy .fs>h2 .fsn{color:var(--t3);font-size:13px;margin-left:auto}
+.cp4 .pval .vside,.cp4 .pval .hlive,.cp4 .ptabs,.cp4 .pabout .ctext{background:var(--pn2);border-color:var(--ln)}
+/* Header */
+.cp4 .hero h1{color:var(--t1)}
+.cp4 .hmeta,.cp4 .hmeta a{color:var(--t2)}
+.cp4 .disc{color:var(--t3);font-size:12px}
+/* Labels (12, dim, caps) */
+.cp4 .vlab,.cp4 .vslab,.cp4 .shgrp,.cp4 .ph h3,.cp4 .resh,.cp4 .pabout dt,.cp4 .shp small,.cp4 .gtab th[scope=col]{color:var(--t3);font:600 12px/1.3 Inter,sans-serif;text-transform:uppercase;letter-spacing:.07em}
+.cp4 .shp small.shship{text-transform:none;letter-spacing:0;font-weight:500;color:var(--t3)}
+/* Prices (bright, bold) */
+.cp4 .vnum{font-size:48px;color:var(--t1)}
+.cp4 .vsnum{font-size:22px;color:var(--t1)}
+.cp4 .pvsr b,.cp4 .gtab td.num{font:700 20px/1.2 Inter,sans-serif;color:var(--t1);font-variant-numeric:tabular-nums}
+.cp4 .shp b{font:700 22px/1.1 Inter,sans-serif;color:var(--t1)}
+/* Body (soft) */
+.cp4 .vsub,.cp4 .shtt,.cp4 .pvty,.cp4 .aboutc p,.cp4 .ctext p,.cp4 .pabout dd{color:var(--t2)}
+.cp4 .shtt{font-size:15px}
+.cp4 .shk,.cp4 .pvsr>span:first-child,.cp4 .phx,.cp4 .phg b{color:var(--t3)}
+.cp4 .pabout dd a,.cp4 .pabout dd{color:var(--t1)}
+.cp4 .ctext .ab,.cp4 .ctext b{color:var(--t1)}
+/* Less filler: one-line footers in small dim text */
+.cp4 .ptab #sales>.fine:first-of-type{font-size:13px;color:var(--t3)}
+.cp4 .ptab #sales>.fine:first-of-type a,.cp4 .rps a{color:var(--t3)}
+.cp4 a.pxt{font-size:13px;color:var(--t3);border-color:var(--ln)}
+.cp4 .rps{font-size:13px;margin-top:-6px}
+.cp4 .shdc{font-size:13px;color:var(--t3)}
+.cp4 .ptab .gtab+.fine{font-size:13px;color:var(--t3)}
+.cp4 .ptab .gtab+.fine a{color:var(--t3)}
+/* Orange = click */
+.cp4 .hlgo,.cp4 a.pxt b,.cp4 .gtab td.act a{color:var(--acc2)}
+.cp4 .shbuy{color:var(--acc2);border-color:color-mix(in srgb,var(--acc) 55%,transparent)!important}
+.cp4 .shr:hover .shbuy{background:var(--acc)!important;color:#1A0F02;border-color:var(--acc)!important}
+.cp4 .shmore,.cp4 .shfoot .shopbtn{color:var(--acc2);border-color:color-mix(in srgb,var(--acc) 55%,transparent)}
+.cp4 .shmore:hover,.cp4 .shfoot .shopbtn:hover{background:var(--acc);color:#1A0F02;border-color:var(--acc)}
+.cp4 .ptabs button[aria-selected="true"]{background:var(--pn);color:var(--t1);box-shadow:0 0 0 1px var(--ln),inset 0 -2px 0 var(--acc)}
+.cp4 .ptabs button{color:var(--t3)}.cp4 .ptabs button:hover{color:var(--t1)}
+/* Green = deal / good sign */
+.cp4 .shdeal{color:var(--ok);background:var(--okbg);border:1px solid var(--okln);border-radius:6px;padding:1px 7px;font-weight:600}
+.cp4 .hlive i{background:var(--ok);box-shadow:0 0 0 4px var(--okbg)}
+/* Amber = careful, red = overpriced, gold = PSA 10 */
+.cp4 .vtag,.cp4 .shc.nc{color:var(--warn);background:var(--warnbg);border-color:var(--warnln)}
+.cp4 .shabove{color:var(--bad);background:var(--badbg);border-color:var(--badln)}
+.cp4 .gb.gold,.cp4 .g-gold{color:var(--gold)!important}
+/* Neutral tags */
+.cp4 .shg,.cp4 .gb:not(.gold),.cp4 .shb:not(.g-gold){color:var(--t2)!important;background:var(--pn2)!important;border-color:var(--ln)!important}
+.cp4 .shc:not(.nc){color:var(--t2)}
+/* Lines */
+.cp4 .pvsr,.cp4 .shr,.cp4 .gtab td,.cp4 .gtab th{border-color:var(--ln)!important}
+
+/* Palette A, sumi and shu (David, Dec 6 2026): ink black, kinari paper text, shu vermilion for actions, wakatake
+   green deals, yamabuki amber caution, akabeni red overpriced. Refined details: Shippori Mincho headings, 4-8px
+   corners, hairlines, no glow shadows, outline-only tags, line icons instead of emoji. */
+.cp4 .hero h1,.cp4 .pnl>h2,.cp4 .pbuy .fs>h2,.cp4 .clubbox .clubh{font-family:"Shippori Mincho","Baloo 2",serif;font-weight:700;letter-spacing:.01em}
+.cp4 .hero h1{font-size:40px;line-height:1.1}
+.cp4 .pnl>h2,.cp4 .pbuy .fs>h2{font-size:24px}
+.cp4 .vnum{font-family:Inter,sans-serif;font-weight:600;letter-spacing:-.02em}
+.cp4 .pnl{border-radius:8px;box-shadow:none}
+.cp4 .pval .vside,.cp4 .pval .hlive,.cp4 .ptabs,.cp4 .pabout .ctext,.cp4 .pabout dl,.cp4 .clubbox,.cp4 .newbie{border-radius:6px;box-shadow:none}
+.cp4 .ptabs button{border-radius:4px}
+.cp4 .art img,.cp4 .noimg{box-shadow:none!important;border-radius:10px}
+.cp4 .cact,.cp4 .shbuy,.cp4 .shmore,.cp4 .shopbtn,.cp4 .qlink,.cp4 .plinks a,.cp4 .facts li,.cp4 .clubgo,.cp4 .cnav a,.cp4 .shsg,.cp4 .shseg{border-radius:6px!important;box-shadow:none}
+.cp4 .cact{border-color:var(--ln);color:var(--t1);background:transparent;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:500}
+.cp4 .cact:hover{border-color:var(--t3)}
+.cp4 .cact[aria-pressed="true"]{border-color:var(--acc);color:var(--acc2)}
+/* Tags: thin colored outline, no fill */
+.cp4 .vtag,.cp4 .shc.nc,.cp4 .shabove,.cp4 .shdeal,.cp4 .shg,.cp4 .gb,.cp4 .shb{border-radius:3px!important;background:transparent!important;font-weight:500}
+.cp4 .shb{background:#15120Fcc!important}
+.cp4 .gb.gold,.cp4 .g-gold{border-color:#6B5A2A!important}
+/* Links: shu, quiet underline */
+.cp4 .pabout a:not(.qlink):not(.plinks a),.cp4 .sellnote a{color:var(--acc2);text-decoration-color:color-mix(in srgb,var(--acc) 45%,transparent);text-underline-offset:3px}
+.cp4 .hlive i{box-shadow:none}
+/* Line icons (no emoji) */
+.cp4 [data-collgo]::before,.cp4 [data-wantgo]::before,.cp4 [data-alertgo]::before,.cp4 .shdc::before,.cp4 .shalert::before{content:"";width:16px;height:16px;flex:none;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.cp4 .shdc::before,.cp4 .shalert::before{display:inline-block;vertical-align:-3px;margin-right:6px;width:14px;height:14px}
+.cp4 [data-collgo]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E")}
+.cp4 [data-wantgo]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'/%3E%3C/svg%3E")}
+.cp4 [data-wantgo][aria-pressed="true"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'/%3E%3C/svg%3E")}
+.cp4 [data-alertgo],.cp4 .shalert{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0'/%3E%3C/svg%3E")}
+.cp4 .shdc{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7l-4 3.5V16H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z'/%3E%3C/svg%3E")}
+
+.cp4 .shseg{background:var(--pn2);border-color:var(--ln)}.cp4 .shsg.on{background:var(--pn);color:var(--t1);box-shadow:0 0 0 1px var(--ln),inset 0 -2px 0 var(--acc)}.cp4 .shsg{color:var(--t3)}
+
+/* More color and variety (David, Dec 6): Raw as a kinari paper chip, PSA 10 / BGS 10 as a gold chip, graded tags in
+   a dark chip with a light edge; section labels in kincha (muted gold) instead of grey; panel titles carry a small shu
+   hanko stamp (買 buy, 札 card); the headline labels are chips too. PLACEHOLDER kanji and colors. */
+main:has(.cp4){--kin:#C2A36B;--paper:#EFE6D2}
+.cp4 .gb.raw,.cp4 .shg.g-raw,.cp4 .shb.g-raw{background:var(--paper)!important;color:#1E1A16!important;border-color:var(--paper)!important;font-weight:600}
+.cp4 .gb.gold,.cp4 .shg.g-gold,.cp4 .shb.g-gold,.cp4 .sht1 .g-gold{background:var(--gold)!important;color:#241B08!important;border-color:var(--gold)!important;font-weight:600}
+.cp4 .shg:not(.g-raw):not(.g-gold),.cp4 .gb:not(.raw):not(.gold),.cp4 .shb:not(.g-raw):not(.g-gold){background:#2A241E!important;color:var(--t1)!important;border-color:#4A4036!important}
+.cp4 .shgrp,.cp4 .resh,.cp4 .ctext h3,.cp4 .ph h3,.cp4 .pabout dt,.cp4 .gtab th[scope=col]{color:var(--kin)}
+.cp4 .shgrp span{color:var(--t3)}
+.cp4 .vlab,.cp4 .vslab{display:inline-block;justify-self:start;width:max-content;padding:3px 8px;border-radius:3px;font-size:11px}
+.cp4 .vlab{background:var(--paper);color:#1E1A16}
+.cp4 .vslab{background:transparent;color:var(--gold);border:1px solid #6B5A2A}
+.cp4 .vmain,.cp4 .vside{gap:6px}
+.cp4 h2[data-hk]{display:flex;align-items:center;gap:12px}
+.cp4 h2[data-hk]::before{content:attr(data-hk);flex:none;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:5px;background:var(--acc);color:#FFF3E8;font:700 17px/1 "Shippori Mincho",serif;transform:rotate(-3deg)}
+.cp4 .pbuy .fs>h2 .fsn{margin-left:auto}
+
+/* Outline only (David, Dec 6): the colored chips and stamps keep their color as a thin outline + text, no fill. */
+.cp4 .gb.raw,.cp4 .shg.g-raw,.cp4 .shb.g-raw{background:transparent!important;color:var(--paper)!important;border:1px solid var(--paper)!important}
+.cp4 .shb.g-raw,.cp4 .shb.g-gold,.cp4 .shb:not(.g-raw):not(.g-gold){background:#15120Fcc!important}
+.cp4 .gb.gold,.cp4 .shg.g-gold,.cp4 .shb.g-gold,.cp4 .sht1 .g-gold{background:transparent!important;color:var(--gold)!important;border:1px solid var(--gold)!important}
+.cp4 .shg:not(.g-raw):not(.g-gold),.cp4 .gb:not(.raw):not(.gold),.cp4 .shb:not(.g-raw):not(.g-gold){background:transparent!important;color:var(--t2)!important;border:1px solid #5A4F43!important}
+.cp4 .vlab{background:transparent;color:var(--paper);border:1px solid var(--paper)}
+.cp4 h2[data-hk]::before{background:transparent;color:var(--acc2);border:1.5px solid var(--acc)}
+.cp4 .vtabs{background:var(--pn2);border-color:var(--ln);border-radius:6px;margin-top:8px}
+.cp4 .vtabs button{border-radius:4px;color:var(--t3);font-weight:600}
+.cp4 .vtabs button[aria-selected="true"]{background:var(--pn);color:var(--t1);box-shadow:0 0 0 1px var(--ln),inset 0 -2px 0 var(--acc)}
+.cp4 .hmeta .ssym{height:18px;width:auto;vertical-align:-3px;margin-right:4px}
+.cp4 .psw button{border-radius:6px;background:transparent;border-color:var(--ln);color:var(--t3)}
+.cp4 .psw button[aria-pressed=true]{background:transparent;color:var(--t1);border-color:var(--acc)}
