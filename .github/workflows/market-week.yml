@@ -2,11 +2,9 @@
 # - Every Monday: freezes last week's (Mon-Sun) numbers as a DRAFT and emails David that it's waiting on him.
 #   Draft page: https://jonin.cards/reports/weekly/<Monday>/ (noindex, red DRAFT bar). The 15-minute sync builds it.
 # - David approves by hand (Actions > Market week > Run workflow): action "approve", watch = 1, 2 or 3 (or a card id).
-#   That makes the Instagram slides + caption (/reports/weekly/<Monday>/instagram/) and posts to Discord.
+#   That makes the Instagram slides + caption (/reports/weekly/<Monday>/instagram/) and the News post
+#   (pipeline/news/naruto-card-market-report-week-of-...html -> jonin.cards/news/<slug>/, indexed). No Discord post.
 #   action "snapshot" re-freezes the draft after he approves more pending sales.
-#
-# Secret (Settings -> Secrets and variables -> Actions): DISCORD_MARKET_WEBHOOK = webhook URL of the Discord channel
-# the report posts to. Without it, approving still works and just skips the Discord post.
 name: Market week
 on:
   schedule: [{ cron: "41 12 * * 1" }]   # PLACEHOLDER: Mondays ~7:41am New York (standard time)
@@ -31,7 +29,6 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
-          DISCORD_MARKET_WEBHOOK: ${{ secrets.DISCORD_MARKET_WEBHOOK }}
           ACTION: ${{ inputs.action || 'snapshot' }}
           WATCH: ${{ inputs.watch }}
           WEEK: ${{ inputs.week }}
@@ -49,9 +46,9 @@ jobs:
         env:
           ACTION: ${{ inputs.action || 'snapshot' }}
         run: |
-          if [ -z "$(git status --porcelain pipeline/reports public/reports)" ]; then echo "No change"; exit 0; fi
+          if [ -z "$(git status --porcelain pipeline/reports pipeline/news public/reports)" ]; then echo "No change"; exit 0; fi
           git config user.name "jonin-bot"
           git config user.email "jonin-bot@users.noreply.github.com"
-          git add pipeline/reports public/reports
+          git add pipeline/reports pipeline/news public/reports
           git commit -m "Market week: $ACTION"
           for i in 1 2 3; do git push && exit 0; git pull --rebase --no-edit || exit 1; done

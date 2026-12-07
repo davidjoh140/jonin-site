@@ -4,14 +4,15 @@ Every Monday the "Market week" workflow freezes last week's (Mon-Sun) numbers as
     python pipeline/market_week.py snapshot [YYYY-MM-DD]       (Monday the week starts; blank = last week)
 David looks at the draft page, picks the card to watch (1, 2 or 3 from the suggestions, or any card id) and approves:
     python pipeline/market_week.py approve YYYY-MM-DD --watch 2
-Approving makes the Instagram slides + caption (/reports/weekly/<Monday>/instagram/) and posts the report to Discord.
+Approving makes the Instagram slides + caption (/reports/weekly/<Monday>/instagram/) and posts the report to News
+(pipeline/news/<slug>.html -> /news/<slug>/, in Google like every News post). No Discord post (David, Dec 7).
 
 Sections David chose (Dec 7): top 10 sales, new records, movers, card to watch.
 - New records: a sale that beat that card's best earlier sale of the same version (edition, foil, grade), a card that
   entered the Top 100 (graded or raw), or a new #1 on a character's most-valuable list.
 - Movers: a card's newest sale this week vs its previous sale of the same version (any sale vs last sale).
 Counting follows the site rules (reports.counted): approved sales of a known printing and edition, one row per eBay item.
-Weekly pages stay out of Google (noindex); the monthly report is the search page.
+The draft page and the Instagram page stay out of Google; the News post is indexed.
 """
 import datetime
 import json
@@ -265,14 +266,19 @@ def notify(snap):
     lines += ['', 'To approve:',
               '1. Open https://github.com/davidjoh140/jonin-site/actions/workflows/market-week.yml',
               '2. Click "Run workflow" (right side), set "action" to approve, type the number of your pick in "watch", click the green "Run workflow".',
-              '   That posts it to Discord and makes the Instagram slides + caption at '
+              '   That posts it to News on jonin.cards and makes the Instagram slides + caption at '
               f'https://jonin.cards/reports/weekly/{w}/instagram/ (about 15 minutes later).',
               '', 'Refresh (after approving more pending sales): same page, "action" = snapshot.']
     supa.insert('email_outbox', [{'subject': f'Jonin weekly market report ready: {week_name(w)}',
                                   'body_text': '\n'.join(lines)}], returning=False)
 
 
-# ---------- 2. approve: card to watch, Instagram slides + caption, Discord
+# ---------- 2. approve: card to watch, Instagram slides + caption, News post
+
+def news_slug(w):
+    a = datetime.date.fromisoformat(w)
+    return f'naruto-card-market-report-week-of-{a:%b}-{a.day}-{a.year}'.lower()
+
 
 def approve(w, watch):
     p = path_of(w)
@@ -290,18 +296,16 @@ def approve(w, watch):
     else:
         sys.exit(f'"watch" must be 1, 2, 3 or a card id like 9:N-US-066 (got "{watch}").')
     snap['status'] = 'approved'
-    snap['approved'] = datetime.date.today().isoformat()
+    snap['approved'] = snap.get('approved') or datetime.date.today().isoformat()
+    snap['news'] = news_slug(w)
     import market_week_slides as S
     out = HERE.parent / 'public' / 'reports' / 'weekly' / w / 'instagram'
     slides = S.render(snap, cards, out)
     snap['slides'] = [s.name for s in slides]
     snap['caption'] = caption(snap, cards)
     p.write_text(json.dumps(snap, indent=1, ensure_ascii=False) + '\n')
-    print(f'{w} approved; {len(slides)} slides in {out}')
-    try:
-        discord(snap, cards, slides[0] if slides else None)
-    except Exception as e:
-        print('Discord post failed:', e)
+    news = write_news(snap)
+    print(f'{w} approved; {len(slides)} slides in {out}; News post {news}')
 
 
 def card_name(cards, key):
@@ -324,28 +328,32 @@ def caption(snap, cards):
     return '\n'.join(lines)
 
 
-def discord(snap, cards, cover):
-    """Posts to the Discord channel behind the DISCORD_MARKET_WEBHOOK secret, with the cover slide attached."""
-    import requests
-    hook = os.environ.get('DISCORD_MARKET_WEBHOOK', '').strip()
-    if not hook:
-        print('DISCORD_MARKET_WEBHOOK not set; skipped the Discord post')
-        return
+def write_news(snap):
+    """The approved report as a News post: pipeline/news/<slug>.html (meta + body), built and indexed like every
+    other News article (sitemap, NewsArticle markup). Frozen once written, like the numbers."""
+    import build_pages
+    setup(build_pages)
+    build_pages.AB.setup(build_pages)
+    cards = load_cards()
+    d = json.loads((HERE.parent / 'public' / 'cards.json').read_text())
+    sets_by_id = {x['id']: x for x in d['sets']} if isinstance(d['sets'], list) else d['sets']
     w, t = snap['week'], snap['totals']
-    url = f'https://jonin.cards/reports/weekly/{w}/'
-    lines = [f"**Naruto card market: {week_name(w)}**", f"{t['sales']:,} sales · {money(t['dollars'])} total", '']
-    lines += [f"{i + 1}. {card_name(cards, x['card'])} · {x['version']} · **{money(x['price'])}**" for i, x in enumerate(snap['top'][:3])]
-    if snap.get('watch'):
-        lines += ['', f"👀 Card to watch: {card_name(cards, snap['watch']['card'])}"]
-    lines += ['', f'Full report: {url}']
-    payload = {'content': '\n'.join(lines), 'allowed_mentions': {'parse': []}, 'flags': 4}   # 4 = no link preview
-    files = {'files[0]': ('cover.png', cover.read_bytes(), 'image/png')} if cover else None
-    r = requests.post(hook, data={'payload_json': json.dumps(payload)}, files=files, timeout=30)
-    r.raise_for_status()
-    print('Posted to Discord')
+    name = week_name(w)
+    lead = snap['top'][0] if snap['top'] else None
+    lc = cards.get(lead['card']) if lead else None
+    img = (lc.get('img') if lc and re.match(r'^https://', lc.get('img') or '') else '') or 'https://jonin.cards/og.png'
+    meta = {'slug': snap['news'], 'title': f'Naruto Card Market Report: Week of {name}',
+            'short': f'Market report: {name}',
+            'description': (f"Naruto card sales for the week of {name}: {t['sales']:,} sales, {money(t['dollars'])} total"
+                            + (f", top sale {money(lead['price'])} ({card_name(cards, lead['card'])})" if lead else '') + '.'),
+            'published': snap['approved'], 'image': img}
+    body = (f'<p class="lede"><b>{B.e(summary(snap, cards))}</b></p>\n' + sections(snap, cards, sets_by_id))
+    out = HERE / 'news' / f"{snap['news']}.html"
+    out.write_text('<!--meta\n' + json.dumps(meta, indent=1, ensure_ascii=False) + '\n-->\n' + STYLE + body)
+    return out
 
 
-# ---------- 3. pages (called from reports.build)
+# ---------- 3. pages
 
 def load():
     out = []
@@ -361,12 +369,20 @@ def page_head(title, desc, url, img):
     return B.drop_canonical(page)
 
 
-def report_page(r, cards_by_key, sets_by_id, style, has_index=True):
-    e, SITE = B.e, B.SITE
-    w, t = r['week'], r['totals']
-    name = week_name(w)
-    draft = r.get('status') != 'approved'
-    url = f'{SITE}/reports/weekly/{w}/'
+def summary(r, cards_by_key):
+    t, name = r['totals'], week_name(r['week'])
+    lead = r['top'][0] if r['top'] else None
+    lc = cards_by_key.get(lead['card']) if lead else None
+    s = f"Jonin counted {t['sales']:,} Naruto CCG sales in the week of {name}, worth {money(t['dollars'])} in total."
+    if lead and lc:
+        s += f" The biggest was {lc['name']} {lc['n']} ({lead['version']}) at {money(lead['price'])}."
+    return s
+
+
+def sections(r, cards_by_key, sets_by_id):
+    """The report itself (stat tiles, top sales, records, movers, card to watch): shared by the draft page and the
+    News post."""
+    e, t = B.e, r['totals']
 
     def card_link(key):
         c = cards_by_key.get(key)
@@ -384,6 +400,7 @@ def report_page(r, cards_by_key, sets_by_id, style, has_index=True):
     th = lambda *cols: '<thead><tr>' + ''.join(f'<th>{c}</th>' for c in cols) + '</tr></thead>'
     tw = lambda head, rows: f'<div class="rptw"><table class="rpt">{head}<tbody>{rows}</tbody></table></div>\n'
     cardcell = lambda k: f'<td>{card_link(k)}<br><span class="mt">{set_name(k)}</span></td>'
+    h2 = lambda title, sub='': f'<h2>{title}</h2>' + (f'<p class="mt">{sub}</p>' if sub else '') + '\n'
 
     top = ''.join(f'<tr><td>{i + 1}</td>{cardcell(x["card"])}<td>{e(x["version"])}</td><td><b>{money(x["price"])}</b></td>'
                   f'<td>{e(B.sale_day(x["date"]))}</td><td>{where(x)}</td></tr>' for i, x in enumerate(r['top']))
@@ -397,51 +414,45 @@ def report_page(r, cards_by_key, sets_by_id, style, has_index=True):
                        f'<td>{where(m)}</td></tr>' for m in xs)
 
     up, down = r['movers']['up'], r['movers']['down']
-    lead = r['top'][0] if r['top'] else None
-    lc = cards_by_key.get(lead['card']) if lead else None
-    summary = f"Jonin counted {t['sales']:,} Naruto CCG sales from {name}, worth {money(t['dollars'])} in total."
-    if lead and lc:
-        summary += f" The biggest was {lc['name']} {lc['n']} ({lead['version']}) at {money(lead['price'])}."
-
+    mhead = th('Card', 'Version', 'Last sale → this week', 'Change', 'Where')
     watch = ''
     if r.get('watch'):
         wc = cards_by_key.get(r['watch']['card'])
         img = f'<img src="{e(wc["img"])}" alt="{e(wc["name"])}" width="160" loading="lazy">' if wc and wc.get('img') else ''
-        watch = (B.sec_head('Card to watch') + f'<div class="wkwatch">{img}<div><p class="wkwn">{card_link(r["watch"]["card"])}</p>'
+        watch = (h2('Card to watch') + f'<div class="wkwatch">{img}<div><p class="wkwn">{card_link(r["watch"]["card"])}</p>'
                  f'<p class="mt">{set_name(r["watch"]["card"])}</p><p>{e(r["watch"].get("why") or "")}</p></div></div>\n')
-    elif draft:
+    elif r.get('status') != 'approved':
         items = ''.join(f'<li><b>{i + 1}.</b> {card_link(c["card"])}: {e(c["why"])}</li>' for i, c in enumerate(r['watch_candidates']))
-        watch = (B.sec_head('Card to watch: pick one', 'Suggestions; David picks one when he approves')
-                 + f'<ol class="wkcands">{items}</ol>\n')
-
-    bar = ''
-    if draft:
-        bar = ('<p class="rpdraft">DRAFT: not posted yet. David picks the card to watch and approves it '
-               '(GitHub → Actions → Market week → Run workflow → action: approve, watch: 1, 2 or 3). '
-               f'{r.get("pending", 0)} sale{"" if r.get("pending") == 1 else "s"} from this week still pending in the Hub at this snapshot ({e(r.get("made", ""))}).</p>\n')
+        watch = h2('Card to watch: pick one', 'Suggestions; David picks one when he approves') + f'<ol class="wkcands">{items}</ol>\n'
     tiles = ''.join(f'<li><b>{v}</b><span>{k}</span></li>' for k, v in (
         ('sales counted', f"{t['sales']:,}"), ('total sold', money(t['dollars'])),
         ('graded / raw', f"{t['graded']:,} / {t['raw']:,}"), ('different cards sold', f"{t['cards']:,}")))
-    hub = '<a href="/reports/weekly/">Weekly market reports</a>' if has_index else 'Weekly market reports'
-    body = (bar + f'<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › {hub} › '
-            f'{e(name)}</nav>\n<section class="sethead"><p class="eyebrow">Weekly market report</p>'
-            f'<h1>Naruto card market: {e(name)}</h1>\n<p class="lede"><b>{e(summary)}</b></p>\n<ul class="rptiles">{tiles}</ul>\n'
-            f'<p class="mt">Original Bandai Naruto CCG (2006–2013) only. {B.SALES_RULE}{B.HOW_SALES}. '
-            f'Numbers frozen {e(B.sale_day(r.get("approved") or r.get("made", "")))}.</p>' + B.AD_P + '</section>\n'
-            + B.sec_head(f'Top {len(r["top"])} sales of the week')
-            + tw(th('#', 'Card', 'Version', 'Price', 'Sold', 'Where'), top)
-            + (B.sec_head('New records', 'Best sale for that version, new Top 100 entries and new #1 cards by character')
+    return (f'<ul class="rptiles">{tiles}</ul>\n'
+            f'<p class="mt">Original Bandai Naruto CCG (2006–2013) only, {e(week_name(r["week"]))}. {B.SALES_RULE}{B.HOW_SALES}.</p>'
+            + B.AD_P + '\n'
+            + h2(f'Top {len(r["top"])} Naruto card sales of the week') + tw(th('#', 'Card', 'Version', 'Price', 'Sold', 'Where'), top)
+            + (h2('New records', 'Best sale for that version, new Top 100 entries and new #1 cards by character')
                + tw(th('Card', 'Version', 'Price', 'Record', 'Where'), recs) if r['records'] else '')
-            + (B.sec_head('Movers', 'Each card’s newest sale vs its previous sale of the same version') if up or down else '')
-            + ('<h3 class="wkh">Up</h3>' + tw(th('Card', 'Version', 'Last sale → this week', 'Change', 'Where'), mover_rows(up)) if up else '')
-            + ('<h3 class="wkh">Down</h3>' + tw(th('Card', 'Version', 'Last sale → this week', 'Change', 'Where'), mover_rows(down)) if down else '')
+            + (h2('Movers', 'Each card’s newest sale vs its previous sale of the same version') if up or down else '')
+            + ('<h3 class="wkh">Up</h3>' + tw(mhead, mover_rows(up)) if up else '')
+            + ('<h3 class="wkh">Down</h3>' + tw(mhead, mover_rows(down)) if down else '')
             + watch
-            + '<p class="mt" style="margin-top:22px">' + ('<a href="/reports/weekly/">All weekly reports</a> · ' if has_index else '')
-            + '<a href="/top-100/">Top 100</a> · '
-            '<a href="/price-guide/">Naruto card price guide</a></p>\n<p class="lsnote">' + B.AD + '</p>\n')
-    img = (lc.get('img') if lc and re.match(r'^https://', lc.get('img') or '') else '') or SITE + '/og.png'
-    desc = f"{name}: {t['sales']:,} Naruto card sales, {money(t['dollars'])} total" + (f", top sale {money(lead['price'])}" if lead else '') + '.'
-    return page_head(f'Naruto Card Market: {name} | Jonin', desc, url, img) + style + STYLE + body + B.FOOT
+            + '<p class="mt" style="margin-top:22px"><a href="/top-100/">Most expensive Naruto cards: Top 100</a> · '
+            '<a href="/price-guide/">Naruto card price guide</a> · <a href="/news/">More Naruto card news</a></p>\n')
+
+
+def draft_page(r, cards_by_key, sets_by_id, style):
+    """/reports/weekly/<w>/: the draft David checks before approving (noindex). Approved weeks live in News instead."""
+    e, w = B.e, r['week']
+    name = week_name(w)
+    bar = ('<p class="rpdraft">DRAFT: not posted yet. David picks the card to watch and approves it '
+           '(GitHub → Actions → Market week → Run workflow → action: approve, watch: 1, 2 or 3). Approving posts it to News. '
+           f'{r.get("pending", 0)} sale{"" if r.get("pending") == 1 else "s"} from this week still pending in the Hub at this snapshot ({e(r.get("made", ""))}).</p>\n')
+    body = (bar + f'<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › News › {e(name)} (draft)</nav>\n'
+            f'<article class="news"><h1>Naruto Card Market Report: Week of {e(name)}</h1>\n'
+            f'<p class="lede"><b>{e(summary(r, cards_by_key))}</b></p>\n' + sections(r, cards_by_key, sets_by_id) + '</article>\n')
+    return page_head(f'DRAFT market report: {name} | Jonin', 'Draft weekly market report', f'{B.SITE}/reports/weekly/{w}/',
+                     B.SITE + '/og.png') + style + STYLE + body + B.FOOT
 
 
 def ig_page(r, style):
@@ -449,28 +460,23 @@ def ig_page(r, style):
     e, w = B.e, r['week']
     imgs = ''.join(f'<a href="{e(s)}" download><img src="{e(s)}" alt="Slide {i + 1}" width="270" loading="lazy"></a>'
                    for i, s in enumerate(r.get('slides') or []))
+    news = f'<p><a href="/news/{e(r["news"])}/">The News post</a></p>\n' if r.get('news') else ''
     body = (f'<section class="sethead"><p class="eyebrow">Instagram carousel</p><h1>Weekly market report: {e(week_name(w))}</h1>'
             '<p class="lede">Tap a slide to download it, post them in order, then paste the caption.</p></section>\n'
             f'<div class="wkslides">{imgs}</div>\n<h2>Caption</h2><textarea class="wkcap" readonly rows="16" onclick="this.select()">'
-            f'{e(r.get("caption") or "")}</textarea>\n<p><a href="/reports/weekly/{w}/">The report page</a></p>\n')
+            f'{e(r.get("caption") or "")}</textarea>\n' + news)
     return page_head(f'Instagram: {week_name(w)} | Jonin', 'Weekly report slides', f'{B.SITE}/reports/weekly/{w}/instagram/',
                      B.SITE + '/og.png') + style + STYLE + body + B.FOOT
 
 
-def index_page(reps, style):
-    e = B.e
-    rows = ''.join(f'<li><a href="/reports/weekly/{r["week"]}/"><b>{e(week_name(r["week"]))}</b></a> '
-                   f'<span class="mt">{r["totals"]["sales"]:,} sales · {money(r["totals"]["dollars"])} total'
-                   + (f' · top sale {money(r["top"][0]["price"])}' if r['top'] else '') + '</span></li>' for r in reps)
-    body = ('<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › Weekly market reports</nav>\n'
-            '<section class="sethead"><h1>Weekly Naruto card market reports</h1>\n'
-            '<p class="lede">Every Monday: last week’s biggest Naruto CCG sales, new records, price movers and a card to watch.'
-            f'{B.HOW_SALES}</p></section>\n<ul class="rplist">{rows}</ul>\n')
-    return page_head('Weekly Naruto Card Market Reports | Jonin', 'Weekly Naruto CCG market reports from real sold listings.',
-                     f'{B.SITE}/reports/weekly/', B.SITE + '/og.png') + style + STYLE + body + B.FOOT
-
-
 STYLE = """<style>
+.rptiles{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding:0;margin:16px 0}
+.rptiles li{border:1px solid var(--line,#ddd);border-radius:10px;padding:12px}
+.rptiles b{display:block;font-size:1.4rem}.rptiles span{font-size:.85rem;opacity:.75}
+.rptw{overflow-x:auto;margin:8px 0 22px}
+.rpt{width:100%;border-collapse:collapse;font-size:.92rem}
+.rpt th,.rpt td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line,#ddd);vertical-align:top}
+.rpt th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;opacity:.7}
 .wkup{color:#5fbf77;font-weight:700}.wkdn{color:#e0603f;font-weight:700}
 .wkh{margin:10px 0 0;font-size:1rem}
 .wkwatch{display:flex;gap:16px;align-items:flex-start;margin:8px 0 22px}.wkwatch img{border-radius:8px;height:auto}
@@ -483,22 +489,21 @@ STYLE = """<style>
 
 
 def build(cards_by_key, sets_by_id, write, root, style):
-    """Writes every weekly page under public/reports/weekly/. Drafts and approved weeks alike; none go in the sitemap."""
+    """public/reports/weekly/<w>/: the draft page for weeks waiting on David, the Instagram page for approved ones.
+    Neither goes in the sitemap; the approved report itself is a News post (pipeline/news/)."""
     import shutil
     reps = load()
     base = os.path.join(root, 'reports', 'weekly')
     changed, keep = 0, set()
-    approved = [r for r in reps if r.get('status') == 'approved']
     for r in reps:
         keep.add(r['week'])
-        changed += write(os.path.join(base, r['week'], 'index.html'), report_page(r, cards_by_key, sets_by_id, style, bool(approved)))
+        page = os.path.join(base, r['week'], 'index.html')
         if r.get('status') == 'approved':
+            if os.path.exists(page):
+                os.remove(page)
             changed += write(os.path.join(base, r['week'], 'instagram', 'index.html'), ig_page(r, style))
-    idx = os.path.join(base, 'index.html')
-    if approved:
-        changed += write(idx, index_page(approved, style))
-    elif os.path.exists(idx):
-        os.remove(idx)
+        else:
+            changed += write(page, draft_page(r, cards_by_key, sets_by_id, style))
     for name in sorted(os.listdir(base)) if os.path.isdir(base) else []:
         if os.path.isdir(os.path.join(base, name)) and name not in keep:
             shutil.rmtree(os.path.join(base, name))
@@ -506,7 +511,7 @@ def build(cards_by_key, sets_by_id, write, root, style):
 
 
 def latest_approved():
-    return next((r for r in load() if r.get('status') == 'approved'), None)
+    return next((r for r in load() if r.get('status') == 'approved' and r.get('news')), None)
 
 
 if __name__ == '__main__':
