@@ -298,7 +298,7 @@ function paintChars(){const rows=[...document.querySelectorAll('#clist .crow')];
   charTrim()}
 function renderCards(reset){
   {const k=S.rars.length+(S.type?1:0)+DETAILS.reduce((a,[d])=>a+dOn(d),0);$('#fn').textContent=k?'· '+k:''}
-  if(reset){QNOF=false;list=sorted(D.cards.filter(match));if(!list.length&&S.q&&qPrep().fk){QNOF=true;list=sorted(D.cards.filter(match))}SUGG=null;if(!list.length&&S.q){const t=typoFix(S.q);if(t){const q0=S.q;S.q=t;const alt=sorted(D.cards.filter(match));S.q=q0;if(alt.length){list=alt;SUGG=t}}}shown=0;const g=$('#grid');if(g.dataset.r)g.classList.add('quick');g.dataset.r='1';g.innerHTML=''}
+  if(reset){QNOF=false;list=sorted(D.cards.filter(match));if(!list.length&&S.q&&qPrep().fk){QNOF=true;list=sorted(D.cards.filter(match))}SUGG=null;if(!list.length&&S.q){const t=typoFix(S.q);if(t){const q0=S.q;S.q=t;const alt=sorted(D.cards.filter(match));S.q=q0;if(alt.length){list=alt;SUGG=t}}}shown=0;const g=$('#grid');if(g.dataset.ssr!=null){delete g.dataset.ssr;g.classList.add('ssr')}else g.classList.remove('ssr');if(g.dataset.r)g.classList.add('quick');g.dataset.r='1';g.innerHTML=''}
   const next=list.slice(shown,shown+PAGE);$('#grid').insertAdjacentHTML('beforeend',next.map((c,j)=>tile(c,shown+j,'',true)).join(''));shown+=next.length;
   {const ct=$('#count'),txt=list.length.toLocaleString()+(list.length===1?' card':' cards');if(ct.textContent!==txt){ct.textContent=txt;if(reset){ct.classList.remove('bump');void ct.offsetWidth;ct.classList.add('bump')}}}$('#more').hidden=shown>=list.length;
   $('#clear').hidden=!active();
@@ -317,7 +317,7 @@ function renderSets(){const own=setOwned(),any=Object.keys(own).length>0;$('#set
 function view(v){const was=VIEW;VIEW=v;if(v==='sets'&&D)renderSets();$('#v-cards').hidden=v!=='cards';$('#v-sets').hidden=v!=='sets';$('#v-mine').hidden=v!=='mine';$('#v-user').hidden=v!=='user';if(v==='cards'&&(was==='mine'||was==='user'))renderCards(true);if(v==='mine')renderMine();if(v==='user')renderUser(decodeURIComponent(location.hash.slice(3)));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v))}
 const money=v=>'$'+(v>=100?Math.round(v).toLocaleString():(+v).toFixed(2).replace(/\.00$/,''));
 // Jonin Club members: exact price ranges by edition, foil and grade, read live from Supabase (members-only access).
-const shortDate=d=>d?new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'';
+const shortDate=d=>d?new Date(/^\d{4}-\d\d-\d\d$/.test(d)?d+'T12:00:00':d).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'';   // a bare date is that day, not UTC midnight (showed a day early in the US; fixed Dec 6)
 const vkey=r=>[r.printing||'',r.edition||'',r.grader||'Raw',r.grade||''].join('|');
 // Free view: one price band per card. Exact prices by edition, foil and grade, and sold listings, are Jonin Club only.
 // eBay Partner Network tracking (campaign 5339262225). customid = jonin_<spot>_<card slug> (plan v2 step 2, 2026-11-30;
