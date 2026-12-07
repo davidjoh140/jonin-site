@@ -1,0 +1,66 @@
+{
+  "_about": "Keyword owner map for jonin.cards (SEO keyword audit, approved by David Dec 6 2026). Each search has ONE owner page. seo_check.py fails the build if another indexable page uses an owned phrase in its <title> or <h1>, and warns if the owner's title is missing it or too few pages link to it. 'phrase' is a case-insensitive regex. 'allow' lists other paths (regex) that may use it on purpose. To change who owns a search, change it here first.",
+  "targets": [
+    {
+      "search": "naruto card prices / price guide",
+      "phrase": "\\bprice guide\\b",
+      "owner": "/price-guide/",
+      "min_links": 100
+    },
+    {
+      "search": "what are my naruto cards worth",
+      "phrase": "what are my naruto cards worth",
+      "owner": "/what-are-my-naruto-cards-worth/",
+      "min_links": 100
+    },
+    {
+      "search": "most expensive / most valuable naruto cards (overall)",
+      "phrase": "most (expensive|valuable)( (and|&) valuable)? naruto (ccg )?cards?\\b",
+      "owner": "/top-100/",
+      "allow": ["^/most-valuable/$"],
+      "min_links": 100
+    },
+    {
+      "search": "stories behind the biggest naruto card sales",
+      "phrase": "biggest naruto (ccg |card )?sales",
+      "owner": "/articles/biggest-naruto-ccg-sales/",
+      "min_links": 10
+    },
+    {
+      "search": "rarest naruto cards",
+      "phrase": "\\brarest\\b",
+      "owner": "/articles/rarest-naruto-cards/",
+      "min_links": 10
+    },
+    {
+      "search": "best naruto cards",
+      "phrase": "\\bbest naruto (ccg )?cards\\b",
+      "owner": "/most-popular/",
+      "min_links": 10
+    },
+    {
+      "search": "naruto ccg sets / set list / checklists",
+      "phrase": "naruto (ccg |card )?(sets\\b|set list)",
+      "owner": "/sets/",
+      "min_links": 100
+    },
+    {
+      "search": "naruto promo card list",
+      "phrase": "promo card list",
+      "owner": "/set/p/",
+      "min_links": 10
+    },
+    {
+      "search": "sell naruto cards for cash",
+      "phrase": "(sell your naruto cards for cash|cash for your naruto cards)",
+      "owner": "/sell/",
+      "min_links": 100
+    },
+    {
+      "search": "how / where to sell naruto cards",
+      "phrase": "(where|how) (and (where|how) )?to sell (your )?naruto cards",
+      "owner": "/articles/how-to-sell-naruto-cards/",
+      "min_links": 10
+    }
+  ]
+}

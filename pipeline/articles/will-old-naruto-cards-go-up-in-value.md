@@ -1,7 +1,7 @@
 ---
 title: Will old Naruto cards go up in value with the new card game?
 seo_title: Will Old Naruto Cards Go Up in Value? (New Card Game)
-description: What happened to original Bandai Naruto CCG prices after Bandai announced its new 2027 Naruto Card Game, going by real sales I've checked, plus what raw and graded cards are going for now.
+description: What happened to original Bandai Naruto CCG prices after Bandai announced its 2027 Naruto Card Game, going by real sales, and what cards sell for now.
 short: New game and old card values
 date: 2026-12-05
 category: market
@@ -86,7 +86,7 @@ I'd also only go by recent sales. Anything from early 2026 is basically from a d
 
 If you're thinking about selling, [this guide on selling Naruto cards](/articles/how-to-sell-naruto-cards/) covers where and how.
 
-## FAQ
+## Old Naruto card value FAQ
 
 ### Did the new Naruto Card Game make old Naruto cards worth more?
 

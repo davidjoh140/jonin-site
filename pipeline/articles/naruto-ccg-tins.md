@@ -1,7 +1,7 @@
 ---
 title: Naruto CCG collector tins: every Bandai tin, what came inside and what they're worth
 seo_title: Naruto CCG Tins: Every Bandai Tin & What's Inside
-description: Every original Bandai Naruto CCG collector tin from 2007 to 2011: which booster packs came inside, the exclusive promo in each tin, and what sealed tins sell for.
+description: Every original Bandai Naruto CCG collector tin (2007–2011): the booster packs inside, each tin's exclusive promo and what sealed tins sell for.
 date: 2026-12-06
 updated: 2026-12-06
 cover: P:PR045

@@ -1,5 +1,28 @@
 # SEO changelog
 
+## Keyword owners — 2026-12-06 (David approved the audit)
+One page owns each search; the rest link to it instead of competing. The map is `pipeline/seo_targets.json`, and
+`seo_check.py` now fails the build when another indexable page uses an owned phrase in its `<title>` or `<h1>` (warns when
+the owner's title lacks it or too few pages link to it). Test: `test_keyword_owner_clash_is_caught`.
+- **Prices vs worth:** homepage title drops "& Price Guide" (now "Naruto CCG Card Database: Every Bandai Naruto Card").
+  `/price-guide/` owns "price guide"; the worth page's title leads with its question ("…Check Any Card's Value").
+- **Most expensive / valuable:** `/top-100/` title and H1 add "valuable"; description shortened to the #1 graded card.
+  `/most-valuable/` stays "by Character". Links to the biggest-sales guide now say "The stories behind the record sales",
+  and its H1 matches that angle.
+- **Rarest:** Alt Art /20 H1 no longer says "the 20 rarest cards" (the rarest guide owns "rarest").
+- **Best:** `/most-popular/` title and H1 lead with "Best Naruto cards".
+- **Sets:** the set-list guide is now the release-history guide (title, H1, description) and links to `/sets/`.
+- **Promos:** `/set/p/` title is "Naruto CCG Promo Card List: All N Promos & Prices"; the promo guide's title is
+  "…Explained: Where Each Came From" and links the checklist in its intro.
+- **Sell:** `/sell/` title is "Sell Your Naruto Cards for Cash"; the how-to guide owns "where / how to sell".
+- **Headings:** template sections on guides (Put this guide to use, Spot something wrong?, Keep reading, Cards in this
+  article) are `<p class="sech">` instead of `<h2>`, same look. Bare "FAQ" / "Questions" H2s now name their topic.
+  Guides hub H1 is "Naruto CCG Collector Guides" (matches the nav and title).
+- **Links in:** PSA grading guide on every card page with a graded sale; how-to-sell next to the card-page sell note;
+  beginner's, promo and tins guides on `/sets/`; will-old-cards guide on the price guide and the 2027 game news post.
+- Descriptions trimmed: worth page, Top 100, tins, will-old-cards, guides hub.
+- Fixed the guides-hub directory test for the one-grid layout (#304).
+
 ## Phase 0 — 2026-12-01 (PR #196)
 - `/club/` JSON-LD: removed the `Product` node and its two `Offer`s. `seo_check.py` blocks prices in structured data, so Sync had failed on every run since #193. The price still shows on the page and in the FAQ.
 

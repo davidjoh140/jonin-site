@@ -1,6 +1,6 @@
 ---
 title: Naruto CCG promo cards: where they came from and what they're worth
-seo_title: Naruto CCG Promo Cards: Gen Con, Tins & Event Promos
+seo_title: Naruto CCG Promo Cards Explained: Where Each Came From
 description: Original Bandai Naruto CCG promo cards by source: Gen Con, Shonen Jump Championship, organized play, collector tins and retail blisters, with top sales.
 date: 2026-12-02
 updated: 2026-12-06
@@ -16,7 +16,7 @@ draft: false
 ---
 Promo cards are some of the most valuable cards in the original Bandai Naruto CCG. They weren't sold in booster packs. Bandai gave them out at events like Gen Con, as tournament prizes, and inside collector tins and retail blister packs. As of December 2, 2026, two of the five cards with the highest recorded sales on Jonin are promos.
 
-Jonin's promo checklist has over a hundred cards. This guide covers the ones whose source we've confirmed so far, grouped by where they came from. We'll add more as we confirm them.
+Jonin's [promo card list](/set/p/) has over a hundred cards. This guide covers the ones whose source we've confirmed so far, grouped by where they came from. We'll add more as we confirm them.
 
 **Quick answer:** most promos have a **P** in the card number (PR001, PRUS001, PS001), but some use other numbers. The most valuable ones are event exclusives from Gen Con and the Shonen Jump Championship. Promos from tins and blisters are usually much cheaper, with a few exceptions like the Target-exclusive Itachi.
 

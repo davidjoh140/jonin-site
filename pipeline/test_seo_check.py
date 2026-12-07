@@ -9,10 +9,12 @@ HERE = Path(__file__).resolve().parent
 CHECK = str(HERE / 'seo_check.py')
 
 
-def run(root=None):
+def run(root=None, targets=None):
     env = dict(os.environ)
     if root:
         env['SEO_ROOT'] = str(root)
+    if targets:
+        env['SEO_TARGETS'] = str(targets)
     r = subprocess.run([sys.executable, CHECK], capture_output=True, text=True, env=env)
     return r.returncode, r.stdout
 
@@ -70,3 +72,25 @@ def test_heading_and_length_warnings(tmp_path):
     assert '1 pages with a heading before the <h1> (/b/)' in out
     assert '1 titles over 70 characters (/c/)' in out
     assert '/c/' not in out.split('heading before')[1].split('\n')[0]   # an <h1> inside a script doesn't count
+
+
+def test_keyword_owner_clash_is_caught(tmp_path):
+    """seo_targets.json: a second page using an owned phrase in its title or h1 fails; the owner and allowed pages don't."""
+    p = tmp_path
+    (p / 'cards.json').write_text(json.dumps({'sets': [], 'cards': []}))
+    h1 = lambda s: f'<h1>{s}</h1>'
+    pages = {'': ('Home', ''), 'rarest': ('Rarest Naruto Cards', ''), 'alt': ('Alt Art /20', h1('The 20 rarest cards')),
+             'ok': ('Rare things', h1('Rarities explained'))}
+    locs = ''
+    for d, (title, body) in pages.items():
+        (p / d).mkdir(exist_ok=True)
+        url = f'https://jonin.cards/{d + "/" if d else ""}'
+        (p / d / 'index.html').write_text(page(title, url).replace('<main>x', f'<main>{body or h1(title)}'))
+        locs += f'<url><loc>{url}</loc></url>'
+    (p / 'sitemap.xml').write_text(f'<urlset>{locs}</urlset>')
+    tg = p / 'targets.json'
+    tg.write_text(json.dumps({'targets': [{'search': 'rarest', 'phrase': r'\brarest\b', 'owner': '/rarest/', 'min_links': 1}]}))
+    code, out = run(p, tg)
+    assert code == 1, out
+    assert 'compete with /rarest/' in out and '/alt/ (h1)' in out and '/ok/' not in out.split('compete')[1]
+    assert 'only 0 pages link to /rarest/' in out

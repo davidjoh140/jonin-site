@@ -108,13 +108,13 @@
 .post{max-width:720px;min-width:0}
 .post>p,.post>ul,.post>ol{font-size:18px;line-height:1.75;margin:0 0 20px;color:color-mix(in srgb,var(--ink) 92%,var(--mute))}
 .post>ul li{margin-bottom:6px}
-.post>h2,.post section>h2,.post .acorr h2{font:700 28px/1.2 "Baloo 2",sans-serif;margin:52px 0 14px;padding-left:14px;border-left:4px solid var(--acc);scroll-margin-top:20px}
+.post>h2,.post section>h2,.post section>.sech,.post .acorr h2,.post .acorr .sech{font:700 28px/1.2 "Baloo 2",sans-serif;margin:52px 0 14px;padding-left:14px;border-left:4px solid var(--acc);scroll-margin-top:20px}
 .post>h2:first-child{margin-top:0}
 .post>h3{margin:32px 0 10px;font-size:20px}
 .post>p a,.post>ul li a,.figs figcaption a,.callout a,.livebox a,.asources a{color:var(--acc);font-weight:600;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--acc) 55%,transparent)}
 .post>p a:hover,.post>ul li a:hover,.figs figcaption a:hover{text-decoration-color:var(--acc);color:var(--acc2)}
 .post :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-@media (max-width:600px){.post>p,.post>ul,.post>ol{font-size:17px;line-height:1.7}.post>h2,.post section>h2,.post .acorr h2{font-size:24px;margin-top:40px}}
+@media (max-width:600px){.post>p,.post>ul,.post>ol{font-size:17px;line-height:1.7}.post>h2,.post section>h2,.post section>.sech,.post .acorr h2,.post .acorr .sech{font-size:24px;margin-top:40px}}
 
 /* photos and printing comparisons ({{figs}}) */
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:8px 0 22px}
@@ -165,12 +165,12 @@
 
 /* end of article: tools, sources, corrections, related */
 .post .atools,.post .asources{margin-top:8px}
-.post .atools h2,.post .asources h2{font-size:22px;margin:44px 0 12px}
+.post .atools h2,.post .atools .sech,.post .asources h2{font-size:22px;margin:44px 0 12px}
 .asources ul{margin:0;padding-left:20px;line-height:1.7}
 .acorr{margin:40px 0 8px;padding:18px 20px;border:1px dashed var(--edge,var(--line));border-radius:14px}
-.post .acorr h2{font-size:20px;margin:0 0 6px;padding:0;border:0}
+.post .acorr h2,.post .acorr .sech{font-size:20px;margin:0 0 6px;padding:0;border:0}
 .acorr p{margin:0;line-height:1.6;color:color-mix(in srgb,var(--ink) 85%,var(--mute))}
-.others h2{font-size:24px}
+.others h2,.others .sech{font-size:24px}
 .chip{padding:7px 14px 7px 7px;font-size:14px;font-weight:500}
 .chip:hover{border-color:var(--acc);color:var(--acc)}
 .arel{margin-top:48px}

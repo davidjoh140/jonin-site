@@ -65,7 +65,7 @@ The front also says which edition it is: the Sasuke above reads "1st Edition Nar
 
 {{note Mythos is not Bandai's new Naruto Card Game. Bandai's game is due in June 2027 and is a separate product. See our [news post](/news/naruto-card-game-2027/).}}
 
-## FAQ
+## Bandai vs Kayou vs Mythos FAQ
 
 ### Are Kayou Naruto cards fake?
 

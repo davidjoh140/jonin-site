@@ -62,8 +62,8 @@ def faq_ld(qas):
         {'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': re.sub(r'<[^>]+>', '', a)}} for q, a in qas]}
 
 
-def faq_html(qas):
-    return ('<section class="mvlistcard faq"><h2>Questions</h2>'
+def faq_html(qas, heading='Questions'):
+    return (f'<section class="mvlistcard faq"><h2>{e(heading)}</h2>'
             + ''.join(f'<h3>{e(q)}</h3><p>{a}</p>' for q, a in qas) + '</section>')
 
 
@@ -128,7 +128,7 @@ def year_page(y, ysets, cards, years, chars, sets_by_id):
 <div class="chips yrs">{year_chips(years, y)}</div></section>
 {top}
 {"".join(sections)}
-{faq_html(qas)}
+{faq_html(qas, f'{y} Naruto card questions')}
 <section class="others"><h2>Naruto CCG cards by year</h2><div class="chips">{year_chips(years, y)}</div>
 <p class="btns" style="margin-top:12px"><a class="primary" href="/{GUIDE_SLUG}/">What are my Naruto cards worth?</a><a class="ghostbtn" href="/price-guide/">Price guide</a><a class="ghostbtn" href="/sell/">Sell your cards</a></p></section>
 '''
@@ -143,9 +143,9 @@ def guide_page(cards, years, mv_chars, sets_by_id):
     url = f'{B.SITE}/{GUIDE_SLUG}/'
     priced = sorted([c for c in cards if c.get('pb') is not None and 0 <= c['pb'] < len(B.BANDS)], key=top_order)
     upd = B.latest_sale(priced)
-    title = 'What are my Naruto cards worth? How to price Naruto CCG cards | Jonin'
-    desc = ('How to find what your original Bandai Naruto CCG cards (2006–2013) are worth: read the card, '
-            'match the exact version, and compare real sold prices for raw and graded copies.')
+    title = "What Are My Naruto Cards Worth? Check Any Card's Value | Jonin"
+    desc = ('Find out what your original Bandai Naruto cards (2006–2013) are worth: read the card, match the exact '
+            'version and compare real sold prices.')
     qas = [
         ('What are my Naruto cards worth?',
          'Most sell for a few dollars. Super Rares, promos, 1st Editions, foils and graded cards of popular characters '

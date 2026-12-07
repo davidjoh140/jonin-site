@@ -13,6 +13,8 @@ Checks every page under public/ and the sitemaps:
   - JSON-LD parses, and carries no Offer, price or AggregateOffer (plan: no made-up offers or prices)
   - warnings (SEO plan 1.4, 2026-12-01), grouped with a count and examples: indexable pages without exactly one <h1>,
     a heading before the <h1>, titles over TITLE_MAX characters, meta descriptions over DESC_MAX characters
+  - keyword owners (pipeline/seo_targets.json, Dec 6 2026): no indexable page but the owner (or an allowed page) uses an
+    owned phrase in its <title> or <h1> (error); the owner's title has the phrase and enough pages link to it (warnings)
 
 usage: python pipeline/seo_check.py            exit 1 on any error
        python pipeline/seo_check.py --warn     print problems, always exit 0
@@ -49,6 +51,45 @@ def check_headings(path, html):
         soft_warn(f'pages with {n1} <h1> tags (need exactly 1)' if n1 else 'pages with no <h1>', path)
     elif levels[0] != 1:
         soft_warn('pages with a heading before the <h1>', path)
+
+
+# The real owner map only applies to the real site; tests point SEO_TARGETS at their own map.
+TARGETS = os.environ.get('SEO_TARGETS') or ('' if os.environ.get('SEO_ROOT') else
+                                            os.path.join(os.path.dirname(os.path.abspath(__file__)), 'seo_targets.json'))
+
+
+def h1_text(html):
+    m = re.search(r'<h1\b[^>]*>(.*?)</h1>', re.sub(r'<script\b.*?</script>', ' ', html, flags=re.S), re.S)
+    return unescape(re.sub(r'<[^>]+>', ' ', m.group(1))).strip() if m else ''
+
+
+def check_targets(pages, inbound):
+    """Keyword owner map: one page per search, so pages stop competing with each other."""
+    if not TARGETS or not os.path.isfile(TARGETS):
+        return
+    for tg in json.load(open(TARGETS, encoding='utf-8'))['targets']:
+        rx = re.compile(tg['phrase'], re.I)
+        owner, allow = tg['owner'], [re.compile(a) for a in tg.get('allow', [])]
+        own = pages.get(SITE + owner)
+        if not own or own['noindex']:
+            err(f'seo_targets: owner {owner} of "{tg["search"]}" has no indexable page')
+            continue
+        if not rx.search(own['title']):
+            warn(f'seo_targets: owner {owner} title doesn\'t contain its phrase /{tg["phrase"]}/: {own["title"]}')
+        n = len(inbound.get(owner, ()))
+        if n < tg.get('min_links', 0):
+            warn(f'seo_targets: only {n} pages link to {owner} ("{tg["search"]}", want {tg["min_links"]}+)')
+        clash = []
+        for u, info in pages.items():
+            path = urlsplit(u).path
+            if path == owner or info['noindex'] or path.endswith('.html') or any(a.search(path) for a in allow):
+                continue
+            where = [k for k in ('title', 'h1') if rx.search(info.get(k) or '')]
+            if where:
+                clash.append(f'{path} ({"+".join(where)})')
+        if clash:
+            err(f'seo_targets: {len(clash)} pages compete with {owner} for "{tg["search"]}": '
+                f'{", ".join(clash[:5])}{"…" if len(clash) > 5 else ""}')
 
 
 def err(msg):
@@ -136,6 +177,7 @@ def main():
     rules = load_redirects()
     pages = {}   # url -> info
     titles, descs = {}, {}
+    inbound = {}   # path -> set of pages linking to it (for seo_targets min_links)
     for f in sorted(glob.glob(os.path.join(ROOT, '**', '*.html'), recursive=True)):
         url = url_of(f)
         path = urlsplit(url).path
@@ -147,7 +189,7 @@ def main():
         t = re.search(r'<title>(.*?)</title>', html, re.S)
         title = unescape(t.group(1).strip()) if t else ''
         canon = re.findall(r'<link rel="canonical" href="([^"]*)"', html)
-        info = {'noindex': noindex, 'title': title, 'canon': canon, 'file': f}
+        info = {'noindex': noindex, 'title': title, 'canon': canon, 'file': f, 'h1': h1_text(html)}
         pages[url] = info
         if path.endswith('.html'):          # 404.html and similar
             if canon:
@@ -192,11 +234,14 @@ def main():
         # Internal links resolve.
         for h in set(re.findall(r'\bhref="(/[^"#?]*)', html)):
             hp = unescape(h)
+            if hp != path:
+                inbound.setdefault(hp, set()).add(path)
             if hp.startswith('//') or page_exists(hp):
                 continue
             if any(rule_matches(s, hp) for s, _t, _c in rules):
                 continue
             err(f'{path}: link to missing page {hp}')
+    check_targets(pages, inbound)
     for title, ps in titles.items():
         if len(ps) > 1:
             err(f'duplicate title on {len(ps)} pages ({", ".join(ps[:3])}{"…" if len(ps) > 3 else ""}): {title[:90]}')

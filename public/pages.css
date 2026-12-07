@@ -50,7 +50,7 @@ footer{max-width:1180px;margin:0 auto;padding:20px;color:var(--mute);font-size:1
 @media(max-width:640px){.charhead .hero{float:none;width:100%;max-width:none;margin:0 0 14px}}
 .lede{color:var(--ink);max-width:760px;margin:6px 0 14px;font-size:16px}
 .cgroup{margin:34px 0 0}
-.cgroup h2,.others h2{font:700 22px/1.2 "Baloo 2",sans-serif;margin:0 0 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cgroup h2,.others h2,.others .sech{font:700 22px/1.2 "Baloo 2",sans-serif;margin:0 0 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .cgroup h2 a{color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:8px}.cgroup h2 a:hover{color:var(--acc)}
 .cgroup h2 .ssym{height:22px;width:auto}
 .cgroup h2 span,.others h2 span{color:var(--mute);font:500 13px Inter,sans-serif}

@@ -349,12 +349,15 @@ def index_page(sets, by_set, chars=()):
 
     g = B.AB.guide_link
     guides = [x for x in (
-        g('naruto-ccg-set-list', 'Every Naruto CCG set in order'),
+        g('how-to-start-collecting-naruto-ccg', "Beginner's guide to collecting"),
+        g('naruto-ccg-set-list', 'Naruto CCG release history'),
         g('naruto-ccg-1st-edition-vs-unlimited', '1st Edition vs Unlimited'),
         g('naruto-ccg-foil-types', 'Foil types by set'),
         g('naruto-ccg-rarity-symbols', 'Rarity dots and set symbols'),
         g('naruto-ccg-alt-art-20', 'The Alt Art /20 cards'),
-        g('biggest-naruto-ccg-sales', 'Biggest Naruto CCG sales')) if x]
+        g('naruto-ccg-promo-cards', 'Where each promo came from'),
+        g('naruto-ccg-tins', 'Collector tins and what came inside'),
+        g('biggest-naruto-ccg-sales', 'The stories behind the record sales')) if x]
     res = ('<section class="shres" aria-labelledby="res-h"><h2 id="res-h">Collector resources</h2><div class="resg">'
            + (f'<div><h3>Guides</h3><ul>{"".join(f"<li>{x}</li>" for x in guides)}<li><a href="/articles/">All collector guides</a></li></ul></div>' if guides else '')
            + '<div><h3>Across Jonin</h3><ul><li><a href="/sealed/">Sealed booster boxes, packs and tins</a></li>'

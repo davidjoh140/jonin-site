@@ -85,9 +85,10 @@ def live_slugs():
 
 def test_directory_lists_every_published_article_once():
     h = page('/articles/')
-    assert h.count('<h1') == 1 and "Collector's Guide" in h
+    assert h.count('<h1') == 1 and "Naruto CCG Collector Guides" in h
     for s in live_slugs():
-        assert len(re.findall(rf'<h3><a href="/articles/{s}/">', h)) == 1, s
+        # One tile per guide in the "All guides" grid (hub redesign, PR #304).
+        assert len(re.findall(rf'<li class="htile"[^>]*><a href="/articles/{s}/">', h)) == 1, s
     ld = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', h).group(1))
     items = ld['@graph'][0]['mainEntity']['itemListElement']
     assert len(items) == len(live_slugs())
