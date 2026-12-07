@@ -2218,9 +2218,11 @@ def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None
     band = BANDS[c['pb']] if c.get('pb') is not None and 0 <= c['pb'] < len(BANDS) else ''
     # SEO plan 2.3: identity and the price sentence always lead; the card facts and printings follow only while the
     # description stays within DESC_MAX, so Google doesn't cut it mid-sentence.
+    # A name that starts with "The" and no year in front would read "the The Second Hokage" (SEO audit Dec 6).
+    who = f"{y} {c['name']}" if y else re.sub(r'^The ', '', c['name'])
     desc = desc_fit([
-        (f"What is the {y + ' ' if y else ''}{c['name']} {slab_num(c)} from {s['name']} worth? " if has_val else
-         f"The {y + ' ' if y else ''}{c['name']} {slab_num(c)} from {s['name']}: no recorded sales yet. ")
+        (f"What is the {who} {slab_num(c)} from {s['name']} worth? " if has_val else
+         f"The {who} {slab_num(c)} from {s['name']}: no recorded sales yet. ")
         + (f"The only recorded sale of a raw {ver_words(c) + ' ' if ver_words(c) else ''}copy was about {money(c['pr'][0])}"
            f"{' on ' + sale_date(c.get('prd')) if c.get('prd') else ''}." if one_sale(c) else
            f"A typical raw {ver_words(c) + ' ' if ver_words(c) else ''}copy sells for {rt}." if rt else
@@ -3183,7 +3185,8 @@ def main():
     for k in groups:   # each URL once, in the first group that lists it
         groups[k] = [u for u in groups[k] if not (u in seen_u or seen_u.add(u))]
     urls = [u for k in groups for u in groups[k]]
-    page_imgs = {f'{SITE}/card/{slug(c)}/': [c['img']] for c in d['cards'] if re.match(r'^https://jonin\.cards/', c.get('img') or '')}
+    # Card scans live on R2 (img.jonin.cards) since 2026-11-27; the old jonin.cards-only match dropped them all (SEO audit Dec 6).
+    page_imgs = {f'{SITE}/card/{slug(c)}/': [c['img']] for c in d['cards'] if re.match(r'^https://(img\.)?jonin\.cards/', c.get('img') or '')}
     for k, rs in mv_ranks.items():          # slab photos: on the card's page and on every list it's in
         ph = sale_photo(cards_by_key[k])
         if ph:
