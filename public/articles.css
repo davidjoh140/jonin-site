@@ -20,22 +20,22 @@
 .ahub section{margin-top:32px}
 .ahub section.ahub-start{margin-top:20px}
 .ahub section>p.mt{margin:0 0 14px}
-/* essentials: a numbered reading path, 4 across on desktop. Shorter cards; the scan is bigger and peeks out of the
-   bottom of the picture area (top of the card = name + art), over a lightly blurred copy of itself */
+/* essentials: a numbered reading path, 4 across on desktop. The whole scan, large, over a lightly
+   blurred copy of itself (David, Dec 6: no cutoff, bigger card) */
 .essentials{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px}
 .essentials li{position:relative}
-.essentials li:not(:last-child)::after{content:"";position:absolute;top:64px;right:-16px;width:14px;height:14px;
+.essentials li:not(:last-child)::after{content:"";position:absolute;top:118px;right:-16px;width:14px;height:14px;
   background:var(--acc);clip-path:polygon(25% 0,100% 50%,25% 100%,25% 72%,65% 50%,25% 28%);opacity:.8;pointer-events:none}
 .essentials a{display:flex;flex-direction:column;height:100%;box-sizing:border-box;overflow:hidden;background:var(--panel);
   border:1px solid var(--line);border-radius:14px;color:var(--ink);text-decoration:none;transition:border-color .15s,transform .15s}
 .essentials a:hover,.essentials a:focus-visible{border-color:var(--acc);transform:translateY(-2px)}
-.essentials .eart{position:relative;display:flex;align-items:flex-start;justify-content:center;height:136px;overflow:hidden;
+.essentials .eart{position:relative;display:flex;align-items:center;justify-content:center;height:252px;overflow:hidden;
   background:var(--line);border-bottom:1px solid var(--line)}
 .essentials .ebg{position:absolute;inset:-12px;width:calc(100% + 24px);height:calc(100% + 24px);object-fit:cover;filter:blur(8px) saturate(1.2) brightness(.7)}
-.essentials .eth{position:relative;margin-top:16px;width:138px;height:auto;aspect-ratio:750/1050;object-fit:cover;border-radius:7px;
+.essentials .eth{position:relative;width:156px;height:auto;aspect-ratio:750/1050;object-fit:cover;border-radius:7px;
   box-shadow:0 8px 22px rgba(0,0,0,.5);transform:rotate(-3deg);transition:transform .2s}
 .essentials a:hover .eth{transform:rotate(0) translateY(-4px)}
-.essentials .noth{display:block;position:relative;margin-top:16px;width:138px;aspect-ratio:750/1050;border-radius:7px;background:var(--panel)}
+.essentials .noth{display:block;position:relative;width:156px;aspect-ratio:750/1050;border-radius:7px;background:var(--panel)}
 .essentials .enum{position:absolute;left:12px;bottom:8px;font:800 36px/1 "Baloo 2",sans-serif;color:var(--acc);text-shadow:0 2px 10px rgba(0,0,0,.7)}
 .essentials b{display:block;font-size:17px;line-height:1.3;margin:12px 16px 4px}
 .essentials .etz{display:block;margin:0 16px 8px;font-size:14px;line-height:1.45;color:var(--ink2,var(--mute))}
@@ -175,8 +175,8 @@ button.ghostbtn:hover,button.ghostbtn:focus-visible{border-color:var(--acc);colo
 @media (max-width:600px){
   .essentials{grid-template-columns:1fr 1fr;gap:10px}
   .essentials li::after{display:none}
-  .essentials .eart{height:108px}
-  .essentials .eth,.essentials .noth{width:100px;margin-top:12px}
+  .essentials .eart{height:178px}
+  .essentials .eth,.essentials .noth{width:110px}
   .essentials .enum{font-size:28px;left:8px;bottom:6px}
   .essentials b{font-size:15px;margin:10px 10px 4px}
   .essentials .etz{font-size:13px;margin:0 10px 6px}
