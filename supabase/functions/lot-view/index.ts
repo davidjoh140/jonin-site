@@ -98,10 +98,10 @@ Deno.serve(async (req) => {
       }
       const note = String(b.note || "").slice(0, 1500).trim();
       const now = new Date().toISOString();
-      const fee = kind === "offer" ? (r.fee_mode === "free" ? 0 : feeFor(amount!)) : null;
+      const fee = kind === "offer" ? (r.fee_mode === "free" || r.fee_mode === "none" ? 0 : feeFor(amount!)) : null;
       const up = await sb.from("lot_shares").update({ response: kind, offer_amount: amount, fee_amount: fee, response_note: note || null, responded_at: now, response_count: (r.response_count || 0) + 1 }).eq("id", r.id);
       if (up.error) return json(req, { error: "Couldn't save. Try again." }, 500);
-      const what = kind === "offer" ? `Offer: $${amount!.toLocaleString("en-US")} (fee ${r.fee_mode === "free" ? "waived, first deal" : "$" + fee!.toLocaleString("en-US")})` : kind === "pass" ? "Passed" : "Wants more photos";
+      const what = kind === "offer" ? `Offer: $${amount!.toLocaleString("en-US")} (fee ${r.fee_mode === "none" ? "none, no-fee lot" : r.fee_mode === "free" ? "waived, first deal" : "$" + fee!.toLocaleString("en-US")})` : kind === "pass" ? "Passed" : "Wants more photos";
       await sb.from("email_outbox").insert({
         to_addr: "david@jonin.cards",
         subject: `Lot #${r.id}: ${r.vendor_name || "Vendor"} answered (${what})`,
