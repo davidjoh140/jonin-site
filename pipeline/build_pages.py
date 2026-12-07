@@ -1039,7 +1039,7 @@ def guide_row(c):
 def weekly_report_btn():
     """Price guide button to the newest approved weekly market report (David, Dec 7 2026); none until one is approved."""
     w = MW.latest_approved()
-    return f' <a class="ghostbtn" href="/reports/weekly/{w["week"]}/">This week’s market report</a>' if w else ''
+    return f' <a class="ghostbtn" href="/news/{w["news"]}/">This week’s market report</a>' if w else ''
 
 
 def price_guide(cards, sets, sets_by_id, mv_chars):
