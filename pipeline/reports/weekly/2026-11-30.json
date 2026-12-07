@@ -1,0 +1,402 @@
+{
+ "week": "2026-11-30",
+ "end": "2026-12-06",
+ "status": "draft",
+ "made": "2026-12-07",
+ "pending": 62,
+ "left_out": {
+  "count": 8,
+  "dollars": 130720.0
+ },
+ "totals": {
+  "sales": 464,
+  "dollars": 87290.62,
+  "graded": 54,
+  "raw": 410,
+  "cards": 323
+ },
+ "top": [
+  {
+   "card": "P:PR058",
+   "price": 3550.0,
+   "version": "Promo · PSA 10",
+   "date": "2026-11-30",
+   "url": "https://www.ebay.com/itm/900105604159?_skw=naruto+ccg&hash=itemd192798c3f:g:ZygAAeSwF8Rq~5km",
+   "source": "eBay",
+   "id": 698
+  },
+  {
+   "card": "28:N-1646",
+   "price": 3200.0,
+   "version": "Unlimited · Super Rare · BGS 9.5",
+   "date": "2026-11-30",
+   "url": "https://www.ebay.com/itm/377675956988",
+   "source": "eBay",
+   "id": 2370
+  },
+  {
+   "card": "19:N-1000",
+   "price": 2425.0,
+   "version": "1st Edition · Super Rare · Raw",
+   "date": "2026-11-30",
+   "url": "https://www.ebay.com/itm/820387230903?_skw=naruto+bandai+card&hash=itembf02e3b4b7:g:piYAAeSwtWdrA~R1",
+   "source": "eBay",
+   "id": 716
+  },
+  {
+   "card": "19:N-1000",
+   "price": 2300.0,
+   "version": "1st Edition · Super Rare · PSA 9",
+   "date": "2026-12-01",
+   "url": "https://www.ebay.com/itm/128198993939?_skw=naruto+card+game+bandai&hash=item1dd9416813:g:3pEAAeSwK09q-2Kw",
+   "source": "eBay",
+   "id": 851
+  },
+  {
+   "card": "22:N-1250",
+   "price": 2275.0,
+   "version": "1st Edition · Super Rare · Raw",
+   "date": "2026-11-30",
+   "url": "https://www.ebay.com/itm/820387225017?_skw=naruto+bandai+card&hash=itembf02e39db9:g:s8MAAeSw4RJrA~QE",
+   "source": "eBay",
+   "id": 711
+  },
+  {
+   "card": "T3:PR-074",
+   "price": 2125.0,
+   "version": "Normal · PSA 10",
+   "date": "2026-12-01",
+   "url": "https://www.ebay.com/itm/307305874854?_skw=naruto+ccg+tin&hash=item478cdb85a6:g:ntoAAeSw1PlrBP20",
+   "source": "eBay",
+   "id": 850
+  },
+  {
+   "card": "P:METAL-4",
+   "price": 2046.0,
+   "version": "Promo · Raw",
+   "date": "2026-12-06",
+   "url": "https://www.ebay.com/itm/168894601461",
+   "source": "eBay",
+   "id": 2987
+  },
+  {
+   "card": "P:PR059",
+   "price": 2025.0,
+   "version": "Promo · PSA 10",
+   "date": "2026-12-03",
+   "url": "https://www.ebay.com/itm/307289712482?_skw=naruto+ccg&hash=item478be4e762:g:IrsAAeSwpwlq~lVA",
+   "source": "eBay",
+   "id": 2534
+  },
+  {
+   "card": "22:N-1250",
+   "price": 1800.0,
+   "version": "1st Edition · Super Rare · Raw",
+   "date": "2026-11-30",
+   "url": "https://www.ebay.com/itm/366837789336?_skw=naruto+card+game+bandai&hash=item55693c7298:g:NQ0AAeSwJDtrBwvA",
+   "source": "eBay",
+   "id": 739
+  },
+  {
+   "card": "24:N-1395",
+   "price": 1732.0,
+   "version": "1st Edition · Super Rare · BGS 9",
+   "date": "2026-12-01",
+   "url": "https://www.ebay.com/itm/377675957055?_skw=naruto+ccg&hash=item57ef3dc33f:g:u64AAeSwDWxrBLz0",
+   "source": "eBay",
+   "id": 769
+  }
+ ],
+ "records": [
+  {
+   "card": "19:N-1000",
+   "price": 2300.0,
+   "version": "1st Edition · Super Rare · PSA 9",
+   "date": "2026-12-01",
+   "url": "https://www.ebay.com/itm/128198993939?_skw=naruto+card+game+bandai&hash=item1dd9416813:g:3pEAAeSwK09q-2Kw",
+   "source": "eBay",
+   "id": 851,
+   "tags": [
+    "Best sale for this version (was $1,700)"
+   ]
+  },
+  {
+   "card": "22:N-1250",
+   "price": 2275.0,
+   "version": "1st Edition · Super Rare · Raw",
+   "date": "2026-11-30",
+   "url": "https://www.ebay.com/itm/820387225017?_skw=naruto+bandai+card&hash=itembf02e39db9:g:s8MAAeSw4RJrA~QE",
+   "source": "eBay",
+   "id": 711,
+   "tags": [
+    "Best sale for this version (was $1,025)"
+   ]
+  },
+  {
+   "card": "P:METAL-4",
+   "price": 2046.0,
+   "version": "Promo · Raw",
+   "date": "2026-12-06",
+   "url": "https://www.ebay.com/itm/168894601461",
+   "source": "eBay",
+   "id": 2987,
+   "tags": [
+    "Enters the Top 100 raw at #7"
+   ]
+  },
+  {
+   "card": "24:N-1395",
+   "price": 1732.0,
+   "version": "1st Edition · Super Rare · BGS 9",
+   "date": "2026-12-01",
+   "url": "https://www.ebay.com/itm/377675957055?_skw=naruto+ccg&hash=item57ef3dc33f:g:u64AAeSwDWxrBLz0",
+   "source": "eBay",
+   "id": 769,
+   "tags": [
+    "Best sale for this version (was $1,650)"
+   ]
+  },
+  {
+   "card": "25:N-1485",
+   "price": 1575.0,
+   "version": "1st Edition · Super Rare · BGS 9.5",
+   "date": "2026-11-30",
+   "url": "https://www.ebay.com/itm/820387208878?_skw=naruto+ccg&hash=itembf02e35eae:g:2igAAeSwB5drA~IC",
+   "source": "eBay",
+   "id": 713,
+   "tags": [
+    "Enters the Top 100 graded at #81"
+   ]
+  },
+  {
+   "card": "19:N-968",
+   "price": 1525.0,
+   "version": "1st Edition · Super Rare · PSA 10",
+   "date": "2026-12-06",
+   "url": "https://www.ebay.com/itm/287775581881?_skw=naruto+bandai+card&hash=item4300c2e6b9:g:kecAAeSwjDxrELhf",
+   "source": "eBay",
+   "id": 2917,
+   "tags": [
+    "Enters the Top 100 graded at #82",
+    "New #1 most valuable Third Hokage card"
+   ]
+  },
+  {
+   "card": "P:PR061",
+   "price": 1510.0,
+   "version": "Promo · PSA 6",
+   "date": "2026-12-03",
+   "url": "https://www.ebay.com/itm/800947476570?_skw=naruto+ccg&hash=itemba7c30985a:g:NhAAAeSwFMFrAcRG",
+   "source": "eBay",
+   "id": 2536,
+   "tags": [
+    "Enters the Top 100 graded at #84"
+   ]
+  },
+  {
+   "card": "P:PR062",
+   "price": 1100.0,
+   "version": "Promo · Raw",
+   "date": "2026-12-01",
+   "url": "https://www.ebay.com/itm/307307732843?_skw=naruto+ccg+sealed&hash=item478cf7df6b:g:masAAeSwTJJrC4VU",
+   "source": "eBay",
+   "id": 886,
+   "tags": [
+    "Enters the Top 100 raw at #13"
+   ]
+  },
+  {
+   "card": "TP3:N-1194",
+   "price": 1000.0,
+   "version": "1st Edition · Flat foil · Raw",
+   "date": "2026-12-02",
+   "url": "https://www.ebay.com/itm/267835188018?_skw=naruto+card+game+bandai&hash=item3e5c38a332:g:8YkAAeSwS2Fq7V8o",
+   "source": "eBay",
+   "id": 2332,
+   "tags": [
+    "Best sale for this version (was $161)"
+   ]
+  },
+  {
+   "card": "T3:PR-072",
+   "price": 860.0,
+   "version": "Normal · Raw",
+   "date": "2026-12-01",
+   "url": "https://www.ebay.com/itm/366832968803?_skw=naruto+ccg&hash=item5568f2e463:g:w80AAeSw0-drBIMm",
+   "source": "eBay",
+   "id": 793,
+   "tags": [
+    "Best sale for this version (was $250)"
+   ]
+  },
+  {
+   "card": "P:PR084",
+   "price": 710.0,
+   "version": "Promo · Raw",
+   "date": "2026-11-30",
+   "url": "https://www.ebay.com/itm/820387258385?_skw=naruto+bandai+card&hash=itembf02e42011:g:FTkAAeSw3zdrA~YN",
+   "source": "eBay",
+   "id": 718,
+   "tags": [
+    "Best sale for this version (was $95)",
+    "Enters the Top 100 raw at #24"
+   ]
+  },
+  {
+   "card": "1:N-019",
+   "price": 700.0,
+   "version": "Unlimited · Super Rare · Raw",
+   "date": "2026-12-01",
+   "url": "https://www.ebay.com/itm/128195411252",
+   "source": "eBay",
+   "id": 944,
+   "tags": [
+    "Best sale for this version (was $200)"
+   ]
+  }
+ ],
+ "movers": {
+  "up": [
+   {
+    "card": "P:PR018",
+    "price": 435.0,
+    "version": "Promo · Raw",
+    "date": "2026-12-02",
+    "url": "https://www.ebay.com/itm/840163741163?_skw=naruto+bandai+card&hash=itemc39da94deb:g:ggAAAeSwNDRrBmsi",
+    "source": "eBay",
+    "id": 2330,
+    "prev": 40.0,
+    "prev_date": "2026-12-01",
+    "pct": 987.5
+   },
+   {
+    "card": "P:PR084",
+    "price": 710.0,
+    "version": "Promo · Raw",
+    "date": "2026-11-30",
+    "url": "https://www.ebay.com/itm/820387258385?_skw=naruto+bandai+card&hash=itembf02e42011:g:FTkAAeSw3zdrA~YN",
+    "source": "eBay",
+    "id": 718,
+    "prev": 95.0,
+    "prev_date": "2026-11-25",
+    "pct": 647.4
+   },
+   {
+    "card": "P:N-548-GENCON",
+    "price": 375.0,
+    "version": "Promo · Raw",
+    "date": "2026-12-01",
+    "url": "https://www.ebay.com/itm/128222356305?_skw=naruto+card+game+bandai&hash=item1ddaa5e351:g:bgQAAeSw86FrCyyu",
+    "source": "eBay",
+    "id": 932,
+    "prev": 75.0,
+    "prev_date": "2026-11-23",
+    "pct": 400.0
+   },
+   {
+    "card": "21:N-1151",
+    "price": 150.0,
+    "version": "1st Edition · Super Rare · Raw",
+    "date": "2026-12-02",
+    "url": "https://www.ebay.com/itm/880166851146?_skw=naruto+ccg+sealed&hash=itemccee08524a:g:Y4wAAeSwtrJrDfnY",
+    "source": "eBay",
+    "id": 2524,
+    "prev": 30.0,
+    "prev_date": "2026-12-01",
+    "pct": 400.0
+   },
+   {
+    "card": "TP3:N-1194",
+    "price": 156.59,
+    "version": "1st Edition · Normal · Raw",
+    "date": "2026-12-05",
+    "url": "https://www.ebay.com/itm/307308772227?_skw=naruto+ccg&hash=item478d07bb83:g:hTMAAeSwwj9rDFHb",
+    "source": "eBay",
+    "id": 2888,
+    "prev": 50.0,
+    "prev_date": "2026-12-03",
+    "pct": 213.2
+   }
+  ],
+  "down": [
+   {
+    "card": "TP3:N-1194",
+    "price": 150.0,
+    "version": "1st Edition · Flat foil · Raw",
+    "date": "2026-12-03",
+    "url": "https://www.ebay.com/itm/407397730283?_skw=naruto+ccg&hash=item5edacc07eb:g:s5kAAeSwmxNq8hau",
+    "source": "eBay",
+    "id": 2553,
+    "prev": 1000.0,
+    "prev_date": "2026-12-02",
+    "pct": -85.0
+   },
+   {
+    "card": "27:N-1619",
+    "price": 312.47,
+    "version": "Unlimited · Normal · Raw",
+    "date": "2026-12-04",
+    "url": "https://www.ebay.com/itm/860183232165?_skw=naruto+bandai+card&hash=itemc846ea7ea5:g:QSEAAeSw-UNrCdTX",
+    "source": "eBay",
+    "id": 2884,
+    "prev": 1425.0,
+    "prev_date": "2026-09-13",
+    "pct": -78.1
+   },
+   {
+    "card": "P:PR087",
+    "price": 294.69,
+    "version": "Promo · Raw",
+    "date": "2026-12-01",
+    "url": "https://www.ebay.com/itm/366832975943?_skw=naruto+ccg&hash=item5568f30047:g:AUgAAeSw3ctrBIPD",
+    "source": "eBay",
+    "id": 796,
+    "prev": 1100.0,
+    "prev_date": "2026-11-23",
+    "pct": -73.2
+   },
+   {
+    "card": "T3:PR-072",
+    "price": 250.0,
+    "version": "Normal · Raw",
+    "date": "2026-12-01",
+    "url": "https://www.ebay.com/itm/267849665773?_skw=naruto+card+game+bandai&hash=item3e5d158ced:g:n58AAeSwOphrARt1",
+    "source": "eBay",
+    "id": 902,
+    "prev": 860.0,
+    "prev_date": "2026-12-01",
+    "pct": -70.9
+   },
+   {
+    "card": "3:N-120",
+    "price": 31.0,
+    "version": "1st Edition · Diamond foil · Raw",
+    "date": "2026-12-06",
+    "url": "https://www.ebay.com/itm/820414106553?_skw=naruto+bandai+card&hash=itembf047dcbb9:g:M8QAAeSwzuNrDHh4",
+    "source": "eBay",
+    "id": 2985,
+    "prev": 100.0,
+    "prev_date": "2026-12-01",
+    "pct": -69.0
+   }
+  ]
+ },
+ "watch_candidates": [
+  {
+   "card": "P:PR095",
+   "why": "Sold 14 times this week, more than any other card",
+   "url": ""
+  },
+  {
+   "card": "P:PR018",
+   "why": "Last sale up 988%: $40 → $435 (Promo · Raw)",
+   "url": ""
+  },
+  {
+   "card": "26:N-1537",
+   "why": "PSA 10 auction at $6,300 with 6 bids, ends Dec 9",
+   "url": "https://www.ebay.com/itm/117550646149"
+  }
+ ],
+ "watch": null
+}
