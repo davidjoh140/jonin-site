@@ -3,6 +3,10 @@
   "note": "edge20 ratio 0.59 area 0.98 skew 0.6",
   "status": "ok"
  },
+ "choji-akimichi-n-519-psa-10-2267.jpg": {
+  "note": "edge40 ratio 0.60 area 0.97 skew 2.5",
+  "status": "ok"
+ },
  "deidara-n-1337-cgc-10-606.jpg": {
   "note": "edge20 ratio 0.61 area 0.94 skew 2.0",
   "status": "ok"
@@ -26,6 +30,10 @@
  "itachi-uchiha-n-203-psa-9-171.jpg": {
   "note": "skewed photo (6 degrees off straight-on)",
   "status": "noslab"
+ },
+ "itachi-uchiha-n-259-bgs-8-5-284.jpg": {
+  "note": "mask8 ratio 0.63 area 0.40 skew 1.8",
+  "status": "ok"
  },
  "itachi-uchiha-n-us-037-bgs-9-5-172.jpg": {
   "note": "mask8 ratio 0.64 area 0.52 skew 2.3",
@@ -85,6 +93,10 @@
  },
  "might-guy-kakashi-hatake-n-1525-psa-10-202.jpg": {
   "note": "edge40 ratio 0.59 area 0.96 skew 1.2",
+  "status": "ok"
+ },
+ "nagato-n-1205-psa-10-2997.jpg": {
+  "note": "edge20 ratio 0.58 area 0.46 skew 0.7",
   "status": "ok"
  },
  "naruto-uzumaki-9-tails-cloak-n-1646-psa-10-131.jpg": {
@@ -207,6 +219,10 @@
   "note": "edge40 ratio 0.65 area 0.53 skew 4.2",
   "status": "ok"
  },
+ "sasuke-uchiha-itachi-uchiha-n-263-psa-10-270.jpg": {
+  "note": "skewed photo (7 degrees off straight-on)",
+  "status": "noslab"
+ },
  "sasuke-uchiha-n-1005-psa-10-264.jpg": {
   "note": "edge40 ratio 0.60 area 0.98 skew 1.5",
   "status": "ok"
@@ -297,6 +313,10 @@
  },
  "the-fourth-hokage-jiraiya-pr-065-psa-10-147.jpg": {
   "note": "edge20 ratio 0.59 area 0.97 skew 1.4",
+  "status": "ok"
+ },
+ "the-nine-tailed-fox-spirit-n-153-psa-9-2298.jpg": {
+  "note": "mask8 ratio 0.59 area 0.47 skew 2.0",
   "status": "ok"
  },
  "the-third-hokage-n-968-psa-10-2917.jpg": {
