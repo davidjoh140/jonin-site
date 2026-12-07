@@ -2911,6 +2911,113 @@ def set_links(sets, chars=(), top_cards=(), articles=(), news=(), years=(), mv_c
             + '</div></nav><!--/setlinks-->')
 
 
+HOME_TILES = 48   # same as PAGE in home.js: the first batch a signed-out visitor sees
+
+
+def _js_num(v):
+    """A number the way JavaScript's String() prints it (3, not 3.0)."""
+    return str(int(v)) if float(v).is_integer() else str(v)
+
+
+def _money0(v):
+    return '$' + (f'{round(v):,}' if v >= 100 else _js_num(v))
+
+
+def _short_date(d):
+    try:
+        dt = datetime.date.fromisoformat(str(d)[:10])
+    except ValueError:
+        return ''
+    return f'{dt.strftime("%b")} {dt.day}'
+
+
+def home_tiles(d):
+    """The first 48 homepage tiles as plain HTML (SEO audit Dec 6, plan 3.1), so search engines and first paint get real
+    cards and links before cards.json loads. Mirrors home.js tile() for a signed-out visitor on the default
+    "Recently sold" sort (DEFK, rec-d): newest verified raw or graded sale first, cards with none last, ties in
+    cards.json order. home.js swaps these for its own tiles on its first render, without the fade-in (#grid.ssr).
+    Signed-in visitors and links with a #filter never see them (html.nossr hides them until home.js draws)."""
+    cards = d['cards']
+    by_id = {x['id']: x for x in d['sets']}
+    bands = d.get('bands') or ['Under $10', '$10–50', '$50–200', '$200+']
+    rec = lambda c: max(c.get('prd') or '', c.get('ghd') or '') or None
+    dated = sorted([c for c in cards if rec(c)], key=rec, reverse=True)   # stable: ties keep cards.json order
+    first = (dated + [c for c in cards if not rec(c)])[:HOME_TILES]
+    foils = {'Flat foil': ('flat', 'Flat foil'), 'Full foil': ('flat', 'Flat foil'), 'Diamond foil': ('diamond', 'Diamond'),
+             'Wavy foil': ('wavy', 'Wavy'), 'Prism foil': ('prism', 'Prism'), 'Spiral foil': ('spiral', 'Spiral'),
+             'Diamond-checkered foil': ('prism', 'Prism'), 'Diamond-spiral foil': ('spiral', 'Spiral')}
+    rname = {'C': 'Common', 'U': 'Uncommon', 'R': 'Rare', 'SR': 'Super Rare', 'ALT': 'Alt Art /20', 'UR': 'Ultra Rare',
+             'P': 'Promo', 'F': 'Starter', '': 'Unknown'}
+    pls = lambda n: f'{n} sale' + ('' if n == 1 else 's')
+
+    def free_tile(txt, n, dt):
+        title = ''
+        if n:
+            title = (' title="' + ('One verified sale' if n == 1 else 'From ' + pls(n))
+                     + ((', ' if n == 1 else ', newest ') + _short_date(dt) if dt else '') + '"')
+        return f'<div class="tpx{" one" if n == 1 else ""}"{title}>{e(txt)}{f"<small> · {pls(n)}</small>" if n else ""}</div>'
+
+    def price(c):
+        pr = c.get('pr')
+        if pr and len(pr) == 2:
+            bd = ('Last sold ~' + _money0(pr[0]) if c.get('prn') == 1 else
+                  'about ' + _money0(pr[0]) if pr[0] == pr[1] else _money0(pr[0]) + '–' + _money0(pr[1]))
+        else:
+            bd = bands[c['pb']] if c.get('pb') is not None and 0 <= c['pb'] < len(bands) else None
+        if bd:
+            return free_tile(bd, c.get('prn'), c.get('prd'))
+        g = c.get('gh')
+        if g:
+            gb = ((c.get('ghg') or 'Graded') + ' · ' + ('Last sold ~' + _money0(g[0]) if c.get('ghn') == 1 else
+                  'about ' + _money0(g[0]) if g[0] == g[1] else _money0(g[0]) + '–' + _money0(g[1])))
+            return free_tile(gb, c.get('ghn'), c.get('ghd'))
+        return '<div class="tpx none"></div>'
+
+    def rsym(k):
+        n = {'U': 1, 'R': 2, 'SR': 3}.get(k)
+        inner = '<i></i>' * n if n else e({'C': 'C', 'ALT': '/20', 'UR': 'UR', 'P': 'PR', 'F': 'ST', '': '?'}.get(k, k))
+        return f'<span class="rs rs-{e(k or "X")}" title="{e(rname.get(k, k))}">{inner}</span>'
+
+    def icon(k, v):
+        if v is None or v == '':
+            return ''
+        if k == 'el':
+            return f'<img class="tic" src="/icons/el-{e(str(v).lower())}.png" alt="" width="22" height="22">'
+        if k == 'tc' and int(v) in range(10):
+            return f'<img class="tic" src="/icons/tc-{int(v)}.png" alt="" width="22" height="22">'
+        return f'<span class="tic dnum {k}">{e(str(v))}</span>'
+
+    def set_tag(sid):
+        st = by_id.get(sid) or {'id': sid, 'name': sid}
+        sym = 'symbols/21.png' if sid == '21' else st.get('symbol')
+        sym = (sym + ('&' if '?' in sym else '?') + 'v=2') if sym else ''
+        img = f'<img class="ssym" src="{e(sym)}" alt="" loading="lazy">' if sym else ''
+        return f'<span class="stag">{img}<span>{e(st.get("name") or sid)}</span></span>'
+
+    out = []
+    for i, c in enumerate(first):
+        seen, fl2 = set(), []
+        for v in c.get('v') or []:
+            if v in foils and foils[v][0] not in seen:
+                seen.add(foils[v][0]); fl2.append(foils[v])
+        sname = (by_id.get(c['s']) or {}).get('name') or c['s']
+        url = '/card/' + quote(f"{c['s']}-{c['n']}".lower(), safe="!~*'()") + '/'
+        img = c.get('th') or c.get('img') or ''
+        r = rec(c)
+        out.append(
+            f'<a class="card in" href="{e(url)}" style="--k:{min(i, 24)}" data-i="{i}" aria-label="{e(c["name"])}, {e(sname)} {e(c["n"])}, '
+            f'{e(rname.get(c.get("src"), c.get("r") or ""))}{", foils: " + e(", ".join(f[1] for f in fl2)) if fl2 else ""}">'
+            f'<div class="art{" sr" if c.get("src") in ("SR", "UR") else ""}">'
+            + (f'<img src="{e(img)}" alt="{e(c["name"])} {e(c["n"])} Naruto CCG card, {e(sname)}" loading="lazy" decoding="async">'
+               if (c.get('img') or '').startswith('https://') else '')
+            + f'<span class="num">{e(c["n"])}</span><span class="ty">{e(c["t"])}</span><span class="mk"></span>'
+            + ('<span class="fchips">' + ''.join(f'<span class="fx f-{x[0]}" title="{x[1]}"></span>' for x in fl2) + '</span>' if fl2 else '')
+            + '</div>' + price(c) + (f'<div class="tpx-d">Sold {e(_short_date(r))}</div>' if r else '')
+            + f'<div class="nm">{e(c["name"])}</div><div class="mt">{set_tag(c["s"])}</div>'
+            f'<div class="mt tmeta">{e(c["n"])} · {rsym(c.get("src") or "")}{icon("el", c.get("el"))}{icon("tc", c.get("tc"))}</div></a>')
+    return '<!--hometiles-->' + ''.join(out) + '<!--/hometiles-->'
+
+
 def home_stats(sets, cards):
     """Short line under the homepage title, counted from cards.json at build time (no layout jump, no made-up numbers)."""
     mains = sum(1 for s in sets if s.get('kind') == 'Main')
@@ -3135,6 +3242,13 @@ def main():
     if hs2 == hs and '<!--setlinks-->' not in hs:
         hs2 = hs.replace('</main>', links + '\n</main>', 1)
     hs2 = re.sub(r'<!--homestats-->.*?<!--/homestats-->', lambda m: home_stats(sets, d['cards']), hs2, flags=re.S)
+    # First batch of card tiles in the HTML (SEO audit Dec 6, plan 3.1): see home_tiles().
+    tiles = home_tiles(d)
+    if '<!--hometiles-->' in hs2:
+        hs2 = re.sub(r'<!--hometiles-->.*?<!--/hometiles-->', lambda m: tiles, hs2, flags=re.S)
+    else:
+        hs2 = hs2.replace('<div class="grid" id="grid"></div>', f'<div class="grid" id="grid" data-ssr="1">{tiles}</div>', 1)
+    hs2 = re.sub(r'(<span class="count" id="count">)[^<]*(</span>)', lambda m: f"{m.group(1)}{len(d['cards']):,} cards{m.group(2)}", hs2, count=1)
     changed += write(os.path.join(ROOT, 'search-index.json'), json.dumps(
         search_index(sets, chars, char_lists, mv_chars, list_urls, SP.load(), articles, arts, list(years)),
         separators=(',', ':'), ensure_ascii=False) + '\n')
