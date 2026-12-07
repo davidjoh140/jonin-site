@@ -1433,3 +1433,34 @@ main:has(.cp4){--kin:#C2A36B;--paper:#EFE6D2}
 @media (max-width:560px){.pgg{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.pgt-p{font-size:20px}}
 .pgt-p{font-size:22px;white-space:nowrap;letter-spacing:-.01em}.pgt .nw{white-space:nowrap}.pgt-top>span{white-space:nowrap}
 .pgt-top>span{white-space:normal}.pgt-top>.nw{white-space:nowrap}.pgt-w{flex-basis:100%;color:var(--mute)}
+/* Sealed index structure (Dec 7 2026): hook + record sale, recent sales then listed now, type tiles as navigation, reference last. */
+.sxey{margin:0;font:600 12px/1.3 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}.sxey.acc{color:var(--acc)}
+.sxpage[data-sx="index"] .sxhead{display:flex;flex-wrap:wrap;gap:28px 48px;align-items:center;padding:8px 0 44px;border-bottom:0}
+.sxhead-t{flex:1 1 440px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.sxpage[data-sx="index"] .sxhead h1{font-size:56px;line-height:1.02}
+.sxpage[data-sx="index"] .sxhead .lede{margin:0;font-size:18px;color:var(--ink);opacity:.9;max-width:520px}
+.sxmeta{margin:0;font-size:14px;color:var(--mute)}
+.sxrec{flex:0 1 440px;display:flex;flex-direction:column;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;color:var(--ink);text-decoration:none}
+.sxrec:hover{border-color:var(--mute);color:var(--ink)}
+.sxrec img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;border-radius:10px;background:var(--art)}
+.sxrec-b{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}.sxrec-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.sxrec-n{font-size:16px}.sxrec-m{font-size:13px;color:var(--mute)}.sxrec-p{font:800 46px/1 "Baloo 2",sans-serif;white-space:nowrap}
+.sxmarket{margin:0;padding:0;border:0}
+.sxsold,.sxlisted{margin:0 0 40px}.sxsold h2,.sxlisted h2,.sxcatalog>.sxsh h2{font:700 28px/1.2 "Baloo 2",sans-serif;margin:0}
+.sxsrl{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.sxsr{display:flex;align-items:center;gap:16px;padding:14px 18px;background:var(--panel)}.sxsr+.sxsr{border-top:1px solid var(--line)}
+.sxsr-d{flex:0 0 100px;font-size:13px;color:var(--mute)}.sxsr-n{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;font-weight:600}
+.sxsr-n a{color:var(--ink);text-decoration:none}.sxsr-n a:hover{text-decoration:underline}.sxsr-n small{font-weight:400;font-size:12px;color:var(--mute)}
+.sxsr-p{font:800 24px/1 "Baloo 2",sans-serif;white-space:nowrap}.sxsr.r1 .sxsr-p{color:var(--acc)}
+.sxsmall{font-size:13px;margin:10px 0 0}.sxall{font-size:14px;font-weight:600;color:var(--ink)}
+.sxltg{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.sxlt{display:flex;flex-direction:column;gap:3px;height:100%;box-sizing:border-box;padding:12px 12px 16px;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none}
+.sxlt:hover{border-color:var(--mute);color:var(--ink)}.sxlt img,.sxlt .sxno{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;border-radius:8px;margin-bottom:8px;background:var(--art)}
+.sxlt-p{font:800 24px/1.1 "Baloo 2",sans-serif}.sxlt-n{font-weight:600;font-size:14px}.sxlt-m{font-size:12px;color:var(--mute)}
+.sxpage[data-sx="index"] .sxcatalog{margin-top:8px}.sxpage[data-sx="index"] .sxcats{margin:0 0 12px}
+.sxmore{display:inline-flex;align-items:center}.sxfilters{display:none;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}.sxbar.open .sxfilters{display:flex}
+.sxjoin{margin:32px 0 0;padding:20px;border:1px solid var(--line);border-radius:12px;background:var(--panel);max-width:520px}
+.sxjoin b{font-size:16px}.sxjoin p{margin:6px 0 12px;font-size:14px}.sxjoin a{color:var(--ink);font-size:14px}
+.sxjbtn{display:inline-block;margin-right:10px;padding:9px 14px;border:1px solid var(--acc);border-radius:8px;font-weight:600;text-decoration:none}
+@media (max-width:760px){.sxpage[data-sx="index"] .sxhead h1{font-size:36px}.sxrec-p{font-size:36px}.sxltg{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sxsr{flex-wrap:wrap;gap:4px 12px}.sxsr-d{flex-basis:100%}}
