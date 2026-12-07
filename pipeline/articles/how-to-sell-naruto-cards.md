@@ -1,13 +1,13 @@
 ---
-title: How to sell your Naruto cards: identify, price and get paid
-seo_title: How to Sell Naruto Cards: Identify, Price & Get Paid
-description: Selling original Bandai Naruto CCG cards? How to identify what you have, check what it's worth, photograph it, pick where to sell and get a cash offer.
+title: Where and how to sell your Naruto cards: identify, price and get paid
+seo_title: Where to Sell Naruto Cards: eBay, Whatnot & More
+description: Where to sell original Bandai Naruto CCG cards: eBay, Whatnot, Facebook groups, Instagram, Discord or Jonin. Plus how to identify, price and photograph them first.
 date: 2026-12-05
-updated: 2026-12-05
+updated: 2026-12-06
 cover: P:PR088
 short: How to sell your cards
 category: market
-tags: Selling, Sell Naruto cards, Cash offer, Selling cards, eBay, Card value, Collections, Shipping cards
+tags: Selling, Sell Naruto cards, Where to sell, Whatnot, Cash offer, Selling cards, eBay, Card value, Collections, Shipping cards
 related: how-to-start-collecting-naruto-ccg, naruto-ccg-psa-grading-guide, naruto-ccg-1st-edition-vs-unlimited
 tools: Get a cash offer | /sell/ ;; worth, price-guide
 corrections: Sold Naruto cards recently and something here didn't match how it went? Tell us what happened.
@@ -15,9 +15,9 @@ draft: false
 ---
 Have a binder, a box or a few slabs of original Bandai Naruto CCG cards you want to sell? The cards were printed in English from 2006 to 2013, and some of them now sell for far more than most people expect. The difference between a quick sale and a good one is usually knowing exactly what you have before anyone makes you an offer.
 
-This guide walks you through it: identify your cards, check what they sell for, take good photos, then pick the way to sell that fits you.
+This guide walks you through it: identify your cards, check what they sell for, take good photos, then pick [where to sell](#step-6-where-to-sell-naruto-cards) that fits you.
 
-**Quick answer:** sort out your best cards first, look each one up on Jonin to see its recent sales, and photograph the binder pages plus close-ups of the valuable cards. Then sell them yourself on eBay or in collector groups, or [get a cash offer](/sell/) from Jonin or a trusted buyer for the whole lot.
+**Quick answer:** sort out your best cards first, look each one up on Jonin to see its recent sales, and photograph the binder pages plus close-ups of the valuable cards. Then sell them yourself on eBay, Whatnot, Facebook groups, Instagram or Discord, or sell to Jonin or a trusted buyer and [get a cash offer](/sell/) for the whole lot.
 
 {{tip Don't want to do the work card by card? Skip to the end. You can [send us photos](/sell/) of the whole pile and get an offer, with no obligation.}}
 
@@ -32,6 +32,7 @@ Most cards in a typical collection are Commons and Uncommons that sell for a few
 - **Super Rares and foils.** Check the rarity mark after the copyright line (the [rarity guide](/articles/naruto-ccg-rarity-symbols/) shows each one) and tilt each card under a light for a foil pattern (see the [foil guide](/articles/naruto-ccg-foil-types/)).
 - **1st Edition stamps.** The same card can sell for much more as 1st Edition. The [1st Edition guide](/articles/naruto-ccg-1st-edition-vs-unlimited/) shows where the stamp is for each set.
 - **Promos and tournament pack cards.** Many of the biggest sales are promos. The [promo card guide](/articles/naruto-ccg-promo-cards/) lists them.
+- **The rarest cards.** A few cards were made in tiny numbers. The [rarest Naruto cards guide](/articles/rarest-naruto-cards/) lists them, and the [Top 100](/top-100/) ranks the most valuable cards by their top recorded sale.
 - **Graded slabs.** PSA 10s sell for many times what raw copies do.
 - **Sealed product.** Unopened boxes, packs, blisters and theme decks are worth checking separately in the [sealed catalog](/sealed/).
 
@@ -62,19 +63,22 @@ Whoever buys your cards, photos decide the offer. Good ones get you better offer
 - Take close-ups of your best cards, front and back, so the edges, corners and foil show.
 - For slabs, make sure the label (grade and cert number) is readable.
 
-## Step 6: Choose how to sell
+## Step 6: Where to sell Naruto cards
 
-There are two main routes: sell the cards yourself, or sell the lot to a buyer.
+Collectors sell original Naruto CCG cards in six main places. Which one fits depends on what you have and how much work you want to put in.
 
-| What matters | Sell it yourself | Sell to a buyer |
+| Where | How it works | Best for |
 |---|---|---|
-| Best for | A few valuable cards, and time to list them | Whole collections, binders, mixed lots |
-| Where | eBay, Facebook collector groups, card shows, live auctions | Jonin or a trusted buyer |
-| Effort | List, answer questions, pack and ship each sale | Send photos once |
-| Price | Can be higher per card, minus fees and shipping | Cash offer for everything at once |
-| Speed | Depends on each card finding a buyer | One deal |
+| eBay | Auctions or fixed-price listings | A few valuable singles, slabs and sealed product |
+| Whatnot | Live-stream auctions | Cards you want sold quickly, in front of active buyers |
+| Facebook groups | Posts in Naruto and card collector groups, then deals in messages | Selling direct to collectors |
+| Instagram | Posting your cards and selling through DMs | Sellers who already have collectors following them |
+| Discord | Buy and sell channels in collector servers | Selling direct to collectors |
+| [Jonin](/sell/) | Send photos once, get a cash offer from Jonin or a trusted buyer | Whole collections, binders and mixed lots |
 
-Selling yourself usually gets the highest price for each card, but it's the most work, and the low-value cards in a collection are rarely worth listing one by one. Selling to a buyer trades some of that price for one quick deal covering everything, including the bulk.
+The first five are all ways to sell the cards yourself. That usually gets the highest price for each card, but it's the most work: you list, answer questions, pack and ship every sale, and the low-value cards in a collection are rarely worth listing one by one. Selling to Jonin or a trusted buyer trades some of that price for one quick deal covering everything, including the bulk.
+
+{{tip When you sell direct in a group, by DM or on Discord, use a payment method with buyer and seller protection, and ship with tracking.}}
 
 ## Get a cash offer from Jonin
 
@@ -84,7 +88,7 @@ If you'd rather not list cards one at a time, [send us your cards](/sell/). Here
 - **2. Get an offer.** You get a cash offer from Jonin or a trusted buyer. There's no obligation, and your info only goes to one buyer with your OK.
 - **3. Get paid.** Meet up locally (NJ, NY or PA) or ship. Cash, Zelle, Venmo or PayPal.
 
-We buy singles, graded slabs and sealed product, from a handful of cards to full collections. Sellers outside the US can send their info too.
+We buy singles, graded slabs and sealed product, from a handful of cards to full collections. Sellers outside the US can send their info too. [How Jonin works](/help/) explains where the card data and prices come from.
 
 [Get my cash offer →](/sell/)
 
@@ -103,7 +107,7 @@ Some are worth a lot. Most Commons and Uncommons sell for a few dollars or less,
 
 ### Where is the best place to sell Naruto cards?
 
-For a few valuable cards, eBay reaches the most buyers. For a whole collection, selling to a buyer is quicker: you can [get a cash offer](/sell/) from Jonin or a trusted buyer.
+Collectors sell on eBay, Whatnot, Facebook groups, Instagram, Discord or to Jonin. For a few valuable cards, selling them yourself on eBay or Whatnot usually gets the most per card. For a whole collection, it's quicker to sell to Jonin or a trusted buyer: [get a cash offer](/sell/) with photos of the whole lot.
 
 ### Do you buy Japanese or other-language Naruto cards?
 
