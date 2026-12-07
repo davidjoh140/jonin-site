@@ -1,50 +1,50 @@
 [
  {
-  "card": "1:N-019",
-  "src": "r2:masters/1/N-019.webp",
-  "trim_px": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "tilt_deg": 0.0,
-  "tilt_fixed": false,
-  "size": [
-   1400,
-   1960
-  ]
- },
- {
   "card": "20:N-1096",
-  "src": "r2:masters/20/N-1096.webp",
+  "src": "public/img/sales/pain-deva-path-itachi-uchiha-n-1096-psa-10-275.jpg",
   "trim_px": [
-   0,
-   0,
-   0,
-   0
+   20,
+   24,
+   20,
+   24
   ],
-  "tilt_deg": 0.0,
-  "tilt_fixed": false,
+  "tilt_deg": 0.7,
+  "tilt_fixed": true,
   "size": [
-   1400,
-   1960
+   532,
+   904
   ]
  },
  {
-  "card": "P:PS002",
-  "src": "r2:masters/P/PS002.webp",
+  "card": "9:N-US-066",
+  "src": "public/img/sales/naruto-uzumaki-sasuke-uchiha-n-us-066-psa-10-158.jpg",
   "trim_px": [
-   0,
-   0,
-   0,
-   0
+   20,
+   24,
+   20,
+   24
+  ],
+  "tilt_deg": -0.5,
+  "tilt_fixed": true,
+  "size": [
+   538,
+   914
+  ]
+ },
+ {
+  "card": "26:N-1537",
+  "src": "public/img/sales/susanoo-sasuke-n-1537-psa-10-258.jpg",
+  "trim_px": [
+   20,
+   24,
+   20,
+   24
   ],
   "tilt_deg": 0.0,
   "tilt_fixed": false,
   "size": [
-   1400,
-   1960
+   560,
+   952
   ]
  },
  {
@@ -52,55 +52,7 @@
   "cards_used": 3
  },
  {
-  "card": "9:N-333",
-  "src": "r2:masters/9/N-333.webp",
-  "trim_px": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "tilt_deg": 0.0,
-  "tilt_fixed": false,
-  "size": [
-   1400,
-   1960
-  ]
- },
- {
-  "card": "8:J-259",
-  "src": "r2:masters/8/J-259.webp",
-  "trim_px": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "tilt_deg": 0.0,
-  "tilt_fixed": false,
-  "size": [
-   1400,
-   1960
-  ]
- },
- {
-  "card": "8:N-263",
-  "src": "r2:masters/8/N-263.webp",
-  "trim_px": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "tilt_deg": 0.0,
-  "tilt_fixed": false,
-  "size": [
-   1400,
-   1960
-  ]
- },
- {
   "banner": "article-naruto-ccg-foil-types",
-  "cards_used": 3
+  "cards_used": 0
  }
 ]
