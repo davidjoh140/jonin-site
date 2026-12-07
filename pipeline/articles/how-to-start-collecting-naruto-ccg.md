@@ -41,7 +41,7 @@ There's no right way to collect. Most collectors pick one of these goals to star
 
 - **A character.** Collect every card of your favourite character. Each [character page](/characters/) lists their cards, and the [most valuable lists](/most-valuable/) show their top cards.
 - **A set.** Work through one set's checklist. Every [set page](/sets/) has a full checklist and tracks your progress.
-- **Key cards.** Go after a few standout cards, like Super Rares, promos or the [Alt Art /20 cards](/articles/naruto-ccg-alt-art-20/).
+- **Key cards.** Go after a few standout cards, like Super Rares ([[1:N-019]] from the first set), promos ([[P:PR088]]) or the [Alt Art /20 cards](/articles/naruto-ccg-alt-art-20/).
 - **Sealed product.** Booster boxes, packs, theme decks and tins. See the [sealed catalog](/sealed/).
 
 Starting with one goal keeps your spending focused. You can always add another later.
@@ -51,7 +51,7 @@ Starting with one goal keeps your spending focused. You can always add another l
 Prices for the same card can vary a lot from one listing to the next. Before you buy:
 
 - **Look up recent sales.** Every card page on Jonin shows recent sales by edition, foil and grade, along with current eBay listings.
-- **Compare like with like.** A PSA 10 1st Edition foil and a played Unlimited non-foil copy of the same card are very different purchases.
+- **Compare like with like.** A PSA 10 1st Edition foil and a played Unlimited non-foil copy of the same card are very different purchases. Raw Unlimited non-foil copies of [[1:N-001]] have sold for under $70, while a 1st Edition diamond foil PSA 10 sold for $18,000.
 - **Use the price guide.** The [price guide](/price-guide/) lists every card with a recorded sale.
 
 If you already have cards and want to know what they're worth, the [what are my cards worth guide](/what-are-my-naruto-cards-worth/) walks you through it.

@@ -35,7 +35,7 @@ The front is harder to go by because all three use the same characters. Look at 
 | What to check | Bandai Naruto CCG | Kayou | Naruto Mythos TCG |
 |---|---|---|---|
 | Back | Dark, red and orange swirl | White or cream with grey clouds, "KAYOU" logo | Black with orange corner clouds |
-| Card number | N-085, J-259, M-221, PR001 | Set code + rarity + number, e.g. NRCCNA-XR-001 | Number out of the set, e.g. 136/130 |
+| Card number | [[3:N-085]], [[8:J-259]], [[7:M-221]], [[P:PR001]] | Set code + rarity + number, e.g. NRCCNA-XR-001 | Number out of the set, e.g. 136/130 |
 | Game text | Yes, it's a playable game | No, made for collecting | Yes, it's a playable game |
 | Years | 2006 to 2013 | US cards from 2025 | From 2026 |
 

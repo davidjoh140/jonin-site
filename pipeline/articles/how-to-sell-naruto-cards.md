@@ -29,12 +29,16 @@ Jonin buys and tracks the original English Bandai Naruto CCG. Kayou, Naruto Myth
 
 Most cards in a typical collection are Commons and Uncommons that sell for a few dollars or less. The value is usually in a small number of cards, so pull those out first. Look for:
 
-- **Super Rares and foils.** Check the rarity mark after the copyright line (the [rarity guide](/articles/naruto-ccg-rarity-symbols/) shows each one) and tilt each card under a light for a foil pattern (see the [foil guide](/articles/naruto-ccg-foil-types/)).
+- **Super Rares and foils.** Check the rarity mark after the copyright line (the [rarity guide](/articles/naruto-ccg-rarity-symbols/) shows each one) and tilt each card under a light for a foil pattern (see the [foil guide](/articles/naruto-ccg-foil-types/)). The first set's Super Rare [[1:N-019]] holds the record for a Super Rare, and even a Common like [[1:N-001]] sells for thousands in diamond foil.
 - **1st Edition stamps.** The same card can sell for much more as 1st Edition. The [1st Edition guide](/articles/naruto-ccg-1st-edition-vs-unlimited/) shows where the stamp is for each set.
-- **Promos and tournament pack cards.** Many of the biggest sales are promos. The [promo card guide](/articles/naruto-ccg-promo-cards/) lists them.
-- **The rarest cards.** A few cards were made in tiny numbers. The [rarest Naruto cards guide](/articles/rarest-naruto-cards/) lists them, and the [Top 100](/top-100/) ranks the most valuable cards by their top recorded sale.
+- **Promos and tournament pack cards.** Many of the biggest sales are promos, like [[P:PR088]] and [[P:PR058]]. The [promo card guide](/articles/naruto-ccg-promo-cards/) lists them.
+- **The rarest cards.** A few cards were made in tiny numbers, like the 20 Alt Art /20 cards, which include [[20:N-1096-ALT]]. The [rarest Naruto cards guide](/articles/rarest-naruto-cards/) lists them, and the [Top 100](/top-100/) ranks the most valuable cards by their top recorded sale.
 - **Graded slabs.** PSA 10s sell for many times what raw copies do.
 - **Sealed product.** Unopened boxes, packs, blisters and theme decks are worth checking separately in the [sealed catalog](/sealed/).
+
+Here's what some of those cards have sold for:
+
+{{topsales 1:N-019, 1:N-001, P:PR088, 20:N-1096-ALT}}
 
 {{tip Every card has a set number and card number printed on it (like N-020). Type that into the search on the [Jonin homepage](/) to find the exact card.}}
 
@@ -44,9 +48,9 @@ Look each key card up on Jonin. Card pages show recent sold listings split by ed
 
 A few things move the price a lot:
 
-- **Version.** 1st Edition vs Unlimited, and foil vs non-foil, can each change the price several times over.
+- **Version.** 1st Edition vs Unlimited, and foil vs non-foil, can each change the price several times over. Raw Unlimited copies of [[1:N-001]] have sold for $12.50 to $68 in non-foil, while a raw Unlimited diamond foil sold for $2,743.
 - **Condition.** Bandai's quality control was poor, so many cards came out of packs off-center or chipped. A clean copy is worth more than the typical raw price.
-- **Grade.** A PSA 10 is in a different price range from a PSA 9 of the same card. The [PSA grading guide](/articles/naruto-ccg-psa-grading-guide/) explains the gap.
+- **Grade.** A PSA 10 is in a different price range from a PSA 9 of the same card. A PSA 10 of Susano'o [[26:N-1537]] sells for about three times its typical raw price. The [PSA grading guide](/articles/naruto-ccg-psa-grading-guide/) explains the gap.
 
 For a step-by-step way to value a whole collection, use [What are my Naruto cards worth?](/what-are-my-naruto-cards-worth/). If you log your cards in a free Jonin account, My collection adds up their value for you.
 
