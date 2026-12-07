@@ -1065,7 +1065,6 @@ def price_guide(cards, sets, sets_by_id, mv_chars):
                 f'<ul class="pglist">{"".join(guide_row(c) for c in rest)}</ul></details>') if rest else ''
         blocks.append(f'<section class="cgroup" id="band-{b}">{sec_head(e(BANDS[b]), f"{len(cs)} card{"s" if len(cs) != 1 else ""}")}'
                       f'<div class="grid">{"".join(guide_tile(c) for c in shown)}</div>{more}</section>')
-    jump = ''.join(f'<a class="chip" href="#band-{b}">{e(BANDS[b])}</a>' for b in range(len(BANDS) - 1, -1, -1) if nb[b])
     mv = ''.join(f'<a class="chip" href="/character/{o["slug"]}/most-valuable/"><img src="/chars/{o["slug"]}.webp" alt="" width="24" height="24" loading="lazy">{e(o["label"])}</a>'
                  for o in mv_chars)
     setchips = ''.join(f'<a class="chip" href="/set/{set_slug(x)}/">{sym_img(x)}{e(x["name"])}</a>' for x in sets)
