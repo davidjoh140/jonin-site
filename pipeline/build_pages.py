@@ -533,14 +533,14 @@ def char_cards(ch, cards):
 
 # First card / first Super Rare per character (David, Dec 6 2026). PLACEHOLDER rule he OK'd: Ninja cards only, from main
 # sets, tournament packs and tins (promos left out); the earliest set in release order, then the lowest card number.
-# Cards showing more than one character (e.g. "Kakashi Hatake & Might Guy") count for each character on them.
+# Only single-character cards count (David, Dec 6): cards like "Kakashi Hatake & Might Guy" are skipped.
 FIRST_KINDS = ('Main', 'Tournament pack', 'Tin')
 FIRSTS = {}   # filled in main(): card key -> [(character, 'card' | 'sr' | 'both')]
 
 
 def char_firsts(cs, sets_by_id):
     """(first card, first Super Rare or None) for one character's cards, which come in set order then card order."""
-    ok = [c for c in cs if c.get('t') == 'Ninja' and (sets_by_id.get(c['s']) or {}).get('kind') in FIRST_KINDS]
+    ok = [c for c in cs if c.get('t') == 'Ninja' and '&' not in c['name'] and (sets_by_id.get(c['s']) or {}).get('kind') in FIRST_KINDS]
     return (ok[0] if ok else None), next((c for c in ok if c.get('r') == 'Super Rare'), None)
 
 
