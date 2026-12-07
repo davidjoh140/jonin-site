@@ -2,8 +2,10 @@
 
 Two lists on one page, graded and raw. One spot per card on each list, counted by that card's highest approved sale of
 that kind: eBay, other marketplaces, and private sales once they're entered (same sale rules as every other list).
-The rows come from cards.json "t100" (export_cards.attach_top100). Each row also shows the cheapest copy of that card
-for sale right now, graded copies on the graded list and raw copies on the raw list (top100.js, affiliate-tagged).
+The rows come from cards.json "t100" (export_cards.attach_top100).
+David, Dec 7 2026: no "for sale now" eBay line on the tiles any more (removed from top100.js too). Ranks 1-3 sit in a
+bigger podium row with only #1 accented; every picture sits in the same frame and scans on the graded list carry a
+small "Card scan" tag. The how-it-works copy moved to a reference block at the bottom.
 """
 import re
 
@@ -52,7 +54,8 @@ def art(c, kind, eager):
     src = foil_scan(c, kind) or c.get('img') or c.get('th') or ''
     if re.match(r'^https://', src):
         return (f'<img loading="{load}" src="{e(src)}" alt="{e(c["name"])} {e(c["n"])} {e(ver.rsplit(" · ", 1)[0])} '
-                f'Naruto CCG card" width="750" height="1050">')
+                f'Naruto CCG card" width="750" height="1050">'
+                + ('<span class="t1scan">Card scan</span>' if kind == 'g' else ''))
     return f'<span class="noimg"><b>{e(c["n"])}</b></span>'
 
 
@@ -98,15 +101,14 @@ def row(c, kind, i, sets_by_id):
     rank, price, ver, sold, url, src = c['t100'][kind][:6]
     s = sets_by_id[c['s']]
     when = B.sale_month(sold)
-    top = ' t1top' if rank <= 3 else ''
+    top = ' t1top t1first' if rank == 1 else (' t1top' if rank <= 3 else '')
     return (f'<li class="t1tile{top}"><a class="t1art" href="/card/{B.slug(c)}/">'
             f'<span class="t1rank" aria-label="Rank {rank}">#{rank}</span>{art(c, kind, i < 6)}</a>'
             f'<div class="t1body"><a class="t1name" href="/card/{B.slug(c)}/">{e(c["name"])}</a>'
             f'<span class="t1set">{e(c["n"])} · {e(s["name"])}</span>'
             + chips(ver, kind)
             + f'<span class="t1price">{B.money(price)}</span>'
-            f'<span class="t1when">{e(when) or "Date unknown"} · {source_tag(url, src, B.slug(c))}</span>'
-            f'<span class="t1buy" data-card="{e(B.card_key(c))}" data-kind="{kind}"></span></div></li>')
+            f'<span class="t1when">{e(when) or "Date unknown"} · {source_tag(url, src, B.slug(c))}</span></div></li>')
 
 
 def page(cards, sets_by_id):
@@ -148,23 +150,27 @@ def page(cards, sets_by_id):
         n = len(lists[k])
         secs += (f'<section class="t1sec" id="{slug_}" role="tabpanel">'
                  + B.sec_head(f'The {n} most expensive {label.lower()} Naruto CCG cards', f'{what} · highest recorded sale')
-                 + f'<ol class="t1grid">{"".join(row(c, k, i, sets_by_id) for i, c in enumerate(lists[k]))}</ol></section>\n')
+                 + f'<ol class="t1grid t1pod">{"".join(row(c, k, i, sets_by_id) for i, c in enumerate(lists[k][:3]))}</ol>'
+                 + (f'<ol class="t1grid" start="4">{"".join(row(c, k, i + 3, sets_by_id) for i, c in enumerate(lists[k][3:]))}</ol>'
+                    if len(lists[k]) > 3 else '')
+                 + '</section>\n')
     body = ('<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/lists/">Rankings</a> › Top 100</nav>\n'
             f'<section class="sethead"><h1>Most expensive and valuable Naruto cards ever sold: Top {TOP100_N}</h1>\n'
             + B.updated_html(upd) + '\n'
             + (f'<p class="lede"><b>{e(answer)}</b></p>\n' if answer else '')
             + '<p class="lede">These are the most valuable Naruto cards ever sold, across every character. '
             'The most expensive cards in the original Bandai Naruto CCG (2006–2013), ranked by the highest price each '
-            'card has actually sold for. Two lists: graded slabs and raw cards. Each card gets one spot per list, counted by its '
-            'best sale of that kind. Every row shows the cheapest copy for sale right now.</p>\n'
-            f'<p class="mt">{B.SALES_RULE}{B.HOW_SALES} Updates on its own as new sales come in.</p>\n'
-            + B.not_kayou() + '\n'
+            'card has actually sold for. Two lists: graded slabs and raw cards.</p>\n'
             '</section>\n'
             + B.AD_P + '\n'
             + f'<link rel="stylesheet" href="/top100.css?v={B.file_version("top100.css")}">\n'
             + jump + '\n'
             + secs
-            + '<p class="lsnote">Listings are live from eBay.</p>\n'
+            # Reference block at the bottom (4-part page order, David Dec 7 2026).
+            + '<section class="t1ref"><div><h2>How the list works</h2>'
+            f'<p>Each card gets one spot per list, counted by its best sale of that kind. {B.SALES_RULE}{B.HOW_SALES} '
+            'Updates on its own as new sales come in.</p></div>'
+            + f'<div>{B.not_kayou()}</div></section>\n'
             '<p class="mt" style="margin-top:22px"><a href="/most-valuable/">Most valuable cards by character</a> · '
             + ((x + ' · ') if (x := B.AB.guide_link('biggest-naruto-ccg-sales', 'The stories behind the record sales')) else '')
             + '<a href="/price-guide/">Naruto card price guide</a> · <a href="' + B.WORTH_GUIDE + '">What are my cards worth?</a> · '
