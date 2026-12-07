@@ -1,7 +1,7 @@
 ---
-title: Every Naruto CCG set in order: the full Bandai set list (2006 to 2013)
-seo_title: Naruto CCG Set List: All 28 Sets in Order (2006–2013)
-description: All 28 sets of the original Bandai Naruto CCG in release order, plus tournament packs, tins and promos, with dates, card counts and top sales.
+title: Naruto CCG release history: every set in order and the game's three eras (2006 to 2013)
+seo_title: Naruto CCG History: Every Set in Release Order, 2006–2013
+description: The history of the original Bandai Naruto CCG in release order: all 28 sets, the game's three eras, tournament packs, tins and promos, with dates.
 date: 2026-12-01
 updated: 2026-12-06
 cover: 1:N-001
@@ -17,7 +17,7 @@ draft: false
 ---
 Bandai made the original Naruto Collectible Card Game in English from 2006 to 2013. In that time it released **28 main sets**, from The Path to Hokage to Ultimate Ninja Storm 3, plus four tournament packs, a run of collector tins and over a hundred promos.
 
-This is the full list in release order, with links to every set's page on Jonin, where you can browse the cards, see what they sell for and track your progress.
+This is the game's history in release order, with links to every set's page on Jonin, where you can browse the cards, see what they sell for and track your progress. For every checklist in one place, see [all Naruto CCG sets](/sets/).
 
 **Quick answer:** the first set is [The Path to Hokage](/set/1/) (April 2006) and the last is [Ultimate Ninja Storm 3](/set/28/) (2013). Sets 1 to 12 came in both 1st Edition and Unlimited, booster packs from sets 13 to 25 were 1st Edition only, and sets 26 to 28 were only printed Unlimited (the [1st Edition guide](/articles/naruto-ccg-1st-edition-vs-unlimited/) explains).
 

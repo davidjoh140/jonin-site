@@ -348,13 +348,18 @@ def sale_date(d):
 _GRADE_RANGES = None
 
 
-def grade_ranges_attr(c):
-    """Rough sold band per grade (export_cards.grade_ranges) as a data attribute for card-art.js's grade tiles."""
+def grade_ranges(c):
+    """{edition: {grade: [lo, hi, n]}} from pipeline/card_grade_ranges.json (export_cards.grade_ranges), or {}."""
     global _GRADE_RANGES
     if _GRADE_RANGES is None:
         f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'card_grade_ranges.json')
         _GRADE_RANGES = json.load(open(f)) if os.path.isfile(f) else {}
-    g = _GRADE_RANGES.get(c['s'] + ':' + c['n'])
+    return _GRADE_RANGES.get(c['s'] + ':' + c['n']) or {}
+
+
+def grade_ranges_attr(c):
+    """Rough sold band per grade as a data attribute for card-art.js's grade tiles."""
+    g = grade_ranges(c)
     return f' data-sold="{e(json.dumps(g, separators=(",", ":")))}"' if g else ''
 
 
@@ -798,7 +803,7 @@ def mv_page(ch, ranked, sets_by_id, mv_chars):
             f'Most {e(ch["name"])} cards sell for a few dollars. Super Rares, promos, 1st Edition foils and graded copies '
             f'are where the value is. <a href="/character/{ch["slug"]}/">See every {e(ch["name"])} card</a> and its price.'),
            KAYOU_QA]
-    faq, faq_ld_ = faq_block(qas)
+    faq, faq_ld_ = faq_block(qas, f'{ch["name"]} card value questions')
     body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/characters/">Characters</a> › <a href="/character/{ch["slug"]}/">{e(ch["name"])}</a> › <a href="/most-valuable/">Most valuable</a></nav>
 <section class="sethead charhead"><h1><img class="face" src="/chars/{ch["slug"]}.webp" alt="" width="56" height="56">Most valuable {e(ch["name"])} cards</h1>
 {updated_html(upd)}
@@ -809,7 +814,7 @@ def mv_page(ch, ranked, sets_by_id, mv_chars):
 <ol class="mvlist">{"".join(rows)}</ol>
 {listing_strip('list-strip', ch['slug'] + '-most-valuable', ranked, order='rank', q='naruto ccg ' + ch['name'], heading='Cards on this list for sale now', sub='Cheapest copy of each, in list order')}
 <p class="btns" style="margin-top:26px"><a class="primary" href="/character/{ch["slug"]}/">All {e(ch["label"])} cards</a><a class="ghostbtn" href="/most-valuable/">💰 Every most-valuable list</a></p>
-<p class="mt"><a href="/price-guide/">Naruto CCG price guide</a> · <a href="{WORTH_GUIDE}">How to tell what your cards are worth</a>{" · " + AB.guide_link("biggest-naruto-ccg-sales", "The 10 biggest Naruto CCG sales") if AB.guide_link("biggest-naruto-ccg-sales", "x") else ""}</p>
+<p class="mt"><a href="/price-guide/">Naruto CCG price guide</a> · <a href="{WORTH_GUIDE}">How to tell what your cards are worth</a>{" · " + AB.guide_link("biggest-naruto-ccg-sales", "The stories behind the record sales") if AB.guide_link("biggest-naruto-ccg-sales", "x") else ""}</p>
 {faq}
 {others_html}
 '''
@@ -895,7 +900,7 @@ def mv_index(mv_chars, ranked, sets_by_id, cards=()):
          'By the highest price each card has actually sold for: final prices, accepted Best Offers and recorded private sales. '
          'Each card gets one spot, counted by its best-selling version, so a card and its foil can\'t both take places.'),
         KAYOU_QA]
-    faq, faq_ld_ = faq_block(qas)
+    faq, faq_ld_ = faq_block(qas, 'Most valuable Naruto card questions')
     blocks = []
     for ch in mv_chars:
         r = ranked[ch['slug']]
@@ -1008,9 +1013,9 @@ def record_text(c, sets_by_id, link=True):
             f'{money(t[4])}{" in " + when if when else ""}')
 
 
-def faq_block(qas):
+def faq_block(qas, heading='Questions'):
     """Questions section (same look as the year pages) and its FAQPage markup."""
-    html = ('<section class="mvlistcard faq"><h2>Questions</h2>'
+    html = (f'<section class="mvlistcard faq"><h2>{e(heading)}</h2>'
             + ''.join(f'<h3>{e(q)}</h3><p>{a}</p>' for q, a in qas) + '</section>')
     ld = {'@type': 'FAQPage', 'mainEntity': [
         {'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': re.sub(r'<[^>]+>', '', a)}} for q, a in qas]}
@@ -1083,7 +1088,7 @@ def price_guide(cards, sets, sets_by_id, mv_chars):
          'account. It counts once it\'s confirmed.'),
         KAYOU_QA,
     ]
-    faq, faq_ld_ = faq_block(qas)
+    faq, faq_ld_ = faq_block(qas, 'Naruto card price questions')
     body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › Price guide</nav>
 <section class="sethead"><h1>Naruto card price guide</h1>
 {updated_html(upd)}
@@ -1091,7 +1096,7 @@ def price_guide(cards, sets, sets_by_id, mv_chars):
 <p class="mt fine">Sold or bought a slab privately? <a href="/report-sale/">Report the sale</a> so it counts in the prices.</p>
 {not_kayou()}
 <div class="chips">{jump}</div>
-<p class="mt fine">Cards are grouped by their highest recorded sale across every version, and the guide updates on its own as new sales come in. {SALES_RULE}{HOW_SALES} · <a href="{WORTH_GUIDE}">How to tell what your cards are worth</a> · <a href="/sealed/">Sealed prices</a> · <a href="/club/">Exact prices by version (free with an account)</a></p></section>
+<p class="mt fine">Cards are grouped by their highest recorded sale across every version, and the guide updates on its own as new sales come in. {SALES_RULE}{HOW_SALES} · <a href="{WORTH_GUIDE}">How to tell what your cards are worth</a> · {(x + ' · ') if (x := AB.guide_link('will-old-naruto-cards-go-up-in-value', 'Will old Naruto cards go up in value?')) else ''}<a href="/sealed/">Sealed prices</a> · <a href="/club/">Exact prices by version (free with an account)</a></p></section>
 {"".join(blocks)}
 <section class="mvlistcard"><h2>What makes a Naruto CCG card valuable</h2>
 <p><b>Rarity.</b> Look for the dots after the copyright line: none is Common, one Uncommon, two Rare and three Super Rare. Super Rares and promos are the cards most collectors chase.{guide_more('naruto-ccg-rarity-symbols', 'Rarity symbols guide')}</p>
@@ -1596,6 +1601,9 @@ def card_guides(c, s):
         out.append(g('naruto-ccg-alt-art-20', 'All 20 Alt Art /20 cards and how to spot one'))
     elif c.get('s') == '20' and CARD_INDEX.get('alt:' + c['n']):
         out.append(g('naruto-ccg-alt-art-20', 'About this card’s limited Alt Art /20 version'))
+    # SEO keyword audit (Dec 6 2026): the PSA guide had 9 links in. Link it from every card with a graded sale.
+    if any(k != 'Raw' for ed in grade_ranges(c).values() for k in ed):
+        out.append(g('naruto-ccg-psa-grading-guide', 'How PSA grades Naruto cards'))
     out = [x for x in out if x]
     return f'<p class="mt guides">Collector guides: {" · ".join(out)}</p>\n' if out else ''
 
@@ -2303,7 +2311,7 @@ def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None
 <section class="cpsec cpdet{' pnl pabout' if new else ''}">{det_head}
 {about_card(c, s, set_cards, char_lists or {}, chars_by_name or {})}{foil_note(c, s)}
 <h3 class="resh">Collector resources</h3>{quick_links(c, s, set_cards, char_lists or {}, chars_by_name or {})}{card_guides(c, s)}{links}{det_text}
-<p class="mt sellnote"><a href="/sell/" data-jt="sell-click" data-jt-from="card-page">Have this card? Sell to Jonin or a trusted buyer →</a></p>
+<p class="mt sellnote"><a href="/sell/" data-jt="sell-click" data-jt-from="card-page">Have this card? Sell to Jonin or a trusted buyer →</a>{(' · ' + x) if (x := AB.guide_link('how-to-sell-naruto-cards', 'How and where to sell Naruto cards')) else ''}</p>
 <p class="slabname"><span>Slab label: {e(slab_name(c, s))}</span><button type="button" class="fbcard" data-fb data-fbcard>Something wrong or missing? Tell us</button></p></section>
 {newbie('card')}
 </div>
@@ -2537,13 +2545,17 @@ def set_guides(s):
 def set_h1_tail(s):
     """SEO plan 2.7: the set H1 reads "Fateful Reunion – Naruto CCG Set 13". The tail is visually hidden because the
     kicker right above already shows it (same pattern as the card number in card H1s)."""
-    return 'Naruto CCG ' + {'Main': set_label(s), 'Promo': 'cards'}.get(s.get('kind'), 'set')
+    return 'Naruto CCG ' + {'Main': set_label(s), 'Promo': 'promo card list'}.get(s.get('kind'), 'set')
 
 
 def set_page(s, cards, sets=(), chars=(), char_lists=None, by_set=None, votes=None, cards_by_key=None):
     url = f'{SITE}/set/{set_slug(s)}/'
     priced = any(c.get('pb') is not None or c.get('pr') for c in cards)   # SEO plan 2.7: no price promise without prices
-    title = T.branded(f"{s['name']} Card List{' & Prices' if priced else ''} · Naruto CCG {set_label(s)}")
+    if s.get('kind') == 'Promo':
+        # Keyword owner map (Dec 6 2026): the promo set page owns "Naruto promo cards list"; the promo guide owns the history.
+        title = T.branded(f"Naruto CCG Promo Card List: All {len(cards)} Promos{' & Prices' if priced else ''}")
+    else:
+        title = T.branded(f"{s['name']} Card List{' & Prices' if priced else ''} · Naruto CCG {set_label(s)}")
     n = len(cards)
     by_set = by_set or {s['id']: cards}
     st = SB.set_stats(s, cards, SP.for_set(s['id']))

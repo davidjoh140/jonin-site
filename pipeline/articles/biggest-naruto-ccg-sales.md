@@ -1,5 +1,5 @@
 ---
-title: The 10 biggest Naruto CCG sales we've tracked
+title: The stories behind the 10 biggest Naruto CCG sales
 seo_title: The Stories Behind the Biggest Naruto Card Sales
 description: How the record Naruto CCG sales happened, from a $26,000 1st Edition Pain & Itachi PSA 10 to the very first Naruto card. Full ranking in the Top 100.
 date: 2026-12-01

@@ -86,7 +86,7 @@ def mini(c, i, sets_by_id, extra):
 def pop_index(overall, all_voters, pop_chars, pop_ranked, chars, sets_by_id):
     e, SITE = B.e, B.SITE
     url = f'{SITE}/most-popular/'
-    title = 'Most Popular Naruto CCG Cards, Voted by Collectors | Jonin'
+    title = 'Best Naruto Cards: Most Popular Naruto CCG Cards, Voted | Jonin'
     desc = ('The best and coolest cards in the original Bandai Naruto CCG, voted by collectors on Jonin. '
             'An overall top list plus the most popular cards for each character.')
     vt = lambda n: f'{n} vote{"s" if n != 1 else ""}'
@@ -101,7 +101,7 @@ def pop_index(overall, all_voters, pop_chars, pop_ranked, chars, sets_by_id):
     vote_chips = ''.join(f'<a class="chip" href="/character/{c["slug"]}/#vote-top"><img src="/chars/{c["slug"]}.webp" alt="" width="24" height="24" loading="lazy">{e(c["label"])}</a>' for c in chars)
     empty = '' if (over or blocks) else (f'<p class="lede">Voting is open. A character\'s list shows here once {VOTE_MIN_VOTERS} collectors have voted for their cards.</p>')
     body = (f'<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/lists/">Rankings</a> › Most popular</nav>\n'
-            f'<section class="sethead"><h1>Most popular Naruto CCG cards</h1>\n'
+            f'<section class="sethead"><h1>Best Naruto cards: the most popular, voted by collectors</h1>\n'
             f'<p class="lede">The best cards in the whole original Bandai Naruto card game (2006–2013), as voted by collectors: one list across every character, then a list for each character. Every signed-in collector gets 3 votes per character, and the lists update as votes come in.</p></section>\n'
             f'{empty}{over}{blocks}\n'
             + B.listing_strip('list-strip', 'most-popular', [c for c, _ in overall], order='rank',
@@ -297,7 +297,7 @@ def lists_index(chars, cards, sets_by_id, mv_chars, pop_chars, overall, all_vote
             years.setdefault(y, 0)
     year_li = ''.join(f'<li><a href="/year/{y}/">{y} Naruto cards</a></li>' for y in sorted(years))
     guides = [x for x in (
-        B.AB.guide_link('biggest-naruto-ccg-sales', 'The 10 biggest Naruto CCG sales'),
+        B.AB.guide_link('biggest-naruto-ccg-sales', 'The stories behind the record sales'),
         B.AB.guide_link('naruto-ccg-alt-art-20', 'Alt Art /20: the 20 numbered alternate-art cards'),
         f'<a href="/{B.VP.GUIDE_SLUG}/">What are my Naruto cards worth?</a>',
         '<a href="/sealed/">Sealed booster box, pack and tin prices</a>',

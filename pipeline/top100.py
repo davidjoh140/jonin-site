@@ -118,7 +118,8 @@ def page(cards, sets_by_id):
     url = f'{SITE}/{SLUG}/'
     # David, Dec 4 2026: /top-100/ owns "most expensive Naruto cards" (searchers type "Naruto cards", not "CCG").
     # /most-valuable/ is now the by-character page and the biggest-sales guide tells the stories, so they don't compete.
-    title = f'Most Expensive Naruto Cards Ever Sold – Top {TOP100_N} | Jonin'
+    # David, Dec 6 2026: it also owns the overall "most valuable Naruto cards" search (keyword owner map, seo_targets.json).
+    title = f'Most Expensive & Valuable Naruto Cards: Top {TOP100_N} Sales | Jonin'
     g, r = lists['g'], lists['r']
     lead_g, lead_r = (g[0] if g else None), (r[0] if r else None)
     lead = max([x for x in (lead_g and (lead_g, 'g'), lead_r and (lead_r, 'r')) if x], key=lambda x: x[0]['t100'][x[1]][1], default=None)
@@ -130,13 +131,10 @@ def page(cards, sets_by_id):
         answer = (f"The most expensive Naruto card ever sold is {c0['name']} {c0['n']} ({sets_by_id[c0['s']]['name']}"
                   + (f", {t0[2].replace(' · ', ', ')}" if t0[2] else '') + f"), for {B.money(t0[1])}"
                   + (f" in {when0}" if when0 else '') + '.')
-    bits = []
-    if lead_g:
-        bits.append(f"graded: {lead_g['name']} {lead_g['n']} ({lead_g['t100']['g'][2]}) at {B.money(lead_g['t100']['g'][1])}")
-    if lead_r:
-        bits.append(f"raw: {lead_r['name']} {lead_r['n']} at {B.money(lead_r['t100']['r'][1])}")
-    desc = (f"The {TOP100_N} most expensive Naruto cards ever sold (original Bandai Naruto CCG), graded and raw, ranked by real sales. "
-            f"#1 {'; #1 '.join(bits)}.")
+    # Only the #1 graded card in the description so it fits in Google's ~160 characters.
+    desc = (f"The {TOP100_N} most expensive and valuable Naruto cards ever sold, graded and raw, ranked by real sales. "
+            + (f"#1: {lead_g['name']} {lead_g['n']}, {lead_g['t100']['g'][2].split(' · ')[-1]}, {B.money(lead_g['t100']['g'][1])}."
+               if lead_g else ''))
     upd = max([c['t100'][k][3] for k in lists for c in lists[k]], default='')
     # Graded / Raw tabs (David, Dec 6 2026). Plain anchor links without JS; top100.js turns them into tabs.
     jump = ('<div class="t1tabs" role="tablist">'
@@ -152,7 +150,7 @@ def page(cards, sets_by_id):
                  + B.sec_head(f'The {n} most expensive {label.lower()} Naruto CCG cards', f'{what} · highest recorded sale')
                  + f'<ol class="t1grid">{"".join(row(c, k, i, sets_by_id) for i, c in enumerate(lists[k]))}</ol></section>\n')
     body = ('<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/lists/">Rankings</a> › Top 100</nav>\n'
-            f'<section class="sethead"><h1>Most expensive Naruto cards ever sold: Top {TOP100_N}</h1>\n'
+            f'<section class="sethead"><h1>Most expensive and valuable Naruto cards ever sold: Top {TOP100_N}</h1>\n'
             + B.updated_html(upd) + '\n'
             + (f'<p class="lede"><b>{e(answer)}</b></p>\n' if answer else '')
             + '<p class="lede">The most expensive cards in the original Bandai Naruto CCG (2006–2013), ranked by the highest price each '

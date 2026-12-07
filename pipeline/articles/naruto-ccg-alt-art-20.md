@@ -1,5 +1,5 @@
 ---
-title: Naruto CCG Alt Art /20 cards: the 20 rarest cards in Tales of the Gallant Sage
+title: Naruto CCG Alt Art /20 cards: all 20 limited alternate arts from Tales of the Gallant Sage
 seo_title: Naruto CCG Alt Art /20: All 20 Cards & Checklist
 description: Explore all 20 Tales of the Gallant Sage alternate-art cards, compare artwork and learn how to identify these limited Bandai Naruto CCG printings.
 date: 2026-12-01

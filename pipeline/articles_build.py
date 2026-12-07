@@ -65,6 +65,8 @@ TAXONOMY = {
 }
 GROUP_TO_CATEGORY = {'Identification': 'identification', 'Market values': 'market', 'Collecting': 'rare-cards'}
 
+# Template sections (tools, corrections, related, cards) use <p class="sech"> not <h2>, so each guide's heading
+# outline is only its own topics (SEO keyword audit, Dec 6 2026).
 # "Put this guide to use" links: real routes only (seo_check fails the build on a link to a page that doesn't exist).
 TOOLS = {
     'cards': ('/', 'Search every card', 'Filter the full checklist by set, rarity, character and more.'),
@@ -625,7 +627,7 @@ def tools_block(a):
         else:
             continue
         items.append(f'<li><a href="{B.e(href)}"><b>{B.e(label)} →</b>{f"<span>{B.e(sub)}</span>" if sub else ""}</a></li>')
-    return (f'<section class="atools" data-az="tools" aria-labelledby="atools-h"><h2 id="atools-h">Put this guide to use</h2>'
+    return (f'<section class="atools" data-az="tools" aria-labelledby="atools-h"><p class="sech" id="atools-h">Put this guide to use</p>'
             f'<ul>{"".join(items)}</ul></section>') if items else ''
 
 
@@ -645,7 +647,7 @@ CORRECTIONS_DEFAULT = ('These guides get corrected when collectors send better e
 
 
 def corrections_block(a):
-    return (f'<aside class="acorr" id="corrections" data-fbname="Correction: {B.e(a["title"])}"><h2>Spot something wrong?</h2>'
+    return (f'<aside class="acorr" id="corrections" data-fbname="Correction: {B.e(a["title"])}"><p class="sech">Spot something wrong?</p>'
             f'<p>{B.e(a.get("corrections") or CORRECTIONS_DEFAULT)}</p>'
             '<p class="btns"><button type="button" class="ghostbtn" data-fb>Report a correction or send a photo</button></p></aside>')
 
@@ -666,11 +668,11 @@ def article_page(a, arts, cards_by_key, sets_by_id):
     cat_name = TAXONOMY[cat_key][0]
     mentioned = [cards_by_key[k] for k in a['refs'] if k in cards_by_key]
     rel = related(a, arts)
-    more_html = ('<section class="others arel" data-az="related" aria-labelledby="arel-h"><h2 id="arel-h">Keep reading</h2>'
+    more_html = ('<section class="others arel" data-az="related" aria-labelledby="arel-h"><p class="sech" id="arel-h">Keep reading</p>'
                  f'<ul class="alib">{"".join(article_row(x, cards_by_key, show_cat=True) for x in rel)}</ul>'
                  '<p class="mt"><a href="/articles/">All Naruto CCG articles and guides →</a></p></section>')
     chips = ''.join(f'<a class="chip" href="/card/{B.slug(c)}/">{e(c["name"])} {e(c["n"])}</a>' for c in mentioned)
-    chips_html = (f'<section class="others" data-az="cards"><h2>Cards in this article</h2><div class="chips">{chips}</div></section>'
+    chips_html = (f'<section class="others" data-az="cards"><p class="sech">Cards in this article</p><div class="chips">{chips}</div></section>'
                   if chips else '')
     faq = []
     body_html = article_body(a, cards_by_key, sets_by_id, faq)
@@ -722,10 +724,11 @@ DIR_TOOLS = ('cards', 'sets', 'price-guide', 'worth', 'sealed', 'lists')
 def articles_index(arts, cards_by_key):
     e, SITE = B.e, B.SITE
     url = f'{SITE}/articles/'
-    h1 = "Naruto CCG Collector's Guide"
-    title = 'Naruto CCG Collector Guides & Card Identification | Jonin'
-    desc = ('Learn to collect and identify original Bandai Naruto CCG cards: rarity symbols, foil types, 1st Edition '
-            'stamps, printing variations, set history and record sales.')
+    # One name everywhere (nav says "Guides"), SEO keyword audit Dec 6 2026.
+    h1 = 'Naruto CCG Collector Guides'
+    title = 'Naruto CCG Collector Guides: Identify, Value & Collect | Jonin'
+    desc = ('Guides to collecting and identifying original Bandai Naruto CCG cards: rarity symbols, foil types, '
+            '1st Edition stamps, promos, grading and record sales.')
     live = [a for a in arts if not a['draft']]
     by_cat = {k: sorted((a for a in live if a['category'] == k), key=lambda a: (a['essential'] or 99, a['title']))
               for k in TAXONOMY}
