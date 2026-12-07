@@ -361,7 +361,7 @@ def page_head(title, desc, url, img):
     return B.drop_canonical(page)
 
 
-def report_page(r, cards_by_key, sets_by_id, style):
+def report_page(r, cards_by_key, sets_by_id, style, has_index=True):
     e, SITE = B.e, B.SITE
     w, t = r['week'], r['totals']
     name = week_name(w)
@@ -422,7 +422,8 @@ def report_page(r, cards_by_key, sets_by_id, style):
     tiles = ''.join(f'<li><b>{v}</b><span>{k}</span></li>' for k, v in (
         ('sales counted', f"{t['sales']:,}"), ('total sold', money(t['dollars'])),
         ('graded / raw', f"{t['graded']:,} / {t['raw']:,}"), ('different cards sold', f"{t['cards']:,}")))
-    body = (bar + '<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/reports/weekly/">Weekly market reports</a> › '
+    hub = '<a href="/reports/weekly/">Weekly market reports</a>' if has_index else 'Weekly market reports'
+    body = (bar + f'<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › {hub} › '
             f'{e(name)}</nav>\n<section class="sethead"><p class="eyebrow">Weekly market report</p>'
             f'<h1>Naruto card market: {e(name)}</h1>\n<p class="lede"><b>{e(summary)}</b></p>\n<ul class="rptiles">{tiles}</ul>\n'
             f'<p class="mt">Original Bandai Naruto CCG (2006–2013) only. {B.SALES_RULE}{B.HOW_SALES}. '
@@ -432,10 +433,11 @@ def report_page(r, cards_by_key, sets_by_id, style):
             + (B.sec_head('New records', 'Best sale for that version, new Top 100 entries and new #1 cards by character')
                + tw(th('Card', 'Version', 'Price', 'Record', 'Where'), recs) if r['records'] else '')
             + (B.sec_head('Movers', 'Each card’s newest sale vs its previous sale of the same version') if up or down else '')
-            + (f'<h3 class="wkh">Up</h3>' + tw(th('Card', 'Version', 'Last sale → this week', 'Change', 'Where'), mover_rows(up)) if up else '')
-            + (f'<h3 class="wkh">Down</h3>' + tw(th('Card', 'Version', 'Last sale → this week', 'Change', 'Where'), mover_rows(down)) if down else '')
+            + ('<h3 class="wkh">Up</h3>' + tw(th('Card', 'Version', 'Last sale → this week', 'Change', 'Where'), mover_rows(up)) if up else '')
+            + ('<h3 class="wkh">Down</h3>' + tw(th('Card', 'Version', 'Last sale → this week', 'Change', 'Where'), mover_rows(down)) if down else '')
             + watch
-            + '<p class="mt" style="margin-top:22px"><a href="/reports/weekly/">All weekly reports</a> · <a href="/top-100/">Top 100</a> · '
+            + '<p class="mt" style="margin-top:22px">' + ('<a href="/reports/weekly/">All weekly reports</a> · ' if has_index else '')
+            + '<a href="/top-100/">Top 100</a> · '
             '<a href="/price-guide/">Naruto card price guide</a></p>\n<p class="lsnote">' + B.AD + '</p>\n')
     img = (lc.get('img') if lc and re.match(r'^https://', lc.get('img') or '') else '') or SITE + '/og.png'
     desc = f"{name}: {t['sales']:,} Naruto card sales, {money(t['dollars'])} total" + (f", top sale {money(lead['price'])}" if lead else '') + '.'
@@ -486,12 +488,12 @@ def build(cards_by_key, sets_by_id, write, root, style):
     reps = load()
     base = os.path.join(root, 'reports', 'weekly')
     changed, keep = 0, set()
+    approved = [r for r in reps if r.get('status') == 'approved']
     for r in reps:
         keep.add(r['week'])
-        changed += write(os.path.join(base, r['week'], 'index.html'), report_page(r, cards_by_key, sets_by_id, style))
+        changed += write(os.path.join(base, r['week'], 'index.html'), report_page(r, cards_by_key, sets_by_id, style, bool(approved)))
         if r.get('status') == 'approved':
             changed += write(os.path.join(base, r['week'], 'instagram', 'index.html'), ig_page(r, style))
-    approved = [r for r in reps if r.get('status') == 'approved']
     idx = os.path.join(base, 'index.html')
     if approved:
         changed += write(idx, index_page(approved, style))
