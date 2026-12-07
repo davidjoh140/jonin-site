@@ -13,7 +13,7 @@ One place for the numbers every Sets page shows, so the directory, set pages and
 public/set-checklist.json carries the same printings for the browser (set-coll.js), so the totals on the page and the
 totals the progress code counts against come from this one function.
 """
-import json, os, re
+import datetime, json, os, re
 
 B = None   # build_pages module, set by setup()
 SP = None  # sealed_pages module
@@ -480,25 +480,56 @@ def favorites(s, cards, votes, cards_by_key, top=5, min_votes=2):
     return ranked[:top]
 
 
+STAR = ('<svg class="hlstar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.6-4.6 4.1 1.3 6L12 16.3 '
+        '6.6 19.3l1.3-6L3.3 9.2l6.1-.6z"/></svg>')
+
+
+def _hl_tile(c, s, body, rank=None):
+    """One tile in a set page's highlight rows (Dec 7 2026, David picked layout A + the colour pass): the card, a rank
+    tag, then `body`. #1 gets the only accent: framed card, accent tag and price (class r1)."""
+    src = c.get('th') or c.get('img') or ''
+    img = (f'<img loading="lazy" decoding="async" src="{e(src)}" alt="{e(B.card_alt(c, s))}" width="750" height="1050">'
+           if src.startswith('https://') else f'<span class="noimg sm"><b>{e(c["n"])}</b></span>')
+    tag = f'<span class="hlrank">#{rank}</span>' if rank else ''
+    return (f'<a class="hlt{" r1" if rank == 1 else ""}" href="/card/{B.slug(c)}/"><span class="hlart">{img}{tag}</span>'
+            f'{body}</a>')
+
+
+def _top_body(c):
+    """TOP SALE label, the price big, the name, then a grade chip (gold outline for a 10) and the month."""
+    t = c.get('top') or []
+    val = B.money(t[4]) if len(t) > 4 and t[4] else (B.BANDS[t[1]] if len(t) > 1 and 0 <= t[1] < len(B.BANDS) else '')
+    grade = (t[2] or '').split(' · ')[-1] if len(t) > 2 and t[2] else ''
+    when = ''
+    try:
+        when = datetime.date.fromisoformat(t[3][:10]).strftime('%b %Y')
+    except Exception:
+        pass
+    chip = f'<span class="hlg{" g10" if grade.endswith(" 10") else ""}">{e(grade)}</span>' if grade else ''
+    return ((f'<span class="hll">Top sale</span><span class="hlp">{e(val)}</span>' if val else '')
+            + f'<span class="hln">{e(c["name"])}</span><span class="hlm">{chip}{e(when)}</span>')
+
+
 def highlights_block(s, cards, votes, cards_by_key):
-    # Ranked by highest verified sale; each tile now says so ("Top sale $200+ · PSA 10 · Nov 2026") instead of showing the
-    # typical raw range, which made the order look random (Week 1 trust stops, Dec 1).
-    top = sorted([c for c in cards if c.get('top')], key=lambda c: c['top'][0])[:5]
-    fav = favorites(s, cards, votes, cards_by_key)
-    if not top and not fav:
+    """Most valuable row (top SET_PAGE_TOP by highest verified sale, exact price) and Collector favorites
+    (SET_PAGE_FAV_MIN_VOTES+ votes; cards may also be in Most valuable, David Dec 7). Fewer than
+    SET_PAGE_FAV_MIN_CARDS qualifying cards and the favorites row is left out."""
+    from settings import SET_PAGE_TOP, SET_PAGE_FAV_MIN_VOTES, SET_PAGE_FAV_MIN_CARDS
+    top = sorted([c for c in cards if c.get('top')], key=lambda c: c['top'][0])[:SET_PAGE_TOP]
+    if not top:
         return ''
-    out = '<section class="setsec" id="highlights"><div class="sechd"><h2>Set highlights</h2>'
-    out += '<span class="mt0">From verified sales and collector votes on Jonin, not picked by hand</span></div><div class="hlg">'
-    if top:
-        out += ('<div class="hl"><h3>Most valuable <small>by highest verified sale</small></h3>'
-                f'<div class="grid setgrid topgrid">{"".join(B.set_tile(c, s, False, B.top_caption(c, i + 1, exact=False)) for i, c in enumerate(top))}</div>'
-                '<p class="mt0"><a href="#cards" data-sortjump="px">Sort the whole set by raw value →</a> · <a href="/most-valuable/">Most valuable lists</a></p></div>')
-    if fav:
-        tiles = ''.join(B.set_tile(c, s, False).replace('</a>', f'<span class="tvotes">{n} votes</span></a>', 1) for c, n in fav)
-        out += ('<div class="hl"><h3>Collector favorites <small>most voted by Jonin members</small></h3>'
-                f'<div class="grid setgrid topgrid">{tiles}</div>'
-                '<p class="mt0"><a href="/most-popular/">Most popular cards</a> · <a href="/battle/">Vote in the daily battle</a></p></div>')
-    return out + '</div></section>'
+    fav = favorites(s, cards, votes, cards_by_key, top=SET_PAGE_TOP, min_votes=SET_PAGE_FAV_MIN_VOTES)
+    out = ('<section class="setsec" id="highlights"><div class="sechd hlhd"><h2>Most valuable</h2>'
+           '<span class="mt0">Based on verified sales</span></div>'
+           f'<div class="hlrow">{"".join(_hl_tile(c, s, _top_body(c), i + 1) for i, c in enumerate(top))}</div>'
+           '<p class="hlmore"><a href="#cards" data-sortjump="px">See the whole set by value →</a> · <a href="/most-valuable/">Most valuable lists</a></p>')
+    if len(fav) >= SET_PAGE_FAV_MIN_CARDS:
+        tiles = ''.join(_hl_tile(c, s, f'<span class="hlv">{STAR}{n}<small>votes</small></span><span class="hln">{e(c["name"])}</span>')
+                        for c, n in fav)
+        out += ('<div class="sechd hlhd hlsub"><h2>Collector favorites</h2><span class="mt0">Most voted by Jonin members</span></div>'
+                f'<div class="hlrow">{tiles}</div>'
+                '<p class="hlmore"><a href="/most-popular/">Most popular cards</a> · <a href="/battle/">Vote in the daily battle</a></p>')
+    return out + '</section>'
 
 
 def coll_panel(s, cards, st):

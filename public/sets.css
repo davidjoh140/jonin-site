@@ -167,9 +167,33 @@
 .sc-note{flex-basis:100%;margin:2px 0 0;font-size:12.5px;color:var(--mute)}
 .tile .tqty{position:absolute;top:8px;right:8px;padding:1px 7px;border-radius:99px;background:var(--bg);border:1px solid var(--acc);color:var(--acc);font:700 11px/18px Inter,sans-serif}
 .tile .tvotes{color:var(--mute);font-size:12px}
-.hlg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}
-.hl h3{font:700 18px "Baloo 2",sans-serif;margin:0 0 10px}.hl h3 small{font:500 12px Inter,sans-serif;color:var(--mute);margin-left:4px}
-.hl .grid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px;margin-bottom:8px}
+/* Set highlights (Dec 7 2026 redesign, layout A + colour pass): eye goes #1 card -> prices -> names. One accent: #1. */
+.hlhd h2{display:flex;align-items:center;gap:12px}.hlhd h2::before{content:"";flex:none;width:4px;height:.95em;border-radius:2px;background:var(--acc)}
+.hlrow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}
+.hlt{display:flex;flex-direction:column;gap:3px;min-width:0;color:var(--ink);text-decoration:none}
+.hlart{position:relative;display:block;margin-bottom:10px}
+.hlart img,.hlart .noimg{display:block;width:100%;height:auto;aspect-ratio:5/7;object-fit:cover;border-radius:8px;transition:transform .15s}
+.hlt:hover .hlart img{transform:translateY(-2px)}
+.hlt.r1 .hlart img{outline:2px solid var(--acc);outline-offset:3px;box-shadow:0 0 28px color-mix(in srgb,var(--acc) 35%,transparent)}
+.hlrank{position:absolute;top:-9px;left:-9px;padding:2px 8px;border-radius:6px;background:var(--bg);border:1px solid var(--edge,var(--line));color:var(--ink);font:800 13px/18px Inter,sans-serif}
+.hlt.r1 .hlrank{background:var(--acc);border-color:var(--acc);color:var(--onacc,var(--bg))}
+.hll{font:600 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.hlp{font:800 24px/1.15 Inter,sans-serif;letter-spacing:-.01em}.hlt.r1 .hlp{color:var(--acc2,var(--acc))}
+.hln{font-weight:600;font-size:14px;color:color-mix(in srgb,var(--ink) 88%,var(--mute));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hlm{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:3px;font-size:12px;color:var(--mute)}
+.hlg{padding:0 6px;border:1px solid var(--edge,var(--line));border-radius:5px;color:var(--ink);font:700 11.5px/18px Inter,sans-serif}
+.hlg.g10{border-color:#D9A94A;color:#E8C277}
+.hlv{display:flex;align-items:center;gap:6px;font:800 20px/1.2 Inter,sans-serif}.hlv small{font:500 13px Inter,sans-serif;color:var(--mute)}
+.hlstar{width:16px;height:16px;fill:none;stroke:#D9A94A;stroke-width:2;stroke-linejoin:round}
+.hlmore{margin:14px 0 0;font-size:13.5px;color:var(--mute)}.hlmore a{color:var(--mute)}.hlmore a:hover{color:var(--ink)}
+.hlsub{margin-top:34px}
+/* Progress with nothing from the set yet: one slim line, not a big empty box (Dec 7 2026). */
+.setcoll.zero{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px 14px;border-radius:12px}
+.setcoll.zero .sc-hd{margin:0}main .setcoll.zero .sc-hd h2:not(#_):not(#__){font:700 16px/1.2 Inter,sans-serif}.setcoll.zero .sc-who{display:none}
+.setcoll.zero .cmodes{display:block}.setcoll.zero .cmodes li{display:block;padding:0;border:0;background:none;cursor:default}
+.setcoll.zero .cm-l,.setcoll.zero .cm-bar,.setcoll.zero .cm-p,.setcoll.zero .cmodes small{display:none!important}
+.setcoll.zero .cm-n b{font:700 15px Inter,sans-serif}
+.setcoll.zero .sc-act{margin:0 0 0 auto}
 .cview{margin-left:auto}
 #setgrid.lv{grid-template-columns:1fr;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 #setgrid.lv .tile{display:grid;grid-template-columns:40px 92px minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;padding:6px 10px;border-bottom:1px solid var(--line2,var(--line))}
@@ -232,5 +256,7 @@
   .sethero .hfacts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sethero .hfacts div{min-width:0}
   .cview{margin-left:0}.snb{grid-template-columns:1fr 1fr}.snb-all{grid-column:1/-1;grid-row:2;justify-self:center}
   #setgrid.lv .tile{grid-template-columns:34px 70px minmax(0,1fr) auto}#setgrid.lv .tmeta{display:none}#setgrid.lv .tart{width:34px}
-  .snav{top:57px}}
+  .snav{top:57px}
+  .hlrow{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding:12px 0 8px 10px;margin-left:-10px;scrollbar-width:none}.hlrow::-webkit-scrollbar{display:none}
+  .hlt{flex:0 0 42%;scroll-snap-align:start}.hlp{font-size:21px}.setcoll.zero .sc-act{margin:0}}
 @media (prefers-reduced-motion:reduce){.stl,.stl-img,.cm-bar i,.tl a::before{transition:none}.stl:hover .stl-img{transform:none}}

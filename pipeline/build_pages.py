@@ -2639,7 +2639,8 @@ def set_page(s, cards, sets=(), chars=(), char_lists=None, by_set=None, votes=No
     value = SB.value_block(s, cards) if n else ''
     panel = SB.coll_panel(s, cards, st)
     chars_html = set_links_block(s, cards, list(sets) or [s], chars, char_lists or {}, by_set)
-    jumps = [('progress', 'Your progress', bool(panel)), ('highlights', 'Highlights', bool(highlights)),
+    # 'Your progress' left the jump bar (Dec 7 2026): the panel sits right under it.
+    jumps = [('highlights', 'Highlights', bool(highlights)),
              ('cards', f'Checklist ({n})' if n else 'Checklist', bool(n)), ('sealed', 'Sealed', bool(sealed)), ('value', 'Value', bool(value)),
              ('breakdown', 'Breakdown', bool(bds)), ('intel', 'History', bool(intel)), ('characters', 'Characters', 'id="characters"' in chars_html)]
     jump = ''.join(f'<a href="#{h}">{t}</a>' for h, t, ok in jumps if ok)

@@ -99,7 +99,29 @@ def test_set_highlights_rank_by_top_sale_and_say_so():
     pricey = dict(MANY, n='N-050', top=[2, 2, 'Unlimited · Normal · Raw', '2026-11-01'])
     out = SB.highlights_block(s, [pricey, cheap_typical], {}, {})
     assert out.index('N-001') < out.index('N-050')
-    assert '#1 · Top sale $200+ · PSA 10' in out and '#2 · Top sale' in out and 'Last sold ~$12' not in out
+    # Dec 7 redesign: rank tag on the card, #1 alone in the accent (r1), TOP SALE + price, grade chip; no typical raw price.
+    assert '<a class="hlt r1"' in out and '<span class="hlrank">#2</span>' in out and out.count(' r1"') == 1
+    assert '<span class="hlp">$200+</span>' in out and '<span class="hlg g10">PSA 10</span>Nov 2026' in out and 'Last sold ~$12' not in out
+    exact = dict(cheap_typical, top=cheap_typical['top'] + [4500, '', 'eBay', ''])   # revealed by export (SET_PAGE_TOP)
+    assert '<span class="hlp">$4,500</span>' in SB.highlights_block(s, [pricey, exact], {}, {})
+
+
+def test_set_favorites_need_votes_and_enough_cards():
+    import sealed_pages as SP
+    import sets_build as SB
+    SP.setup(B)
+    SB.setup(B, SP)
+    s = {'id': '1', 'name': 'Path to Hokage', 'kind': 'Main'}
+    B.SETS_BY_ID['1'] = s
+    top = dict(MANY, n='N-050', top=[1, 3, '1st Edition · Normal · PSA 10', '2026-11-01'])
+    others = [dict(ONE, n=f'N-00{i}') for i in range(1, 5)]
+    by_key = {c['s'] + ':' + c['n']: c for c in [top] + others}
+    few = {'_all': {'cards': [['1:N-050', 20], ['1:N-001', 9], ['1:N-003', 4]]}}
+    out = SB.highlights_block(s, [top] + others, few, by_key)
+    assert 'Collector favorites' not in out                    # only 2 cards with 5+ votes: row left out
+    more = {'_all': {'cards': few['_all']['cards'] + [['1:N-004', 6]]}}
+    out = SB.highlights_block(s, [top] + others, more, by_key)
+    assert 'Collector favorites' in out and '20<small>votes' in out and '9<small>votes' in out and '4<small>votes' not in out
 
 
 def test_unpriced_set_tiles_say_so():

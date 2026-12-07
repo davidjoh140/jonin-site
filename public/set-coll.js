@@ -169,8 +169,10 @@
     });
     var missN = (st.miss[state.mode] || []).length, act = document.getElementById('sc-act');
     act.hidden = false;
+    // Dec 7 2026: nothing from this set yet = one slim line (Your progress 0 / N · Start this set), not a big empty box.
+    box.classList.toggle('zero', !st.base.own);
     if (!st.base.own) {
-      act.innerHTML = '<a class="primary sm" href="/#set=' + encodeURIComponent(SID) + '">Start this set: add cards you have</a>' + quickAdd();
+      act.innerHTML = '<a class="primary sm" href="/#set=' + encodeURIComponent(SID) + '">Start this set</a>' + quickAdd();
       var me0 = document.querySelector('.mine-only'); if (me0) me0.hidden = false;
       valueLine(); return;
     }

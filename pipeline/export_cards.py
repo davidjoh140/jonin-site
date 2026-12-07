@@ -367,7 +367,7 @@ def reveal_top_prices(data, sales, fetch=None):
     """Most-valuable pages show the exact top sale (David's call, 2026-11-25). Only the cards that make a
     character's top list get [price, ebay_url] appended to "top"; every other card's prices stay Jonin Club only."""
     import build_pages as bp
-    from settings import MOST_VALUABLE_CHARACTERS, MOST_VALUABLE_RECENT_SALES, MOST_VALUABLE_OVERALL_TOP
+    from settings import MOST_VALUABLE_CHARACTERS, MOST_VALUABLE_RECENT_SALES, MOST_VALUABLE_OVERALL_TOP, SET_PAGE_TOP
     best = best_sales(sales)
     shown = 0
 
@@ -397,6 +397,19 @@ def reveal_top_prices(data, sales, fetch=None):
     for c in data["cards"]:
         if c.get("top") and c["top"][0] <= MOST_VALUABLE_OVERALL_TOP:
             reveal(c)
+    # Set pages (David, Dec 7 2026): each set's Most valuable row shows its top SET_PAGE_TOP cards' exact top sale too.
+    # Price, link and source only: no slab photo download or recent sales, which only the most-valuable pages show.
+    by_set = {}
+    for c in data["cards"]:
+        if c.get("top"):
+            by_set.setdefault(c["s"], []).append(c)
+    for cs in by_set.values():
+        for c in sorted(cs, key=lambda c: c["top"][0])[:SET_PAGE_TOP]:
+            x = best.get(c["s"] + ":" + c["n"])
+            if x and len(c["top"]) == 4:
+                url = x.get("url") or ""
+                c["top"] += [_num(x["price"]), url if url.startswith("https://") else "", x.get("source") or "", ""]
+                shown += 1
     return shown
 
 
