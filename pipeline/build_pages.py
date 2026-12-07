@@ -531,6 +531,27 @@ def char_cards(ch, cards):
     return [c for c in cards if any(x.strip() in exact or base_name(x) in want for x in re.split(r'\s*&\s*', c['name']))]
 
 
+# First card / first Super Rare per character (David, Dec 6 2026). PLACEHOLDER rule he OK'd: Ninja cards only, from main
+# sets, tournament packs and tins (promos left out); the earliest set in release order, then the lowest card number.
+# Cards showing more than one character (e.g. "Kakashi Hatake & Might Guy") count for each character on them.
+FIRST_KINDS = ('Main', 'Tournament pack', 'Tin')
+FIRSTS = {}   # filled in main(): card key -> [(character, 'card' | 'sr' | 'both')]
+
+
+def char_firsts(cs, sets_by_id):
+    """(first card, first Super Rare or None) for one character's cards, which come in set order then card order."""
+    ok = [c for c in cs if c.get('t') == 'Ninja' and (sets_by_id.get(c['s']) or {}).get('kind') in FIRST_KINDS]
+    return (ok[0] if ok else None), next((c for c in ok if c.get('r') == 'Super Rare'), None)
+
+
+def firsts_badges(c):
+    """Card page: 'Naruto's first card' / 'first Super Rare' outline badges, linking to the character page's Firsts."""
+    words = {'card': 'first card', 'sr': 'first Super Rare', 'both': 'first card and first Super Rare'}
+    out = ''.join(f'<a class="fbadge" href="/character/{ch["slug"]}/#firsts">{e(ch["label"])}’s {words[k]}</a>'
+                  for ch, k in FIRSTS.get(c['s'] + ':' + c['n'], []))
+    return f'<p class="fbadges">{out}</p>' if out else ''
+
+
 def char_of(x, chars_by_name):
     """The character a card-name part belongs to: an exact extra name first (e.g. "Susano'o (Sasuke)"), then its base name."""
     return chars_by_name.get(x.strip()) or chars_by_name.get(base_name(x))
@@ -587,9 +608,23 @@ def char_page(ch, cs, sets_by_id, chars, notes):
              + (f": {e(rar)}." if rar else '.'))
     note = notes.get(ch['slug'], '').strip()
     facts = [('Cards', str(n)), ('Sets', str(len(in_sets)))]
-    if first:
-        fc = next(c for c in cs if c['s'] == first['id'])
-        facts.append(('First card', f'<a href="/card/{slug(fc)}/">{e(fc["name"])} {e(fc["n"])}</a> · {e(first["name"])}'))
+    fc, fsr = char_firsts(cs, sets_by_id)
+    if fc:
+        facts.append(('First card', f'<a href="/card/{slug(fc)}/">{e(fc["name"])} {e(fc["n"])}</a> · {e(sets_by_id[fc["s"]]["name"])}'))
+    if fsr:
+        facts.append(('First Super Rare', f'<a href="/card/{slug(fsr)}/">{e(fsr["name"])} {e(fsr["n"])}</a> · {e(sets_by_id[fsr["s"]]["name"])}'))
+    firsts = ''
+    if fc:
+        if fsr is fc:
+            ftiles = f'<div class="ftile"><p class="flab">First card and first Super Rare</p>{tile(fc, sets_by_id[fc["s"]])}</div>'
+            fline = f'{e(ch["label"])} debuted on a Super Rare: the same card is both.'
+        else:
+            ftiles = (f'<div class="ftile"><p class="flab">First card</p>{tile(fc, sets_by_id[fc["s"]])}</div>'
+                      + (f'<div class="ftile"><p class="flab">First Super Rare</p>{tile(fsr, sets_by_id[fsr["s"]])}</div>' if fsr else ''))
+            fline = '' if fsr else f'No {e(ch["label"])} Super Rare was printed in the main sets, tournament packs or tins.'
+        firsts = (f'<section class="cgroup firsts" id="firsts">{sec_head(f"{e(ch['label'])}’s firsts", "Earliest set, lowest card number")}'
+                  f'<div class="grid fgrid">{ftiles}</div>{f"<p class=mt>{fline}</p>" if fline else ""}'
+                  + guide_line('naruto-ccg-first-cards', 'Every main character’s first card') + '</section>')
     if len(ch['names']) > 1:
         facts.append(('Also printed as', e(', '.join(ch['names'][1:]))))
     key = sorted([c for c in cs if c['r'] in ('Alt Art /20', 'Super Rare', 'Promo')],
@@ -612,6 +647,7 @@ def char_page(ch, cs, sets_by_id, chars, notes):
 {f'<p class="lede">{e(note)}</p>' if note else ''}
 <dl class="inline">{''.join(f'<dt>{k}</dt><dd>{v}</dd>' for k, v in facts)}</dl>
 <p class="btns"><a class="primary" href="/#quick={quote('char:' + '|'.join(ch['names']))}">Browse and filter {e(ch['label'])} cards</a>{mvlink}</p></section>
+{firsts}
 <section class="spx" id="set-progress" data-char="{ch['slug']}" data-total="{n}" data-what="{e(ch['label'])} collection" data-add="/#quick={quote('char:' + '|'.join(ch['names']))}" aria-live="polite"></section>
 <section class="votetop" id="vote-top" data-character="{ch['slug']}" data-name="{e(ch['label'])}">{sec_head(f"Coolest {e(ch['label'])} cards", 'Top 3, voted by collectors')}
 <p class="mt vxp">Your first vote on {e(ch['label'])} earns scrolls. <a href="/missions/">See all missions</a></p><p class="vbar" id="vote-bar"></p><p class="vnote" id="vote-note"></p><div class="grid" id="vote-grid"></div><p class="vtoast" id="vote-toast" role="status" hidden></p></section>
@@ -1970,11 +2006,11 @@ def hero_block(c, s, parts=False):
     if new:
         # The eBay search stays here for no-JS visitors; card-art.js moves it to the foot of Available to buy.
         vals = vals.replace(' · limited data', ' <span class="vtag" title="Only a few sales so far, so this range can move">Limited data</span>')
-        head = (f'<div class="hero"><h1>{e(c["name"])} <span class="h1n">{e(c["n"])}</span></h1><p class="hmeta">{meta}</p>{tabs}'
+        head = (f'<div class="hero"><h1>{e(c["name"])} <span class="h1n">{e(c["n"])}</span></h1><p class="hmeta">{meta}</p>{firsts_badges(c)}{tabs}'
                 f'<div class="hcta">{shop}</div>'
                 f'<div class="fslabc" data-fslab-card="{e(c["s"] + ":" + c["n"])}" hidden></div></div>')
         return (head, f'<div class="hvals">{vals}</div>') if parts else head
-    return (f'<div class="hero"><h1>{e(c["name"])} <span class="h1n">{e(c["n"])}</span></h1><p class="hmeta">{meta}</p>{tabs}'
+    return (f'<div class="hero"><h1>{e(c["name"])} <span class="h1n">{e(c["n"])}</span></h1><p class="hmeta">{meta}</p>{firsts_badges(c)}{tabs}'
             f'<div class="hvals">{vals}</div>{live}<div class="hcta">{shop}{alert}</div><p class="disc">{DISCLOSURE}</p>'
             # Featured vendor slab of this card, if one is live (public/featured-slabs.js, db/094; David Dec 5 2026).
             f'<div class="fslabc" data-fslab-card="{e(c["s"] + ":" + c["n"])}" hidden></div></div>')
@@ -2943,6 +2979,12 @@ def main():
     global SETS_BY_ID
     SETS_BY_ID = {x['id']: x for x in sets}
     char_lists = {ch['slug']: char_cards(ch, d['cards']) for ch in chars}
+    FIRSTS.clear()
+    for ch in chars:
+        fc, fsr = char_firsts(char_lists[ch['slug']], SETS_BY_ID)
+        for x, k in ((fc, 'both' if fc is not None and fc is fsr else 'card'), (fsr if fsr is not fc else None, 'sr')):
+            if x is not None:
+                FIRSTS.setdefault(x['s'] + ':' + x['n'], []).append((ch, k))
     ranked = {}
     for ch in chars:
         if MOST_VALUABLE_CHARACTERS == 'all' or ch['slug'] in MOST_VALUABLE_CHARACTERS:
