@@ -358,6 +358,7 @@ def foil_scans():
         kind = next((i for i, k in enumerate(FOIL_ORDER) if k in fname), len(FOIL_ORDER))
         listing_cut = 'sale' in fname                    # cut from a sale photo: after the Card Index scans
         out.setdefault(x['card_id'], []).append(((listing_cut, kind, -x['id']), 'https://img.jonin.cards/site/scans/' + path))
+    print(f'foil scans: {len(rows)} rows, {len(out)} cards')
     return {k: [u for _, u in sorted(v)] for k, v in out.items()}
 
 
@@ -368,6 +369,7 @@ def article_spec(slug, foils, kicker='Guide', sub=''):
     a = A.parse_article(str(ROOT / 'pipeline' / 'articles' / f'{slug}.md'))
     keys = ([a['cover']] if a.get('cover') else []) + [k for k in a['refs'] if k != a.get('cover')]
     items = [(k, foils[k][0]) for k in keys if foils.get(k)]
+    print(slug, 'refs', len(keys), 'with foil scans', len(items))
     return dict(name=f'article-{slug}', title=a['title'], items=items, kicker=kicker, sub=sub)
 
 
