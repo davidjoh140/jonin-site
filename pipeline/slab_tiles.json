@@ -1,8 +1,4 @@
 {
- "asuma-sarutobi-n-1042-psa-10-2305.jpg": {
-  "note": "whole photo ratio 0.61",
-  "status": "ok"
- },
  "asuma-sarutobi-n-1173-psa-9-2889.jpg": {
   "note": "edge20 ratio 0.59 area 0.98 skew 0.6",
   "status": "ok"
@@ -17,6 +13,10 @@
  },
  "gaara-of-the-desert-possessed-mode-n-179-psa-6-314.jpg": {
   "note": "mask8 ratio 0.63 area 0.76 skew 3.0",
+  "status": "ok"
+ },
+ "haku-n-us-035-psa-10-2973.jpg": {
+  "note": "edge20 ratio 0.58 area 0.98 skew 1.6",
   "status": "ok"
  },
  "itachi-uchiha-deidara-n-502-psa-9-605.jpg": {
@@ -47,6 +47,10 @@
   "note": "edge20 ratio 0.60 area 0.98 skew 1.3",
   "status": "ok"
  },
+ "jiraiya-n-1068-psa-9-2295.jpg": {
+  "note": "edge20 ratio 0.59 area 0.97 skew 0.9",
+  "status": "ok"
+ },
  "jiraiya-pr059-psa-10-212.jpg": {
   "note": "mask8 ratio 0.58 area 0.40 skew 1.3",
   "status": "ok"
@@ -67,9 +71,17 @@
   "note": "edge20 ratio 0.62 area 0.82 skew 0.0",
   "status": "ok"
  },
+ "kakashi-hatake-pr-071-psa-10-2970.jpg": {
+  "note": "skewed photo (6 degrees off straight-on)",
+  "status": "noslab"
+ },
  "kisame-hoshigaki-n-1603-bgs-9-5-508.jpg": {
   "note": "no clean slab crop (no label found on top)",
   "status": "noslab"
+ },
+ "might-guy-afro-n-775-psa-9-2266.jpg": {
+  "note": "edge40 ratio 0.60 area 0.98 skew 1.6",
+  "status": "ok"
  },
  "might-guy-kakashi-hatake-n-1525-psa-10-202.jpg": {
   "note": "edge40 ratio 0.59 area 0.96 skew 1.2",
@@ -77,6 +89,10 @@
  },
  "naruto-uzumaki-9-tails-cloak-n-1646-psa-10-131.jpg": {
   "note": "edge20 ratio 0.59 area 0.97 skew 1.3",
+  "status": "ok"
+ },
+ "naruto-uzumaki-9-tails-cloak-n-1646-psa-10-2966.jpg": {
+  "note": "edge20 ratio 0.59 area 0.97 skew 1.7",
   "status": "ok"
  },
  "naruto-uzumaki-n-001-psa-9-161.jpg": {
@@ -97,6 +113,14 @@
  },
  "naruto-uzumaki-pr-072-psa-10-150.jpg": {
   "note": "edge80 ratio 0.59 area 0.93 skew 3.4",
+  "status": "ok"
+ },
+ "naruto-uzumaki-pr-072-psa-10-2971.jpg": {
+  "note": "skewed photo (7 degrees off straight-on)",
+  "status": "noslab"
+ },
+ "naruto-uzumaki-pr061-psa-6-2536.jpg": {
+  "note": "edge20 ratio 0.61 area 0.96 skew 2.1",
   "status": "ok"
  },
  "naruto-uzumaki-ps001-bgs-8-2902.jpg": {
@@ -275,12 +299,24 @@
   "note": "edge20 ratio 0.59 area 0.97 skew 1.4",
   "status": "ok"
  },
+ "the-third-hokage-n-968-psa-10-2917.jpg": {
+  "note": "edge20 ratio 0.60 area 0.98 skew 1.1",
+  "status": "ok"
+ },
  "the-third-hokage-n-968-psa-8-569.jpg": {
   "note": "no clean slab crop (no label found on top)",
   "status": "noslab"
  },
+ "zabuza-momochi-haku-n-c-016-psa-10-2969.jpg": {
+  "note": "edge20 ratio 0.62 area 0.96 skew 3.7",
+  "status": "ok"
+ },
  "zabuza-momochi-n-1249-psa-9-895.jpg": {
   "note": "skewed photo (6 degrees off straight-on)",
   "status": "noslab"
+ },
+ "zabuza-momochi-n-us-034-psa-9-2972.jpg": {
+  "note": "whole photo ratio 0.60",
+  "status": "ok"
  }
 }
