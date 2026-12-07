@@ -662,6 +662,7 @@ def char_page(ch, cs, sets_by_id, chars, notes):
 <section class="others"><h2>More characters</h2><div class="chips">{others}</div></section>
 {newbie('character')}<script src="/vote.js?v={file_version('vote.js')}" defer></script>
 <script src="/set-progress.js?v={file_version('set-progress.js')}" defer></script>
+<script src="/tile-qa.js?v={file_version('tile-qa.js')}" defer></script>
 '''
     img = next((c['img'] for c in key + cs if re.match(r'^https://', c.get('img') or '')), SITE + '/og.png')
     ld = ld_json({'@context': 'https://schema.org', '@graph': [
@@ -2809,7 +2810,9 @@ def set_page(s, cards, sets=(), chars=(), char_lists=None, by_set=None, votes=No
            f'<span class="mt0">Tap a row to filter the checklist</span></div><div class="bds">{bds}</div></section>\n' if bds else '')
         + f'{intel}\n{chars_html}{newbie("set")}</div>\n'
         + (f'<script src="/set-coll.js?v={file_version("set-coll.js")}" defer></script>\n'
-           f'<script src="/set-page.js?v={file_version("set-page.js")}" defer></script>\n' if n else ''))
+           f'<script src="/set-page.js?v={file_version("set-page.js")}" defer></script>\n'
+           # Quick add + want on each card tile (David, Dec 7 2026): public/tile-qa.js, same buttons as the homepage grid.
+           f'<script src="/tile-qa.js?v={file_version("tile-qa.js")}" defer></script>\n' if n else ''))
     ld_main = {'@type': 'CollectionPage', 'name': title, 'description': desc, 'url': url, 'numberOfItems': n,
                **({'image': art['full']} if art and re.match(r'^https://', art['full']) else
                   {'image': s['symbol']} if re.match(r'^https://', s.get('symbol') or '') else {}),

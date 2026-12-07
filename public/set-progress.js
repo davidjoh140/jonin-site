@@ -71,6 +71,8 @@
   // Only signed-in members need the Supabase client; check for a stored session first so guests skip the download.
   var hasSession = false;
   try { for (var i = 0; i < localStorage.length; i++) { if (/^sb-.*-auth-token$/.test(localStorage.key(i))) hasSession = true; } } catch (_) {}
+  // Quick add on the tiles (tile-qa.js, Dec 7 2026) fires "jonincoll" after each save: recount.
+  document.addEventListener('jonincoll', function () { if (window.supabase) start(); });
   if (!hasSession) return;
   if (window.supabase) start();
   else { var s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js'; s.onload = start; document.head.appendChild(s); }
