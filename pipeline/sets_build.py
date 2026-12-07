@@ -20,9 +20,9 @@ SP = None  # sealed_pages module
 HERE = os.path.dirname(os.path.abspath(__file__))
 ART_MANIFEST = os.path.join(HERE, 'set_art.json')   # written by set_art.py: slug -> {src, w, h, v}
 
-# Printings that are foils (foil collecting mode). 'Starter (no foil)' and 'Full art' / 'Promo' / 'Alt Art /20' are not
-# listed as foils in the card data, so they're left out rather than guessed.
-FOIL_PRINTINGS = ['Diamond foil', 'Wavy foil', 'Prism foil', 'Spiral foil', 'Flat foil', 'Super Rare foil',
+# Printings that are foils (foil collecting mode). 'Starter (no foil)' / 'Promo' / 'Alt Art /20' are not
+# listed as foils in the card data, so they're left out rather than guessed. Every Super Rare is foil (David, Dec 2).
+FOIL_PRINTINGS = ['Diamond foil', 'Wavy foil', 'Prism foil', 'Spiral foil', 'Flat foil', 'Super Rare',
                   'Black & Gold foil', 'Black & Gold']
 # Old names still saved in some collections. 'Full foil' is the earlier name of 'Flat foil' (home.js shows both as Flat).
 PRINTING_ALIAS = {'Full foil': 'Flat foil'}

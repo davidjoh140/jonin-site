@@ -16,7 +16,7 @@
   'use strict';
   var API = function () { return window.JoninBulk; };
   var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var P_ORDER = ['Normal', 'Starter (no foil)', 'Diamond foil', 'Wavy foil', 'Flat foil', 'Prism foil', 'Spiral foil', 'Super Rare foil', 'Full art', 'Black & Gold foil', 'Black & Gold', 'Alt Art /20', 'Promo'];
+  var P_ORDER = ['Normal', 'Starter (no foil)', 'Diamond foil', 'Wavy foil', 'Flat foil', 'Prism foil', 'Spiral foil', 'Super Rare', 'Black & Gold foil', 'Black & Gold', 'Alt Art /20', 'Promo'];
   var E_ORDER = ['1st Edition', 'Unlimited', ''];
   var CONDS = [['NM', 'Near Mint'], ['LP', 'Lightly Played'], ['MP', 'Moderately Played'], ['HP', 'Heavily Played'], ['DMG', 'Damaged']];
   var pIdx = function (p) { var i = P_ORDER.indexOf(p); return i < 0 ? 99 : i; };
@@ -182,8 +182,8 @@
     if (/^(promos?|pr)$/i.test(x)) return 'P';
     return ix.setByWord[nameKey(x)] || ix.setByWord[x.toLowerCase()] || '';
   }
-  var FOILW = [[/black\s*(?:&|and)\s*gold|\bb\s*&\s*g\b/, ['Black & Gold foil', 'Black & Gold']], [/alt(?:ernate)?\s*art/, ['Alt Art /20']], [/full\s*art/, ['Full art']],
-    [/super\s*rare\s*foil|\bsr\s*foil/, ['Super Rare foil']], [/diamond/, ['Diamond foil']], [/wavy/, ['Wavy foil']], [/prism/, ['Prism foil']], [/spiral/, ['Spiral foil']],
+  var FOILW = [[/black\s*(?:&|and)\s*gold|\bb\s*&\s*g\b/, ['Black & Gold foil', 'Black & Gold']], [/alt(?:ernate)?\s*art/, ['Alt Art /20']],
+    [/super\s*rare\s*foil|\bsr\s*foil/, ['Super Rare']], [/diamond/, ['Diamond foil']], [/wavy/, ['Wavy foil']], [/prism/, ['Prism foil']], [/spiral/, ['Spiral foil']],
     [/\bflat\b|full\s*foil/, ['Flat foil']], [/starter/, ['Starter (no foil)']], [/non[\s-]?foil|\bnormal\b|\bregular\b/, ['Normal', 'Starter (no foil)']], [/\bpromo\b/, ['Promo']], [/\bfoil\b/, ['*foil']]];
   function pickPrinting(c, txt) {
     var t = String(txt || '').toLowerCase(); if (!t) return null;

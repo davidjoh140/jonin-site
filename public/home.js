@@ -127,7 +127,7 @@ let QP={q:null},QNOF=false,SI=null;
 const FACETS=[[/\bsuper[\s-]*rares?\b|\bsrs?\b/,'rar','SR'],[/\bultra[\s-]*rares?\b/,'rar','UR'],[/\buncommons?\b/,'rar','U'],[/\bcommons?\b/,'rar','C'],[/\brares?\b/,'rar','R'],
   [/\b(?:1st|first)[\s-]*ed(?:ition|\.)?s?\b/,'ed','1st Edition'],[/\bunlimited(?:[\s-]*ed(?:ition)?)?\b/,'ed','Unlimited'],
   [/\bdiamond(?:[\s-]*foils?)?\b/,'foil','Diamond foil'],[/\bwavy(?:[\s-]*foils?)?\b/,'foil','Wavy foil'],[/\bprism(?:atic)?(?:[\s-]*foils?)?\b/,'foil','Prism foil'],[/\bspiral(?:[\s-]*foils?)?\b/,'foil','Spiral foil'],
-  [/\bflat[\s-]*foils?\b/,'foil','Flat foil'],[/\bfull[\s-]*arts?\b/,'foil','Full art'],[/\bblack\s*(?:&|and)\s*gold\b/,'foil','Black & Gold'],[/\bfoils?\b/,'foil','*'],
+  [/\bflat[\s-]*foils?\b/,'foil','Flat foil'],[/\bblack\s*(?:&|and)\s*gold\b/,'foil','Black & Gold'],[/\bfoils?\b/,'foil','*'],
   [/\bset\s*#?\s*(\d{1,2}|tp\s*\d|t\d)\b/,'set',null]];
 const FLBL={rar:v=>RNAME[v]||v,ed:v=>v,foil:v=>v==='*'?'Any foil':v,set:v=>D&&D.byId[v]?D.byId[v].name:'Set '+v};
 // Character names and aliases ("minato" also finds The Fourth Hokage cards): from the character list, and from
@@ -771,7 +771,7 @@ let MISS='',LAST=null;
 // filters are search, set, rarity, card type, plus version (foil / 1st Edition) on Haves & Wants and grader on Slabs.
 // Set and rarity menus only list what's in the tab. Choices stay put while you move around the site, until a reload.
 let CF={q:'',set:'',rar:'',type:'',ver:'',sort:'',tab:''},MCTX=null;
-// Foil test for a saved printing, shared by the overview count and the Foil/Non-foil filter (David, Dec 2): Full art Super Rares are foil.
+// Foil test for a saved printing, shared by the overview count and the Foil/Non-foil filter (David, Dec 2): every Super Rare is foil.
 // Promos are left as non-foil for now (printing "Promo" says nothing about foil; David to review).
 const isFoilP=p=>/foil|Super Rare|Gold|Full art/i.test(p||'');
 const CVER=[['fo','Foil'],['nf','Non-foil'],['st','1st Edition'],['un','Unlimited']];

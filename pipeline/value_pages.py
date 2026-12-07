@@ -168,13 +168,13 @@ def guide_page(cards, years, mv_chars, sets_by_id):
     ytiles = ''.join(
         f'<a class="ytile" href="/year/{y}/"><b>{y}</b><span>{len(ms)} main set{"s" if len(ms) != 1 else ""}</span></a>'
         for y, ss in years.items() for ms in [[x for x in ss if x.get('kind') == 'Main']])
-    # 1. Read your card: a real card (Naruto N-085, Curse of the Sand, Super Rare foil) with numbered pins
+    # 1. Read your card: a real card (Naruto N-085, Curse of the Sand, Super Rare) with numbered pins
     pin = lambda n, x, y: f'<span class="pin" style="left:{x}%;top:{y}%">{n}</span>'
     read = f"""<section class="vsec"><p class="eyebrow">Step 1</p><h2>Read your card</h2>
 <p class="sub">Here's where to look, on a real card.</p>
 <div class="anat">
 <figure class="sample">
-<div class="shot"><img src="/img/guide/naruto-n-085-sample.webp" width="500" height="700" alt="Naruto Uzumaki N-085 Naruto CCG card, Curse of the Sand, Super Rare foil, with its parts labeled">
+<div class="shot"><img src="/img/guide/naruto-n-085-sample.webp" width="500" height="700" alt="Naruto Uzumaki N-085 Naruto CCG card, Curse of the Sand, Super Rare, with its parts labeled">
 {pin(1, 27, 5)}{pin(5, 72, 28)}</div>
 <div class="strip"><img src="/img/guide/naruto-n-085-strip.webp" width="1000" height="104" alt="Close-up of the bottom of the card: card number 085, set symbol, copyright line and three rarity dots">
 {pin(2, 16.5, 50)}{pin(3, 25.8, 50)}{pin(4, 89.5, 50)}</div>

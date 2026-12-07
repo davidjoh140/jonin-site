@@ -141,7 +141,7 @@ def thumb(c, alt, eager=False):
 
 
 def ver_html(v):
-    """'1st Edition · Full art · PSA 10' -> version text with the grade as a pill; raw copies get no pill."""
+    """'1st Edition · Super Rare · PSA 10' -> version text with the grade as a pill; raw copies get no pill."""
     e = B.e
     parts = [x for x in (v or '').split(' · ') if x]
     grade = parts.pop() if parts and re.match(r'^(PSA|BGS|CGC|SGC|Beckett|TAG|ACE)\b', parts[-1]) else ''

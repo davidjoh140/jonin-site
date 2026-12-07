@@ -332,7 +332,7 @@ let FBSHOW='review';
 //    then "Accept & apply now" (admin_feedback_set_fix: saves David's fix and applies it in one go) or save it as the proposal
 //  - text box: "⚡ Start in Claude now" opens a new Claude chat with the note, card, current fix and David's direction
 //    (and saves the direction on the note); "Save note" just saves it.
-const PRINTS=['Normal','Flat foil','Diamond foil','Wavy foil','Prism foil','Spiral foil','Super Rare foil','Black & Gold foil','Full art','Promo','Starter (no foil)'];
+const PRINTS=['Normal','Flat foil','Diamond foil','Wavy foil','Prism foil','Spiral foil','Super Rare','Black & Gold foil','Promo','Starter (no foil)'];
 const EDS=['1st Edition','Unlimited'],RARS=['Common','Uncommon','Rare','Super Rare','Promo','Starter','Unknown'];
 const FBED={},FBTXT={},FBSAVED={};let FBTOAST='';
 const fbTagged=id=>(FBD.files[id]||[]).some(f=>f.status==='new'&&f.card_id&&f.printing);
@@ -373,7 +373,7 @@ function fbAutoSum(ed){const parts=ed.rows.map(r=>{const b=FBD.CB[r.id]||{},t=fb
   return parts.length>4?parts.slice(0,3).join('. ')+`. …and ${parts.length-3} more cards the same way.`:parts.join('. ')+(parts.length?'.':'')}
 // Quick-fix chips: read foil / edition words in the note and offer the missing ones (or the extra ones, when it says "only").
 function fbQuick(x){const m=(x.message||'').toLowerCase(),c=FBD.CB[x.card_id],out=[];
-  const KW=[[/flat/,'Flat foil'],[/diamond/,'Diamond foil'],[/wavy/,'Wavy foil'],[/prism/,'Prism foil'],[/spiral/,'Spiral foil'],[/black\s*(&|and)\s*gold|b&g/,'Black & Gold foil'],[/full\s*art/,'Full art'],[/super\s*rare foil/,'Super Rare foil']];
+  const KW=[[/flat/,'Flat foil'],[/diamond/,'Diamond foil'],[/wavy/,'Wavy foil'],[/prism/,'Prism foil'],[/spiral/,'Spiral foil'],[/black\s*(&|and)\s*gold|b&g/,'Black & Gold foil'],[/super\s*rare foil/,'Super Rare']];
   if(c){const er=FBED[x.id]&&FBED[x.id].rows.find(r=>r.id===c.id),cp=er?er.set.printings:lst(c.printings),ce=er?er.set.editions:lst(c.editions),hit=KW.filter(([re])=>re.test(m)).map(k=>k[1]);
     hit.filter(v=>!cp.includes(v)).forEach(v=>out.push({l:'＋ '+v,a:'add',v}));
     if(hit.length&&/\b(only|just|either|no other|not)\b/.test(m))cp.filter(v=>/foil|art/i.test(v)&&!hit.includes(v)).forEach(v=>out.push({l:'− '+v,a:'rem',v}));

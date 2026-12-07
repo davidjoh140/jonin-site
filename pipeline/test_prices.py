@@ -41,11 +41,11 @@ def test_printing():
     assert prices.parse_printing("Gaara N-400 diamond spiral foil", SET9) == ("Spiral foil", False)
     assert prices.parse_printing("Gaara N-400 checkered foil", SET9) == ("Prism foil", False)
     assert prices.parse_printing("Naruto N-001 foil", MANY) == (prices.UNKNOWN, False)
-    assert prices.parse_printing("anything", {"printings": ["Super Rare foil"]}) == ("Super Rare foil", False)
+    assert prices.parse_printing("anything", {"printings": ["Super Rare"]}) == ("Super Rare", False)
     assert prices.parse_printing("PR-063 Full Art Foil", {"printings": ["Normal"]}) == (prices.UNKNOWN, False)
 
 
-SR_BG = {"printings": ["Super Rare foil", "Black & Gold foil"], "editions": ["1st Edition", "Unlimited"]}
+SR_BG = {"printings": ["Super Rare", "Black & Gold foil"], "editions": ["1st Edition", "Unlimited"]}
 
 
 def test_black_and_gold():
@@ -54,7 +54,7 @@ def test_black_and_gold():
     assert p("Naruto Ccg Two Tails 734 1st Edition Black And Gold Foil LP", SR_BG) == ("Black & Gold foil", False)
     assert p("Naruto CCG 734 Two 2 Tails Gold & Black Foil Holo 1st Edition", SR_BG) == ("Black & Gold foil", False)
     assert p("Naruto CCG Kakuzu 786 Black/Gold SR", SR_BG) == ("Black & Gold foil", False)
-    assert p("Naruto CCG Sakura N-840 Unlimited Super Rare", SR_BG) == ("Super Rare foil", False)
+    assert p("Naruto CCG Sakura N-840 Unlimited Super Rare", SR_BG) == ("Super Rare", False)
     assert p("Naruto CCG Sakura N-840 1st Edition Gold Foil Super Rare", SR_BG) == (prices.UNKNOWN, False)  # could be either
     assert p("Naruto CCG Sakura N-840 1st Edition BGS 10 Black Label", SR_BG)[0] != "Black & Gold foil"
     assert prices.parse_edition("Tsunade N-843 Black & Gold", SR_BG, "Black & Gold foil") == ("1st Edition", False)
@@ -64,7 +64,7 @@ def test_black_and_gold():
     # the tin's Black & Gold comes in both editions, so Unlimited there is fine
     TIN_BG = {"printings": ["Black & Gold"], "editions": ["1st Edition", "Unlimited"]}
     assert prices.parse_edition("Kankuro N-461 Black & Gold Unlimited tin", TIN_BG, "Black & Gold") == ("Unlimited", False)
-    assert prices.parse_edition("Tsunade N-843", SR_BG, "Super Rare foil") == (prices.UNKNOWN, False)
+    assert prices.parse_edition("Tsunade N-843", SR_BG, "Super Rare") == (prices.UNKNOWN, False)
 
 
 def test_edition():
@@ -278,6 +278,6 @@ def test_foil_text_is_not_a_foil():
     assert prices.parse_printing("Toad Sage #118 Diamond Foil Name", dw) == ("Diamond foil", False)
     assert prices.parse_printing("5th Kazekage Foil & Gold Text #1660", nf) == ("Flat foil", False)
     assert prices.parse_printing("Flat Foil Chidori 976 gold text", nf) == ("Flat foil", False)
-    assert prices.parse_printing("Kakashi Black & Gold text", {"printings": ["Super Rare foil", "Black & Gold foil"]}) \
+    assert prices.parse_printing("Kakashi Black & Gold text", {"printings": ["Super Rare", "Black & Gold foil"]}) \
         == ("Black & Gold foil", False)
     assert prices.strip_foil_text("Pressure 479 Rainbow Text Rare").split() == ["PRESSURE", "479", "RARE"]
