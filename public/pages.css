@@ -1336,3 +1336,10 @@ main:has(.cp4){--kin:#C2A36B;--paper:#EFE6D2}
 .cp4 h2[data-hk]::before{content:attr(data-hk);flex:none;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:5px;background:var(--acc);color:#FFF3E8;font:700 17px/1 "Shippori Mincho",serif;transform:rotate(-3deg)}
 .cp4 .pbuy .fs>h2 .fsn{margin-left:auto}
 
+/* Outline only (David, Dec 6): the colored chips and stamps keep their color as a thin outline + text, no fill. */
+.cp4 .gb.raw,.cp4 .shg.g-raw,.cp4 .shb.g-raw{background:transparent!important;color:var(--paper)!important;border:1px solid var(--paper)!important}
+.cp4 .shb.g-raw,.cp4 .shb.g-gold,.cp4 .shb:not(.g-raw):not(.g-gold){background:#15120Fcc!important}
+.cp4 .gb.gold,.cp4 .shg.g-gold,.cp4 .shb.g-gold,.cp4 .sht1 .g-gold{background:transparent!important;color:var(--gold)!important;border:1px solid var(--gold)!important}
+.cp4 .shg:not(.g-raw):not(.g-gold),.cp4 .gb:not(.raw):not(.gold),.cp4 .shb:not(.g-raw):not(.g-gold){background:transparent!important;color:var(--t2)!important;border:1px solid #5A4F43!important}
+.cp4 .vlab{background:transparent;color:var(--paper);border:1px solid var(--paper)}
+.cp4 h2[data-hk]::before{background:transparent;color:var(--acc2);border:1.5px solid var(--acc)}
