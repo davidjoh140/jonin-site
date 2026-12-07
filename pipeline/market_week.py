@@ -80,12 +80,13 @@ def fetch_all():
 
 
 def fetch_auctions():
-    """Live eBay auctions on a known card, for the "auction ending soon" watch suggestion."""
+    """Live eBay auctions on a known card with at least one bid (so a $30,000 opening ask with no bids is skipped),
+    for the "auction ending soon" watch suggestion."""
     import supa
     now = datetime.datetime.now(datetime.timezone.utc)
     soon = now + datetime.timedelta(days=WATCH_ENDING_DAYS)
-    return supa.select('listings', {'select': 'card_id,price,grader,grade,ends_at,url,edition,printing',
-                                    'kind': 'eq.AUCTION', 'state': 'eq.active', 'card_id': 'not.is.null',
+    return supa.select('listings', {'select': 'card_id,price,grader,grade,ends_at,url,edition,printing,bids',
+                                    'kind': 'eq.AUCTION', 'state': 'eq.active', 'card_id': 'not.is.null', 'bids': 'gte.1',
                                     'and': f'(ends_at.gte.{now:%Y-%m-%dT%H:%M:%SZ},ends_at.lt.{soon:%Y-%m-%dT%H:%M:%SZ})'})
 
 
@@ -201,7 +202,9 @@ def compute(rows, w, auctions=(), cards=None, chars=None):
             continue
         g = 'Raw' if (l.get('grader') or 'Raw') == 'Raw' else f'{l["grader"]} {l.get("grade") or ""}'.strip()
         end = datetime.datetime.fromisoformat(str(l['ends_at']).replace('Z', '+00:00'))
-        cand(l['card_id'], f'{g} auction at {money(l["price"])} now, ends {end:%b} {end.day}', l.get('url') or '')
+        bids = int(l.get('bids') or 0)
+        cand(l['card_id'], f'{g} auction at {money(l["price"])} with {bids} bid{"" if bids == 1 else "s"}, ends {end:%b} {end.day}',
+             (l.get('url') or '').split('?')[0])
         break
     for x in top:
         if len(cands) >= 3:

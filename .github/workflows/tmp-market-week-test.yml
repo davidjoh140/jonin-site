@@ -21,8 +21,7 @@ jobs:
         run: |
           cd pipeline
           python market_week.py snapshot 2026-11-30 2>&1 | tee ../tmp-test-log.txt
-          cp reports/weekly/2026-11-30.json ../tmp-draft.json
-          python market_week.py approve 2026-11-30 --watch 1 2>&1 | tee -a ../tmp-test-log.txt
+          # run 2: snapshot only (draft for David)
       - run: |
           git config user.name "jonin-bot"; git config user.email "jonin-bot@users.noreply.github.com"
           git add -A pipeline/reports public/reports tmp-test-log.txt tmp-draft.json
