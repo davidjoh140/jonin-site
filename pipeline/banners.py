@@ -267,7 +267,7 @@ def render(name, title, card_keys, kicker='', sub='', tag=None, stamp_text=None)
     for size in (56, 50, 46, 42, 38, 34):              # biggest size that fits the whole title in 4 lines
         ft = font('ShipporiMincho-ExtraBold.ttf', size)
         lines = wrap(d, title, ft, width)
-        if len(lines) <= 4:
+        if len(lines) <= (3 if stamp_text else 4):     # the stamp takes the top, so 3 lines there
             break
     for ln in lines:
         d.text((left, y), ln, font=ft, fill=INK)
