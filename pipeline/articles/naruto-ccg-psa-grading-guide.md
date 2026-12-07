@@ -48,7 +48,7 @@ Bandai's quality control on the original Naruto CCG was poor. A card can be flaw
 - **Edge chipping and rough cuts.** The dark borders show every flaw from the factory cut. Small chips and white specks along the edges are common, even on fresh cards.
 - **Foils scratched in the pack.** Foils often come out of packs already scuffed from rubbing against the other cards.
 
-This is a big part of why PSA 10s sell for so much more than PSA 9s. A clean, well-centered copy is genuinely rare, so expect most cards you send in to come back 8 or 9, even ones that look perfect at a glance.
+This is a big part of why PSA 10s sell for so much more than PSA 9s. A clean, well-centered copy is genuinely rare, so expect most cards you send in to come back 8 or 9, even ones that look perfect at a glance. The first set's [[1:N-001]] shows how much the top grades are worth: in diamond foil, an Unlimited PSA 9 sold for $9,999.99 and a 1st Edition PSA 10 for $18,000.
 
 {{tip Buying a raw card to grade? Ask for close-up photos of all four edges and the back, not just the front. A front photo won't show edge chipping or back centering.}}
 

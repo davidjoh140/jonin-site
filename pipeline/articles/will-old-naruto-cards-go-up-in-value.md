@@ -62,7 +62,7 @@ Most people asking me this don't have slabs. They have a binder or a shoebox, so
 | Super Rare | about $100 | 412 |
 | Promo | about $120 | 266 |
 
-About a quarter of the commons, uncommons and rares sold for $5 or less, and popular characters pull the typical number up. So a stack of commons probably isn't paying for anything big. The Super Rares and promos are where it gets interesting, especially big characters like Naruto, Sasuke and Itachi. I don't have enough raw sales from before June to say how much raw prices moved, only where they are now.
+About a quarter of the commons, uncommons and rares sold for $5 or less, and popular characters pull the typical number up. So a stack of commons probably isn't paying for anything big, unless it hides a foil: a raw diamond foil copy of the common [[1:N-001]] sold for $2,743. The Super Rares and promos are where it gets interesting, especially big characters like [Naruto](/character/naruto/), [Sasuke](/character/sasuke/) and [Itachi](/character/itachi/). I don't have enough raw sales from before June to say how much raw prices moved, only where they are now.
 
 ## Why would a new game matter for old cards?
 
