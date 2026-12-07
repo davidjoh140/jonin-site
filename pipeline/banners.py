@@ -264,9 +264,12 @@ def render(name, title, card_keys, kicker='', sub='', tag=None, stamp_text=None)
     elif kicker:
         d.text((left, y), kicker.upper(), font=font('Inter-SemiBold.otf', 20), fill=ACC)
         y += 44 * S
-    size = 56 if len(title) <= 34 else 48 if len(title) <= 56 else 42
-    ft = font('ShipporiMincho-ExtraBold.ttf', size)
-    for ln in wrap(d, title, ft, width)[:4]:
+    for size in (56, 50, 46, 42, 38, 34):              # biggest size that fits the whole title in 4 lines
+        ft = font('ShipporiMincho-ExtraBold.ttf', size)
+        lines = wrap(d, title, ft, width)
+        if len(lines) <= 4:
+            break
+    for ln in lines:
         d.text((left, y), ln, font=ft, fill=INK)
         y += int(size * 1.22 * S)
     if sub:
