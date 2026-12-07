@@ -1064,7 +1064,7 @@ def price_guide(cards, sets, sets_by_id, mv_chars):
         more = (f'<details class="pgmore"><summary>See the other {len(rest):,} cards in {e(BANDS[b])}</summary>'
                 f'<ul class="pglist">{"".join(guide_row(c) for c in rest)}</ul></details>') if rest else ''
         blocks.append(f'<section class="cgroup" id="band-{b}">{sec_head(e(BANDS[b]), f"{len(cs)} card{"s" if len(cs) != 1 else ""}")}'
-                      f'<div class="grid">{"".join(guide_tile(c) for c in shown)}</div>{more}</section>')
+                      f'<div class="grid pgg">{"".join(pg_tile(c, i + 1) for i, c in enumerate(shown))}</div>{more}</section>')
     mv = ''.join(f'<a class="chip" href="/character/{o["slug"]}/most-valuable/"><img src="/chars/{o["slug"]}.webp" alt="" width="24" height="24" loading="lazy">{e(o["label"])}</a>'
                  for o in mv_chars)
     setchips = ''.join(f'<a class="chip" href="/set/{set_slug(x)}/">{sym_img(x)}{e(x["name"])}</a>' for x in sets)
@@ -1120,10 +1120,10 @@ def price_guide(cards, sets, sets_by_id, mv_chars):
     for blk in blocks:
         b = int(re.search(r'id="band-(\d+)"', blk).group(1))
         if b == top_b:
-            blk = blk.replace('<div class="grid">', '<div class="grid pgtop">', 1)
-            open_blocks.append(blk.replace('<a class="tile"', '<a class="tile r1"', 1))   # #1 gets the page's only accent
+            open_blocks.append(blk)
         else:
             inner = blk.split('</div>', 1)[1].rsplit('</section>', 1)[0] if '</div>' in blk else blk   # drop the section header
+            inner = inner.replace(' r1"', '"', 1)   # only the open band's #1 carries the accent
             folded.append(f'<details class="pgband" id="band-{b}"><summary><span><b>{e(BANDS[b])}</b>'
                           f'<small>{nb[b]:,} card{"s" if nb[b] != 1 else ""}</small></span><span class="pgopen">Open</span></summary>'
                           f'<div class="pgband-in">{inner}</div></details>')
@@ -2256,6 +2256,46 @@ def guide_tile(c):
     extra = ((f'<span class="tpx">Raw: {e(rt)}</span>' if rt else f'<span class="tpx">{e(gt)}</span>' if gt else '')
              + (f'<span class="tpx tsub">{e(tc)}</span>' if tc else ''))
     return t.replace('</a>', extra + '</a>', 1) if extra else t
+
+
+def pg_tile(c, rank=None):
+    """Price guide tile (Dec 7 2026, David: prices got lost, nothing led). One reading order: the card, the price it
+    usually sells for (big, with a small label saying raw or which grade), the name, set and number (muted), then the
+    top sale as a proof line with a grade chip. The band is already the section heading, so the top sale shows the
+    exact figure only where the site already reveals it (top[4]), else the band. #1 in the band gets the only accent."""
+    s = SETS_BY_ID[c['s']]
+    src = c.get('th') or c.get('img') or ''
+    img = (f'<img loading="lazy" decoding="async" src="{e(src)}" alt="{e(card_alt(c, s))}" width="750" height="1050">'
+           if re.match(r'^https://', c.get('img') or '') else f'<span class="noimg sm"><b>{e(c["n"])}</b></span>')
+    if c.get('pr'):
+        lab, val = 'Raw', tile_price(c).replace('Last sold ~', '~')
+    elif c.get('gh'):
+        gh = c['gh']
+        lab = c.get('ghg') or 'Graded'
+        val = f'~{money(gh[0])}' if graded_one(c) else (money(gh[0]) if gh[0] == gh[1] else f'{money(gh[0])}–{money(gh[1])}')
+    else:
+        lab, val = '', ''
+    one = (c.get('pr') and one_sale(c)) or (not c.get('pr') and graded_one(c))
+    t = c.get('top') or []
+    top = ''
+    if len(t) > 3:
+        tv = money(t[4]) if len(t) > 4 and t[4] else (BANDS[t[1]] if 0 <= t[1] < len(BANDS) else '')
+        grade = (t[2] or '').split(' · ')[-1] if t[2] else ''
+        grade = grade if re.search(r'\b(PSA|BGS|CGC|SGC|TAG)\b', grade) else ''
+        when = ''
+        try:
+            when = datetime.date.fromisoformat(t[3][:10]).strftime('%b %Y')
+        except Exception:
+            pass
+        chip = f'<span class="pgt-g{" g10" if grade.endswith(" 10") else ""}">{e(grade)}</span>' if grade else ''
+        top = (f'<span class="pgt-top">{chip}<span class="nw">Top sale <b>{e(tv)}</b></span>'
+               f'{f"<span class=pgt-w>{e(when)}</span>" if when else ""}</span>')
+    rk = f'<span class="pgt-rk">#{rank}</span>' if rank else ''
+    price = (f'<span class="pgt-l">{e(lab)}{" · 1 sale" if one else ""}</span><b class="pgt-p">{e(val)}</b>' if val else
+             '<span class="pgt-l">No raw sales yet</span>')
+    return (f'<a class="pgt{" r1" if rank == 1 else ""}" href="/card/{slug(c)}/" data-card="{e(c["s"] + ":" + c["n"])}">'
+            f'<span class="pgt-art">{img}{rk}</span><span class="pgt-tx">{price}'
+            f'<span class="pgt-n">{e(c["name"])}</span><span class="pgt-s">{e(s["name"])} · <span class="nw">{e(c["n"])}</span></span>{top}</span></a>')
 
 
 def card_has_value(c):
