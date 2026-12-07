@@ -39,7 +39,9 @@ async function cardList(hubLeadId: string) {
   const ids = [...new Set(rows.map((x) => x.card_id).filter(Boolean))];
   const { data: pr } = ids.length ? await sb.from("price_ranges").select("card_id,printing,edition,grader,grade,low,high,sales_count").in("card_id", ids) : { data: [] };
   return rows.map((x) => {
-    const m = (pr || []).find((p) => p.card_id === x.card_id && (!x.printing || p.printing === x.printing) && (!x.edition || p.edition === x.edition) && p.grader === (x.grader || "Raw") && (p.grade || "") === (x.grade || ""));
+    // No edition given: combine every edition's range for that printing/grade (never show one edition's range as the card's).
+    const ms = (pr || []).filter((p) => p.card_id === x.card_id && (!x.printing || p.printing === x.printing) && (!x.edition || p.edition === x.edition) && p.grader === (x.grader || "Raw") && (p.grade || "") === (x.grade || ""));
+    const m = ms.length ? { low: Math.min(...ms.map((p) => Number(p.low))), high: Math.max(...ms.map((p) => Number(p.high))), sales_count: ms.reduce((a, p) => a + (p.sales_count || 0), 0) } : null;
     return { label: x.label, printing: x.printing || "", edition: x.edition || "", grader: x.grader || "Raw", grade: x.grade || "", qty: x.qty || 1, unconfirmed: !!x.unconfirmed, note: x.note || "",
       url: x.card_id ? cardUrl(x.card_id) : "", price: m ? { low: m.low, high: m.high, n: m.sales_count } : null };
   });
