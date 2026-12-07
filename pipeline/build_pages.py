@@ -1003,7 +1003,7 @@ def record_card(cards):
 
 
 def record_text(c, sets_by_id, link=True):
-    """'Pain (Deva Path) & Itachi Uchiha N-1096 (Set name, 1st Edition, Full art, PSA 10), $26,000 in Oct 2026'."""
+    """'Pain (Deva Path) & Itachi Uchiha N-1096 (Set name, 1st Edition, Super Rare, PSA 10), $26,000 in Oct 2026'."""
     t = c['top']
     name = f'{e(c["name"])} {e(c["n"])}'
     if link:
@@ -1659,12 +1659,13 @@ def foil_note(c, s):
     elif vs == {'Normal', 'Flat foil'}:
         out.append(f'This {e(rw)} comes in two finishes: a normal card and a flat foil (sometimes called full foil). '
                    'From Approaching Wind on, flat foil was the only foil finish.')
-    elif 'Super Rare foil' in vs:
-        out.append('Super Rares were printed one way only, with gold foil lettering on the name and three dots after the copyright line. '
-                   'There is no separate normal and foil version, so "foil" and "non-foil" listings of this card are the same card.'
+    elif 'Super Rare' in vs:
+        # David, Dec 7: every Super Rare has one printing, "Super Rare". "Full art" was a description, not a printing
+        # (later sets have non-full-art Super Rares too). The gold-lettering line is only confirmed for sets 1-18.
+        early = c['s'].isdigit() and int(c['s']) <= 18
+        out.append('Super Rares were printed one way only' + (', with gold foil lettering on the name and three dots after the copyright line' if early else '')
+                   + '. There is no separate normal and foil version, so "foil" and "non-foil" listings of this card are the same card.'
                    + (' This one also has a Black &amp; Gold foil version, printed only in 1st Edition.' if any('Black & Gold' in x for x in v) else ''))
-    elif vs == {'Full art'}:
-        out.append('A full-art Super Rare. US full-art Super Rares often have a textured surface, but not all of them do, so compare photos when buying.')
     elif vs == {'Starter (no foil)'}:
         out.append('A starter deck card. It was printed without a foil version.')
     elif vs == {'Black & Gold'}:

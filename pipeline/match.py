@@ -6,7 +6,7 @@ NUM_RE = re.compile(r"(?<![A-Z0-9])(?:(PR|PS)\s?-?\s?(US)?\s?-?\s?(\d{1,4})|([NJ
 FOIL_WORDS = [("BLACK & GOLD", "Black & Gold foil"), ("BLACK AND GOLD", "Black & Gold foil"), ("BLACK GOLD", "Black & Gold foil"),
               ("BLACK/GOLD", "Black & Gold foil"), ("GOLD & BLACK", "Black & Gold foil"), ("GOLD AND BLACK", "Black & Gold foil"),
               ("DIAMOND", "Diamond foil"), ("WAVY", "Wavy foil"), ("PRISM", "Prism foil"), ("CHECKER", "Prism foil"),
-              ("SPIRAL", "Spiral foil"), ("FLAT", "Flat foil"), ("FULL FOIL", "Flat foil"), ("FULL ART", "Full art")]
+              ("SPIRAL", "Spiral foil"), ("FLAT", "Flat foil"), ("FULL FOIL", "Flat foil")]
 # A05 (Nov 30): titles that aren't one English Bandai card, even with a card number in them. PLACEHOLDER lists.
 # "Card not included" displays/stands/cases (listing 4354).
 NOT_A_CARD = re.compile(r"\bCARDS?\s+(IS\s+|ARE\s+)?NOT\s+INCLUDED\b|\bNO\s+CARDS?\s+INCLUDED\b|\bDOES\s+NOT\s+INCLUDE\s+(THE\s+)?CARD"

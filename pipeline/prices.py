@@ -31,7 +31,7 @@ FOIL_WORDS = [(BLACK_GOLD, "Black & Gold foil"),
               (r"\bFLAT\b|\bFULL\s*FOIL\b", "Flat foil"),
               (r"\bDIAMOND\b", "Diamond foil"),
               (r"\bWAV(E|Y)\b", "Wavy foil"),
-              (r"SUPER\s*RARE\s*FOIL", "Super Rare foil")]
+              (r"SUPER\s*RARE\s*FOIL", "Super Rare")]
 NON_FOIL = re.compile(r"\bNON[\s-]?(FOIL|HOLO)\b")
 UNKNOWN = "?"          # stored when a title doesn't say; such sales wait for review
 ANY_FOIL = re.compile(r"\b(FOIL|HOLO|HOLOGRAPHIC|FULL\s*ART|PRISM|SHINY)\b")
@@ -91,8 +91,8 @@ def parse_printing(title, card, printing_from_matcher=""):
             return p, False
     # Black & Gold only exists in 1st Edition (David, 2026-11-30), so an Unlimited copy that doesn't say
     # Black & Gold can only be the regular Super Rare. A 1st Edition one could be either, so it waits for review.
-    if "Black & Gold foil" in opts and "Super Rare foil" in opts and re.search(r"\bUNLIMITED\b|\bUNL\b", t):
-        return "Super Rare foil", False
+    if "Black & Gold foil" in opts and "Super Rare" in opts and re.search(r"\bUNLIMITED\b|\bUNL\b", t):
+        return "Super Rare", False
     if ANY_FOIL.search(t):
         foils = [p for p in opts if p != "Normal" and "Starter" not in p]
         if len(foils) == 1:
