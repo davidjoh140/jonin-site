@@ -283,3 +283,15 @@ html body header .hw>nav>.pxm,header nav>.pxm{flex:none}
   .pxm:hover .pxd,.pxm:focus-within .pxd{visibility:visible;opacity:1;transform:none;transition:opacity .15s .08s,transform .15s .08s,visibility 0s .08s}
 }
 @media (prefers-reduced-motion:reduce){.pxd{transition:none!important}}
+
+/* Top bar and Feedback button on palette A, sumi and shu (David, Dec 6 2026), every page: ink-black bar, kinari
+   text, shu vermilion outlines for Jonin Club, Sell cards and Sign up. PLACEHOLDER values (same as the card pages). */
+body>header{background:#15120F!important;border-bottom-color:#2E2822!important}
+header nav a{color:#CBC1B1}header nav a:hover{color:#F7F1E3}
+header nav a.fsn{color:#EC7A5C}
+.pnb{background:transparent!important;border-color:color-mix(in srgb,#E0603F 70%,transparent)!important;color:#EC7A5C!important;border-radius:6px}
+.pnb:hover{background:color-mix(in srgb,#E0603F 14%,transparent)!important}
+.sell{background:transparent!important;border-color:#E0603F!important;color:#EC7A5C!important;border-radius:6px}
+.sell:hover{background:#E0603F!important;color:#15120F!important}
+.jsu{background:transparent!important;border-color:color-mix(in srgb,#F7F1E3 40%,transparent)!important;color:#F7F1E3!important;border-radius:6px}
+.jfb-fab{background:#1E1A16!important;border-color:#3A332B!important;color:#F7F1E3!important;border-radius:8px!important;box-shadow:none!important}
