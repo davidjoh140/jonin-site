@@ -1,7 +1,7 @@
 {
  "week": "2026-11-30",
  "end": "2026-12-06",
- "status": "draft",
+ "status": "approved",
  "made": "2026-12-07",
  "pending": 62,
  "left_out": {
@@ -398,5 +398,20 @@
    "url": "https://www.ebay.com/itm/117550646149"
   }
  ],
- "watch": null
+ "watch": {
+  "card": "P:PR095",
+  "why": "Sold 14 times this week, more than any other card",
+  "url": ""
+ },
+ "approved": "2026-12-07",
+ "news": "naruto-card-market-report-week-of-nov-30-2026",
+ "slides": [
+  "slide-1.png",
+  "slide-2.png",
+  "slide-3.png",
+  "slide-4.png",
+  "slide-5.png",
+  "slide-6.png"
+ ],
+ "caption": "Naruto card market, week of Nov 30 – Dec 6, 2026 📈\n\n464 sales · $87,291 total\n\nTop sales:\n1. Itachi Uchiha PR058 (Promo · PSA 10): $3,550\n2. Naruto Uzumaki (9 Tails Cloak) N-1646 (Unlimited · Super Rare · BGS 9.5): $3,200\n3. Pain (Deva Path) N-1000 (1st Edition · Super Rare · Raw): $2,425\n\nCard to watch: Naruto Uzumaki PR095\n\nFull report, every sale and prices: link in bio (jonin.cards)\n\n#narutoccg #narutocards #bandai #narutocardgame #tcgcollector #psa"
 }
