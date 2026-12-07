@@ -268,7 +268,7 @@ HEAD = '''<!DOCTYPE html>
 <meta name="description" content="{desc}">
 <link rel="canonical" href="{url}">
 <link rel="icon" href="/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="theme-color" content="#1B1622">
+<meta name="theme-color" content="#15120F">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Jonin">
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}">
 <meta property="og:image" content="{img}"><meta property="og:url" content="{url}">
@@ -1328,7 +1328,7 @@ def updates_page(ups):
     groups = ''.join(f'<section class="upday"><h2><time datetime="{d}">{updates_day(d)}</time></h2>{"".join(rows[d])}</section>'
                      for d in days)
     body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › What’s new</nav>
-<style>.updw{{max-width:720px;margin:0 auto 48px}}.updw>p.mt{{margin-top:4px}}.upday{{margin-top:26px}}.upday h2{{font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:var(--acc,#F57C00);margin:0 0 10px}}.upd{{background:var(--deep,#17121D);border:1px solid var(--edge,#3A3046);border-radius:12px;padding:14px 16px;margin:0 0 10px}}.upd h3{{margin:0 0 6px;font-size:18px}}.upd p{{margin:0}}.upd .ul{{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px 16px}}.upd .ul a{{font-weight:600}}</style>
+<style>.updw{{max-width:720px;margin:0 auto 48px}}.updw>p.mt{{margin-top:4px}}.upday{{margin-top:26px}}.upday h2{{font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:var(--acc,#E0603F);margin:0 0 10px}}.upd{{background:var(--deep,#110E0C);border:1px solid var(--edge,#3A332B);border-radius:12px;padding:14px 16px;margin:0 0 10px}}.upd h3{{margin:0 0 6px;font-size:18px}}.upd p{{margin:0}}.upd .ul{{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px 16px}}.upd .ul a{{font-weight:600}}</style>
 <div class="updw"><h1>What’s new</h1><p class="mt">New features, fixes and guides on Jonin, newest first. Spotted a problem or have an idea? <a data-fb href="#feedback">Send feedback</a>.</p>
 {groups}</div>
 '''
