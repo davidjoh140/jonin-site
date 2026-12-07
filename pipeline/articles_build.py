@@ -583,7 +583,7 @@ def hub_fan(live, ess, cards_by_key):
             break
     if len(srcs) < 3:
         return ''
-    imgs = ''.join(f'<img src="{B.e(s)}" alt="" width="150" height="210" decoding="async" style="--i:{i - (len(srcs) - 1) / 2:g}">'
+    imgs = ''.join(f'<img src="{B.e(s)}" alt="" aria-hidden="true" width="150" height="210" decoding="async" style="--i:{i - (len(srcs) - 1) / 2:g}">'
                    for i, s in enumerate(srcs))
     return f'<div class="ahub-fan" aria-hidden="true">{imgs}</div>'
 
