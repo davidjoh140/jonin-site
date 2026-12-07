@@ -76,8 +76,15 @@ def order(x):
 
 def fetch_all():
     import supa
-    sel = 'id,card_id,price,sold_at,status,printing,edition,grader,grade,url,source,external_id'
+    sel = 'id,card_id,price,sold_at,status,printing,edition,grader,grade,url,source,external_id,created_at'
     return supa.select('sales', {'select': sel})
+
+
+def undated_private(x):
+    """A private sale dated the same day it was entered: its real sale date isn't known (David, Dec 7: the private sales
+    he entered Dec 5 sold at different times over the past few months). PLACEHOLDER rule: these never count as a sale
+    of the week they were entered in."""
+    return (x.get('source') or '') == 'Private' and day(x) and day(x) == str(x.get('created_at') or '')[:10]
 
 
 def fetch_auctions():
@@ -114,6 +121,8 @@ def compute(rows, w, auctions=(), cards=None, chars=None):
     import export_cards as X
     a, b = (str(d) for d in week_range(w))
     ok = reports.counted(rows)
+    left_out = [x for x in ok if a <= day(x) < b and undated_private(x)]
+    ok = [x for x in ok if not (a <= day(x) < b and undated_private(x))]
     week = [x for x in ok if a <= day(x) < b]
     before = [x for x in ok if day(x) < a]
     upto = [x for x in ok if day(x) < b]
@@ -216,6 +225,7 @@ def compute(rows, w, auctions=(), cards=None, chars=None):
         'week': w, 'end': str(week_range(w)[1] - datetime.timedelta(days=1)), 'status': 'draft',
         'made': datetime.date.today().isoformat(),
         'pending': sum(1 for x in rows if x.get('status') == 'pending' and a <= day(x) < b),
+        'left_out': {'count': len(left_out), 'dollars': round(sum(float(x['price']) for x in left_out), 2)},
         'totals': reports.totals(week),
         'top': [sale_row(x) for x in top[:TOP_N]],
         'records': records, 'movers': {'up': up, 'down': down},
@@ -258,7 +268,11 @@ def notify(snap):
     cards = load_cards()
     lines = [f"Last week's market report is ready for you to check: https://jonin.cards/reports/weekly/{w}/",
              f"{t['sales']} sales, {money(t['dollars'])} total. {snap['pending']} sales from that week are still pending in the Hub "
-             "(approve them first if you want them in; then run Refresh below).", '',
+             "(approve them first if you want them in; then run Refresh below)."]
+    lo = snap.get('left_out') or {}
+    if lo.get('count'):
+        lines.append(f"Left out: {lo['count']} private sales ({money(lo['dollars'])}) dated the day they were entered (real sale date unknown).")
+    lines += ['',
              'Pick the card to watch:']
     for i, c in enumerate(snap['watch_candidates']):
         cd = cards.get(c['card'], {})
@@ -447,7 +461,10 @@ def draft_page(r, cards_by_key, sets_by_id, style):
     name = week_name(w)
     bar = ('<p class="rpdraft">DRAFT: not posted yet. David picks the card to watch and approves it '
            '(GitHub → Actions → Market week → Run workflow → action: approve, watch: 1, 2 or 3). Approving posts it to News. '
-           f'{r.get("pending", 0)} sale{"" if r.get("pending") == 1 else "s"} from this week still pending in the Hub at this snapshot ({e(r.get("made", ""))}).</p>\n')
+           f'{r.get("pending", 0)} sale{"" if r.get("pending") == 1 else "s"} from this week still pending in the Hub at this snapshot ({e(r.get("made", ""))}).'
+           + (f' Left out: {r["left_out"]["count"]} private sale{"" if r["left_out"]["count"] == 1 else "s"} ({money(r["left_out"]["dollars"])}) '
+              'dated the day they were entered, so their real sale date is unknown.' if (r.get('left_out') or {}).get('count') else '')
+           + '</p>\n')
     body = (bar + f'<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › News › {e(name)} (draft)</nav>\n'
             f'<article class="news"><h1>Naruto Card Market Report: Week of {e(name)}</h1>\n'
             f'<p class="lede"><b>{e(summary(r, cards_by_key))}</b></p>\n' + sections(r, cards_by_key, sets_by_id) + '</article>\n')
