@@ -809,6 +809,7 @@ def mv_page(ch, ranked, sets_by_id, mv_chars):
 {updated_html(upd)}
 <p class="lede"><b>{answer}</b></p>
 <p class="lede">The top {n} {e(ch["name"])} cards in the original Bandai Naruto CCG, ranked by the highest price each card has sold for. Each card gets one spot, counted by its best-selling version (edition, foil or grade).</p>
+<p class="mt">This list is {e(ch["name"])} only. For the most expensive Naruto cards from every character, <a href="/top-100/">see the Top 100 →</a></p>
 <p class="mt">{SALES_RULE}{HOW_SALES} Updates on its own as new sales come in.</p>
 {not_kayou()}</section>
 <ol class="mvlist">{"".join(rows)}</ol>
@@ -861,7 +862,7 @@ def mv_index(mv_chars, ranked, sets_by_id, cards=()):
     overall = []
     n_all = 0
     names = ', '.join(ch['name'].split(' ')[0] for ch in mv_chars[:3])
-    title = 'Most Valuable Naruto Cards by Character | Jonin'
+    title = 'Most Valuable Naruto Cards by Character: Sasuke, Itachi & More | Jonin'   # Dec 7 2026 (David)
     desc = (f'The most valuable Naruto cards for {len(mv_chars)} characters{f" ({names} and more)" if names else ""}, '
             f'each ranked by its highest real sale. Original Bandai Naruto CCG.')
 
@@ -912,7 +913,7 @@ def mv_index(mv_chars, ranked, sets_by_id, cards=()):
             + f'<div class="mvminis">{"".join(mini(c, i) for i, c in enumerate(r[:3]))}</div>'
             f'<p class="btns"><a class="primary" href="{lu}">See the full top {len(r)} →</a></p></section>')
     body = ('<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/lists/">Rankings</a> › Most valuable</nav>\n'
-            '<section class="sethead"><h1>Most valuable Naruto cards by character</h1>\n'
+            '<section class="sethead"><h1>Most valuable cards for every Naruto character</h1>\n'
             + updated_html(upd) + '\n'
             + (f'<p class="lede"><b>{answer}</b></p>\n' if answer else '')
             + '<p class="lede">The most valuable cards for each character in the original Bandai Naruto CCG (2006–2013), not Kayou or the new Bandai game, '
@@ -920,6 +921,7 @@ def mv_index(mv_chars, ranked, sets_by_id, cards=()):
             'Lists update on their own as new sales come in.</p>\n'
             f'<p class="mt">{SALES_RULE}{HOW_SALES}</p>\n'
             + not_kayou() + '\n'
+            + '<p class="lede">Looking for the most expensive Naruto cards overall? <a href="/top-100/">See the Top 100 →</a></p>'
             + '<p class="btns"><a class="primary" href="/top-100/">Most expensive Naruto cards ever sold: Top 100 →</a></p>'
             + guide_line('biggest-naruto-ccg-sales', 'The stories behind the record sales')
             + '</section>\n'
@@ -1046,9 +1048,11 @@ def price_guide(cards, sets, sets_by_id, mv_chars):
     nb = [sum(1 for c in priced if c['pb'] == b) for b in range(len(BANDS))]
     upd = latest_sale(priced)
     rec = record_card(priced)
-    title = 'Naruto Card Price Guide – Bandai Naruto CCG Values | Jonin'   # 'Naruto Card' lead: David, Dec 4 2026
-    desc = (f'Naruto card price guide: {n} original Bandai Naruto CCG cards (2006–2013) priced from real sold listings, '
-            'grouped by value, plus what makes a card valuable.')
+    # Dec 7 2026 (David, Search Console review): this page owns the "Naruto card value / prices" searches, so the title
+    # leads with "Values". The year comes from the build date so it never goes stale.
+    title = f'Naruto Card Values & Price Guide ({datetime.date.today().year}) – Bandai Naruto CCG | Jonin'
+    desc = (f'What are Naruto cards worth? Real sold prices for all {n:,} original Bandai Naruto CCG cards, grouped by value'
+            + (f', from the {money(rec["top"][4])} record to cards under $10.' if rec and len(rec['top']) > 4 and rec['top'][4] else '.'))
     hi = len(BANDS) - 1
     counts = (f'{nb[hi]:,} have sold for {e(BANDS[hi])} at least once (usually a graded or foil copy), '
               + ', '.join(f'{nb[b]:,} top out at {e(BANDS[b])}' for b in range(hi - 1, 0, -1))
@@ -1132,9 +1136,10 @@ def price_guide(cards, sets, sets_by_id, mv_chars):
 <div class="pgx">
 <section class="pghero"><div class="pghero-t">
 <p class="pgey">Price guide{upd_txt}</p>
-<h1>Naruto card price guide</h1>
+<h1>Naruto card values &amp; price guide</h1>
 <p class="pgsub">What original Bandai Naruto CCG cards actually sell for: real completed sales for all {n:,} cards that have ever sold. No asking prices.</p>
 {not_kayou()}
+<p class="pgsub"><a href="/top-100/">See the 100 most expensive Naruto cards →</a></p>
 </div>{rec_html}</section>
 <section class="pgdist" aria-labelledby="pgd-h"><div class="pgsh"><h2 id="pgd-h">Where the {n:,} cards land</h2><span>Grouped by each card’s highest sale, any version</span></div>
 <div class="pgbar" aria-hidden="true">{dist_bar}</div>

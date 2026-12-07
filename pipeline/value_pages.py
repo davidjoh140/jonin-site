@@ -150,6 +150,10 @@ def guide_page(cards, years, mv_chars, sets_by_id):
         ('What are my Naruto cards worth?',
          'Most sell for a few dollars. Super Rares, promos, 1st Editions, foils and graded cards of popular characters '
          'are worth the most. Look up your card to see its price.'),
+        ('Are Naruto cards worth anything?',   # Dec 7 2026 (David): exact search seen in Search Console
+         'Yes, some are. Most original Bandai Naruto cards sell for a few dollars, but Super Rares, promos, 1st Edition foils '
+         'and graded copies of popular characters can sell for hundreds or thousands. Look up your card, or browse the '
+         '<a href="/price-guide/">Naruto card price guide</a>.'),
         ('What is the most valuable Naruto card?',
          'See <a href="/top-100/">the most expensive Naruto cards ever sold</a>, ranked by real sales, or '
          '<a href="/most-valuable/">the most valuable cards by character</a>.'),
