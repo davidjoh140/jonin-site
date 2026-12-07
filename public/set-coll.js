@@ -261,8 +261,11 @@
   document.addEventListener('change', function (e) { var k = e.target.getAttribute('data-pf'); if (k) { pf[k] = e.target.value; renderPrints(); } });
   document.addEventListener('joninprints', renderPrints);
 
+  // Quick add on the tiles (tile-qa.js, Dec 7 2026) fires "jonincoll" after each save: recount from your rows.
+  document.addEventListener('jonincoll', function () { refresh(); });
   if (!hasSession() && !guestRows().length) return;   // nothing to show: keep the static sign-up line, load nothing
-  checklist().then(function (cl) {
+  refresh();
+  function refresh() { checklist().then(function (cl) {
     var sp = (cl.sets[SID] && cl.sets[SID].sp) || [];
     return load({ set: SID, sealed: sp }).then(function (res) {
       if (!res.who) return;
@@ -271,5 +274,5 @@
       if (location.hash === '#missing' && window.joninSet) { window.joninSet.filter('own', 'miss'); var c = document.getElementById('cards'); if (c) c.scrollIntoView({ block: 'start' }); }
       var pv = document.getElementById('prints'); if (pv && !pv.hidden) renderPrints();
     });
-  }).catch(function () {});
+  }).catch(function () {}); }
 })();
