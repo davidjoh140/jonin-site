@@ -1,16 +1,17 @@
 # TEMPORARY: test run of the weekly market report on real data (branch only). Removed before merge.
 name: tmp market week test
 on:
-  push:
-    branches: [weekly-market-report]
+  pull_request:
     paths: [".github/workflows/tmp-market-week-test.yml"]
 permissions:
   contents: write
 jobs:
   t:
+    if: github.head_ref == 'weekly-market-report'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: { ref: weekly-market-report }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -q -c pipeline/requirements.txt requests pillow
