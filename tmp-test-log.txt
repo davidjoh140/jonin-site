@@ -1,0 +1,3 @@
+2026-11-30: 472 sales, $218,011; 62 pending; 12 records; 5+5 movers -> /home/runner/work/jonin-site/jonin-site/pipeline/reports/weekly/2026-11-30.json
+2026-11-30 approved; 6 slides in /home/runner/work/jonin-site/jonin-site/public/reports/weekly/2026-11-30/instagram
+DISCORD_MARKET_WEBHOOK not set; skipped the Discord post
