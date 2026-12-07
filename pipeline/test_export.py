@@ -169,3 +169,13 @@ def test_top100_lists_split_graded_and_raw():
     assert ex.attach_top100(data, s, fetch=lambda u, d: None) == 3
     assert data["cards"][0]["t100"]["g"][:3] == [1, 900, "1st · Normal · PSA 9"]
     assert data["cards"][0]["t100"]["r"][0] == 2
+
+
+def test_set_pages_reveal_each_sets_top_five_without_photos():
+    # David, Dec 7 2026: a set page's Most valuable row shows its top 5 cards' exact top sale, free.
+    from export_cards import reveal_top_prices
+    cards = [{"s": "9", "n": f"N-{i:03d}", "name": "x", "top": [100 + i, 2, "Unlimited · Normal · Raw", "2026-11-25"]} for i in range(7)]
+    sales = [sale(i, f"9:N-{i:03d}", 1000 - i) for i in range(7)]
+    reveal_top_prices({"cards": cards}, sales, fetch=lambda *a: (_ for _ in ()).throw(AssertionError("no photo fetch")))
+    assert [len(c["top"]) for c in cards] == [8] * 5 + [4] * 2
+    assert cards[0]["top"][4] == 1000 and cards[0]["top"][7] == "" and "rs" not in cards[0]

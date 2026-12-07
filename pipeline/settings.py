@@ -79,6 +79,9 @@ MOST_VALUABLE_CHARACTERS = "all"   # every character gets a most-valuable list (
 MOST_VALUABLE_MIN_CARDS = 5   # a character's list goes live once this many of their cards have an approved sale (David, 2026-11-25)
 MOST_VALUABLE_TOP = 5
 MOST_VALUABLE_OVERALL_TOP = 25   # PLACEHOLDER (Dec 2): the all-characters "most expensive ever sold" ranking at the top of /most-valuable/
+SET_PAGE_TOP = 5   # set pages: the Most valuable row, with each card's exact top sale shown free (David, Dec 7 2026)
+SET_PAGE_FAV_MIN_VOTES = 5   # PLACEHOLDER (Dec 7): votes a card needs for a set page's Collector favorites row
+SET_PAGE_FAV_MIN_CARDS = 3   # PLACEHOLDER (Dec 7): fewer qualifying cards than this and the Collector favorites row is left out
 # /top-100/ (David, Dec 2 2026): the 100 most expensive Naruto CCG cards, two lists (graded and raw). One spot per card,
 # counted by its highest approved sale of that kind (eBay, other marketplaces, and private sales once entered).
 # Each row shows the cheapest copy of that card for sale now (graded copies on the graded list, raw on the raw list).
