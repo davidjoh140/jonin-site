@@ -44,6 +44,9 @@
 .ans{background:var(--bg);border:1px solid var(--line2);border-radius:12px;padding:14px 16px;margin-bottom:10px}
 .big{position:fixed;inset:0;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;z-index:99;cursor:zoom-out}
 .big img{max-width:96vw;max-height:94vh}
+.fee{background:var(--bg);border:1px solid var(--line2);border-radius:12px;padding:12px 16px;margin:0 0 18px;font-size:14px;line-height:1.5}
+.fee b{font-size:15px}.fee ul{margin:6px 0 0;padding-left:18px}
+.feeline{margin-top:6px;font-size:14px;color:var(--mute)}.feeline:empty{display:none}
 [hidden]{display:none!important}
 @media (max-width:560px){.lotcard{padding:18px 14px 16px;border-radius:14px}.grid{grid-template-columns:repeat(2,1fr)}}
 </style>
@@ -61,28 +64,35 @@ var t=new URLSearchParams(location.search).get('t')||'',box=document.getElementB
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function money(n){return '$'+Number(n).toLocaleString('en-US',{maximumFractionDigits:2})}
 function gone(k){box.innerHTML='<h1>'+(k==='expired'?'This lot link has expired':k==='closed'?'This lot link is closed':'Lot not found')+'</h1><p>Message Dave if you still want to see it: <a href="mailto:buy@jonin.cards">buy@jonin.cards</a></p>'}
-function ansLine(a){return a.kind==='offer'?'Your offer: <b>'+money(a.amount)+'</b>':a.kind==='pass'?'You passed on this lot.':'You asked for more photos.'}
+var BANDS=[[1000,.10],[5000,.07],[Infinity,.05]]; /* keep in sync with lot-view */
+function feeFor(x){var f=0,lo=0;BANDS.forEach(function(b){if(x>lo)f+=(Math.min(x,b[0])-lo)*b[1];lo=b[0]});return Math.round(f*100)/100}
+function feeBox(){return L.fee_mode==='free'
+ ?'<div class="fee"><b>First deal\'s on Jonin.</b> No finder\'s fee on this lot.</div>'
+ :'<div class="fee"><b>Jonin finder\'s fee</b>, on what you pay the seller:<ul><li>10% of the first $1,000</li><li>7% from $1,000 to $5,000</li><li>5% above $5,000</li></ul><span class="fine">Example: a $3,000 offer has a $240 fee. Dave can take it in cards instead.</span></div>'}
+function ansLine(a){return a.kind==='offer'?'Your offer: <b>'+money(a.amount)+'</b>'+(L.fee_mode==='free'?' · no fee (first deal)':a.fee!=null?' · fee '+money(a.fee):''):a.kind==='pass'?'You passed on this lot.':'You asked for more photos.'}
 function draw(){
  var exp=new Date(L.expires),a=L.answer;
  var h='<span class="tag">Private lot from Jonin</span><h1>'+esc(L.title||('Lot #'+L.lot))+'</h1>'+
   (L.value?'<span class="chip">Seller\'s rough value: '+esc(L.value)+'</span>':'')+'<span class="chip">'+L.photos.length+' photo'+(L.photos.length===1?'':'s')+'</span>'+
   (L.note?'<div class="note">'+esc(L.note)+'</div>':'<div style="height:14px"></div>')+
   '<div class="grid">'+L.photos.map(function(n){return '<button type="button" data-n="'+n+'" aria-label="Open photo '+n+'"><img loading="lazy" alt="Photo '+n+'" src="'+FN+'?t='+encodeURIComponent(t)+'&n='+n+'"></button>'}).join('')+'</div>'+
-  '<div class="box">';
+  '<div class="box">'+feeBox();
  if(a&&!editing){h+='<h2>Thanks, Dave has your answer</h2><div class="ans">'+ansLine(a)+(a.note?'<div class="note" style="margin:8px 0 0">'+esc(a.note)+'</div>':'')+'</div><button class="lbtn" type="button" id="chg">Change my answer</button>'}
  else{h+='<h2>Your answer</h2><form class="f" id="f" novalidate><div class="opts" role="radiogroup" aria-label="Your answer">'+
   '<label><input type="radio" name="k" value="offer"'+(!a||a.kind==='offer'?' checked':'')+'><span>Make an offer</span></label>'+
   '<label><input type="radio" name="k" value="more_photos"'+(a&&a.kind==='more_photos'?' checked':'')+'><span>Need more photos</span></label>'+
   '<label><input type="radio" name="k" value="pass"'+(a&&a.kind==='pass'?' checked':'')+'><span>Pass</span></label></div>'+
-  '<div id="amt"><label for="a">Offer for the whole lot</label><div class="money"><b>$</b><input id="a" type="text" inputmode="decimal" autocomplete="off" value="'+(a&&a.amount?esc(a.amount):'')+'"></div></div>'+
+  '<div id="amt"><label for="a">Offer for the whole lot</label><div class="money"><b>$</b><input id="a" type="text" inputmode="decimal" autocomplete="off" value="'+(a&&a.amount?esc(a.amount):'')+'"></div><div class="feeline" id="fl"></div></div>'+
   '<div><label for="n" id="nl">Note <span class="fine">(optional)</span></label><textarea id="n" maxlength="1500">'+esc(a&&a.note||'')+'</textarea></div>'+
-  '<p class="err" id="err" role="alert"></p><div><button class="sbtn" id="go" type="submit">Send to Dave</button></div></form>'}
- h+='<p class="fine" style="margin-top:16px">This link is just for you, please don\'t share it. Open until '+exp.toLocaleDateString('en-US',{month:'short',day:'numeric'})+'. Questions: <a href="mailto:buy@jonin.cards">buy@jonin.cards</a></p></div>';
+  '<p class="err" id="err" role="alert"></p><div><button class="sbtn" id="go" type="submit">Send to Dave</button></div><p class="fine" id="agree" style="margin:4px 0 0">'+(L.fee_mode==='free'?'':'Sending an offer means you agree to the finder\'s fee above.')+'</p></form>'}
+ h+='<p class="fine" style="margin-top:16px">This link is just for you, please don\'t share it. '+(L.answer_by?'Offers by '+new Date(L.answer_by).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})+'. ':'')+'Link open until '+exp.toLocaleDateString('en-US',{month:'short',day:'numeric'})+'. Questions: <a href="mailto:buy@jonin.cards">buy@jonin.cards</a></p></div>';
  box.innerHTML=h;
  box.querySelectorAll('.grid button').forEach(function(b){b.onclick=function(){var g=document.getElementById('big');g.querySelector('img').src=b.querySelector('img').src;g.hidden=false}});
  var chg=document.getElementById('chg');if(chg)chg.onclick=function(){editing=true;draw()};
  var f=document.getElementById('f');if(!f)return;
- function sync(){var k=f.querySelector('[name=k]:checked').value;document.getElementById('amt').hidden=k!=='offer';
+ function feeLive(){var x=Number(String(document.getElementById('a').value).replace(/[$,\s]/g,''));document.getElementById('fl').textContent=x>0?(L.fee_mode==='free'?'No fee on this one.':'Your fee: '+money(feeFor(x))):''}
+ document.getElementById('a').oninput=feeLive;feeLive();
+ function sync(){var k=f.querySelector('[name=k]:checked').value;document.getElementById('amt').hidden=k!=='offer';document.getElementById('agree').hidden=k!=='offer';
   document.getElementById('nl').innerHTML=k==='more_photos'?'Which cards or angles? <span class="fine">(optional)</span>':'Note <span class="fine">(optional)</span>'}
  f.querySelectorAll('[name=k]').forEach(function(x){x.onchange=sync});sync();
  f.onsubmit=async function(e){e.preventDefault();var err=document.getElementById('err'),go=document.getElementById('go');err.textContent='';
@@ -91,7 +101,7 @@ function draw(){
   go.disabled=true;go.textContent='Sending…';
   try{var r=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({t:t,kind:k,amount:amt,note:note})}),j=await r.json();
    if(j.gone)return gone(j.gone);if(!r.ok)throw new Error(j.error||'Something went wrong. Try again.');
-   L.answer={kind:k,amount:k==='offer'?Number(String(amt).replace(/[$,\s]/g,'')):null,note:note.trim()};editing=false;draw();window.scrollTo(0,document.body.scrollHeight)
+   L.answer={kind:k,amount:k==='offer'?Number(String(amt).replace(/[$,\s]/g,'')):null,fee:j.fee,note:note.trim()};editing=false;draw();window.scrollTo(0,document.body.scrollHeight)
   }catch(x){err.textContent=x.message;go.disabled=false;go.textContent='Send to Dave'}};
 }
 document.getElementById('big').onclick=function(){this.hidden=true};

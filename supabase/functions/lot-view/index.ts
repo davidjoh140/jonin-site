@@ -10,6 +10,9 @@ const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SE
 const PUB = Deno.env.get("SUPABASE_URL") + "/storage/v1/object/public/sell-photos/";
 const ORIGINS = ["https://jonin.cards", "https://www.jonin.cards"];
 const MAX_ANSWERS = 20; // per link, stops a link being used to spam the email
+// Finder's fee (David OK 2026-12-07): tax-bracket style on what the vendor pays the seller. First deal per vendor is free.
+const FEE_BANDS: [number, number][] = [[1000, 0.10], [5000, 0.07], [Infinity, 0.05]];
+function feeFor(amount: number) { let fee = 0, lo = 0; for (const [hi, r] of FEE_BANDS) { if (amount > lo) fee += (Math.min(amount, hi) - lo) * r; lo = hi; } return Math.round(fee * 100) / 100; }
 
 function cors(req: Request) {
   const o = req.headers.get("Origin") || "";
@@ -60,7 +63,7 @@ Deno.serve(async (req) => {
       await sb.from("lot_shares").update({ view_count: (r.view_count || 0) + 1, first_viewed_at: r.first_viewed_at || new Date().toISOString() }).eq("id", r.id);
       return json(req, {
         lot: r.id, title: r.title || "", note: r.note || "", value: r.value_range || "", photos: r.photo_ns, vendor: r.vendor_name || "",
-        expires: r.expires_at, answer: r.response ? { kind: r.response, amount: r.offer_amount, note: r.response_note || "", at: r.responded_at } : null,
+        expires: r.expires_at, answer_by: r.answer_by, fee_mode: r.fee_mode || "scale", answer: r.response ? { kind: r.response, amount: r.offer_amount, fee: r.fee_amount, note: r.response_note || "", at: r.responded_at } : null,
       });
     }
     if (req.method === "POST") {
@@ -78,15 +81,16 @@ Deno.serve(async (req) => {
       }
       const note = String(b.note || "").slice(0, 1500).trim();
       const now = new Date().toISOString();
-      const up = await sb.from("lot_shares").update({ response: kind, offer_amount: amount, response_note: note || null, responded_at: now, response_count: (r.response_count || 0) + 1 }).eq("id", r.id);
+      const fee = kind === "offer" ? (r.fee_mode === "free" ? 0 : feeFor(amount!)) : null;
+      const up = await sb.from("lot_shares").update({ response: kind, offer_amount: amount, fee_amount: fee, response_note: note || null, responded_at: now, response_count: (r.response_count || 0) + 1 }).eq("id", r.id);
       if (up.error) return json(req, { error: "Couldn't save. Try again." }, 500);
-      const what = kind === "offer" ? `Offer: $${amount!.toLocaleString("en-US")}` : kind === "pass" ? "Passed" : "Wants more photos";
+      const what = kind === "offer" ? `Offer: $${amount!.toLocaleString("en-US")} (fee ${r.fee_mode === "free" ? "waived, first deal" : "$" + fee!.toLocaleString("en-US")})` : kind === "pass" ? "Passed" : "Wants more photos";
       await sb.from("email_outbox").insert({
         to_addr: "david@jonin.cards",
         subject: `Lot #${r.id}: ${r.vendor_name || "Vendor"} answered (${what})`,
         body_text: `${r.vendor_name || "A vendor"} answered your lot link.\n\nLot: ${r.title || "#" + r.id}\n${what}${note ? `\nNote: ${note}` : ""}\n\nOpen Jonin Hub > Leads to move the lead along. The answer is copied into the lead automatically.`,
       });
-      return json(req, { ok: true });
+      return json(req, { ok: true, fee });
     }
     return json(req, { error: "method" }, 405);
   } catch (e) {
