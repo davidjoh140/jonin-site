@@ -1229,9 +1229,11 @@ main:has(.cp4) .crumb{font-size:14px}
    red = overpriced, gold = PSA 10 / BGS 10. Text in three tones: --t1 prices, names, titles; --t2 descriptions;
    --t3 labels and dates. Four sizes: 48 headline value, 22 panel titles and prices, 15 body, 12 labels.
    PLACEHOLDER values for David to tune. */
-main:has(.cp4){--t1:#FFF6EC;--t2:#CDC3CB;--t3:#968B99;--mute:var(--t2);--pn:#1E1826;--pn2:#15101B;--ln:#2F2739;
-  --ok:#5ED59B;--okbg:#0F271C;--okln:#245A40;--warn:#FFC46B;--warnbg:#2B1E0E;--warnln:#6B4A12;--bad:#FF8A7A;--badbg:#2B1311;--badln:#76332A;--gold:#F2C14E}
-body:has(.cp4),body:has(.cp4)>header{background:#110D16}
+main:has(.cp4){--t1:#F7F1E3;--t2:#CBC1B1;--t3:#998E7F;--mute:var(--t2);--pn:#1E1A16;--pn2:#181512;--ln:#2E2822;
+  --acc:#E0603F;--acc2:#EC7A5C;--ok:#6DB58A;--okbg:transparent;--okln:#2E5040;--warn:#F2B33D;--warnbg:transparent;--warnln:#6E5320;
+  --bad:#D2575B;--badbg:transparent;--badln:#5E2627;--gold:#D9B45A;--ink:#F7F1E3;--line:#2E2822;--edge:#3A332B;--panel:#1E1A16;--bg:#15120F}
+body:has(.cp4),body:has(.cp4)>header{background:#15120F}
+body:has(.cp4)>header{border-bottom-color:#2E2822}
 /* Panels: one box, one header row */
 .cp4 .pnl{background:var(--pn);border-color:var(--ln);box-shadow:0 1px 0 #ffffff08 inset,0 18px 40px -28px #000}
 .cp4 .pbuy .fs>h2,.cp4 .pabout>h2{padding-bottom:14px;border-bottom:1px solid var(--ln);color:var(--t1)}
@@ -1284,3 +1286,35 @@ body:has(.cp4),body:has(.cp4)>header{background:#110D16}
 /* Lines */
 .cp4 .pvsr,.cp4 .shr,.cp4 .gtab td,.cp4 .gtab th{border-color:var(--ln)!important}
 
+/* Palette A, sumi and shu (David, Dec 6 2026): ink black, kinari paper text, shu vermilion for actions, wakatake
+   green deals, yamabuki amber caution, akabeni red overpriced. Refined details: Shippori Mincho headings, 4-8px
+   corners, hairlines, no glow shadows, outline-only tags, line icons instead of emoji. */
+.cp4 .hero h1,.cp4 .pnl>h2,.cp4 .pbuy .fs>h2,.cp4 .clubbox .clubh{font-family:"Shippori Mincho","Baloo 2",serif;font-weight:700;letter-spacing:.01em}
+.cp4 .hero h1{font-size:40px;line-height:1.1}
+.cp4 .pnl>h2,.cp4 .pbuy .fs>h2{font-size:24px}
+.cp4 .vnum{font-family:Inter,sans-serif;font-weight:600;letter-spacing:-.02em}
+.cp4 .pnl{border-radius:8px;box-shadow:none}
+.cp4 .pval .vside,.cp4 .pval .hlive,.cp4 .ptabs,.cp4 .pabout .ctext,.cp4 .pabout dl,.cp4 .clubbox,.cp4 .newbie{border-radius:6px;box-shadow:none}
+.cp4 .ptabs button{border-radius:4px}
+.cp4 .art img,.cp4 .noimg{box-shadow:none!important;border-radius:10px}
+.cp4 .cact,.cp4 .shbuy,.cp4 .shmore,.cp4 .shopbtn,.cp4 .qlink,.cp4 .plinks a,.cp4 .facts li,.cp4 .clubgo,.cp4 .cnav a,.cp4 .shsg,.cp4 .shseg{border-radius:6px!important;box-shadow:none}
+.cp4 .cact{border-color:var(--ln);color:var(--t1);background:transparent;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:500}
+.cp4 .cact:hover{border-color:var(--t3)}
+.cp4 .cact[aria-pressed="true"]{border-color:var(--acc);color:var(--acc2)}
+/* Tags: thin colored outline, no fill */
+.cp4 .vtag,.cp4 .shc.nc,.cp4 .shabove,.cp4 .shdeal,.cp4 .shg,.cp4 .gb,.cp4 .shb{border-radius:3px!important;background:transparent!important;font-weight:500}
+.cp4 .shb{background:#15120Fcc!important}
+.cp4 .gb.gold,.cp4 .g-gold{border-color:#6B5A2A!important}
+/* Links: shu, quiet underline */
+.cp4 .pabout a:not(.qlink):not(.plinks a),.cp4 .sellnote a{color:var(--acc2);text-decoration-color:color-mix(in srgb,var(--acc) 45%,transparent);text-underline-offset:3px}
+.cp4 .hlive i{box-shadow:none}
+/* Line icons (no emoji) */
+.cp4 [data-collgo]::before,.cp4 [data-wantgo]::before,.cp4 [data-alertgo]::before,.cp4 .shdc::before,.cp4 .shalert::before{content:"";width:16px;height:16px;flex:none;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.cp4 .shdc::before,.cp4 .shalert::before{display:inline-block;vertical-align:-3px;margin-right:6px;width:14px;height:14px}
+.cp4 [data-collgo]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E")}
+.cp4 [data-wantgo]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'/%3E%3C/svg%3E")}
+.cp4 [data-wantgo][aria-pressed="true"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'/%3E%3C/svg%3E")}
+.cp4 [data-alertgo],.cp4 .shalert{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0'/%3E%3C/svg%3E")}
+.cp4 .shdc{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7l-4 3.5V16H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z'/%3E%3C/svg%3E")}
+
+.cp4 .shseg{background:var(--pn2);border-color:var(--ln)}.cp4 .shsg.on{background:var(--pn);color:var(--t1);box-shadow:0 0 0 1px var(--ln),inset 0 -2px 0 var(--acc)}.cp4 .shsg{color:var(--t3)}

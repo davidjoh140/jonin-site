@@ -90,7 +90,7 @@
   // Dec 1 redesign: "Available to buy" opens compact (COMPACT rows for the picked edition, no filters); "Browse all
   // listings" opens the full panel (grade ladder, filters, sort) that was here before, so nothing is lost.
   // Join the Discord link under the listings (step 5 of the Discord growth list, David Dec 2 2026). PLACEHOLDER wording.
-  var DCL='<a class="shdc" href="https://discord.gg/BarT4ePfHx" target="_blank" rel="noopener" data-jt="discord-click" data-jt-placement="card-listings">💬 Free big-card alerts on Discord</a>';
+  var DCL='<a class="shdc" href="https://discord.gg/BarT4ePfHx" target="_blank" rel="noopener" data-jt="discord-click" data-jt-placement="card-listings">'+(document.querySelector('.cp4')?'':'💬 ')+'Free big-card alerts on Discord</a>';
   // Card page cleanup (.cp4, David Dec 6 2026): the page has one #ad line, above Recent sales, so none here; the
   // "Search eBay for this card" button moves from the hero to the foot of this section; "Above recent sold range"
   // says how far above.
@@ -130,9 +130,9 @@
         var multi=!!document.querySelector('.cp3 .vtabs');upd(multi&&window.joninEd?window.joninEd():'');
         document.addEventListener('jonin:ed',function(e){upd(multi?e.detail:'')})})();
       // Quick alert popup (public/quick-alert.js), also when copies are listed (David, Dec 1). href = fallback to /alerts/.
-      function alertLink(pl){return '<a class="shalert" href="/alerts/?add='+encodeURIComponent(id)+'" data-qalert="'+esc(id)+'" data-jt="alerts-click" data-jt-placement="'+pl+'">🔔 Alert me when a new one is listed</a>'}
+      function alertLink(pl){return '<a class="shalert" href="/alerts/?add='+encodeURIComponent(id)+'" data-qalert="'+esc(id)+'" data-jt="alerts-click" data-jt-placement="'+pl+'">'+(CP4?'':'🔔 ')+'Alert me when a new one is listed</a>'}
       var q='https://www.ebay.com/sch/i.html?_nkw='+encodeURIComponent(('naruto ccg '+name+' '+id.split(':')[1]).trim())+'&'+EPNS;
-      if(!rows.length){sec.classList.add('empty');sec.innerHTML='<h2>Available to buy</h2>'+ADN+'<p class="none">No copies listed right now. '+(SB?'':'<a href="'+esc(q)+'" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-placement="listings-empty" data-jt-card="'+cslug+'">Search eBay</a> · ')+'<a href="/alerts/?add='+encodeURIComponent(id)+'" data-qalert="'+esc(id)+'" data-jt="alerts-click" data-jt-placement="listings-empty">🔔 Alert me when one is listed</a></p>'+(SB?'<div class="shfoot"></div>':'');sbAt(sec.querySelector('.shfoot'));return}
+      if(!rows.length){sec.classList.add('empty');sec.innerHTML='<h2>Available to buy</h2>'+ADN+'<p class="none">No copies listed right now. '+(SB?'':'<a href="'+esc(q)+'" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-placement="listings-empty" data-jt-card="'+cslug+'">Search eBay</a> · ')+'<a href="/alerts/?add='+encodeURIComponent(id)+'" data-qalert="'+esc(id)+'" data-jt="alerts-click" data-jt-placement="listings-empty">'+(CP4?'':'🔔 ')+'Alert me when one is listed</a></p>'+(SB?'<div class="shfoot"></div>':'');sbAt(sec.querySelector('.shfoot'));return}
       var hasCond=rows.some(function(x){return 'condition' in x}),newCut=Date.now()-NEW_DAYS*864e5;
       // Repeat listings (David, 2026-11-29): same title, price, type, edition, printing and grade = one row, "N available".
       var grp={},all=[];
@@ -330,17 +330,17 @@
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   wb.addEventListener('click',function(){if(!window.joninWant)return;wb.disabled=true;
     window.joninWant(window.joninEd?window.joninEd():'',function(on,undo){wb.disabled=false;if(on==null){var c=document.getElementById('coll');if(c)c.scrollIntoView({behavior:'smooth',block:'center'});return}
-      wb.textContent=on?'♥ Wanted':'♡ Want';wb.setAttribute('aria-pressed',on?'true':'false');toast(on?'Added to your want list':'Removed from your want list',undo,on)})});
+      wb.textContent=document.querySelector('.cp4')?(on?'Wanted':'Want'):on?'♥ Wanted':'♡ Want';wb.setAttribute('aria-pressed',on?'true':'false');toast(on?'Added to your want list':'Removed from your want list',undo,on)})});
   function toast(msg,undo,on){var o=document.querySelector('.wtoast');if(o)o.remove();var t=document.createElement('p');t.className='vtoast wtoast';t.setAttribute('role','status');
     t.innerHTML=esc(msg)+' · <button type="button">Undo</button>';
-    t.querySelector('button').onclick=function(){t.remove();undo&&undo();wb.textContent=on?'♡ Want':'♥ Wanted'};document.body.appendChild(t);setTimeout(function(){t.remove()},6000)}
+    t.querySelector('button').onclick=function(){t.remove();undo&&undo();wb.textContent=document.querySelector('.cp4')?(on?'Want':'Wanted'):on?'♡ Want':'♥ Wanted'};document.body.appendChild(t);setTimeout(function(){t.remove()},6000)}
 })();
 /* 🔔 Alert under the scan (David, Dec 1): opens the quick alert popup (quick-alert.js, via data-qalert). Shows
    "🔔 Alerting" once the member's alerts load and one is on for this card. */
 (function(){
   var b=document.querySelector('[data-alertgo]');if(!b)return;var id=b.getAttribute('data-qalert');
   document.addEventListener('jonin:alerts',function(e){var n=(e.detail&&e.detail.ids||{})[id]||0;
-    b.textContent=n?'🔔 Alerting':'🔔 Alert';b.setAttribute('aria-pressed',n?'true':'false');b.title=n?'You have '+n+' alert'+(n===1?'':'s')+' on this card':''});
+    b.textContent=document.querySelector('.cp4')?(n?'Alerting':'Alert'):n?'🔔 Alerting':'🔔 Alert';b.setAttribute('aria-pressed',n?'true':'false');b.title=n?'You have '+n+' alert'+(n===1?'':'s')+' on this card':''});
 })();
 /* Alerts pitch under Shop on eBay (David, Dec 5 2026). Proof line: how many listings of this card Jonin saw in the last
    30 days (card_alert_proof, db/093), shown only from PROOF_MIN up so a quiet card never looks dead. Once the member has

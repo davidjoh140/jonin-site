@@ -2249,9 +2249,10 @@ def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None
         side_det, mid = '', f'{slot}\n{sales_block(c)}'
         det_head, det_text = f'<h2>Card details</h2><dl>{det_cells(rows)}</dl>', card_text(c)
     body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/sets/">Sets</a> › <a href="/set/{set_slug(s)}/">{e(s["name"])}</a> › {e(c["n"])}</nav>
+{'<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700&amp;display=swap" rel="stylesheet">' if new else ''}
 <article class="cardpage cp3{' cp4' if new else ''}">
 <div class="side"><div class="art" data-card="{e(c["s"] + ":" + c["n"])}" data-alt="{e(card_alt(c, s))}">{art}</div>{printing_switch(c)}<script src="/card-art.js?v={file_version('card-art.js')}" defer></script>
-<div class="cacts"><button type="button" class="cact" data-collgo data-jt="track-click">＋ Add to collection</button><button type="button" class="cact" data-wantgo data-jt="want-click">♡ Want</button><button type="button" class="cact" data-qalert="{e(c["s"] + ":" + c["n"])}" data-alertgo data-jt="alert-click">🔔 Alert</button></div>
+<div class="cacts"><button type="button" class="cact" data-collgo data-jt="track-click">{'' if new else '＋ '}Add to collection</button><button type="button" class="cact" data-wantgo data-jt="want-click">{'' if new else '♡ '}Want</button><button type="button" class="cact" data-qalert="{e(c["s"] + ":" + c["n"])}" data-alertgo data-jt="alert-click">{'' if new else '🔔 '}Alert</button></div>
 <section class="coll" id="coll" data-card="{e(c["s"] + ":" + c["n"])}" data-name="{e(c["name"] + " · " + c["n"])}"></section><script src="/card-coll.js?v={file_version('card-coll.js')}" defer></script><script src="/quick-alert.js?v={file_version('quick-alert.js')}" defer></script><script src="/featured-slabs.js?v={file_version('featured-slabs.js')}" defer></script>
 {side_det}</div>
 <div class="info">
