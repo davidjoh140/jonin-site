@@ -68,7 +68,7 @@ def test_one_sale_is_never_a_range_or_typical_value():
     assert B.basis_text(ONE) == 'only 1 recorded sale'
     assert B.tile_price(ONE) == 'Last sold ~$12'
     html = B.ed_value(ONE, 'Unlimited')
-    assert 'Last sold' in html and 'only 1 recorded sale' in html and 'Typical value' not in html and 'Nov 14, 2026' in html
+    assert 'Last sold' in html and 'only 1 sale' in html and 'Typical value' not in html and 'Nov 14, 2026' in html
 
 
 def test_two_or_three_sales_say_limited_data():

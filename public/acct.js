@@ -216,15 +216,15 @@
       // Price estimate cleanup (2026-11-26): one compact row per version (version · sales · estimate). Tap a row to
       // open its sold listings. PLACEHOLDERS for David: all rows start closed, type labels, wording.
       var TYPE={best_offer:'Best offer',auction:'Auction',buy_it_now:'Buy It Now',private:'Private sale'};
-      box.innerHTML='<p class="adn" style="margin:4px 0 12px;font-size:12px;color:var(--mute)">#ad · As an eBay Partner, Jonin may be compensated if you make a purchase.</p><div class="pvhd"><span>Version</span><span>Sales</span><span>Estimate</span></div>'+rows.map(function(x){
+      box.innerHTML=(document.querySelector('.cp4')?'':'<p class="adn" style="margin:4px 0 12px;font-size:12px;color:var(--mute)">#ad · As an eBay Partner, Jonin may be compensated if you make a purchase.</p>')+'<div class="pvhd"><span>Version</span><span>Sales</span><span>Price</span></div>'+rows.map(function(x){
         var g=!x.grader||x.grader==='Raw'?'Raw':x.grader+' '+(x.grade||'');
         var ver=[x.edition,x.printing].filter(Boolean).map(esc).join(' · ')+' · <em'+(g==='Raw'?'':' class="slab"')+'>'+esc(g)+'</em>';
         var list=by[vk(x)]||[];
         var lis=list.map(function(y){var ok=/^https:\/\//.test(y.url||''),href=ok?esc(y.url+(y.url.indexOf('?')>-1?'&':'?')+epn('card-club',id)):'';
           return '<'+(ok?'a href="'+href+'" target="_blank" rel="sponsored noopener"':'span')+' class="pvsr"><span>'+esc(lDate(y.sold_at))+'</span><span class="pvty">'+esc(TYPE[y.sale_type]||'Sale')+'</span><b>'+money(y.price)+'</b><span class="pvl">'+(ok?'eBay ↗':'')+'</span></'+(ok?'a':'span')+'>'}).join('');
-        return '<details class="pvrow"><summary><span class="pvn">'+ver.replace(/^ · /,'')+'</span><span class="pvc">'+x.sales_count+(x.last_sold_at?'<small>last '+esc(sDate(x.last_sold_at))+'</small>':'')+'</span>'+(+x.sales_count===1?'<b><small class="pvav">last sold</small>'+money(x.last_price!=null?x.last_price:x.estimate)+'<small class="pvav">only 1 sale</small></b>':'<b>'+money(x.estimate)+(x.avg_price!=null?'<small class="pvav">avg '+money(x.avg_price)+'</small>':'')+'</b>')+'</summary>'+(x.listing_cap!=null?'<p class="pvcap">Listed lower right now: '+money(x.listing_cap)+' (an asking price, not counted in the estimate).</p>':'')+
+        return '<details class="pvrow"><summary><span class="pvn">'+ver.replace(/^ · /,'')+'</span><span class="pvc">'+x.sales_count+(x.last_sold_at?'<small>last '+esc(sDate(x.last_sold_at))+'</small>':'')+'</span>'+(+x.sales_count===1?'<b><small class="pvav">last sold</small>'+money(x.last_price!=null?x.last_price:x.estimate)+'<small class="pvav">only 1 sale</small></b>':'<b>'+money(x.estimate)+'</b>')+'</summary>'+(x.listing_cap!=null?'<p class="pvcap">Listed lower right now: '+money(x.listing_cap)+' (an asking price, not counted in the estimate).</p>':'')+
           (lis?'<div class="pvsl">'+lis+'</div>':'')+'</details>'}).join('')+
-        '<p class="none">Tap a version to see its sales. Estimates come from sales only and lean on the newest ones; a version with one sale shows that sale, not an estimate. Avg is every sale. Best offers show the accepted price.</p>';
+        '<p class="none">Tap a version to see its sales.</p>';
     });
   }
   var LAST='';

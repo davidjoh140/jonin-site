@@ -1745,9 +1745,22 @@ def cp4_panels(c, s, slot, ranks, pops):
                    for i, (k, lab, _) in enumerate(panes))
     body = ''.join(f'<div class="ptab" data-pt="{k}" role="tabpanel"{"" if i == 0 else " hidden"}>{h}</div>' for i, (k, _, h) in enumerate(panes))
     return (f'{head}\n<p class="disc">{DISCLOSURE}</p>\n'
-            f'<section class="pnl pval" aria-label="Value">{top}<a class="hlive" href="#buy" data-hlive hidden></a>'
+            f'<section class="pnl pval" aria-labelledby="pvt">{value_title(c)}{top}<a class="hlive" href="#buy" data-hlive hidden></a>'
             + (f'<div class="ptabs" role="tablist" aria-label="Sales">{tabs}</div>{body}' if panes else '')
             + f'</section>\n<section class="pnl pbuy">{slot}</section>')
+
+
+def value_title(c):
+    """Title of the card page's Value panel (David, Dec 7 2026): says what the box is, one summary line under it, and
+    the fine print folded behind an (i). PLACEHOLDER wording for David."""
+    ps = (c.get('ps') or '').strip()
+    info = ('<details class="pvinfo"><summary aria-label="How these prices work">i</summary><div class="pvinfo-b">'
+            '<p>Prices are real sales from eBay and reported private sales, never asking prices. Raw (ungraded) and graded '
+            'copies are priced separately.</p><p>A price with one sale shows that sale. With more, the price is a typical '
+            'sale and leans on the newest ones. Best offers show the accepted price.</p>'
+            f'<p>{HOW_SALES.strip()}</p></div></details>')
+    return (f'<div class="pvhd2"><h2 class="pvt" id="pvt">Sold Prices</h2>{info}</div>'
+            f'<p class="pvsum">{e(ps) if ps else "No sales recorded yet."}</p>')
 
 
 def card_text(c):
@@ -1931,19 +1944,19 @@ def raw_value(c, ed):
     if rt and one_sale(c) and (not multi or ed == free_ed(c)):
         # Week 1 trust stops (David, Dec 1): one sale is a last sale, not a typical value. Rounded for free visitors.
         when = sale_date(c.get('prd') or '')
-        return (f'<div class="vmain"><span class="vlab">Raw · Last sold{edl}</span>'
+        return (f'<div class="vmain"><span class="vlab">Ungraded{edl}</span>'
                 f'<b class="vnum">about {e(money(c["pr"][0]))}</b>'
-                f'<span class="vsub">{e(ver_words(c) or "raw copy")}{" · " + e(when) if when else ""}<br>only 1 recorded sale</span></div>')
+                f'<span class="vsub">Last sold{" " + e(when) if when else ""} · only 1 sale</span></div>')
     if rt and (not multi or ed == free_ed(c)):
         bt = basis_text(c)
-        return (f'<div class="vmain"><span class="vlab">Raw value{edl}</span><b class="vnum">{e(rt)}</b>'
+        return (f'<div class="vmain"><span class="vlab">Ungraded{edl}</span><b class="vnum">{e(rt)}</b>'
                 f'<span class="vsub">{e(ver_words(c) or "raw copy")}{"<br>" + e(bt) if bt else ""}</span></div>')
     if last:
-        return (f'<div class="vmain"><span class="vlab">Raw · Last sale{edl}</span><b class="vnum">{money(last[0])}</b>'
-                f'<span class="vsub">{e(last[1] or "Sale")} · {e(sale_date(last[2]))}</span></div>')
+        return (f'<div class="vmain"><span class="vlab">Ungraded{edl}</span><b class="vnum">{money(last[0])}</b>'
+                f'<span class="vsub">Last sold {e(sale_date(last[2]))}</span></div>')
     if pb is not None and 0 <= pb < len(BANDS) and not multi:
-        return f'<div class="vmain"><span class="vlab">Raw price range</span><b class="vnum">{e(BANDS[pb])}</b><span class="vsub">across all raw versions</span></div>'
-    return (f'<div class="vmain"><span class="vlab">Raw value{edl}</span><b class="vnum vnone">No raw {e(ed) + " " if multi and ed else ""}sales yet</b>'
+        return f'<div class="vmain"><span class="vlab">Ungraded</span><b class="vnum">{e(BANDS[pb])}</b><span class="vsub">across all raw versions</span></div>'
+    return (f'<div class="vmain"><span class="vlab">Ungraded{edl}</span><b class="vnum vnone">No sales yet</b>'
             '<span class="vsub">We add sales as they happen</span></div>')
 
 
@@ -1956,14 +1969,14 @@ def graded_box(c, ed):
     ged = next((x for x in card_eds(c) if x and x in (c.get('ghv') or '')), '')
     if gt and (not multi or ed == ged or not ged):
         n = c.get('ghn') or 0
-        sub = ('only 1 recorded sale' if n == 1 else f'from {n} sales') + ' · <a href="#prices">all grades</a>'
+        sub = ('only 1 sale' if n == 1 else f'from {n} sales') + ' · <a href="#prices">all grades</a>'
         return (f'<div class="vside vgrd"><span class="vslab">Graded · {e(c.get("ghg") or "")}</span>'
                 f'<b class="vsnum">{e(gt)}</b><span class="vsub">{sub}</span></div>')
     rs = [r for r in ed_sales(c, ed) if grade_of(r[1]).startswith('PSA ')]
     if rs:
         last = rs[0]
-        return (f'<div class="vside vgrd"><span class="vslab">Graded · {e(grade_of(last[1]))} last sale</span>'
-                f'<b class="vsnum">{money(last[0])}</b><span class="vsub">{e(sale_date(last[2]))} · <a href="#prices">all grades</a></span></div>')
+        return (f'<div class="vside vgrd"><span class="vslab">Graded · {e(grade_of(last[1]))}</span>'
+                f'<b class="vsnum">{money(last[0])}</b><span class="vsub">Last sold {e(sale_date(last[2]))} · <a href="#prices">all grades</a></span></div>')
     if any(k != 'Raw' for k in ed_grade_ranges(c).get(ed if multi else card_eds(c)[0]) or {}):
         return ('<div class="vside vgrd"><span class="vslab">Graded</span><b class="vsnum vnone">See grades</b>'
                 '<span class="vsub"><a href="#prices">Prices by grade</a></span></div>')
@@ -2117,8 +2130,8 @@ def sales_block(c):
     lock = (f'<a class="pxt" href="/club/?card={quote(c["s"] + ":" + c["n"])}&amp;name={quote(c["name"])}" '
             'aria-label="Every sale by edition, foil and grade, free with a Jonin account">'
             '<span>Every sale by edition, foil and grade, with estimates</span><b>Sign in free →</b></a>')
-    return (f'<section class="cpsec px" id="sales"><h2>Recent sales</h2>'
-            f'<p class="mt fine">{e(ps) + " " if ps else ""}Sold prices, not current asking prices.{HOW_SALES}</p>'
+    head = '' if cp4(c) else f'<p class="mt fine">{e(ps) + " " if ps else ""}Sold prices, not current asking prices.{HOW_SALES}</p>'
+    return (f'<section class="cpsec px" id="sales"><h2>Recent sales</h2>{head}'
             f'{rb or NO_SALES}{lock}'
             f'<p class="mt fine rps"><a href="/report-sale/?card={quote(c["s"] + ":" + c["n"])}">Sold this card privately? '
             'Report the sale →</a></p></section>')

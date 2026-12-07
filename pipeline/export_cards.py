@@ -51,7 +51,7 @@ def price_rows(ranges):
         return (r.get("edition") != "1st Edition", r.get("printing") or "", r.get("grader") != "Raw",
                 r.get("grader") or "", g)
     return {cid: [[r.get("printing") or "", r.get("edition") or "", r.get("grader") or "Raw", r.get("grade") or "",
-                   _num(r["low"]), _num(r["high"]), r["sales_count"], (r.get("last_sold_at") or "")[:10]]
+                   _num(r["low"]), _num(r["high"]), r["sales_count"], day(r.get("last_sold_at"))]
                   for r in sorted(rows, key=key)] for cid, rows in out.items()}
 
 
@@ -77,6 +77,24 @@ def _round_sig(v, up):
         return 0
     step = 1 if v < 10 else 10 ** (int(math.floor(math.log10(v))) - 1)
     return int((math.ceil if up else math.floor)(v / step) * step) or 1
+
+
+SITE_TZ = "America/New_York"   # David, Dec 7 2026: sale dates show as Eastern days, like the live price table
+
+
+def day(ts):
+    """'YYYY-MM-DD' of a sale timestamp in Eastern time, so a 10pm ET sale isn't shown as the next day. '' if none."""
+    t = str(ts or "")
+    if len(t) <= 10:
+        return t
+    try:
+        from zoneinfo import ZoneInfo
+        x = datetime.fromisoformat(t.replace("Z", "+00:00").replace(" ", "T"))
+        if x.tzinfo is None:        # no zone given: keep the date as written
+            return t[:10]
+        return x.astimezone(ZoneInfo(SITE_TZ)).date().isoformat()
+    except (ValueError, KeyError, ImportError):
+        return t[:10]
 
 
 def _valid_sales(sales):
@@ -158,7 +176,7 @@ def range_basis(sales, kind, pick):
     """Basis behind a free value (plan v2 A08): (number of sales, newest sale date 'YYYY-MM-DD'). kind is "raw" or a
     grade label like "PSA 10"."""
     ok = [x for x in _valid_sales(sales) if grade_label(x) == ("Raw" if kind == "raw" else kind) and _ver(x) == tuple(pick)]
-    dates = sorted(str(x.get("sold_at") or "")[:10] for x in ok if x.get("sold_at"))
+    dates = sorted(day(x.get("sold_at")) for x in ok if x.get("sold_at"))
     return len(ok), (dates[-1] if dates else "")
 
 
@@ -218,7 +236,7 @@ def top_sales(sales, cuts=PRICE_BAND_CUTOFFS):
     best = {cid: ((float(x["price"]), x.get("sold_at") or "", x.get("id") or 0), x) for cid, x in best_sales(sales).items()}
     order = sorted(best, key=lambda cid: (-best[cid][0][0], cid))
     return {cid: [i + 1, sum(1 for c in cuts if best[cid][0][0] >= c), version_label(best[cid][1]),
-                  (best[cid][1].get("sold_at") or "")[:10]] for i, cid in enumerate(order)}
+                  day(best[cid][1].get("sold_at"))] for i, cid in enumerate(order)}
 
 
 def split_top_sales(sales, cuts=PRICE_BAND_CUTOFFS):
@@ -326,7 +344,7 @@ def recent_sales(sales, card_id, skip_id, n):
     out = []
     for x in xs[:n]:
         url = x.get("url") or ""
-        out.append([_num(x["price"]), version_label(x), (x.get("sold_at") or "")[:10],
+        out.append([_num(x["price"]), version_label(x), day(x.get("sold_at")),
                     url if url.startswith("https://") else "", x.get("source") or ""])
     return out
 
@@ -441,7 +459,7 @@ def attach_top100(data, sales, fetch=None, pscans=None):
             if not c:
                 continue
             url = x.get("url") or ""
-            c.setdefault("t100", {})[kind] = [i + 1, _num(x["price"]), version_label(x), (x.get("sold_at") or "")[:10],
+            c.setdefault("t100", {})[kind] = [i + 1, _num(x["price"]), version_label(x), day(x.get("sold_at")),
                                              url if url.startswith("https://") else "", x.get("source") or "",
                                              sale_photo(x, fetch, c) if kind == "g" else "", printing_scan(pscans, x)]
             shown += 1
@@ -501,7 +519,7 @@ def card_history(sales, min_sales=HISTORY_MIN_SALES, keep=HISTORY_MAX_SALES, max
         rest = sorted([l for l in lines if l[0] != "Raw"], key=lambda l: -len(l[1]))[:max_lines - len(raw)]
         lines = sorted(raw + rest, key=lambda l: _hist_order(l[0]))
         out[cid] = {"l": [{"v": version_label(xs[0]), "g": lab,
-                           "s": [[s["sold_at"][:10], _num(s["price"])] for s in sorted(xs, key=lambda s: s["sold_at"])[-keep:]]}
+                           "s": [[day(s["sold_at"]), _num(s["price"])] for s in sorted(xs, key=lambda s: s["sold_at"])[-keep:]]}
                           for lab, xs in lines]}
     return out
 
@@ -531,7 +549,7 @@ def recent_big_sales(sales, today=None, days=None, n=None):
     out = []
     for x in rows:
         url = x.get("url") or ""
-        out.append([x["card_id"], _num(x["price"]), version_label(x), (x.get("sold_at") or "")[:10],
+        out.append([x["card_id"], _num(x["price"]), version_label(x), day(x.get("sold_at")),
                     url if url.startswith("https://") else "", x.get("source") or ""])
     return {"from": since, "to": today.isoformat(), "sales": out}
 
@@ -560,7 +578,7 @@ def sales_coverage(sales, total_cards, pending=0):
     for x in ok:
         k = x.get("source") or "Other"
         src[k] = src.get(k, 0) + 1
-    dates = sorted((x.get("sold_at") or "")[:10] for x in ok if x.get("sold_at"))
+    dates = sorted(day(x.get("sold_at")) for x in ok if x.get("sold_at"))
     graded = sum(1 for x in ok if (x.get("grader") or "Raw") not in ("Raw", ""))
     return {"sales": len(ok), "cards": len({x["card_id"] for x in ok}), "total_cards": total_cards,
             "sources": dict(sorted(src.items(), key=lambda kv: -kv[1])), "graded": graded, "raw": len(ok) - graded,
@@ -683,7 +701,7 @@ def article_sales(sales, ids):
     for x in sales:
         if x.get("id") in ids and x.get("status") == "approved" and x.get("card_id"):
             url = x.get("url") or ""
-            out[str(x["id"])] = {"c": x["card_id"], "p": _num(x["price"]), "d": (x.get("sold_at") or "")[:10],
+            out[str(x["id"])] = {"c": x["card_id"], "p": _num(x["price"]), "d": day(x.get("sold_at")),
                                  "v": version_label(x), "src": x.get("source") or "",
                                  "url": url if url.startswith("https://") else ""}
     return dict(sorted(out.items(), key=lambda kv: int(kv[0])))
