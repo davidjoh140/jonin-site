@@ -11,7 +11,7 @@ tags: First cards, Debut cards, Rookie cards, First Super Rare, Character firsts
 related: naruto-ccg-set-list, naruto-ccg-rarity-symbols
 sets: 1, 2, 3, 5, 21, 24
 corrections: If you know a character's real first printing, a promo that came out earlier than the cards below or a set release date we have wrong, please tell us. Sources and listing links help most.
-draft: true
+draft: false
 ---
 A character's first card is the closest thing the Naruto CCG has to a rookie card. Bandai printed the original game from 2006 to 2013, and Team 7 appeared in the first set. Fan favorites like Itachi and Madara came later, and some of them debuted straight on a Super Rare.
 
@@ -22,7 +22,7 @@ A character's first card is the closest thing the Naruto CCG has to a rookie car
 - **Ninja cards only.** Jutsu and Mission cards named after a character don't count.
 - **Earliest set first.** Sets are sorted by release order, then by card number within the set.
 - **Main sets, tournament packs and tins.** Promos are left out because most don't have a firm release date. A few early promos may be older than the cards below.
-- **Shared cards count.** A card showing two characters counts for both.
+- **Single-character cards only.** Cards showing two or more characters don't count.
 
 Each character page has these two cards at the top, and the cards themselves carry a "first card" badge.
 

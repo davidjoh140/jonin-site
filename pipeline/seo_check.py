@@ -182,6 +182,8 @@ def main():
             src = src.group(1) if src else ''
             if not re.search(r'img\.jonin\.cards/|/scans/|supabase\.co/storage|i\.ebayimg\.com/', src):
                 continue          # icons, faces, symbols: decorative, alt="" is right
+            if 'aria-hidden="true"' in tag:
+                continue          # decorative card art (e.g. the /articles/ fan), hidden from screen readers
             a = re.search(r'\balt="([^"]*)"', tag)
             if not a:
                 err(f'{path}: card image with no alt: {src[:80]}')
