@@ -1089,16 +1089,66 @@ def price_guide(cards, sets, sets_by_id, mv_chars):
         KAYOU_QA,
     ]
     faq, faq_ld_ = faq_block(qas, 'Naruto card price questions')
+    # Dec 7 2026 page structure (David picked the before/after mockup): 1 hook (title, one line, the record sale as the
+    # one big fact), 2 the answer (price bands as a bar + four jump boxes, then the top band's cards), 3 the lower bands
+    # folded into rows, 4 reference (how sales count, guides, one sign-up box) at the bottom.
+    top_b = max((b for b in range(len(BANDS)) if nb[b]), default=hi)
+    dist_bar = ''.join(f'<i class="pgd-{b}" style="flex:{nb[b]}"></i>' for b in range(len(BANDS) - 1, -1, -1) if nb[b])
+    band_note = {hi: 'Mostly graded or foil copies', 0: f'Never sold above {e(BANDS[0]).lower().replace("under ", "")}'}
+    dist_boxes = ''.join(
+        f'<a class="pgdb{" on" if b == top_b else ""}" href="#band-{b}"><b>{nb[b]:,}</b><span>{e(BANDS[b])}</span>'
+        f'<small>{band_note.get(b, "Top out in this range")}</small></a>'
+        for b in range(len(BANDS) - 1, -1, -1) if nb[b])
+    rec_html = ''
+    if rec:
+        rt_ = rec['top']
+        rs = sets_by_id[rec['s']]
+        rsrc = rec.get('th') or rec.get('img') or ''
+        rimg = (f'<img src="{e(rsrc)}" alt="{e(card_alt(rec, rs))}" width="750" height="1050" fetchpriority="high" decoding="async">'
+                if rsrc.startswith('https://') else '')
+        parts = [x for x in (rt_[2] or '').split(' · ') if x]
+        grade = parts[-1] if parts and re.search(r'\b(PSA|BGS|CGC|SGC|TAG)\b', parts[-1]) else ''
+        ver = ', '.join(x for x in parts if x != grade)
+        when = sale_month(rt_[3])
+        rec_html = (f'<a class="pgrec" href="/card/{slug(rec)}/">{rimg}<span class="pgrec-t">'
+                    f'<span class="pgey acc">Record sale</span><b class="pgrec-p">{money(rt_[4])}</b>'
+                    f'<span class="pgrec-n">{e(rec["name"])} {e(rec["n"])}</span>'
+                    f'<span class="pgrec-v">{e(rs["name"])}{" · " + e(ver) if ver else ""}</span>'
+                    f'<span class="pgrec-m">{f'<span class="hlg{" g10" if grade.endswith(" 10") else ""}">{e(grade)}</span>' if grade else ''}'
+                    f'{("Sold " + e(when)) if when else ""}</span></span></a>')
+    upd_txt = f' · Updated <time datetime="{e(upd)}">{e(sale_day(upd))}</time>' if upd else ''
+    open_blocks, folded = [], []
+    for blk in blocks:
+        b = int(re.search(r'id="band-(\d+)"', blk).group(1))
+        if b == top_b:
+            blk = blk.replace('<div class="grid">', '<div class="grid pgtop">', 1)
+            open_blocks.append(blk.replace('<a class="tile"', '<a class="tile r1"', 1))   # #1 gets the page's only accent
+        else:
+            inner = blk.split('</div>', 1)[1].rsplit('</section>', 1)[0] if '</div>' in blk else blk   # drop the section header
+            folded.append(f'<details class="pgband" id="band-{b}"><summary><span><b>{e(BANDS[b])}</b>'
+                          f'<small>{nb[b]:,} card{"s" if nb[b] != 1 else ""}</small></span><span class="pgopen">Open</span></summary>'
+                          f'<div class="pgband-in">{inner}</div></details>')
+    open_html = ''.join(open_blocks)
     body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › Price guide</nav>
-<section class="sethead"><h1>Naruto card price guide</h1>
-{updated_html(upd)}
-<p class="lede">{answer}</p>
-<p class="mt fine">Sold or bought a slab privately? <a href="/report-sale/">Report the sale</a> so it counts in the prices.</p>
+<div class="pgx">
+<section class="pghero"><div class="pghero-t">
+<p class="pgey">Price guide{upd_txt}</p>
+<h1>Naruto card price guide</h1>
+<p class="pgsub">What original Bandai Naruto CCG cards actually sell for: real completed sales for all {n:,} cards that have ever sold. No asking prices.</p>
 {not_kayou()}
-<div class="chips">{jump}</div>
-<p class="mt fine">Cards are grouped by their highest recorded sale across every version, and the guide updates on its own as new sales come in. {SALES_RULE}{HOW_SALES} · <a href="{WORTH_GUIDE}">How to tell what your cards are worth</a> · {(x + ' · ') if (x := AB.guide_link('will-old-naruto-cards-go-up-in-value', 'Will old Naruto cards go up in value?')) else ''}<a href="/sealed/">Sealed prices</a> · <a href="/club/">Exact prices by version (free with an account)</a></p></section>
-{"".join(blocks)}
-<section class="mvlistcard"><h2>What makes a Naruto CCG card valuable</h2>
+</div>{rec_html}</section>
+<section class="pgdist" aria-labelledby="pgd-h"><div class="pgsh"><h2 id="pgd-h">Where the {n:,} cards land</h2><span>Grouped by each card’s highest sale, any version</span></div>
+<div class="pgbar" aria-hidden="true">{dist_bar}</div>
+<div class="pgdbs">{dist_boxes}</div>
+<p class="pgans">{answer}</p></section>
+{open_html}
+<div class="pgfold">{"".join(folded)}</div>
+<section class="pgref"><div><p class="pgey">How sales are counted</p><p>{SALES_RULE} The guide updates on its own as new sales come in.</p><p><a href="/help/#which-sales">Read the method</a></p></div>
+<div><p class="pgey">Guides</p><ul><li><a href="{WORTH_GUIDE}">How to tell what your cards are worth</a></li>{(f"<li>{x}</li>") if (x := AB.guide_link('will-old-naruto-cards-go-up-in-value', 'Will old Naruto cards go up in value?')) else ''}<li><a href="/sealed/">Sealed prices</a></li><li><a href="/report-sale/">Sold a slab privately? Report the sale</a></li></ul></div>
+<div class="pgjoin"><b>Exact prices by version</b><p>See every edition, foil and grade separately, and track your collection. Free with an account.</p><a class="pgbtn" href="/club/">See what’s free</a></div></section>
+<script>(function(){{function o(){{var t=location.hash&&document.getElementById(location.hash.slice(1));if(t&&t.tagName==='DETAILS')t.open=true}}addEventListener('hashchange',o);o()}})()</script>
+'''
+    body += f'''<section class="mvlistcard"><h2>What makes a Naruto CCG card valuable</h2>
 <p><b>Rarity.</b> Look for the dots after the copyright line: none is Common, one Uncommon, two Rare and three Super Rare. Super Rares and promos are the cards most collectors chase.{guide_more('naruto-ccg-rarity-symbols', 'Rarity symbols guide')}</p>
 <p><b>Edition.</b> The same card can be 1st Edition or Unlimited. Check the card page for which editions each card was printed in.{guide_more('naruto-ccg-1st-edition-vs-unlimited', 'How to tell 1st Edition from Unlimited')}</p>
 <p><b>Foil.</b> Many cards came in more than one finish: flat foil, diamond, wavy, spiral or prism. The same card can sell for very different prices depending on its foil.{guide_more('naruto-ccg-foil-types', 'Foil types guide')}</p>
@@ -1107,6 +1157,7 @@ def price_guide(cards, sets, sets_by_id, mv_chars):
 {faq}
 {f'<section class="others"><h2>Most valuable cards by character</h2><div class="chips">{mv}</div><p class="btns" style="margin-top:12px"><a class="primary" href="/top-100/">💰 Most expensive Naruto cards: Top 100</a> <a class="ghostbtn" href="/most-valuable/">Most valuable by character</a>{' <a class="ghostbtn" href="/reports/">Monthly market reports</a>' if any(r.get("status") == "published" for r in RP.load()) else ''}</p>{guide_line("biggest-naruto-ccg-sales", "The stories behind the record sales")}</section>' if mv else ''}
 <section class="others"><h2>Card lists by set</h2><div class="chips">{setchips}</div></section>
+</div>
 '''
     img = next((c['img'] for c in sorted(priced, key=order) if re.match(r'^https://', c.get('img') or '')), SITE + '/og.png')
     page_ld = {'@type': 'CollectionPage', 'name': title, 'description': desc, 'url': url}
