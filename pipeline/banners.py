@@ -345,10 +345,16 @@ def foil_scans():
     if not url or not key:
         return {}
     q = ('/rest/v1/scans?select=id,card_id,image_url&public=eq.true&quality=eq.clean&replaced_by=is.null'
-         '&image_url=like.storage:scans/ci/*&limit=20000')
-    req = urllib.request.Request(url + q, headers={'apikey': key, 'Authorization': 'Bearer ' + key})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        rows = json.loads(r.read())
+         '&image_url=like.storage:scans/ci/*&order=id')
+    rows, page = [], 1000                               # the API returns at most 1000 rows per request
+    while True:
+        req = urllib.request.Request(f'{url}{q}&limit={page}&offset={len(rows)}',
+                                     headers={'apikey': key, 'Authorization': 'Bearer ' + key})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            got = json.loads(r.read())
+        rows += got
+        if len(got) < page:
+            break
     out = {}
     for x in rows:
         path = x['image_url'][len('storage:scans/'):]
