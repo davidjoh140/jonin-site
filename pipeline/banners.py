@@ -337,6 +337,10 @@ FOIL_ORDER = ['alt-art', 'full-foil', 'super-rare-foil', 'black-gold', 'diamond-
               'spiral-foil', 'platinum', 'promo']
 
 
+def foil_kind(url):
+    return next((k for k in FOIL_ORDER if k in url.rsplit('/', 1)[-1]), '')
+
+
 def foil_scans():
     """{card key: [image URL, best first]} from the public scans table (needs SUPABASE_URL / SUPABASE_SERVICE_KEY)."""
     import urllib.request
@@ -374,7 +378,14 @@ def article_spec(slug, foils, kicker='Guide', sub=''):
     import articles_build as A
     a = A.parse_article(str(ROOT / 'pipeline' / 'articles' / f'{slug}.md'))
     keys = ([a['cover']] if a.get('cover') else []) + [k for k in a['refs'] if k != a.get('cover')]
-    items = [(k, foils[k][0]) for k in keys if foils.get(k)]
+    items, used = [], set()                            # PLACEHOLDER: mix foil types across the 3 cards when possible
+    for k in keys:
+        urls = foils.get(k) or []
+        pick = next((u for u in urls if foil_kind(u) not in used), urls[0] if urls else None)
+        if pick:
+            items.append((k, pick))
+            used.add(foil_kind(pick))
+    items.sort(key=lambda t: len(items) > 3 and foil_kind(t[1]) in [foil_kind(x[1]) for x in items[:items.index(t)]])
     print(slug, 'refs', len(keys), 'with foil scans', len(items))
     return dict(name=f'article-{slug}', title=a['title'], items=items, kicker=kicker, sub=sub)
 
