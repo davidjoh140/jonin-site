@@ -924,6 +924,7 @@ def mv_index(mv_chars, ranked, sets_by_id, cards=()):
             + '<p class="lede">Looking for the most expensive Naruto cards overall? <a href="/top-100/">See the Top 100 →</a></p>'
             + '<p class="btns"><a class="primary" href="/top-100/">Most expensive Naruto cards ever sold: Top 100 →</a></p>'
             + guide_line('biggest-naruto-ccg-sales', 'The stories behind the record sales')
+            + guide_line('rarest-naruto-cards', 'Rarest Naruto cards')
             + '</section>\n'
             + (f'<section class="mvtop">{sec_head(f"The {n_all} most expensive Naruto CCG cards ever sold", "All characters · highest recorded sale")}'
                f'<ol class="mvtlist">{"".join(top_row(c, i) for i, c in enumerate(overall))}</ol>'
@@ -1148,7 +1149,7 @@ def price_guide(cards, sets, sets_by_id, mv_chars):
 {open_html}
 <div class="pgfold">{"".join(folded)}</div>
 <section class="pgref"><div><p class="pgey">How sales are counted</p><p>{SALES_RULE} The guide updates on its own as new sales come in.</p><p><a href="/help/#which-sales">Read the method</a></p></div>
-<div><p class="pgey">Guides</p><ul><li><a href="{WORTH_GUIDE}">How to tell what your cards are worth</a></li>{(f"<li>{x}</li>") if (x := AB.guide_link('will-old-naruto-cards-go-up-in-value', 'Will old Naruto cards go up in value?')) else ''}<li><a href="/sealed/">Sealed prices</a></li><li><a href="/report-sale/">Sold a slab privately? Report the sale</a></li></ul></div>
+<div><p class="pgey">Guides</p><ul><li><a href="{WORTH_GUIDE}">How to tell what your cards are worth</a></li>{(f"<li>{x}</li>") if (x := AB.guide_link('rarest-naruto-cards', 'Rarest Naruto cards →')) else ''}{(f"<li>{x}</li>") if (x := AB.guide_link('will-old-naruto-cards-go-up-in-value', 'Will old Naruto cards go up in value?')) else ''}<li><a href="/sealed/">Sealed prices</a></li><li><a href="/report-sale/">Sold a slab privately? Report the sale</a></li></ul></div>
 <div class="pgjoin"><b>Exact prices by version</b><p>See every edition, foil and grade separately, and track your collection. Free with an account.</p><a class="pgbtn" href="/club/">See what’s free</a></div></section>
 <script>(function(){{function o(){{var t=location.hash&&document.getElementById(location.hash.slice(1));if(t&&t.tagName==='DETAILS')t.open=true}}addEventListener('hashchange',o);o()}})()</script>
 '''
@@ -2686,8 +2687,9 @@ def set_page(s, cards, sets=(), chars=(), char_lists=None, by_set=None, votes=No
         # content pass (Dec 1): ~160 chars, and "values" only when the set has cards with recorded sales.
         # Optional parts drop in order (master-set printings, then the rarity breakdown) while it runs long.
         n_priced = sum(1 for c in cards if c.get('pb') is not None)
-        tail = (f". {n_priced} have recorded sales." if n_priced else ". Sealed products and characters too.")
-        lead = f"{s['name']} ({set_label(s)}{', ' + s['rel'] if s.get('rel') else ''}) Bandai Naruto CCG {kind_word} checklist: all {n} cards"
+        tail = (f". Prices from real sales for {n_priced}." if n_priced else ". Sealed products and characters too.")
+        # Dec 7 2026 (David): lead with "<set> card list", the way people search set checklists.
+        lead = f"{s['name']} card list ({set_label(s)}{', ' + s['rel'] if s.get('rel') else ''}): all {n} cards in this Bandai Naruto CCG {kind_word}"
         sr = next((c for k, _l, c in rar_rows if k == 'SR'), 0)
         for rt, m in ((rar_txt, mp), (rar_txt, ''), (f'{sr} Super Rare{"s" if sr != 1 else ""}' if sr else '', ''), ('', '')):
             desc = f"{lead}{' (' + rt + ')' if rt else ''}{m}{tail}"
@@ -2799,7 +2801,7 @@ def set_page(s, cards, sets=(), chars=(), char_lists=None, by_set=None, votes=No
     body = (
         f'<link rel="stylesheet" href="/sets.css?v={file_version("sets.css")}">\n'
         f'<div class="sx"><nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/sets/">Sets</a> › {e(s["name"])}</nav>\n'
-        f'<section class="sethero{" has-art" if art else ""}">{art_html}<div class="htxt"><p class="kick">{kicker}</p><h1>{e(s["name"])}<span class="vh"> – {e(set_h1_tail(s))}</span></h1>'
+        f'<section class="sethero{" has-art" if art else ""}">{art_html}<div class="htxt"><p class="kick">{kicker}</p><h1>{e(s["name"])}{" card list" if n and s.get("kind") != "Promo" else ""}<span class="vh"> – {e(set_h1_tail(s))}</span></h1>'
         f'{note}<dl class="hfacts">{fact_html}</dl></div></section>\n'
         f'<nav class="jump snav" aria-label="On this page">{jump}</nav>\n'
         f'{panel}'

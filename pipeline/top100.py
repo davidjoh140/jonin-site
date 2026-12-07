@@ -167,6 +167,7 @@ def page(cards, sets_by_id):
             + '<p class="lsnote">Listings are live from eBay.</p>\n'
             '<p class="mt" style="margin-top:22px"><a href="/most-valuable/">Most valuable cards by character</a> · '
             + ((x + ' · ') if (x := B.AB.guide_link('biggest-naruto-ccg-sales', 'The stories behind the record sales')) else '')
+            + ((x + ' · ') if (x := B.AB.guide_link('rarest-naruto-cards', 'Rarest Naruto cards →')) else '')
             + '<a href="/price-guide/">Naruto card price guide</a> · <a href="' + B.WORTH_GUIDE + '">What are my cards worth?</a> · '
             '<a href="/lists/">All card lists</a></p>\n'
             f'<script src="/top100.js?v={B.file_version("top100.js")}" defer></script>\n')

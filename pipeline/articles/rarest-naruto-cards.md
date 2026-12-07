@@ -3,7 +3,7 @@ title: The rarest Naruto cards: the hardest original Bandai Naruto CCG cards to 
 seo_title: Rarest Naruto Cards: The Hardest Bandai Cards to Find
 description: The rarest Bandai Naruto cards: silver and gold UV chibis, the Bandai sake promo, the Kishimoto-signed gold PR053, the Alt Art /20s and Gen Con diamonds.
 date: 2026-12-05
-updated: 2026-12-06
+updated: 2026-12-07
 cover: 20:N-1096-ALT
 short: Rarest Naruto cards
 category: rare-cards
@@ -18,6 +18,15 @@ draft: false
 Most valuable and rarest aren't the same thing. Plenty of expensive Naruto cards are common cards in a PSA 10. The cards on this page are rare because very few were ever made, or because very few survive in collectors' hands. They're listed rarest first.
 
 This list only covers the original English Bandai Naruto CCG (2006 to 2013). We'll add more cards as we confirm them.
+
+| Rank | Card | How many were made |
+|---|---|---|
+| 1 | [Silver and gold UV chibis](#1-silver-and-gold-uv-chibis-5-of-each) | 5 of each card in each finish |
+| 2 | [Koji Otsuka "sake" promo](#2-the-koji-otsuka-sake-promo-about-5-to-10-made) | About 5 to 10 |
+| 3 | [Gold Naruto PR053, signed by Kishimoto](#3-gold-foil-naruto-pr053-signed-by-masashi-kishimoto-about-1) | About 12 |
+| 4 | [Tales of the Gallant Sage Alt Art /20s](#4-tales-of-the-gallant-sage-alt-art-20s-20-of-each) | 20 of each |
+| 5 | [Gen Con diamond foil promos](#5-gen-con-diamond-foil-promos) | Event giveaway |
+| 6 | [1st Edition diamond foil Naruto and Sasuke, set 1](#6-1st-edition-diamond-foil-naruto-and-sasuke-from-set-1) | First print run |
 
 ## 1. Silver and gold UV chibis: 5 of each
 
