@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Private lot | Jonin</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#15120F">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/pages.css?v=f2fa14aa"><link rel="stylesheet" href="/themes.css?v=3"><script src="/theme.js?v=11"></script>
+<!-- Vendor lot link (David OK 2026-12-07). A private page per lead + vendor, made in Jonin Hub > Leads > Send to vendor.
+     Data comes from the lot-view Edge Function using the ?t= token. Never shows seller contact info. -->
+<style>
+.lotw{max-width:760px;margin:0 auto}
+.lotcard{background:var(--panel);color:var(--ink);border:1px solid var(--line2);border-radius:18px;padding:26px 26px 22px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.tag{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+.lotw h1{margin:0 0 8px}
+.chip{display:inline-block;padding:5px 12px;border-radius:999px;border:1px solid var(--line2);font-size:14px;margin:0 6px 6px 0}
+.note{white-space:pre-wrap;margin:12px 0 18px;line-height:1.55}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:0 0 22px}
+.grid button{padding:0;border:0;border-radius:10px;overflow:hidden;background:var(--line2);aspect-ratio:1;cursor:zoom-in}
+.grid img{width:100%;height:100%;object-fit:cover;display:block}
+.box{border-top:1px solid var(--line2);padding-top:18px}
+.box h2{font-size:20px;margin:0 0 12px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.opts label{display:inline-flex;cursor:pointer}
+.opts input{position:absolute;opacity:0;width:1px;height:1px}
+.opts span{padding:9px 16px;border-radius:999px;border:1px solid var(--line2)}
+.opts input:checked+span{background:var(--acc,#E8743B);border-color:var(--acc,#E8743B);color:var(--onacc,#1A0F02);font-weight:600}
+.opts input:focus-visible+span{outline:2px solid var(--acc,#E8743B)}
+.f{display:grid;gap:12px}
+.f label{display:block;font-weight:600;font-size:14px;margin-bottom:5px}
+.f input[type=text],.f textarea{width:100%;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:1px solid var(--edge,var(--line2));background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+.f textarea{min-height:80px;resize:vertical}
+.money{position:relative;max-width:240px}.money b{position:absolute;left:12px;top:11px;color:var(--mute)}.money input{padding-left:26px!important}
+.sbtn{font:inherit;font-weight:700;font-size:16px;padding:12px 18px;border:0;border-radius:12px;background:var(--acc,#E8743B);color:var(--onacc,#1A0F02);cursor:pointer}
+.sbtn[disabled]{opacity:.6;cursor:wait}
+.lbtn{font:inherit;background:none;border:0;color:var(--acc,#E8743B);text-decoration:underline;cursor:pointer;padding:0}
+.fine{font-size:13px;color:var(--mute)}
+.err{color:#e5484d;font-weight:600}.err:empty{display:none}
+.ans{background:var(--bg);border:1px solid var(--line2);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.big{position:fixed;inset:0;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;z-index:99;cursor:zoom-out}
+.big img{max-width:96vw;max-height:94vh}
+[hidden]{display:none!important}
+@media (max-width:560px){.lotcard{padding:18px 14px 16px;border-radius:14px}.grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="hw"><a class="logo" href="/" aria-label="Jonin home"><span class="jc" aria-hidden="true"><i></i><i><b>J</b></i></span><span aria-hidden="true">JONIN</span></a></div></header>
+<main>
+<div class="lotw"><div class="lotcard" id="lot"><p class="fine">Loading…</p></div></div>
+</main>
+<div class="big" id="big" hidden><img alt=""></div>
+<script>
+(function(){
+var FN='https://cfzpayanhvvqtkuqfgof.supabase.co/functions/v1/lot-view';
+var t=new URLSearchParams(location.search).get('t')||'',box=document.getElementById('lot'),L=null,editing=false;
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function money(n){return '$'+Number(n).toLocaleString('en-US',{maximumFractionDigits:2})}
+function gone(k){box.innerHTML='<h1>'+(k==='expired'?'This lot link has expired':k==='closed'?'This lot link is closed':'Lot not found')+'</h1><p>Message Dave if you still want to see it: <a href="mailto:buy@jonin.cards">buy@jonin.cards</a></p>'}
+function ansLine(a){return a.kind==='offer'?'Your offer: <b>'+money(a.amount)+'</b>':a.kind==='pass'?'You passed on this lot.':'You asked for more photos.'}
+function draw(){
+ var exp=new Date(L.expires),a=L.answer;
+ var h='<span class="tag">Private lot from Jonin</span><h1>'+esc(L.title||('Lot #'+L.lot))+'</h1>'+
+  (L.value?'<span class="chip">Seller\'s rough value: '+esc(L.value)+'</span>':'')+'<span class="chip">'+L.photos.length+' photo'+(L.photos.length===1?'':'s')+'</span>'+
+  (L.note?'<div class="note">'+esc(L.note)+'</div>':'<div style="height:14px"></div>')+
+  '<div class="grid">'+L.photos.map(function(n){return '<button type="button" data-n="'+n+'" aria-label="Open photo '+n+'"><img loading="lazy" alt="Photo '+n+'" src="'+FN+'?t='+encodeURIComponent(t)+'&n='+n+'"></button>'}).join('')+'</div>'+
+  '<div class="box">';
+ if(a&&!editing){h+='<h2>Thanks, Dave has your answer</h2><div class="ans">'+ansLine(a)+(a.note?'<div class="note" style="margin:8px 0 0">'+esc(a.note)+'</div>':'')+'</div><button class="lbtn" type="button" id="chg">Change my answer</button>'}
+ else{h+='<h2>Your answer</h2><form class="f" id="f" novalidate><div class="opts" role="radiogroup" aria-label="Your answer">'+
+  '<label><input type="radio" name="k" value="offer"'+(!a||a.kind==='offer'?' checked':'')+'><span>Make an offer</span></label>'+
+  '<label><input type="radio" name="k" value="more_photos"'+(a&&a.kind==='more_photos'?' checked':'')+'><span>Need more photos</span></label>'+
+  '<label><input type="radio" name="k" value="pass"'+(a&&a.kind==='pass'?' checked':'')+'><span>Pass</span></label></div>'+
+  '<div id="amt"><label for="a">Offer for the whole lot</label><div class="money"><b>$</b><input id="a" type="text" inputmode="decimal" autocomplete="off" value="'+(a&&a.amount?esc(a.amount):'')+'"></div></div>'+
+  '<div><label for="n" id="nl">Note <span class="fine">(optional)</span></label><textarea id="n" maxlength="1500">'+esc(a&&a.note||'')+'</textarea></div>'+
+  '<p class="err" id="err" role="alert"></p><div><button class="sbtn" id="go" type="submit">Send to Dave</button></div></form>'}
+ h+='<p class="fine" style="margin-top:16px">This link is just for you, please don\'t share it. Open until '+exp.toLocaleDateString('en-US',{month:'short',day:'numeric'})+'. Questions: <a href="mailto:buy@jonin.cards">buy@jonin.cards</a></p></div>';
+ box.innerHTML=h;
+ box.querySelectorAll('.grid button').forEach(function(b){b.onclick=function(){var g=document.getElementById('big');g.querySelector('img').src=b.querySelector('img').src;g.hidden=false}});
+ var chg=document.getElementById('chg');if(chg)chg.onclick=function(){editing=true;draw()};
+ var f=document.getElementById('f');if(!f)return;
+ function sync(){var k=f.querySelector('[name=k]:checked').value;document.getElementById('amt').hidden=k!=='offer';
+  document.getElementById('nl').innerHTML=k==='more_photos'?'Which cards or angles? <span class="fine">(optional)</span>':'Note <span class="fine">(optional)</span>'}
+ f.querySelectorAll('[name=k]').forEach(function(x){x.onchange=sync});sync();
+ f.onsubmit=async function(e){e.preventDefault();var err=document.getElementById('err'),go=document.getElementById('go');err.textContent='';
+  var k=f.querySelector('[name=k]:checked').value,amt=document.getElementById('a').value,note=document.getElementById('n').value;
+  if(k==='offer'&&!(Number(String(amt).replace(/[$,\s]/g,''))>0)){err.textContent='Enter your offer in dollars.';return}
+  go.disabled=true;go.textContent='Sending…';
+  try{var r=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({t:t,kind:k,amount:amt,note:note})}),j=await r.json();
+   if(j.gone)return gone(j.gone);if(!r.ok)throw new Error(j.error||'Something went wrong. Try again.');
+   L.answer={kind:k,amount:k==='offer'?Number(String(amt).replace(/[$,\s]/g,'')):null,note:note.trim()};editing=false;draw();window.scrollTo(0,document.body.scrollHeight)
+  }catch(x){err.textContent=x.message;go.disabled=false;go.textContent='Send to Dave'}};
+}
+document.getElementById('big').onclick=function(){this.hidden=true};
+document.addEventListener('keydown',function(e){if(e.key==='Escape')document.getElementById('big').hidden=true});
+if(!/^[0-9a-f]{36}$/.test(t))return gone('missing');
+fetch(FN+'?t='+encodeURIComponent(t)).then(function(r){return r.json()}).then(function(j){if(j.gone||!j.lot)return gone(j.gone);L=j;draw()}).catch(function(){box.innerHTML='<p class="err">Couldn\'t load the lot. Refresh to try again.</p>'});
+})();
+</script>
+</body></html>

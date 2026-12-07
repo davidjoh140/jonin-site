@@ -34,3 +34,7 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Strict-Transport-Security: max-age=31536000
+
+# Vendor lot links (2026-12-07): private pages, never in search.
+/lot/*
+  X-Robots-Tag: noindex, nofollow
