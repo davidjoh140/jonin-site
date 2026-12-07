@@ -474,6 +474,7 @@ import articles_build as AB
 import lists_build as LB
 import top100 as T100
 import reports as RP
+import market_week as MW
 import value_pages as VP
 import sealed_pages as SP
 import sets_build as SB
@@ -1036,6 +1037,12 @@ def guide_row(c):
             f'<span class="tpx">{"Raw: " + e(rt) if rt else e(graded_tile_price(c))}</span></li>')
 
 
+def weekly_report_btn():
+    """Price guide button to the newest approved weekly market report (David, Dec 7 2026); none until one is approved."""
+    w = MW.latest_approved()
+    return f' <a class="ghostbtn" href="/reports/weekly/{w["week"]}/">This week’s market report</a>' if w else ''
+
+
 def price_guide(cards, sets, sets_by_id, mv_chars):
     """/price-guide/: every card with a recorded sale, grouped by its free price band (highest band first).
     Free-tier rules hold: only the band shows here; exact prices by edition, foil and grade stay Jonin Club only.
@@ -1160,7 +1167,7 @@ def price_guide(cards, sets, sets_by_id, mv_chars):
 <p><b>Grade and condition.</b> Graded copies, especially PSA 10s, can sell for many times the price of a raw copy.{guide_more('naruto-ccg-psa-grading-guide', 'PSA grading guide')}</p>
 <p class="mt"><a href="/articles/">All Naruto CCG collector guides →</a></p></section>
 {faq}
-{f'<section class="others"><h2>Most valuable cards by character</h2><div class="chips">{mv}</div><p class="btns" style="margin-top:12px"><a class="primary" href="/top-100/">💰 Most expensive Naruto cards: Top 100</a> <a class="ghostbtn" href="/most-valuable/">Most valuable by character</a>{' <a class="ghostbtn" href="/reports/">Monthly market reports</a>' if any(r.get("status") == "published" for r in RP.load()) else ''}</p>{guide_line("biggest-naruto-ccg-sales", "The stories behind the record sales")}</section>' if mv else ''}
+{f'<section class="others"><h2>Most valuable cards by character</h2><div class="chips">{mv}</div><p class="btns" style="margin-top:12px"><a class="primary" href="/top-100/">💰 Most expensive Naruto cards: Top 100</a> <a class="ghostbtn" href="/most-valuable/">Most valuable by character</a>{' <a class="ghostbtn" href="/reports/">Monthly market reports</a>' if any(r.get("status") == "published" for r in RP.load()) else ''}{weekly_report_btn()}</p>{guide_line("biggest-naruto-ccg-sales", "The stories behind the record sales")}</section>' if mv else ''}
 <section class="others"><h2>Card lists by set</h2><div class="chips">{setchips}</div></section>
 </div>
 '''
