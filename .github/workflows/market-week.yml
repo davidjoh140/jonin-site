@@ -1,0 +1,57 @@
+# Weekly Naruto card market report (David, Dec 7 2026). See pipeline/market_week.py.
+# - Every Monday: freezes last week's (Mon-Sun) numbers as a DRAFT and emails David that it's waiting on him.
+#   Draft page: https://jonin.cards/reports/weekly/<Monday>/ (noindex, red DRAFT bar). The 15-minute sync builds it.
+# - David approves by hand (Actions > Market week > Run workflow): action "approve", watch = 1, 2 or 3 (or a card id).
+#   That makes the Instagram slides + caption (/reports/weekly/<Monday>/instagram/) and posts to Discord.
+#   action "snapshot" re-freezes the draft after he approves more pending sales.
+#
+# Secret (Settings -> Secrets and variables -> Actions): DISCORD_MARKET_WEBHOOK = webhook URL of the Discord channel
+# the report posts to. Without it, approving still works and just skips the Discord post.
+name: Market week
+on:
+  schedule: [{ cron: "41 12 * * 1" }]   # PLACEHOLDER: Mondays ~7:41am New York (standard time)
+  workflow_dispatch:
+    inputs:
+      action: { description: "snapshot or approve", required: true, default: "approve", type: choice, options: [approve, snapshot] }
+      watch: { description: "Card to watch: 1, 2 or 3 (or a card id like 9:N-US-066). Approve only.", required: false, default: "" }
+      week: { description: "Monday the week starts, YYYY-MM-DD (blank = last week)", required: false, default: "" }
+permissions:
+  contents: write
+concurrency: { group: market-week, cancel-in-progress: false }
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q -c pipeline/requirements.txt requests pillow
+      - name: Snapshot or approve
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          DISCORD_MARKET_WEBHOOK: ${{ secrets.DISCORD_MARKET_WEBHOOK }}
+          ACTION: ${{ inputs.action || 'snapshot' }}
+          WATCH: ${{ inputs.watch }}
+          WEEK: ${{ inputs.week }}
+          SCHEDULED: ${{ github.event_name == 'schedule' }}
+        run: |
+          cd pipeline
+          if [ "$ACTION" = "approve" ]; then
+            python market_week.py approve "$WEEK" --watch "$WATCH"
+          elif [ "$SCHEDULED" = "true" ]; then
+            python market_week.py snapshot "$WEEK" --notify
+          else
+            python market_week.py snapshot "$WEEK"
+          fi
+      - name: Commit
+        env:
+          ACTION: ${{ inputs.action || 'snapshot' }}
+        run: |
+          if [ -z "$(git status --porcelain pipeline/reports public/reports)" ]; then echo "No change"; exit 0; fi
+          git config user.name "jonin-bot"
+          git config user.email "jonin-bot@users.noreply.github.com"
+          git add pipeline/reports public/reports
+          git commit -m "Market week: $ACTION"
+          for i in 1 2 3; do git push && exit 0; git pull --rebase --no-edit || exit 1; done

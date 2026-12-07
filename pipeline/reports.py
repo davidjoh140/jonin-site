@@ -263,6 +263,10 @@ def build(cards_by_key, sets_by_id, write, root):
         changed += write(idx, index_page(pub))
     elif os.path.exists(idx):
         os.remove(idx)
+    import market_week as MW   # /reports/weekly/<Monday>/ weekly reports (David, Dec 7 2026), never in the sitemap
+    MW.setup(B)
+    changed += MW.build(cards_by_key, sets_by_id, write, root, STYLE)
+    keep.add('weekly')
     for name in sorted(os.listdir(base)) if os.path.isdir(base) else []:
         if os.path.isdir(os.path.join(base, name)) and name not in keep:
             shutil.rmtree(os.path.join(base, name))
