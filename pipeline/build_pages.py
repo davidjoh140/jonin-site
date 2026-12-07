@@ -442,7 +442,7 @@ def recent_block(c):
         parts = (v or '').split(' · ')
         gr = parts.pop() if parts and GRADE_RE.match(parts[-1]) else ''
         gold = ' gold' if gr in ('PSA 10', 'BGS 10') else ''
-        ty = (e(' · '.join(parts)) or ('' if gr else 'Sale')) + (f' <span class="gb{gold}">{e(gr)}</span>' if gr else '')
+        ty = (e(' · '.join(parts)) or ('' if gr else 'Sale')) + (f' <span class="gb{gold}{" raw" if gr == "Raw" else ""}">{e(gr)}</span>' if gr else '')
         rows += (f'<{tag}><span>{e(sale_date(d))}</span><span class="pvty">{ty}</span><b>{money(p)}</b>'
                  f'<span class="pvl">{"eBay ↗" if ebay else ""}</span></{tag.split()[0]}>')
     more = ('<a class="pxlock" href="/#signup" data-jt="signup-click" data-jt-from="recent-sales">'
@@ -2044,7 +2044,7 @@ def grade_table(c):
                 else:
                     differs = True
             gold = ' gold' if k in ('PSA 10', 'BGS 10') else ''
-            trs += (f'<tr><th scope="row"><span class="gb{gold}">{e(k)}</span></th>'
+            trs += (f'<tr><th scope="row"><span class="gb{gold}{" raw" if k == "Raw" else ""}">{e(k)}</span></th>'
                     f'<td class="num">{money(lo) if lo == hi else money(lo) + "–" + money(hi)}</td>'
                     f'<td class="cnt">{n} sale{"s" if n != 1 else ""}</td>'
                     f'<td class="act"><a href="{e(shop_url(c, ed, "card-grade", k))}" target="_blank" rel="sponsored noopener" '
@@ -2244,7 +2244,7 @@ def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None
     slot = f'<div class="fsslot" data-fsslot data-kind="{"graded" if c.get("gh") and not c.get("pr") else "raw"}"{grade_ranges_attr(c)}></div>'
     if new:   # .cp4 (David, Dec 6): panels Value (price + sales tabs), Buy (listings), About this card (this section)
         side_det, mid = '', ''
-        det_head, det_text = f'<h2>About this card</h2><dl>{det_cells(rows)}</dl>{card_text(c)}', ''
+        det_head, det_text = f'<h2 data-hk="札">About this card</h2><dl>{det_cells(rows)}</dl>{card_text(c)}', ''
     else:
         side_det, mid = '', f'{slot}\n{sales_block(c)}'
         det_head, det_text = f'<h2>Card details</h2><dl>{det_cells(rows)}</dl>', card_text(c)

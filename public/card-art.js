@@ -96,7 +96,7 @@
   // says how far above.
   var CP4=!!document.querySelector('.cp4'),ADN=CP4?'':'<p class="adn" style="margin:4px 0 12px;font-size:12px;color:var(--mute)">#ad · As an eBay Partner, Jonin may be compensated if you make a purchase.</p>',SB=CP4?document.querySelector('.hcta .shopbtn'):null;
   function sbAt(where){if(!SB)return;var h=document.querySelector('.cp4 .hcta');(where||h).appendChild(SB);if(h)h.hidden=!!where}
-  var sec=document.createElement('section');sec.className='fs sh cpsec';sec.id='buy';sec.innerHTML='<h2>Available to buy</h2><div class="shlist" aria-busy="true" aria-label="Loading listings"><span class="shr sk"></span><span class="shr sk"></span><span class="shr sk"></span></div>';
+  var sec=document.createElement('section');sec.className='fs sh cpsec';sec.id='buy';sec.innerHTML='<h2'+(CP4?' data-hk="買"':'')+'>Available to buy</h2><div class="shlist" aria-busy="true" aria-label="Loading listings"><span class="shr sk"></span><span class="shr sk"></span><span class="shr sk"></span></div>';
   var slot=document.querySelector('[data-fsslot]');
   if(slot)slot.appendChild(sec);else{var px=info.querySelector('section.px');if(px)info.insertBefore(sec,px);else info.appendChild(sec)}
   fetch(SUPA+'/rest/v1/rpc/card_listings',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_card_id:id})})
@@ -132,7 +132,7 @@
       // Quick alert popup (public/quick-alert.js), also when copies are listed (David, Dec 1). href = fallback to /alerts/.
       function alertLink(pl){return '<a class="shalert" href="/alerts/?add='+encodeURIComponent(id)+'" data-qalert="'+esc(id)+'" data-jt="alerts-click" data-jt-placement="'+pl+'">'+(CP4?'':'🔔 ')+'Alert me when a new one is listed</a>'}
       var q='https://www.ebay.com/sch/i.html?_nkw='+encodeURIComponent(('naruto ccg '+name+' '+id.split(':')[1]).trim())+'&'+EPNS;
-      if(!rows.length){sec.classList.add('empty');sec.innerHTML='<h2>Available to buy</h2>'+ADN+'<p class="none">No copies listed right now. '+(SB?'':'<a href="'+esc(q)+'" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-placement="listings-empty" data-jt-card="'+cslug+'">Search eBay</a> · ')+'<a href="/alerts/?add='+encodeURIComponent(id)+'" data-qalert="'+esc(id)+'" data-jt="alerts-click" data-jt-placement="listings-empty">'+(CP4?'':'🔔 ')+'Alert me when one is listed</a></p>'+(SB?'<div class="shfoot"></div>':'');sbAt(sec.querySelector('.shfoot'));return}
+      if(!rows.length){sec.classList.add('empty');sec.innerHTML='<h2'+(CP4?' data-hk="買"':'')+'>Available to buy</h2>'+ADN+'<p class="none">No copies listed right now. '+(SB?'':'<a href="'+esc(q)+'" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-placement="listings-empty" data-jt-card="'+cslug+'">Search eBay</a> · ')+'<a href="/alerts/?add='+encodeURIComponent(id)+'" data-qalert="'+esc(id)+'" data-jt="alerts-click" data-jt-placement="listings-empty">'+(CP4?'':'🔔 ')+'Alert me when one is listed</a></p>'+(SB?'<div class="shfoot"></div>':'');sbAt(sec.querySelector('.shfoot'));return}
       var hasCond=rows.some(function(x){return 'condition' in x}),newCut=Date.now()-NEW_DAYS*864e5;
       // Repeat listings (David, 2026-11-29): same title, price, type, edition, printing and grade = one row, "N available".
       var grp={},all=[];
@@ -209,7 +209,7 @@
         // Muse audit 2026-11-30: one count. Repeat listings are grouped, so say "18 copies in 14 listings" when they differ.
         // Week 1 trust stops (Dec 1): one unit everywhere, listings (a repeat listing still says "N available").
         var nEd=st.ed?rows.filter(function(x){return !x.edition||x.edition==='?'||x.edition===st.ed}).length:rows.length;
-        var h='<h2>Available to buy <span class="fsn">'+plural(nEd,'listing')+(st.ed?' ('+esc(st.ed)+')':'')+' · live from eBay</span></h2>'+''+ADN+'';
+        var h='<h2'+(CP4?' data-hk="買"':'')+'>Available to buy <span class="fsn">'+plural(nEd,'listing')+(st.ed?' ('+esc(st.ed)+')':'')+' · live from eBay</span></h2>'+''+ADN+'';
         if(!st.full){
           // Compact view: Buy It Now / Auction / All switch with counts, auctions visible without expanding, the headline
           // kind (raw or graded) first, cheapest credible total cost first, raw and graded copies under their own labels.

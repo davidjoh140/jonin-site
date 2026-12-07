@@ -1318,3 +1318,21 @@ body:has(.cp4)>header{border-bottom-color:#2E2822}
 .cp4 .shdc{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7l-4 3.5V16H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z'/%3E%3C/svg%3E")}
 
 .cp4 .shseg{background:var(--pn2);border-color:var(--ln)}.cp4 .shsg.on{background:var(--pn);color:var(--t1);box-shadow:0 0 0 1px var(--ln),inset 0 -2px 0 var(--acc)}.cp4 .shsg{color:var(--t3)}
+
+/* More color and variety (David, Dec 6): Raw as a kinari paper chip, PSA 10 / BGS 10 as a gold chip, graded tags in
+   a dark chip with a light edge; section labels in kincha (muted gold) instead of grey; panel titles carry a small shu
+   hanko stamp (買 buy, 札 card); the headline labels are chips too. PLACEHOLDER kanji and colors. */
+main:has(.cp4){--kin:#C2A36B;--paper:#EFE6D2}
+.cp4 .gb.raw,.cp4 .shg.g-raw,.cp4 .shb.g-raw{background:var(--paper)!important;color:#1E1A16!important;border-color:var(--paper)!important;font-weight:600}
+.cp4 .gb.gold,.cp4 .shg.g-gold,.cp4 .shb.g-gold,.cp4 .sht1 .g-gold{background:var(--gold)!important;color:#241B08!important;border-color:var(--gold)!important;font-weight:600}
+.cp4 .shg:not(.g-raw):not(.g-gold),.cp4 .gb:not(.raw):not(.gold),.cp4 .shb:not(.g-raw):not(.g-gold){background:#2A241E!important;color:var(--t1)!important;border-color:#4A4036!important}
+.cp4 .shgrp,.cp4 .resh,.cp4 .ctext h3,.cp4 .ph h3,.cp4 .pabout dt,.cp4 .gtab th[scope=col]{color:var(--kin)}
+.cp4 .shgrp span{color:var(--t3)}
+.cp4 .vlab,.cp4 .vslab{display:inline-block;justify-self:start;width:max-content;padding:3px 8px;border-radius:3px;font-size:11px}
+.cp4 .vlab{background:var(--paper);color:#1E1A16}
+.cp4 .vslab{background:transparent;color:var(--gold);border:1px solid #6B5A2A}
+.cp4 .vmain,.cp4 .vside{gap:6px}
+.cp4 h2[data-hk]{display:flex;align-items:center;gap:12px}
+.cp4 h2[data-hk]::before{content:attr(data-hk);flex:none;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:5px;background:var(--acc);color:#FFF3E8;font:700 17px/1 "Shippori Mincho",serif;transform:rotate(-3deg)}
+.cp4 .pbuy .fs>h2 .fsn{margin-left:auto}
+
