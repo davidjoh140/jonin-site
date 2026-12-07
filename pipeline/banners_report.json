@@ -52,7 +52,55 @@
   "cards_used": 3
  },
  {
+  "card": "9:N-333",
+  "src": "https://img.jonin.cards/site/scans/ci/9/n-333_prism-foil--sale-900.webp",
+  "trim_px": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "tilt_deg": 0.0,
+  "tilt_fixed": false,
+  "size": [
+   500,
+   700
+  ]
+ },
+ {
+  "card": "8:J-259",
+  "src": "https://img.jonin.cards/site/scans/ci/8/j-259_diamond-foil--sale000-.webp",
+  "trim_px": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "tilt_deg": 0.0,
+  "tilt_fixed": false,
+  "size": [
+   500,
+   700
+  ]
+ },
+ {
+  "card": "8:N-263",
+  "src": "https://img.jonin.cards/site/scans/ci/8/n-263_diamond-foil--sale000-.webp",
+  "trim_px": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "tilt_deg": 0.0,
+  "tilt_fixed": false,
+  "size": [
+   500,
+   700
+  ]
+ },
+ {
   "banner": "article-naruto-ccg-foil-types",
-  "cards_used": 0
+  "cards_used": 3
  }
 ]
