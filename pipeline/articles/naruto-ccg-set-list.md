@@ -6,6 +6,7 @@ date: 2026-12-01
 updated: 2026-12-06
 cover: 1:N-001
 short: Every set in order
+teaser: All 28 sets in release order, with dates and card counts.
 category: sets-history
 essential: 4
 tags: Set list, Sets, Release order, Release dates, Tournament packs, Collector tins, Promos

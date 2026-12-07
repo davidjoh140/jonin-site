@@ -6,6 +6,7 @@ date: 2026-11-30
 updated: 2026-12-06
 cover: 13:N-548
 short: 1st Edition vs Unlimited
+teaser: Where the 1st Edition stamp sits, set by set.
 category: identification
 essential: 2
 tags: 1st Edition, First Edition, Unlimited, Edition stamp, PSA label, Graded cards
