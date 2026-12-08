@@ -88,3 +88,14 @@ def test_untouchables_alt_art_goes_to_tin():
     assert cid == "T2:N-324"
     r = m("Naruto CCG Ino Yamanaka N-531 1st Edition Fateful Reunion")
     assert r and r[0] == "13:N-531"
+
+
+def test_printed_number_twins():
+    # PR025B / PR018B / PR026B are Jonin labels; eBay titles use the printed number, so the name decides.
+    assert m("Bandai Naruto CCG Sasuke Uchiha & Kakashi Hatake PR025 Promo Foil English 2002")[0] == "P:PR025B"
+    assert m("Naruto CCG Sasuke Uchiha & Kakashi Hatake PR-025 Holo Ninja Card 2006 Vintage")[0] == "P:PR025B"
+    assert m("Naruto CCG Sasuke Uchiha & Kakashi Hatake PR 025 Foil LP")[1] >= 0.85
+    assert m("To the Same Place PR025 Promotional Cards Mission Naruto CCG Bandai")[0] == "P:PR025"
+    assert m("Naruto CCG PR018 \"Naruto vs Sasuke\" Hologram Card 2002 English Sealed!!")[0] == "P:PR018"
+    assert m("Naruto Collectible Card Game: The Tactic Against Sharingan Eye PR 026 Holo Promo")[0] == "P:PR026"
+    assert m("Rock Lee & Might Guy PR 024 Foil Promo Naruto CCG Light Play")[0] == "P:PR024B"
