@@ -189,6 +189,7 @@ def ebay_item(utok, external_id, missing_ok=False):
     f = lambda path, d="": item.findtext(path, default=d, namespaces=NS)
     st = item.find("e:SellingStatus", NS)
     qty = int(f("e:SellingStatus/e:QuantitySold", "0") or 0)
+    listed = int(f("e:Quantity", "0") or 0)          # copies listed in total (multi-copy listings: 3 = three cards)
     price, cur = usd_price(st)
     bo = f("e:BestOfferDetails/e:BestOfferEnabled", "false") == "true"
     auction = f("e:ListingType") == "Chinese"
@@ -217,7 +218,12 @@ def ebay_item(utok, external_id, missing_ok=False):
     record = None if live or cur != "USD" else {"sold": qty > 0, "price": price, "qty_sold": qty,
                                 "best_offer_accepted": bo and not auction}
     raw = st.find("e:CurrentPrice", NS) if st is not None else None
-    return {"record": record, "summary": summary, "live": live, "qty_sold": qty,
+    # Dec 8 (David): a multi-copy Buy It Now that sells out often stays "Active" on eBay (out-of-stock option) and just
+    # drops out of search. Zero copies left = finished, so it gets a record like an ended listing.
+    sold_out = live and not auction and listed > 0 and qty >= listed
+    if sold_out and cur == "USD":
+        record = {"sold": True, "price": price, "qty_sold": qty, "best_offer_accepted": bo}
+    return {"record": record, "summary": summary, "live": live and not sold_out, "qty_sold": qty, "qty_listed": listed,
             "_raw_currency": raw.get("currencyID", "USD") if raw is not None else None}
 
 
@@ -264,6 +270,39 @@ def fill_thumbs(limit=200, table="sales"):
         done += 1
     return done
 
+
+
+def copy_id(external_id, n):
+    """Sales row id for copy n of one listing: copy 1 keeps the listing's id (so the A04 one-sale-per-listing check
+    still matches other paths), copies 2+ get '#q<n>' on the variation part, which sale_key keeps apart."""
+    return external_id if n <= 1 else f"{external_id}#q{n}"
+
+
+def record_copies(li, sale, rec, known, stats, t):
+    """Insert one sales row per newly sold copy (Dec 8, David: multi-copy listings count every copy sold).
+    Copies already recorded (listings.qty_sold) are skipped; a single-copy listing gives one row as before."""
+    done = li.get("qty_sold") or 0
+    total = max((rec or {}).get("qty_sold") or 1, 1) if rec is not None else 1
+    for n in range(done + 1, total + 1):
+        ext = copy_id(li["external_id"], n)
+        key = prices.sale_key(ext)
+        if key in known:
+            stats["duplicate_skipped"] += 1
+            continue
+        known.add(key)
+        row = {k: li.get(k) for k in ("card_id", "title", "currency", "grader", "grade", "printing",
+                                       "edition", "bids", "url", "image_url", "confidence",
+                                       "match_reason", "condition", "condition_source")}
+        row["external_id"] = ext
+        if li.get("cert"):
+            row["cert"] = li["cert"]
+        row.update(sale, source="eBay")
+        if rec is not None:                           # eBay's own record said it sold
+            row["ebay_check"], row["ebay_checked_at"] = "sold", iso(t)
+        if total > 1:
+            row["match_reason"] = f"{row.get('match_reason') or ''}, copy {n} of {total} sold".lstrip(", ")
+        supa.insert("sales", [row], ignore_duplicates=True, returning=False)
+        stats[sale["status"]] += 1
 
 def stale_listings(active, ended, seen_ids, t):
     """Buy It Now listings search hasn't seen for SALES_STALE_RECHECK_HOURS, oldest first, capped per run."""
@@ -563,33 +602,35 @@ def main():
                     print("GetItem failed for", li["external_id"], e)
                 if rec is None and li["kind"] != "AUCTION" and not (li.get("ends_at") and
                         datetime.fromisoformat(li["ends_at"].replace("Z", "+00:00")) < t):
+                    upd = {}
+                    if got and got.get("live") and got.get("_raw_currency") == "USD" \
+                            and (got.get("qty_sold") or 0) > (li.get("qty_sold") or 0):
+                        # Dec 8: copies sold from a multi-copy listing that is still up. Record them now.
+                        part = {"sold": True, "price": float(got["summary"]["price"]["value"] or 0),
+                                "qty_sold": got["qty_sold"], "best_offer_accepted": "BEST_OFFER" in got["summary"]["buyingOptions"]}
+                        _, sale = prices.settle(li, part, t)
+                        sale["sold_at"] = iso(t)                # eBay's GetItem has no per-copy date; when we saw it
+                        record_copies(li, sale, part, known, stats, t)
+                        stats["partial_copies"] = stats.get("partial_copies", 0) + 1
+                        upd["qty_sold"] = got["qty_sold"]
                     if is_stale:                              # still live (or eBay didn't say): back of the queue
                         stats["stale_live" if got else "stale_unknown"] += 1
-                        upd = {"seen_at": iso(t)}
+                        upd["seen_at"] = iso(t)
                         if got and li.get("condition") != prices.UNKNOWN and li.get("condition"):
                             upd["condition"], upd["condition_source"] = li["condition"], li["condition_source"]
+                    if upd:
                         supa.update("listings", {"external_id": li["external_id"]}, upd)
                     continue                                  # still live on eBay, just missing from search
             state, sale = prices.settle(li, rec, t)
             if rec is not None:
                 stats["confirmed_by_ebay"] += 1
             stats[state] += 1
-            if sale and prices.sale_key(li["external_id"]) in known:
-                stats["duplicate_skipped"] += 1
-                sale = None
+            upd = {"state": state}
             if sale:
-                known.add(prices.sale_key(li["external_id"]))
-                row = {k: li.get(k) for k in ("card_id", "title", "currency", "grader", "grade", "printing",
-                                               "edition", "bids", "url", "image_url", "confidence",
-                                               "match_reason", "external_id", "condition", "condition_source")}
-                if li.get("cert"):
-                    row["cert"] = li["cert"]
-                row.update(sale, source="eBay")
-                if rec is not None:                           # eBay's own record said it sold
-                    row["ebay_check"], row["ebay_checked_at"] = "sold", iso(t)
-                supa.insert("sales", [row], ignore_duplicates=True, returning=False)
-                stats[sale["status"]] += 1
-            supa.update("listings", {"external_id": li["external_id"]}, {"state": state})
+                record_copies(li, sale, rec, known, stats, t)
+                if rec is not None:
+                    upd["qty_sold"] = max(rec.get("qty_sold") or 1, li.get("qty_sold") or 0)
+            supa.update("listings", {"external_id": li["external_id"]}, upd)
         try:
             settle_sealed(t, full, stats, utok)
         except Exception as e:                                # sealed must never stop card prices
