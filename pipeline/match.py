@@ -50,6 +50,18 @@ class Matcher:
         self.by_num = defaultdict(list)
         for c in cards:
             self.by_num[_key(c["number"])].append(c)
+        # Promos printed with the same number as a different card (PR025 "To the Same Place" vs PR025B
+        # "Sasuke Uchiha & Kakashi Hatake"): the B/R is Jonin's own label, eBay titles say "PR025".
+        # File the labelled card under the printed number too, so the name decides which one it is.
+        # Only when the names differ; same-name pairs (PS002/PS002B) can't be told apart by title.
+        self.split = set()
+        for c in cards:
+            m = re.fullmatch(r"(PR|PS)(\d+)[A-Z]", (c["number"] or "").upper())
+            base = self.by_num.get(_key(f"{m.group(1)}{m.group(2)}"), []) if m else []
+            base = [b for b in base if b["set_id"] == c["set_id"]]
+            if base and all(words(b["name"]) != words(c["name"]) for b in base):
+                self.by_num[_key(base[0]["number"])].append(c)
+                self.split.add(_key(base[0]["number"]))
         self.sets = {s["id"]: s for s in sets}
 
     def match(self, title, lot_words=(), allow_bare=False):
@@ -87,7 +99,9 @@ class Matcher:
             return None
         conf = 0.6 + 0.3 * name
         reason = [f"number {num}", f"name {int(name * 100)}%"]
-        if len(cands) > 1:            # reprint: same number in several sets
+        if _key(num) in self.split and len(scored) > 1 and name > scored[1][0]:
+            reason.append("printed-number twin told apart by name")
+        elif len(cands) > 1:            # reprint: same number in several sets
             if set_hit and not (len(scored) > 1 and scored[1][:2] == scored[0][:2]):
                 conf += 0.05
                 reason.append("set named")
