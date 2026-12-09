@@ -123,7 +123,7 @@ def render(snap, cards, out_dir):
     import market_week as MW
     out_dir = pathlib.Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    for old in out_dir.glob('slide-*.png'):
+    for old in out_dir.glob('slide-*.*'):
         old.unlink()
     t = snap['totals']
     slides = []
@@ -200,6 +200,7 @@ def render(snap, cards, out_dir):
     for i, s in enumerate(slides):
         p = out_dir / f'slide-{i + 1}.png'
         s.save(p, optimize=True)
+        s.convert('RGB').save(p.with_suffix('.jpg'), quality=90, optimize=True)   # JPEG copy for the Instagram API
         paths.append(p)
     return paths
 
