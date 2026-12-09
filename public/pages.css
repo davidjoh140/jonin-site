@@ -1120,10 +1120,6 @@ html.jmem .clubbox{display:none}
 .sxtoast .u{all:unset;cursor:pointer;font-weight:700;color:var(--acc2)}
 .sxtoast .x{all:unset;cursor:pointer;color:var(--mute);margin-left:auto;padding:2px 6px;font-size:18px}
 /* Audit cleanup (Dec 4): members' folded "Prices by grade" (acct.js), under the exact Price estimate. */
-.pgfold summary{cursor:pointer;color:var(--mute);font:600 14px Inter,sans-serif;padding:6px 0;list-style:none}
-.pgfold summary::-webkit-details-marker{display:none}
-.pgfold summary::after{content:" +";color:var(--acc)}.pgfold[open] summary::after{content:" –"}
-.pgfold[open]>.gtab{margin-top:8px}
 
 /* Printing switch under the card image (Dec 4 2026, David): one button per printing; a foil button swaps in that
    foil's photo when one is in Supabase (scans), else says no photo yet. Layout and wording are PLACEHOLDERS. */
