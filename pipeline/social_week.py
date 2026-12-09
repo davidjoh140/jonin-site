@@ -453,13 +453,14 @@ def dated(sales):
     return [x for x in sales if not MW.undated_private(x)]
 
 
-def recent_features(weeks=REPEAT_WEEKS):
-    """Cards, characters and guides in posts that weren't skipped, over the last few weeks."""
+def recent_features(week, weeks=REPEAT_WEEKS):
+    """Cards, characters and guides in posts that weren't skipped, over the last few weeks (not the week being built,
+    so building a week again doesn't avoid its own earlier picks)."""
     import supa
-    since = (datetime.date.today() - datetime.timedelta(weeks=weeks)).isoformat()
+    since = (datetime.date.fromisoformat(week) - datetime.timedelta(weeks=weeks)).isoformat()
     cards, chars, guides_ = set(), set(), set()
-    for r in supa.select('social_posts', {'select': 'data,status', 'day': f'gte.{since}'}):
-        if r['status'] == 'skipped':
+    for r in supa.select('social_posts', {'select': 'data,status,week', 'day': f'gte.{since}'}):
+        if r['status'] == 'skipped' or str(r['week']) == week:
             continue
         dt = r.get('data') or {}
         cards.update(c['card'] for c in dt.get('cards', []) if c.get('card'))
@@ -696,7 +697,7 @@ def build(week, notify=False):
     cards, sets = load_cards()
     sales = fetch_sales()
     ph = Photos(sales, cards, uploads_map())
-    seen_cards, seen_chars, seen_guides = recent_features()
+    seen_cards, seen_chars, seen_guides = recent_features(week)
     votes = supa.select('card_votes', {'select': 'card_id'})
     listings = supa.select('listings', {'select': 'card_id,price,grader,grade,url', 'state': 'eq.active', 'kind': 'neq.AUCTION',
                                         'card_id': 'not.is.null', 'grader': 'not.in.(Raw)'})
@@ -764,6 +765,13 @@ def tick(dry):
                          'needs_photo': any(c.get('needs_photo') for c in dt.get('cards', [])),
                          'updated_at': datetime.datetime.now(datetime.timezone.utc).isoformat()})
             print(f"redrawn {r['week']} {r['slot']}")
+    # posts with pictures but no Hub preview yet (e.g. approved before previews existed): add one, status unchanged
+    for r in supa.select('social_posts', {'select': 'id,images', 'preview_b64': 'is.null', 'status': 'in.(draft,approved)'}):
+        try:
+            if r['images'] and (PUBLIC / r['images'][0].replace(SITE + '/', '', 1)).exists():
+                supa.update('social_posts', {'id': r['id']}, {'preview_b64': preview_b64(r['images'][0])})
+        except Exception as e:
+            print('preview skipped:', r['id'], e)
     post_due(dry)
 
 
