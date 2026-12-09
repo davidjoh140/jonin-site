@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Social posts — Jonin admin</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Review Jonin's Instagram and Facebook posts before they go out (admin only).">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Review page for the weekly social posts (David, 2026-12-09). Data: social_weeks / social_posts / social_photos (db/114).
+   Each post: Approve / Skip / edit caption / Replace photo. A replaced photo is redrawn by the Social week workflow
+   (every 15 minutes) and comes back here as a draft for another look. Nothing posts until it's approved. */
+:root{--bg:#15120F;--panel:#1E1A16;--line:#2E2822;--ink:#F7F1E3;--mute:#BDB2A2;--acc:#E0603F;--ok:#6CC24A;--warn:#F2C14E}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif}
+a{color:var(--acc)}
+header{border-bottom:1px solid #29231E}.hw{max-width:1120px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:20px}
+.logo{display:flex;align-items:center;font:800 28px/1 "Baloo 2",sans-serif;color:var(--ink);text-decoration:none}.logo i{display:inline-block;height:1.3em;width:1.544em;margin-right:.22em;background:url(/logo-mark.png) center/contain no-repeat}
+main{max-width:1120px;margin:0 auto;padding:28px 20px 72px}
+h1{font:800 38px/1.05 "Baloo 2",sans-serif;margin:0 0 6px}h2{font:800 24px "Baloo 2",sans-serif;margin:34px 0 10px}
+.mt{color:var(--mute);margin:0}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+input,textarea{width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:15px/1.45 Inter,sans-serif}
+textarea{resize:vertical;min-height:150px}
+input:focus,textarea:focus{outline:none;border-color:var(--acc)}
+button,.btn{min-height:40px;padding:8px 16px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:#15120F;font:600 14px Inter,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+button.ok{background:var(--ok);border-color:var(--ok)}
+button.ghost,.btn.ghost{background:none;color:var(--mute);border-color:var(--line)}button.ghost:hover,.btn.ghost:hover{color:var(--ink);border-color:var(--mute)}
+button:disabled{opacity:.5;cursor:default}
+.msg{margin:8px 0 0;font-size:14px}.msg.err{color:#ff8a80}.msg.ok{color:var(--ok)}
+.weeks{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.weeks button{background:none;color:var(--mute);border-color:var(--line);min-height:34px;padding:4px 14px;border-radius:99px}.weeks button.on{color:var(--ink);border-color:var(--acc)}
+.sum{display:flex;gap:22px;flex-wrap:wrap;margin:10px 0 0;color:var(--mute);font-size:14px}.sum b{color:var(--ink)}
+.post{display:grid;grid-template-columns:minmax(0,420px) 1fr;gap:22px;padding:20px;margin-top:16px}
+@media(max-width:820px){.post{grid-template-columns:1fr}}
+.pics{display:grid;gap:8px}.pics img{width:100%;border-radius:10px;display:block;background:#0e0c0a;aspect-ratio:4/5;object-fit:cover}
+.pics .strip{display:flex;gap:6px;overflow-x:auto}.pics .strip img{width:30%;flex:none}
+.ph{aspect-ratio:4/5;border-radius:10px;background:#0e0c0a;display:grid;place-items:center;text-align:center;color:var(--mute);padding:24px}
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.top h3{margin:0;font:800 22px/1.2 "Baloo 2",sans-serif;flex:1 1 100%}
+.st{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;background:#29231E;color:var(--mute)}
+.st.approved{background:#1F3A1A;color:var(--ok)}.st.posted{background:#1F2F3A;color:#8FC3FF}.st.skipped{background:#2a2a2a;color:#888}
+.st.rerender{background:#3A2E10;color:var(--warn)}.st.failed{background:#3A1A1A;color:#ff8a80}.st.need{background:#3A2E10;color:var(--warn)}
+.when{color:var(--mute);font-size:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.photos{border-top:1px dashed var(--line);margin-top:14px;padding-top:12px}
+.prow{display:flex;gap:10px;align-items:center;padding:6px 0}.prow .nm{flex:1;font-size:14px}.prow .nm small{display:block;color:var(--mute)}
+.prow img{width:40px;height:56px;object-fit:cover;border-radius:4px;background:#0e0c0a}
+.prow label.btn{min-height:32px;padding:4px 12px;font-size:13px}.prow input[type=file]{display:none}
+.need{color:var(--warn);font-size:12px;font-weight:600}
+.pack{margin-top:12px}.pack pre{white-space:pre-wrap;font:14px/1.5 Inter,sans-serif;margin:8px 0 10px;color:#e8e0cf}
+.gate{max-width:440px;margin-top:20px}
+</style>
+</head>
+<body>
+<header><div class="hw"><a class="logo" href="/admin/"><i></i>JONIN</a><a href="/admin/" style="color:var(--mute);font-size:14px">← Admin</a></div></header>
+<main>
+<h1>Social posts</h1>
+<p class="mt">Instagram + the Jonin Cards Facebook Page. Each post goes out at its time only after you approve it. Replace a photo and the post is redrawn within about 15 minutes; it comes back here for another look.</p>
+<div id="app"><p class="mt" style="margin-top:20px">Loading…</p></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
+<script>
+{
+const SUPA='https://cfzpayanhvvqtkuqfgof.supabase.co',SUPA_KEY='sb_publishable_ZR1zggWL9FxxwfwoIASwSg_YDV3Nvfe';
+const $=s=>document.querySelector(s),app=$('#app');
+if(!window.supabase){app.innerHTML='<p class="msg err">Could not load. Refresh the page.</p>';throw new Error('supabase-js missing')}
+const sb=window.supabase.createClient(SUPA,SUPA_KEY);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KIND={report:'Weekly market report',new_sale:'New sale',sold_listed:'Sold vs listed',spotlight:'Spotlight',vote:'Community vote',guide:'Guide',most_valuable:'Most valuable'};
+const STATUS={draft:'Waiting on you',rerender:'Redrawing with your photo…',approved:'Approved',skipped:'Skipped',posted:'Posted',failed:'Failed'};
+let week=null,weeks=[];
+const day=d=>new Date(d+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
+const hour=t=>{const[h,m]=t.split(':').map(Number);return `${h%12||12}${m?':'+String(m).padStart(2,'0'):''}${h<12?'am':'pm'}`};
+
+function gate(msg){app.innerHTML=`<div class="box gate"><p style="margin-top:0">${esc(msg)}</p><form id="login"><input name="e" type="email" required placeholder="Email" autocomplete="email"><input name="p" type="password" required placeholder="Password" autocomplete="current-password" style="margin-top:10px"><button style="margin-top:12px">Sign in</button><p class="msg" id="lm"></p></form></div>`;
+  $('#login').onsubmit=async ev=>{ev.preventDefault();const f=ev.target;const r=await sb.auth.signInWithPassword({email:f.e.value.trim(),password:f.p.value});if(r.error){$('#lm').className='msg err';$('#lm').textContent=r.error.message}else load()}}
+
+async function load(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session)return gate('Sign in with your Jonin account to review posts.');
+  const {data:adm}=await sb.rpc('is_admin');
+  if(!adm)return gate('This account doesn\'t have admin access. Sign in with the owner account.');
+  const r=await sb.from('social_weeks').select('week,built_at,pack').order('week',{ascending:false}).limit(6);
+  if(r.error)return app.innerHTML=`<p class="msg err">${esc(r.error.message)}</p>`;
+  weeks=r.data||[];
+  if(!weeks.length)return app.innerHTML='<div class="box" style="margin-top:20px">No posts built yet. The first batch arrives Sunday morning.</div>';
+  week=week||weeks[0].week;
+  show();
+}
+
+async function show(){
+  const w=weeks.find(x=>x.week===week);
+  const r=await sb.from('social_posts').select('*').eq('week',week).order('day');
+  if(r.error)return app.innerHTML=`<p class="msg err">${esc(r.error.message)}</p>`;
+  const posts=r.data||[];
+  const n=s=>posts.filter(p=>p.status===s).length,need=posts.filter(p=>p.needs_photo&&!['skipped','posted'].includes(p.status)).length;
+  app.innerHTML=`<div class="weeks">${weeks.map(x=>`<button data-w="${x.week}" class="${x.week===week?'on':''}">Week of ${esc(day(x.week).replace(/^\w+, /,''))}</button>`).join('')}</div>
+  <div class="sum"><span><b>${n('draft')+n('rerender')}</b> waiting on you</span><span><b>${n('approved')}</b> approved</span><span><b>${n('posted')}</b> posted</span><span><b>${n('skipped')}</b> skipped</span>${need?`<span style="color:var(--warn)"><b style="color:var(--warn)">${need}</b> could use a better photo</span>`:''}</div>
+  ${posts.sort((a,b)=>(b.needs_photo&&b.status==='draft')-(a.needs_photo&&a.status==='draft')||a.day.localeCompare(b.day)).map(card).join('')||'<div class="box" style="margin-top:16px">No posts this week.</div>'}
+  <h2>Groups pack</h2><p class="mt">Post these yourself in the Facebook groups and r/jonincards (no tool can post there). Save the picture from the matching post above.</p>
+  ${(w.pack||[]).map((p,i)=>`<div class="box pack"><b>${esc(p.title)}</b><pre id="pk${i}">${esc(p.text)}</pre><button class="ghost" data-copy="pk${i}">Copy text</button></div>`).join('')||'<p class="mt" style="margin-top:10px">Nothing for the groups this week.</p>'}`;
+  app.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{week=b.dataset.w;show()});
+  app.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{await navigator.clipboard.writeText($('#'+b.dataset.copy).textContent);b.textContent='Copied ✓'});
+  app.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>act(b.dataset.id,b.dataset.act,b));
+  app.querySelectorAll('input[type=file]').forEach(f=>f.onchange=()=>upload(f));
+  if(posts.some(p=>p.status==='rerender'))setTimeout(()=>{if(document.visibilityState==='visible')show()},60000);
+}
+
+function card(p){
+  const dt=p.data||{},cs=dt.cards||[],imgs=p.images||[];
+  const pics=p.kind==='report'&&!imgs.length
+    ?`<div class="ph">Uses your weekly market report slides and caption. It goes out once you approve the report itself (and this post).</div>`
+    :p.status==='rerender'?`<div class="ph">Redrawing with your new photo. Usually ready within 15 minutes; this page refreshes itself.</div>`
+    :imgs.length?`<div class="pics"><a href="${esc(imgs[0])}" target="_blank" rel="noopener"><img src="${esc(imgs[0])}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:'Picture is publishing to the site. Refresh in a minute.'}))"></a>${imgs.length>1?`<div class="strip">${imgs.slice(1).map(u=>`<img src="${esc(u)}" alt="">`).join('')}</div>`:''}</div>`
+    :'<div class="ph">No picture</div>';
+  const done=['posted'].includes(p.status);
+  const btns=done?'':[
+    p.status!=='approved'&&p.status!=='rerender'?`<button class="ok" data-act="approve" data-id="${p.id}">✓ Approve</button>`:'',
+    p.status==='approved'?`<button class="ghost" data-act="unapprove" data-id="${p.id}">Undo approve</button>`:'',
+    p.status!=='skipped'?`<button class="ghost" data-act="skip" data-id="${p.id}">Skip this post</button>`:`<button class="ghost" data-act="unskip" data-id="${p.id}">Bring it back</button>`,
+    p.kind!=='report'?`<button class="ghost" data-act="caption" data-id="${p.id}">Save caption</button>`:''].join('');
+  return `<div class="box post" id="p${p.id}">
+    <div>${pics}</div>
+    <div>
+      <div class="top"><h3>${esc(p.title)}</h3><span class="st ${esc(p.status)}">${esc(STATUS[p.status]||p.status)}</span>${p.needs_photo&&!done?'<span class="st need">Needs a better photo</span>':''}</div>
+      <p class="when">${esc(KIND[p.kind]||p.kind)}${dt.spot?' · '+esc(dt.spot):''} · ${esc(day(p.day))}, ${esc(hour(p.post_at))} New York${p.link?` · <a href="${esc(p.link)}" target="_blank" rel="noopener">link</a>`:''}</p>
+      ${p.error?`<p class="msg err">${esc(p.error)}</p>`:''}
+      ${p.kind!=='report'?`<textarea id="cap${p.id}" ${done?'disabled':''}>${esc(p.caption)}</textarea>`:''}
+      <div class="acts">${btns}</div><p class="msg" id="m${p.id}"></p>
+      ${cs.length&&!done?`<div class="photos"><b style="font-size:14px">Photos in this post</b>${cs.map((c,i)=>`<div class="prow">${c.photo?`<img src="${esc(c.photo.startsWith('/')?c.photo:c.photo)}" alt="">`:'<img alt="">'}<div class="nm">${esc(c.name||c.card)} ${esc(c.n||'')}<small>${esc(c.grade||'card scan')}${c.needs_photo?' · <span class="need">no slab photo yet</span>':''}</small></div><label class="btn ghost">Replace photo<input type="file" accept="image/jpeg,image/png,image/webp" data-id="${p.id}" data-i="${i}"></label></div>`).join('')}</div>`:''}
+    </div></div>`;
+}
+
+async function act(id,what,btn){
+  const m=$('#m'+id);btn.disabled=true;
+  const patch={approve:{status:'approved',tries:0,error:null},unapprove:{status:'draft'},skip:{status:'skipped'},unskip:{status:'draft'},caption:{caption:($('#cap'+id)||{}).value}}[what];
+  patch.updated_at=new Date().toISOString();
+  const r=await sb.from('social_posts').update(patch).eq('id',id);
+  if(r.error){m.className='msg err';m.textContent=r.error.message;btn.disabled=false;return}
+  if(what==='caption'){m.className='msg ok';m.textContent='Caption saved.';btn.disabled=false;return}
+  show();
+}
+
+async function upload(f){
+  const id=f.dataset.id,i=+f.dataset.i,file=f.files[0],m=$('#m'+id);
+  if(!file)return;
+  m.className='msg';m.textContent='Uploading…';
+  const r0=await sb.from('social_posts').select('data').eq('id',id).single();
+  if(r0.error){m.className='msg err';m.textContent=r0.error.message;return}
+  const c=r0.data.data.cards[i],ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace('jpeg','jpg');
+  const path=`${c.card.replace(/[^A-Za-z0-9-]/g,'_')}/${(c.grade||'card').replace(/[^A-Za-z0-9.]/g,'_')}-${Date.now()}.${ext}`;
+  const up=await sb.storage.from('social-photos').upload(path,file,{contentType:file.type,upsert:false});
+  if(up.error){m.className='msg err';m.textContent=up.error.message;return}
+  const url=sb.storage.from('social-photos').getPublicUrl(path).data.publicUrl;
+  // Saved for this card + grade, so later posts use it too; then this post is redrawn.
+  const s1=await sb.from('social_photos').upsert({card_id:c.card,grade_key:c.grade||'',url,created_at:new Date().toISOString()});
+  const s2=await sb.from('social_posts').update({status:'rerender',updated_at:new Date().toISOString()}).eq('id',id);
+  if(s1.error||s2.error){m.className='msg err';m.textContent=(s1.error||s2.error).message;return}
+  show();
+}
+
+sb.auth.onAuthStateChange(e=>{if(e==='SIGNED_OUT')load()});
+load();
+}
+</script>
+</body>
+</html>

@@ -1,20 +1,29 @@
-"""Weekly social posts for @jonin.cards Instagram + the Jonin Facebook Page (David, Dec 9 2026).
+"""Weekly social posts for @jonin.cards Instagram + the Jonin Cards Facebook Page (David, Dec 9 2026).
 
-Hands-off: no Claude in the loop. Every Sunday the "Social week" workflow builds next week's 7 daily posts from site data
-(images + captions), plus a copy-paste pack for the Facebook groups and r/jonincards, and emails David a preview:
-    python pipeline/social_week.py build [YYYY-MM-DD]     (Monday of the week; blank = the coming Monday)
-David looks at https://jonin.cards/social/<Monday>/ and approves (optionally skipping days):
-    python pipeline/social_week.py approve YYYY-MM-DD [--skip wed,fri]
-An hourly run posts whatever is due (approved, its time has passed, not posted yet) to Instagram and the Facebook Page:
-    python pipeline/social_week.py post [--dry-run]
-Without META_TOKEN set it only prints what it would post.
+No Claude in the loop. Every Sunday the "Social week" workflow builds next week's posts from site data and emails David:
+    python pipeline/social_week.py build [YYYY-MM-DD] [--notify]   (Monday of the week; blank = the coming Monday)
+David reviews each post at https://jonin.cards/admin/social/ (Approve / Skip / edit caption / Replace photo).
+Every 15 minutes the workflow redraws posts whose photo he replaced, then posts approved posts that are due:
+    python pipeline/social_week.py tick [--dry-run]
+    python pipeline/social_week.py check        does META_TOKEN reach the Page and Instagram? Posts nothing.
+State lives in Supabase (social_weeks, social_posts, social_photos; db/114). Pictures go to public/social/<Monday>/.
 
-Post mix David OK'd (Dec 9): top sales/records, vote posts, card spotlights, news/guides; daily; he approves each week.
-The day order, times, thresholds, captions and hashtags below are PLACEHOLDERS for him to tune.
-Facebook groups can't be posted to by any tool (Meta closed the Groups API in 2024) and Reddit closed self-serve API
-access (Nov 2025), so those stay hand-posted from the pack.
+Look (David approved Dec 9, "V1"): the slab or card big on a blurred backdrop of its own art, a coloured post-type
+label top left, the Jonin logo top right, the price in Baloo 2 ExtraBold and details in Barlow Condensed capitals.
+Photos (David, Dec 9): only cleaned-up slab photos (slab_tiles.py status ok), his own uploads, or the site's card
+scans; never crops of eBay photos. A graded post with no slab photo falls back to the card scan and is marked
+"needs photo" so he can find one. Nothing posts until he approves it.
+
+Schedule (David left it to Claude, Dec 9; PLACEHOLDERS he can change): 5 posts a week at 7pm New York.
+    Mon  weekly market report carousel (once he has approved the report itself)
+    Tue  new sale: the biggest sale of the past week
+    Thu  spotlight, rotating weekly: grail, rookie (a character's first card), art, character
+    Fri  sold vs listed: a recent graded sale next to the cheapest copy for sale now
+    Sun  rotating weekly: vote, guide/news, most valuable
+Facebook groups and Reddit can't be posted to by any tool, so each week also gets a copy-paste pack for those.
 """
 import datetime
+import io
 import json
 import os
 import pathlib
@@ -22,72 +31,37 @@ import re
 import sys
 import time
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 HERE = pathlib.Path(__file__).resolve().parent
 PUBLIC = HERE.parent / 'public'
-DIR = HERE / 'social'                 # <Monday>.json per week + history.json
+FONTS = HERE / 'fonts'
 SITE = 'https://jonin.cards'
-TZ_OFFSET = -5                         # New York, standard time (PLACEHOLDER: no DST handling; posts shift 1h in summer)
-
-# PLACEHOLDER rotation (David decides): day -> post kind
-SLOTS = [('mon', 'report'), ('tue', 'top_sale'), ('wed', 'vote'), ('thu', 'spotlight'),
-         ('fri', 'guide'), ('sat', 'most_valuable'), ('sun', 'spotlight')]
-POST_AT = '18:00'                      # PLACEHOLDER: 6pm New York every day
-REPORT_GRACE_DAYS = 2                  # the Monday report post waits for David's report approval up to 2 days, then drops
-SPOTLIGHT_MIN = 100                    # PLACEHOLDER: spotlight cards sold for at least $100 in the last 30 days
-REPEAT_WEEKS = 8                       # PLACEHOLDER: a card isn't spotlighted again within 8 weeks
-MV_TOP = 5
-HASHTAGS = '#narutoccg #narutocards #bandai #narutocardgame #tcgcollector #psa'   # PLACEHOLDER, same as the report
-MAX_TRIES = 5                          # PLACEHOLDER: hourly retries before a post is given up
+TZ_OFFSET = -5                 # New York, standard time (PLACEHOLDER: no DST handling; posts shift 1h in summer)
+POST_AT = '19:00'              # PLACEHOLDER: 7pm New York
+SLOTS = [('mon', 'report'), ('tue', 'new_sale'), ('thu', 'spotlight'), ('fri', 'sold_listed'), ('sun', 'rotating')]
+SPOTLIGHTS = ['grail', 'rookie', 'art', 'character']        # Thursday, one per week in turn
+SUNDAYS = ['vote', 'guide', 'most_valuable']                # Sunday, one per week in turn
+REPEAT_WEEKS = 8               # PLACEHOLDER: a card or character isn't featured again within 8 weeks
+GRAIL_MIN = 2000               # PLACEHOLDER: a grail's best sale is at least $2,000
+SOLD_LISTED_MIN = 200          # PLACEHOLDER: sold-vs-listed sales of at least $200, sold in the last 30 days
+REPORT_GRACE_DAYS = 2          # the Monday report post waits up to 2 days for the report's approval, then drops
+MAX_TRIES = 5                  # failed posts retry every run, up to 5 tries
+MIN_SIDE = 500                 # photos smaller than this (px) look soft on Instagram and aren't used
+HASHTAGS = '#narutoccg #narutocards #bandai #narutocardgame #tcgcollector #psa'   # PLACEHOLDER
 GRAPH = 'https://graph.facebook.com/v23.0'
 
-W, H = 1080, 1350
+W, H, M = 1080, 1350, 64
+INK, MUTE, DARK, EMPTY = (255, 246, 234), (214, 200, 184), (26, 15, 2), (40, 34, 46)
+COLORS = {'new_sale': (255, 138, 31), 'sold_listed': (127, 178, 255), 'grail': (232, 180, 80),
+          'rookie': (127, 203, 107), 'art': (244, 143, 177), 'character': (255, 138, 31),
+          'most_valuable': (232, 180, 80), 'vote': (196, 150, 255), 'guide': (143, 184, 207)}
+LABELS = {'new_sale': 'NEW SALE', 'sold_listed': 'SOLD VS LISTED', 'grail': 'GRAIL', 'rookie': 'ROOKIE CARD',
+          'art': 'ART SPOTLIGHT', 'character': 'CHARACTER SPOTLIGHT', 'most_valuable': 'MOST VALUABLE',
+          'vote': 'COMMUNITY VOTE', 'guide': 'GUIDE'}
 
 
-# ---------- data
-
-def load_cards():
-    d = json.loads((PUBLIC / 'cards.json').read_text())
-    return {c['s'] + ':' + c['n']: c for c in d['cards']}
-
-
-def card_url(key):
-    s, n = key.split(':', 1)
-    return f'{SITE}/card/{s}-{n}/'.lower()
-
-
-def fetch_sales():
-    """Counted sales (site rules). SOCIAL_SALES_FILE = a JSON dump of the sales table, for testing without the key."""
-    import reports
-    f = os.environ.get('SOCIAL_SALES_FILE')
-    if f:
-        rows = json.loads(pathlib.Path(f).read_text())
-    else:
-        import supa
-        rows = supa.select('sales', {'select': 'id,card_id,price,sold_at,status,printing,edition,grader,grade,url,source,external_id,created_at'})
-    return reports.counted(rows)
-
-
-def dated(sales):
-    """For "this week"/"recent" posts: private sales entered without their real date are left out (same rule as the
-    weekly report). Most-valuable lists keep them, like the site's lists."""
-    import market_week as MW
-    return [x for x in sales if not MW.undated_private(x)]
-
-
-def fetch_votes():
-    f = os.environ.get('SOCIAL_VOTES_FILE')
-    if f:
-        return json.loads(pathlib.Path(f).read_text())
-    import supa
-    return supa.select('card_votes', {'select': 'character,card_id'})
-
-
-def version(x):
-    import export_cards as X
-    return X.version_label(x)
-
+# ---------- small helpers
 
 def money(v):
     v = float(v)
@@ -95,394 +69,756 @@ def money(v):
 
 
 def nice_date(s):
-    d = datetime.date.fromisoformat(s[:10])
+    d = datetime.date.fromisoformat(str(s)[:10])
     return f'{d:%b} {d.day}, {d.year}'
 
 
-def history():
-    p = DIR / 'history.json'
-    return json.loads(p.read_text()) if p.exists() else {'cards': {}, 'vote_i': -1, 'mv_i': -1, 'guides': []}
+def grade_key(x):
+    gr = (x or {}).get('grader') or 'Raw'
+    return '' if gr == 'Raw' else f"{gr} {x.get('grade') or ''}".strip()
 
 
-# ---------- pictures (same look as the weekly report slides)
-
-def S():
-    import market_week_slides as m
-    return m
+def version(x):
+    import export_cards as X
+    return X.version_label(x)
 
 
-def canvas(eyebrow, title, tag):
-    m = S()
-    img = Image.new('RGB', (W, H), m.BG)
+def caps(s):
+    return (s or '').upper().replace(' · ', '  ·  ')
+
+
+def card_url(key):
+    s, n = key.split(':', 1)
+    return f'{SITE}/card/{s}-{n}/'.lower()
+
+
+def load_cards():
+    d = json.loads((PUBLIC / 'cards.json').read_text())
+    sets = {x['id']: x for x in d['sets']} if isinstance(d['sets'], list) else d['sets']
+    return {c['s'] + ':' + c['n']: c for c in d['cards']}, sets
+
+
+# ---------- fonts and drawing
+
+def BALOO(s):
+    return ImageFont.truetype(str(FONTS / 'Baloo2-ExtraBold.woff'), s)
+
+
+def BARLOW(s, w=700):
+    return ImageFont.truetype(str(FONTS / f'BarlowCondensed-{w}.woff'), s)
+
+
+def twidth(d, text, f, track):
+    return sum(d.textlength(c, font=f) for c in text) + track * (len(text) - 1)
+
+
+def tracked(d, x, y, text, f, fill, track=2.5, anchor='ls'):
+    """Capitals with letter spacing (PIL has none). anchor ls = left baseline, rs = right, ms = centre."""
+    w = twidth(d, text, f, track)
+    if anchor == 'rs':
+        x -= w
+    elif anchor == 'ms':
+        x -= w / 2
+    for c in text:
+        d.text((x, y), c, font=f, fill=fill, anchor='ls')
+        x += d.textlength(c, font=f) + track
+    return w
+
+
+def fit_text(d, text, f, width, track=2.5):
+    while text and twidth(d, text, f, track) > width:
+        text = text[:-2].rstrip() + '…'
+    return text
+
+
+def fit_font(d, text, size, width, make=None):
+    make = make or BALOO
+    f = make(size)
+    while d.textlength(text, font=f) > width and size > 30:
+        size -= 4
+        f = make(size)
+    return f
+
+
+def fit_h(im, h):
+    return im.resize((max(1, int(im.width * h / im.height)), h), Image.LANCZOS)
+
+
+def fit_box(im, w, h):
+    s = min(w / im.width, h / im.height)
+    return im.resize((max(1, int(im.width * s)), max(1, int(im.height * s))), Image.LANCZOS)
+
+
+def cover(im, w, h):
+    s = max(w / im.width, h / im.height)
+    im = im.resize((int(im.width * s) + 1, int(im.height * s) + 1), Image.LANCZOS)
+    x, y = (im.width - w) // 2, (im.height - h) // 2
+    return im.crop((x, y, x + w, y + h))
+
+
+def rounded(im, r=18):
+    mask = Image.new('L', im.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, im.width - 1, im.height - 1), r, fill=255)
+    o = im.convert('RGBA')
+    o.putalpha(mask)
+    return o
+
+
+def paste(base, im, x, y, r=18):
+    t = rounded(im, r)
+    sh = Image.new('RGBA', base.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rounded_rectangle((x + 6, y + 18, x + t.width + 6, y + t.height + 18), 24, fill=(0, 0, 0, 170))
+    base.alpha_composite(sh.filter(ImageFilter.GaussianBlur(40)))
+    base.alpha_composite(t, (x, y))
+
+
+def canvas(backdrop, label, color, fade=0.55, dark=110):
+    """Blurred backdrop from the picture's own art, darkened toward the bottom; label pill + logo on top."""
+    b = backdrop or Image.new('RGB', (600, 1000), EMPTY)
+    art = b.crop((int(b.width * .12), int(b.height * .3), int(b.width * .88), int(b.height * .9)))
+    img = cover(art, W, H).filter(ImageFilter.GaussianBlur(42)).convert('RGBA')
+    img.alpha_composite(Image.new('RGBA', (W, H), (10, 8, 14, dark)))
+    g = Image.new('L', (1, H))
+    for y in range(H):
+        g.putpixel((0, y), int(max(0, (y - H * fade) / (H * (1 - fade))) * 235))
+    blk = Image.new('RGBA', (W, H), (8, 6, 10, 255))
+    blk.putalpha(g.resize((W, H)))
+    img.alpha_composite(blk)
     d = ImageDraw.Draw(img)
-    lx = m.PAD
+    f = BARLOW(30, 700)
+    d.rounded_rectangle((M, M, M + twidth(d, label, f, 3) + 44, M + 54), 27, fill=color)
+    tracked(d, M + 22, M + 39, label, f, DARK, 3)
+    size = 44                     # the site logo: card mark 1.3em tall + JONIN in Baloo 2 800, .22em apart
+    fb = BALOO(size)
+    mark = fit_h(Image.open(PUBLIC / 'logo-mark.png').convert('RGBA'), int(size * 1.3))
+    x = int(W - M - d.textlength('JONIN', font=fb) - mark.width - size * 0.22)
+    img.alpha_composite(mark, (x, M - 4))
+    d.text((x + mark.width + size * 0.22, M - 4 + mark.height / 2), 'JONIN', font=fb, fill=INK, anchor='lm')
+    return img, d
+
+
+def footer(d, color):
+    tracked(d, W - M, 1276, 'JONIN.CARDS', BARLOW(30, 700), color, 2.5, 'rs')
+
+
+# ---------- photos
+
+_IMG = {}
+
+
+def load_image(src):
+    """A PIL image from a site path (/img/...), a local path or an https URL; None if missing or too small."""
+    if not src:
+        return None
+    if src in _IMG:
+        return _IMG[src]
+    im = None
     try:
-        logo = Image.open(PUBLIC / 'logo-mark.png').convert('RGBA')
-        logo = logo.resize((int(logo.width * 56 / logo.height), 56), Image.LANCZOS)
-        img.paste(logo, (m.PAD, 60), logo)
-        lx += logo.width + 12
-    except Exception:
-        pass
-    d.text((lx, 50), 'JONIN', font=m.font('b', 52, 'ExtraBold'), fill=m.INK)
-    f = m.font('i', 24, 'SemiBold')
-    d.text((W - m.PAD - d.textlength(tag, font=f), 72), tag, font=f, fill=m.MUTE)
-    d.line((m.PAD, 140, W - m.PAD, 140), fill=m.LINE, width=2)
-    d.text((m.PAD, 172), eyebrow.upper(), font=m.font('i', 26, 'Bold'), fill=m.ACC)
-    ft = m.font('b', 72, 'ExtraBold')
-    lines = m.wrap(d, title, ft, W - 2 * m.PAD)[:2]
-    for i, ln in enumerate(lines):
-        d.text((m.PAD, 206 + i * 78), ln, font=ft, fill=m.INK)
-    d.text((m.PAD, H - 78), 'jonin.cards', font=m.font('i', 26, 'Medium'), fill=m.MUTE)
-    return img, d, 206 + len(lines) * 78
+        if src.startswith('/'):
+            p = PUBLIC / src.lstrip('/')
+            if p.exists():
+                im = Image.open(p).convert('RGB')
+        elif src.startswith('https://'):
+            import requests
+            r = requests.get(src, timeout=30)
+            r.raise_for_status()
+            im = Image.open(io.BytesIO(r.content)).convert('RGB')
+    except Exception as e:
+        print('image skipped:', src, e)
+    if im is not None and max(im.size) < MIN_SIDE:
+        print('image too small:', src, im.size)
+        im = None
+    _IMG[src] = im
+    return im
 
 
-def center(d, y, text, f, fill):
-    d.text(((W - d.textlength(text, font=f)) // 2, y), text, font=f, fill=fill)
+class Photos:
+    """Which picture to use for a card: David's upload > a cleaned-up slab photo > the site's card scan."""
+
+    def __init__(self, sales, cards, uploads):
+        self.cards = cards
+        self.uploads = uploads                     # {(card_id, grade_key): url}
+        tp = HERE / 'slab_tiles.json'
+        tiles = json.loads(tp.read_text()) if tp.exists() else {}
+        self.by_sale = {}
+        for p in (PUBLIC / 'img' / 'sales').glob('*.jpg'):
+            m = re.search(r'-(\d+)\.jpg$', p.name)
+            if m and tiles.get(p.name, {}).get('status') == 'ok':
+                self.by_sale[int(m.group(1))] = f'/img/sales/{p.name}'
+        self.by_grade = {}
+        for x in sorted(sales, key=lambda x: str(x.get('sold_at')), reverse=True):
+            if x.get('id') in self.by_sale:
+                self.by_grade.setdefault((x['card_id'], grade_key(x)), self.by_sale[x['id']])
+
+    def slab(self, card_id, gk, sale_id=None):
+        if (card_id, gk) in self.uploads:
+            return self.uploads[(card_id, gk)]
+        return self.by_sale.get(sale_id) or self.by_grade.get((card_id, gk))
+
+    def scan(self, card_id):
+        if (card_id, '') in self.uploads:
+            return self.uploads[(card_id, '')]
+        img = (self.cards.get(card_id) or {}).get('img') or ''
+        if img.startswith('https://'):        # the site's full scan (R2)
+            return img
+        s, n = card_id.split(':', 1)
+        return f'/scans/{s}/{n}.webp' if (PUBLIC / 'scans' / s / f'{n}.webp').exists() else None
+
+    def best(self, card_id, gk='', sale_id=None):
+        """(picture, needs_photo). A graded post shown with a card scan needs a photo."""
+        if gk:
+            src = self.slab(card_id, gk, sale_id)
+            if src:
+                return src, False
+        src = self.scan(card_id)
+        return src, bool(gk) or not src
 
 
-def card_slide(eyebrow, title, tag, cards, key, lines):
-    """Big card scan, then centered lines [(text, size, colour-name)]."""
-    m = S()
-    img, d, y = canvas(eyebrow, title, tag)
-    c = cards.get(key) or {}
-    top = y + 30
-    m.paste_card(img, c.get('img'), ((W - 500) // 2, top, 500, 690))
-    yy = top + 720
-    for text, size, col in lines:
-        f = m.font('b' if size >= 56 else 'i', size, 'ExtraBold' if size >= 56 else ('SemiBold' if size >= 32 else 'Regular'))
-        for ln in m.wrap(d, text, f, W - 2 * m.PAD)[:2]:
-            center(d, yy, ln, f, {'ink': m.INK, 'mute': m.MUTE, 'acc': m.ACC}[col])
-            yy += int(size * 1.25)
+# ---------- pictures for each post type
+
+def pic_hero(photo, label, color, big, line1, line2, name_mode=False):
+    """One slab or card, big; a big line (price, or the card name) and two detail lines under it."""
+    im = load_image(photo)
+    img, d = canvas(im, label, color)
+    if im:
+        t = fit_box(im, W - 2 * M - 120, 880)
+        paste(img, t, (W - t.width) // 2, 140)
+    else:
+        d.rounded_rectangle((W // 2 - 260, 140, W // 2 + 260, 1020), 18, fill=EMPTY)
+        tracked(d, W // 2, 590, 'PHOTO NEEDED', BARLOW(40, 700), MUTE, 3, 'ms')
+    if name_mode:
+        d.text((M, 1150), big, font=fit_font(d, big, 104, W - 2 * M), fill=INK, anchor='ls')
+        tracked(d, M, 1212, fit_text(d, line1, BARLOW(40, 700), W - 2 * M, 1.5), BARLOW(40, 700), color, 1.5)
+        tracked(d, M, 1262, fit_text(d, line2, BARLOW(30, 500), W - 2 * M - 220), BARLOW(30, 500), MUTE)
+    else:
+        d.text((M, 1170), big, font=fit_font(d, big, 140, W - 2 * M), fill=INK, anchor='ls')
+        tracked(d, M, 1226, fit_text(d, line1, BARLOW(42, 700), W - 2 * M, 1.5), BARLOW(42, 700), INK, 1.5)
+        tracked(d, M, 1276, fit_text(d, line2, BARLOW(30, 500), W - 2 * M - 220), BARLOW(30, 500), MUTE)
+    footer(d, color)
     return img
 
 
-def three_cards(eyebrow, title, tag, cards, keys, labels, foot):
-    m = S()
-    img, d, y = canvas(eyebrow, title, tag)
-    cw, gap = 290, 33
-    x0 = (W - 3 * cw - 2 * gap) // 2
-    top = y + 60
-    fl = m.font('i', 26, 'SemiBold')
-    for i, k in enumerate(keys[:3]):
-        x = x0 + i * (cw + gap)
-        m.paste_card(img, (cards.get(k) or {}).get('img'), (x, top, cw, 406))
-        lab = m.fit(d, labels[i], fl, cw)
-        d.text((x + (cw - d.textlength(lab, font=fl)) // 2, top + 426), lab, font=fl, fill=m.INK)
-    fb = m.font('b', 54, 'ExtraBold')
-    yy = top + 520
-    for ln in foot:
-        center(d, yy, ln, fb, m.ACC if ln == foot[-1] else m.INK)
-        yy += 70
+def pic_sold_listed(photo, line1, sold, sold_date, listed, delta):
+    color = COLORS['sold_listed']
+    im = load_image(photo)
+    img, d = canvas(im, LABELS['sold_listed'], color, 0.5)
+    if im:
+        t = fit_box(im, W - 2 * M - 200, 800)
+        paste(img, t, (W - t.width) // 2, 140)
+    tracked(d, M, 1012, fit_text(d, line1, BARLOW(40, 700), W - 2 * M, 1.5), BARLOW(40, 700), INK, 1.5)
+    cw = (W - 2 * M - 24) // 2
+    for i, (lab, val, sub, col) in enumerate([('LAST SOLD', sold, sold_date, INK), ('CHEAPEST LISTED', listed, 'BUY IT NOW ON EBAY', color)]):
+        x = M + i * (cw + 24)
+        d.rounded_rectangle((x, 1040, x + cw, 1236), 22, fill=(30, 26, 38), outline=(60, 54, 70), width=2)
+        tracked(d, x + 28, 1088, lab, BARLOW(28, 700), MUTE)
+        d.text((x + 26, 1180), val, font=fit_font(d, val, 96, cw - 52), fill=col, anchor='ls')
+        tracked(d, x + 28, 1216, sub, BARLOW(24, 500), MUTE, 2)
+    tracked(d, M, 1290, delta, BARLOW(28, 700), color)
+    footer(d, color)
     return img
 
 
-def list_slide(eyebrow, title, tag, cards, rows):
-    """rows: [(card key, second line, value)] with a small scan on each row."""
-    m = S()
-    img, d, y = canvas(eyebrow, title, tag)
-    y += 40
-    rowh = min(170, (H - 140 - y) // max(1, len(rows)))
-    fname, fsub, fval = m.font('i', 32, 'SemiBold'), m.font('i', 23, 'Regular'), m.font('b', 44, 'ExtraBold')
-    for i, (k, sub, val) in enumerate(rows):
-        c = cards.get(k) or {}
-        d.text((m.PAD, y + 40), f'{i + 1}', font=m.font('b', 44, 'ExtraBold'), fill=m.MUTE)
-        m.paste_card(img, c.get('img'), (m.PAD + 52, y, 104, rowh - 24))
-        tx = m.PAD + 180
-        vw = d.textlength(val, font=fval)
-        d.text((tx, y + 28), m.fit(d, f"{c.get('name', k)}  {c.get('n', '')}", fname, W - m.PAD - vw - 28 - tx), font=fname, fill=m.INK)
-        d.text((tx, y + 72), m.fit(d, sub, fsub, W - m.PAD - vw - 28 - tx), font=fsub, fill=m.MUTE)
-        d.text((W - m.PAD - vw, y + 34), val, font=fval, fill=m.ACC)
-        y += rowh
+def pic_list(label, color, title, sub, rows):
+    """rows: [(photo or None, NAME, detail line, value)] for up to 5 cards."""
+    first = next((load_image(r[0]) for r in rows if load_image(r[0])), None)
+    img, d = canvas(first, label, color, 0.3, 150)
+    d.text((M, 250), title, font=fit_font(d, title, 92, W - 2 * M), fill=INK, anchor='ls')
+    tracked(d, M, 300, sub, BARLOW(30, 600), MUTE, 3)
+    y, rh, box = 340, 176, 86
+    for i, (p, nm, line, val) in enumerate(rows[:5]):
+        d.rounded_rectangle((M, y, W - M, y + rh - 16), 20, fill=(22, 18, 26))
+        d.text((M + 28, y + rh / 2 - 8), str(i + 1), font=BALOO(64), fill=color if i == 0 else MUTE, anchor='lm')
+        tx = M + 86
+        im = load_image(p)
+        if im:
+            t = rounded(fit_box(im, box, rh - 40), 8)
+            img.alpha_composite(t, (tx + (box - t.width) // 2, y + 12 + (rh - 40 - t.height) // 2))
+        else:
+            d.rounded_rectangle((tx, y + 12, tx + box, y + rh - 28), 8, fill=EMPTY)
+        tx += box + 28
+        fv = BALOO(58)
+        room = W - M - 28 - d.textlength(val, font=fv) - 20 - tx
+        tracked(d, tx, y + rh / 2 - 10, fit_text(d, nm, BARLOW(38, 700), room, 1.5), BARLOW(38, 700), INK, 1.5)
+        tracked(d, tx, y + rh / 2 + 30, fit_text(d, line, BARLOW(24, 500), room, 1.5), BARLOW(24, 500), MUTE, 1.5)
+        d.text((W - M - 28, y + rh / 2 - 6), val, font=fv, fill=color if i == 0 else INK, anchor='rm')
+        y += rh
+    footer(d, color)
     return img
 
 
-def save(img, week, name):
+def pic_three(label, color, title, sub, items, cta, cta_sub):
+    """items: [(photo, number line, small line)] x3, same size side by side."""
+    first = next((load_image(r[0]) for r in items if load_image(r[0])), None)
+    img, d = canvas(first, label, color, 0.6, 150)
+    d.text((M, 260), title, font=fit_font(d, title, 96, W - 2 * M), fill=INK, anchor='ls')
+    tracked(d, M, 312, sub, BARLOW(32, 600), MUTE, 3)
+    cw, chh = 296, 414
+    gap = (W - 2 * M - 3 * cw) // 2
+    for i, (p, num, small) in enumerate(items[:3]):
+        x, ty = M + i * (cw + gap), 470
+        im = load_image(p)
+        if im:
+            t = fit_box(im, cw, chh)
+            paste(img, t, x + (cw - t.width) // 2, ty + (chh - t.height) // 2, 14)
+        else:
+            d.rounded_rectangle((x, ty, x + cw, ty + chh), 14, fill=EMPTY)
+        d.text((x + cw / 2, ty + chh + 70), f'#{i + 1}', font=BALOO(64), fill=color if i == 0 else INK, anchor='ms')
+        tracked(d, x + cw / 2, ty + chh + 112, num, BARLOW(28, 700), INK, 2, 'ms')
+        tracked(d, x + cw / 2, ty + chh + 146, small, BARLOW(24, 500), MUTE, 2, 'ms')
+    d.text((M, 1190), cta, font=BALOO(72), fill=INK, anchor='ls')
+    tracked(d, M, 1262, cta_sub, BARLOW(30, 500), MUTE)
+    footer(d, color)
+    return img
+
+
+def save(img, week, slot):
+    """public/social/<week>/<slot>-<time>.jpg: a new name per redraw, so no cache shows an old picture."""
     out = PUBLIC / 'social' / week
     out.mkdir(parents=True, exist_ok=True)
-    p = out / f'{name}.jpg'                       # Instagram's API takes JPEG only
-    img.convert('RGB').save(p, quality=90, optimize=True)
-    return f'{SITE}/social/{week}/{name}.jpg'
+    p = out / f'{slot}-{int(time.time() * 1000)}.jpg'
+    img.convert('RGB').save(p, quality=90, optimize=True)    # Instagram's API takes JPEG only
+    return f'{SITE}/social/{week}/{p.name}'
 
 
-# ---------- the posts
+def render(post, cards, week, slot):
+    """Draw a post's picture from its data; returns the image URLs ([] for the report, which uses its own slides)."""
+    k, dt = post['kind'], post['data']
+    cs = dt.get('cards', [])
 
-def pick_spotlights(sales, cards, hist, today, n):
-    since = (today - datetime.timedelta(days=30)).isoformat()
-    cutoff = (today - datetime.timedelta(weeks=REPEAT_WEEKS)).isoformat()
-    best = {}
-    for x in sales:
-        if str(x.get('sold_at'))[:10] >= since and float(x['price']) >= SPOTLIGHT_MIN and x['card_id'] in cards:
-            if x['card_id'] not in best or float(x['price']) > float(best[x['card_id']]['price']):
-                best[x['card_id']] = x
-    ok = [x for k, x in best.items() if hist['cards'].get(k, '') < cutoff and (cards[k].get('img') or '').startswith('https://')]
-    return sorted(ok, key=lambda x: -float(x['price']))[:n]
+    def nm(key):
+        c = cards.get(key) or {}
+        return c.get('name', key), c.get('n', ''), c.get('r', '')
 
-
-def build(week):
-    import build_pages
-    cards = load_cards()
-    sales = fetch_sales()
-    hist = history()
-    mon = datetime.date.fromisoformat(week)
-    today = mon - datetime.timedelta(days=1)
-    used = set()
-    posts = []
-    tag = 'NARUTO CARD MARKET'
-
-    def add(slot, kind, title, images, caption, link, **extra):
-        i = [s for s, _ in SLOTS].index(slot)
-        posts.append(dict(slot=slot, day=(mon + datetime.timedelta(days=i)).isoformat(), at=POST_AT, kind=kind,
-                          title=title, images=images, caption=caption + '\n\n' + HASHTAGS, link=link, **extra))
-
-    # top sale of the last 7 days
-    wk = [x for x in dated(sales) if str(x['sold_at'])[:10] >= (today - datetime.timedelta(days=6)).isoformat() and x['card_id'] in cards]
-    top = max(wk, key=lambda x: float(x['price'])) if wk else None
-    spots = pick_spotlights(dated(sales), cards, hist, today, 3)
-    if top:
-        used.add(top['card_id'])
-        c = cards[top['card_id']]
-        img = card_slide('Top sale this week', money(top['price']), tag, cards, top['card_id'],
-                         [(f"{c['name']}  {c['n']}", 36, 'ink'), (version(top), 26, 'mute'), (nice_date(str(top['sold_at'])), 26, 'mute')])
-        add('tue', 'top_sale', f"Top sale: {c['name']} {money(top['price'])}", [save(img, week, 'tue')],
-            f"Top Naruto card sale this week: {c['name']} ({c['n']}), {version(top)}, sold for {money(top['price'])} 🔥\n\n"
-            f"Every sale and price for this card: link in bio (jonin.cards)", card_url(top['card_id']), card=top['card_id'])
-    spots = [x for x in spots if x['card_id'] not in used][:2]
-    for slot, x in zip(('thu', 'sun'), spots):
-        k = x['card_id']
-        c = cards[k]
-        used.add(k)
-        nsales = sum(1 for y in sales if y['card_id'] == k)
-        vs = ', '.join(c.get('v') or [])
-        img = card_slide('Card spotlight', c['name'], tag, cards, k,
-                         [(f"{c['n']} · {c.get('r', '')}", 30, 'mute'), (f"Recent sale {money(x['price'])}", 40, 'acc'),
-                          (version(x), 26, 'mute')])
-        add(slot, 'spotlight', f"Spotlight: {c['name']} {c['n']}", [save(img, week, slot)],
-            f"Card spotlight: {c['name']} ({c['n']}, {c.get('r', '')}) 🃏\n\n"
-            f"Recent sale: {money(x['price'])} ({version(x)}). {nsales} sales tracked on Jonin."
-            + (f"\nPrintings: {vs}." if vs else '') + "\n\nPrices, printings and listings: link in bio (jonin.cards)",
-            card_url(k), card=k)
-
-    chars = build_pages.load_chars()
-    allc = list(cards.values())
-
-    # vote post: next character in the rotation, its current top 3 by votes
-    votes = fetch_votes()
-    hist['vote_i'] = (hist.get('vote_i', -1) + 1) % len(chars)
-    ch = chars[hist['vote_i']]
-    mine = {c['s'] + ':' + c['n'] for c in build_pages.char_cards(ch, allc)}
-    counts = {}
-    for v in votes:
-        if v.get('card_id') in mine:
-            counts[v['card_id']] = counts.get(v['card_id'], 0) + 1
-    ranked = sorted(counts, key=lambda k: -counts[k])[:3]
-    if len(ranked) < 3:   # not enough votes yet: fill with the character's highest-selling cards
-        best = {}
-        for x in sales:
-            if x['card_id'] in mine:
-                best[x['card_id']] = max(best.get(x['card_id'], 0), float(x['price']))
-        ranked += [k for k in sorted(best, key=lambda k: -best[k]) if k not in ranked][:3 - len(ranked)]
-    if len(ranked) == 3:
-        img = three_cards('Community vote', f"Coolest {ch['label']} card?", tag, cards, ranked,
-                          [cards[k]['n'] for k in ranked], ['Cast your 3 votes', 'jonin.cards'])
-        add('wed', 'vote', f"Vote: coolest {ch['label']} card", [save(img, week, 'wed')],
-            f"Which {ch['label']} card is the coolest? 🗳️ Here's the current top 3.\n\n"
-            f"Everyone gets 3 votes per character on Jonin, and you can move them anytime. Vote at the link in bio (jonin.cards)",
-            f"{SITE}/character/{ch['slug']}/", character=ch['slug'])
-
-    # most valuable: next character (with enough sales) in the rotation
-    for _ in range(len(chars)):
-        hist['mv_i'] = (hist.get('mv_i', -1) + 1) % len(chars)
-        ch = chars[hist['mv_i']]
-        mine = {c['s'] + ':' + c['n'] for c in build_pages.char_cards(ch, allc)}
-        best = {}
-        for x in sales:
-            if x['card_id'] in mine and float(x['price']) > float((best.get(x['card_id']) or {}).get('price', 0)):
-                best[x['card_id']] = x
-        if len(best) >= MV_TOP:
-            rows = sorted(best.values(), key=lambda x: -float(x['price']))[:MV_TOP]
-            img = list_slide('Highest recorded sales', f"Most valuable {ch['label']} cards", tag, cards,
-                             [(x['card_id'], version(x), money(x['price'])) for x in rows])
-            add('sat', 'most_valuable', f"Most valuable {ch['label']} cards", [save(img, week, 'sat')],
-                f"The 5 most valuable {ch['label']} cards, by highest recorded sale 💰\n\n"
-                + '\n'.join(f"{i + 1}. {cards[x['card_id']]['name']} {cards[x['card_id']]['n']}: {money(x['price'])}" for i, x in enumerate(rows))
-                + f"\n\nFull list: link in bio (jonin.cards)", f"{SITE}/character/{ch['slug']}/most-valuable/", character=ch['slug'])
-            break
-
-    # guide / news: newest one not posted before
-    g = next_guide(hist)
-    if g:
-        img = card_slide(g['eyebrow'], g['title'], tag, cards, g.get('cover') or '', [('Read it at jonin.cards', 34, 'acc')]) \
-            if g.get('cover') in cards else text_slide(g['eyebrow'], g['title'], tag, g.get('description', ''))
-        add('fri', 'guide', g['title'], [save(img, week, 'fri')],
-            f"{g['title']} 📖\n\n{g.get('description', '')}\n\nRead it free: link in bio (jonin.cards)", g['url'], guide=g['slug'])
-
-    # Monday: last week's market report carousel, posted once David approves the report (market-week workflow)
-    add('mon', 'report', 'Weekly market report (after you approve it)', [], '', '',
-        report_week=(mon - datetime.timedelta(days=7)).isoformat())
-    posts.sort(key=lambda p: p['day'])
-
-    data = {'week': week, 'status': 'draft', 'built': datetime.date.today().isoformat(), 'posts': posts,
-            'pack': pack(posts, cards), 'hist': hist}
-    DIR.mkdir(parents=True, exist_ok=True)
-    (DIR / f'{week}.json').write_text(json.dumps(data, indent=1, ensure_ascii=False) + '\n')
-    preview(data)
-    print(f"{week}: {len(posts)} posts built -> {SITE}/social/{week}/")
-    return data
+    if k == 'new_sale':
+        c = cs[0]
+        name, n, _ = nm(c['card'])
+        img = pic_hero(c['photo'], LABELS[k], COLORS[k], money(dt['price']), f'{name.upper()}  ·  {n}',
+                       f'{caps(dt["version"])}  ·  SOLD {nice_date(dt["sold"]).upper()}')
+    elif k == 'sold_listed':
+        c = cs[0]
+        name, n, _ = nm(c['card'])
+        img = pic_sold_listed(c['photo'], f'{name.upper()}  ·  {n}  ·  {c["grade"]}', money(dt['sold']),
+                              nice_date(dt['sold_date']).upper(), money(dt['listed']), dt['delta'])
+    elif k == 'spotlight' and dt['spot'] == 'character':
+        img = pic_three(LABELS['character'], COLORS['character'], dt['label'], f'{dt["n_cards"]} CARDS  ·  BIGGEST SALES',
+                        [(c['photo'], nm(c['card'])[1], money(c['price'])) for c in cs], 'Every card and price',
+                        f'{dt["label"].upper()} ON JONIN.CARDS')
+    elif k == 'spotlight':
+        sp, c = dt['spot'], cs[0]
+        name, n, r = nm(c['card'])
+        if sp == 'grail':
+            line1, line2 = f'{n}  ·  {r.upper()}  ·  TOP SALE {money(dt["price"])}', caps(dt['version'])
+        else:
+            line1, line2 = dt['line1'], dt['line2']
+        img = pic_hero(c['photo'], LABELS[sp], COLORS[sp], name, line1, line2, name_mode=True)
+    elif k == 'vote':
+        img = pic_three(LABELS[k], COLORS[k], f'Coolest {dt["label"]} card?', 'THE CURRENT TOP 3. DO YOU AGREE?',
+                        [(c['photo'], nm(c['card'])[1], f'{c["votes"]} VOTE{"S" if c["votes"] != 1 else ""}') for c in cs],
+                        'Cast your 3 votes', 'FREE ACCOUNT  ·  MOVE YOUR VOTES ANYTIME')
+    elif k == 'most_valuable':
+        img = pic_list(LABELS[k], COLORS[k], f'Top 5 {dt["label"]} cards', 'BY HIGHEST RECORDED SALE',
+                       [(c['photo'], nm(c['card'])[0].upper(), f'{nm(c["card"])[1]}  ·  {caps(c["version"])}', money(c['price']))
+                        for c in cs])
+    elif k == 'guide':
+        img = pic_hero(cs[0]['photo'] if cs else None, LABELS[k], COLORS[k], 'New guide', dt['title'].upper(),
+                       'READ IT FREE AT JONIN.CARDS', name_mode=True)
+    else:
+        return []
+    return [save(img, week, slot)]
 
 
-def text_slide(eyebrow, title, tag, desc):
-    m = S()
-    img, d, y = canvas(eyebrow, title, tag)
-    f = m.font('i', 34, 'Regular')
-    yy = y + 80
-    for ln in m.wrap(d, desc, f, W - 2 * m.PAD)[:8]:
-        d.text((m.PAD, yy), ln, font=f, fill=m.MUTE)
-        yy += 48
-    d.text((m.PAD, yy + 60), 'Read it at jonin.cards', font=m.font('b', 56, 'ExtraBold'), fill=m.ACC)
-    return img
+# ---------- choosing what to post
+
+def fetch_sales():
+    import reports
+    import supa
+    rows = supa.select('sales', {'select': 'id,card_id,price,sold_at,status,printing,edition,grader,grade,url,source,external_id,created_at'})
+    return reports.counted(rows)
+
+
+def dated(sales):
+    """Private sales entered without their real date don't count as recent (same rule as the weekly report)."""
+    import market_week as MW
+    return [x for x in sales if not MW.undated_private(x)]
+
+
+def recent_features(weeks=REPEAT_WEEKS):
+    """Cards, characters and guides in posts that weren't skipped, over the last few weeks."""
+    import supa
+    since = (datetime.date.today() - datetime.timedelta(weeks=weeks)).isoformat()
+    cards, chars, guides_ = set(), set(), set()
+    for r in supa.select('social_posts', {'select': 'data,status', 'day': f'gte.{since}'}):
+        if r['status'] == 'skipped':
+            continue
+        dt = r.get('data') or {}
+        cards.update(c['card'] for c in dt.get('cards', []) if c.get('card'))
+        chars.update([dt['character']] if dt.get('character') else [])
+        guides_.update([dt['guide']] if dt.get('guide') else [])
+    return cards, chars, guides_
 
 
 def guides():
-    """Articles + News posts (not weekly reports, which have their own day), newest first."""
     out = []
     for p in (HERE / 'articles').glob('*.md'):
         meta = dict(re.findall(r'^(\w+):\s*(.*)$', p.read_text().split('---')[1], re.M))
         if meta.get('draft', 'false') == 'true':
             continue
         out.append({'slug': p.stem, 'title': meta.get('title', p.stem), 'description': meta.get('description', ''),
-                    'date': meta.get('updated') or meta.get('date', ''), 'cover': meta.get('cover', ''),
-                    'url': f'{SITE}/articles/{p.stem}/', 'eyebrow': 'Guide'})
+                    'date': meta.get('updated') or meta.get('date', ''), 'cover': meta.get('cover', ''), 'url': f'{SITE}/articles/{p.stem}/'})
     for p in (HERE / 'news').glob('*.html'):
         if 'market-report' in p.stem:
             continue
         m = re.search(r'<!--meta\n(.*?)\n-->', p.read_text(), re.S)
         meta = json.loads(m.group(1)) if m else {}
         out.append({'slug': p.stem, 'title': meta.get('title', p.stem), 'description': meta.get('description', ''),
-                    'date': meta.get('published', ''), 'cover': '', 'url': f'{SITE}/news/{p.stem}/', 'eyebrow': 'News'})
+                    'date': meta.get('published', ''), 'cover': '', 'url': f'{SITE}/news/{p.stem}/'})
     return sorted(out, key=lambda g: g['date'], reverse=True)
 
 
-def next_guide(hist):
-    g = next((g for g in guides() if g['slug'] not in hist['guides']), None)
-    if g:
-        hist['guides'] = hist['guides'] + [g['slug']]
-    return g
+def plan_week(week, sales, cards, sets, ph, seen_cards, seen_chars, seen_guides, votes, listings):
+    """The week's posts as dicts (kind, title, caption, link, data); data['cards'] lists every card pictured with its
+    photo, so the review page can replace any of them. No pictures drawn here."""
+    import build_pages
+    mon = datetime.date.fromisoformat(week)
+    wn = mon.isocalendar()[1]
+    today = mon - datetime.timedelta(days=1)
+    recent = [x for x in dated(sales) if x['card_id'] in cards]
+    used = set(seen_cards)
+    seen_chars = set(seen_chars)          # grows as this week's posts pick characters
+    chars = [ch for ch in build_pages.load_chars()]
+    allc = list(cards.values())
+    char_keys = {ch['slug']: {c['s'] + ':' + c['n'] for c in build_pages.char_cards(ch, allc)} for ch in chars}
+    best = {}
+    for x in sales:
+        if x['card_id'] in cards and float(x['price']) > float((best.get(x['card_id']) or {}).get('price', 0)):
+            best[x['card_id']] = x
+    posts = {}
+
+    def entry(key, x=None, **extra):
+        gk = grade_key(x) if x else ''
+        src, need = ph.best(key, gk, (x or {}).get('id'))
+        c = cards.get(key) or {}
+        return dict({'card': key, 'name': c.get('name', key), 'n': c.get('n', ''), 'grade': gk, 'photo': src,
+                     'needs_photo': need}, **extra)
+
+    def nm(key):
+        c = cards.get(key) or {}
+        return c.get('name', key), c.get('n', '')
+
+    def has_slab(x):
+        return ph.slab(x['card_id'], grade_key(x), x['id']) is not None or not grade_key(x)
+
+    # Monday: last week's report (filled in once David approves the report)
+    posts['mon'] = {'kind': 'report', 'title': 'Weekly market report (posts once you approve the report)', 'caption': '',
+                    'link': '', 'data': {'report_week': (mon - datetime.timedelta(days=7)).isoformat(), 'cards': []}}
+
+    # Tuesday: the biggest sale of the past 7 days, a card not featured lately; ones with a good photo first
+    wk = [x for x in recent if str(x['sold_at'])[:10] >= (today - datetime.timedelta(days=6)).isoformat() and x['card_id'] not in used]
+    wk.sort(key=lambda x: -float(x['price']))
+    top = wk[:3]
+    x = next((x for x in top if has_slab(x)), top[0] if top else None)
+    if x:
+        used.add(x['card_id'])
+        name, n = nm(x['card_id'])
+        posts['tue'] = {'kind': 'new_sale', 'title': f'New sale: {name} {money(x["price"])}', 'link': card_url(x['card_id']),
+                        'caption': f'{name} ({n}), {version(x)}, just sold for {money(x["price"])} 🔥\n\n'
+                                   'Every sale and price for this card: link in bio (jonin.cards)',
+                        'data': {'cards': [entry(x['card_id'], x)], 'price': float(x['price']), 'version': version(x),
+                                 'sold': str(x['sold_at'])[:10]}}
+
+    # Friday: a graded sale (last 30 days) next to the cheapest Buy It Now of the same card + grade
+    since = (today - datetime.timedelta(days=30)).isoformat()
+    cheapest = {}
+    for l in listings:
+        k = (l['card_id'], f"{l.get('grader') or ''} {l.get('grade') or ''}".strip())
+        if not cheapest.get(k) or float(l['price']) < float(cheapest[k]['price']):
+            cheapest[k] = l
+    cands = [x for x in recent if grade_key(x) and str(x['sold_at'])[:10] >= since and float(x['price']) >= SOLD_LISTED_MIN
+             and (x['card_id'], grade_key(x)) in cheapest and x['card_id'] not in used]
+    cands.sort(key=lambda x: (not has_slab(x), -float(x['price'])))
+    if cands:
+        x = cands[0]
+        l = cheapest[(x['card_id'], grade_key(x))]
+        used.add(x['card_id'])
+        name, n = nm(x['card_id'])
+        pct = (float(l['price']) - float(x['price'])) / float(x['price']) * 100
+        delta = f'{abs(pct):.0f}% {"ABOVE" if pct >= 0 else "BELOW"} THE LAST SALE'
+        posts['fri'] = {'kind': 'sold_listed', 'title': f'Sold vs listed: {name} {grade_key(x)}', 'link': card_url(x['card_id']),
+                        'caption': f'{name} ({n}) {grade_key(x)}: last sold for {money(x["price"])} on {nice_date(x["sold_at"])}. '
+                                   f'The cheapest one listed right now is {money(l["price"])}, {delta.lower()}.\n\n'
+                                   'Would you pay it? Live listings and every sale: link in bio (jonin.cards)',
+                        'data': {'cards': [entry(x['card_id'], x)], 'sold': float(x['price']), 'sold_date': str(x['sold_at'])[:10],
+                                 'listed': float(l['price']), 'listing_url': l.get('url', ''), 'delta': delta}}
+
+    # Thursday: spotlight, rotating by week
+    sp = SPOTLIGHTS[wn % len(SPOTLIGHTS)]
+    if sp == 'grail':
+        gs = sorted([x for k, x in best.items() if float(x['price']) >= GRAIL_MIN and k not in used],
+                    key=lambda x: (not has_slab(x), -float(x['price'])))
+        if gs:
+            x = gs[0]
+            used.add(x['card_id'])
+            name, n = nm(x['card_id'])
+            posts['thu'] = {'kind': 'spotlight', 'title': f'Grail: {name} {n}', 'link': card_url(x['card_id']),
+                            'caption': f'Grail spotlight: {name} ({n}, {cards[x["card_id"]].get("r", "")}) 🏆\n\n'
+                                       f'Top recorded sale: {money(x["price"])} ({version(x)}).\n\nEvery printing and sale: link in bio (jonin.cards)',
+                            'data': {'spot': 'grail', 'cards': [entry(x['card_id'], x)], 'price': float(x['price']), 'version': version(x)}}
+    elif sp == 'rookie':
+        for ch in chars:
+            if ch['slug'] in seen_chars:
+                continue
+            first, _ = build_pages.char_firsts(build_pages.char_cards(ch, allc), sets)
+            k = first and first['s'] + ':' + first['n']
+            if not k or k in used:
+                continue
+            used.add(k)
+            setname = (sets.get(first['s']) or {}).get('name', f'Set {first["s"]}')
+            top = best.get(k)
+            seen_chars.add(ch['slug'])
+            posts['thu'] = {'kind': 'spotlight', 'title': f"Rookie: {ch['label']}'s first card", 'link': card_url(k),
+                            'caption': f"{ch['label']}'s first card: {first['name']} ({first['n']}) from {setname} 🍃"
+                                       + (f'\n\nTop recorded sale: {money(top["price"])} ({version(top)}).' if top else '')
+                                       + "\n\nEvery character's first card: link in bio (jonin.cards)",
+                            'data': {'spot': 'rookie', 'character': ch['slug'], 'cards': [entry(k)],
+                                     'line1': f"{ch['label'].upper()}'S FIRST CARD  ·  {first['n']}",
+                                     'line2': setname.upper() + (f'  ·  TOP SALE {money(top["price"])}' if top else '')}}
+            break
+    elif sp == 'art':
+        counts = {}
+        for v in votes:
+            if v.get('card_id') in cards and v['card_id'] not in used:
+                counts[v['card_id']] = counts.get(v['card_id'], 0) + 1
+        if counts:
+            k = max(counts, key=counts.get)
+            used.add(k)
+            name, n = nm(k)
+            posts['thu'] = {'kind': 'spotlight', 'title': f'Art: {name} {n}', 'link': card_url(k),
+                            'caption': f"Art spotlight: {name} ({n}) 🎨\n\nOne of the community's favourite pieces of art, "
+                                       f'with {counts[k]} votes on Jonin.\n\nVote for your favourites: link in bio (jonin.cards)',
+                            'data': {'spot': 'art', 'cards': [entry(k)], 'line1': f'{n}  ·  {cards[k].get("r", "").upper()}',
+                                     'line2': f'{counts[k]} COMMUNITY VOTES'}}
+    else:   # character
+        for ch in chars:
+            mine = [k for k in char_keys[ch['slug']] if k in best]
+            if ch['slug'] in seen_chars or len(mine) < 3:
+                continue
+            top3 = sorted(mine, key=lambda k: -float(best[k]['price']))[:3]
+            seen_chars.add(ch['slug'])
+            posts['thu'] = {'kind': 'spotlight', 'title': f"Character: {ch['label']}", 'link': f"{SITE}/character/{ch['slug']}/",
+                            'caption': f"Character spotlight: {ch['label']} ⚡\n\n{len(char_keys[ch['slug']])} cards in the Bandai Naruto CCG. "
+                                       'The three biggest sales:\n'
+                                       + '\n'.join(f'{i + 1}. {nm(k)[0]} {nm(k)[1]}: {money(best[k]["price"])}' for i, k in enumerate(top3))
+                                       + '\n\nEvery card and price: link in bio (jonin.cards)',
+                            'data': {'spot': 'character', 'character': ch['slug'], 'label': ch['label'],
+                                     'n_cards': len(char_keys[ch['slug']]),
+                                     'cards': [entry(k, price=float(best[k]['price'])) for k in top3]}}
+            break
+
+    # Sunday: rotating by week (falls back to most valuable)
+    su = SUNDAYS[wn % len(SUNDAYS)]
+    if su == 'vote':
+        for ch in chars:
+            counts = {}
+            for v in votes:
+                if v.get('card_id') in char_keys[ch['slug']]:
+                    counts[v['card_id']] = counts.get(v['card_id'], 0) + 1
+            top3 = sorted(counts, key=lambda k: -counts[k])[:3]
+            if ch['slug'] in seen_chars or len(top3) < 3:
+                continue
+            seen_chars.add(ch['slug'])
+            posts['sun'] = {'kind': 'vote', 'title': f"Vote: coolest {ch['label']} card", 'link': f"{SITE}/character/{ch['slug']}/",
+                            'caption': f"Which {ch['label']} card is the coolest? 🗳️ This is the current top 3.\n\n"
+                                       'Everyone gets 3 votes per character on Jonin and can move them anytime. Vote at the link in bio (jonin.cards)',
+                            'data': {'character': ch['slug'], 'label': ch['label'], 'cards': [entry(k, votes=counts[k]) for k in top3]}}
+            break
+    elif su == 'guide':
+        gd = next((g for g in guides() if g['slug'] not in seen_guides), None)
+        if gd:
+            posts['sun'] = {'kind': 'guide', 'title': gd['title'], 'link': gd['url'],
+                            'caption': f"{gd['title']} 📖\n\n{gd['description']}\n\nRead it free: link in bio (jonin.cards)",
+                            'data': {'guide': gd['slug'], 'title': gd['title'],
+                                     'cards': [entry(gd['cover'])] if gd['cover'] in cards else []}}
+    if 'sun' not in posts:
+        for ch in chars:
+            rows = sorted([best[k] for k in char_keys[ch['slug']] if k in best], key=lambda x: -float(x['price']))[:5]
+            if ch['slug'] in seen_chars or len(rows) < 5:
+                continue
+            seen_chars.add(ch['slug'])
+            posts['sun'] = {'kind': 'most_valuable', 'title': f"Most valuable {ch['label']} cards",
+                            'link': f"{SITE}/character/{ch['slug']}/most-valuable/",
+                            'caption': f"The 5 most valuable {ch['label']} cards, by highest recorded sale 💰\n\n"
+                                       + '\n'.join(f'{i + 1}. {nm(x["card_id"])[0]} {nm(x["card_id"])[1]}: {money(x["price"])}' for i, x in enumerate(rows))
+                                       + '\n\nFull list: link in bio (jonin.cards)',
+                            'data': {'character': ch['slug'], 'label': ch['label'],
+                                     'cards': [entry(x['card_id'], x, price=float(x['price']), version=version(x)) for x in rows]}}
+            break
+    return posts
 
 
-def pack(posts, cards):
-    """Copy-paste posts for the Facebook groups and r/jonincards (PLACEHOLDER: 3 a week, no hard sell)."""
-    by = {p['kind']: p for p in posts}
+def pack(posts):
+    """Copy-paste posts for the Facebook groups and r/jonincards (PLACEHOLDER: up to 3 a week, no hard sell)."""
     out = []
-    if 'top_sale' in by:
-        p = by['top_sale']
-        c = cards.get(p.get('card'), {})
-        out.append({'title': f"Top sale this week: {c.get('name', '')}", 'image': p['images'][0],
-                    'text': p['caption'].split('\n\n')[0].replace(' 🔥', '') +
-                    f"\n\nI track every Naruto CCG sale on jonin.cards (free). Full sale history for this card: {p['link']}"})
-    if 'guide' in by:
-        p = by['guide']
-        out.append({'title': p['title'], 'image': p['images'][0],
-                    'text': f"Wrote up a free guide: {p['title']}\n\n{p['caption'].split(chr(10) + chr(10))[1]}\n\n{p['link']}"})
-    if 'most_valuable' in by:
-        p = by['most_valuable']
+    p = posts.get('tue')
+    if p:
+        out.append({'title': p['title'], 'text': p['caption'].split('\n\n')[0].replace(' 🔥', '')
+                    + f'\n\nI track every Naruto CCG sale on jonin.cards (free). Full sale history for this card: {p["link"]}'})
+    p = posts.get('fri')
+    if p:
+        out.append({'title': p['title'], 'text': p['caption'].split('\n\n')[0] + f'\n\nLive listings and every sale: {p["link"]}'})
+    p = posts.get('sun')
+    if p and p['kind'] in ('guide', 'most_valuable'):
         body = p['caption'].split('\n\n')
-        out.append({'title': p['title'], 'image': p['images'][0],
-                    'text': body[0].replace(' 💰', '') + '\n\n' + body[1] + f"\n\nFull list with photos of the sold copies: {p['link']}"})
+        out.append({'title': p['title'], 'text': re.sub(r' [📖💰]$', '', body[0]) + ('\n\n' + body[1] if len(body) > 2 else '')
+                    + f'\n\n{p["link"]}'})
     return out
 
 
-# ---------- preview page + email
+# ---------- build / tick
 
-def preview(data):
-    e = lambda s: __import__('html').escape(str(s or ''))
-    w = data['week']
-
-    def block(p):
-        imgs = ''.join(f'<img src="{u}" alt="">' for u in p['images']) or '<div class="ph">Last week\'s market report slides, posted once you approve the report</div>'
-        return (f'<div class="post"><div class="imgs">{imgs}</div><div><h3>{e(p["slot"].title())} {e(p["day"])} · {e(p["at"])} · {e(p["kind"])}</h3>'
-                f'<pre>{e(p["caption"]) or "(the report caption)"}</pre>' + (f'<a href="{e(p["link"])}">{e(p["link"])}</a>' if p['link'] else '') + '</div></div>')
-
-    packs = ''.join(f'<div class="post"><div class="imgs"><img src="{p["image"]}" alt=""></div><div><h3>{e(p["title"])}</h3><pre>{e(p["text"])}</pre></div></div>'
-                    for p in data['pack'])
-    status = '<b style="color:#5fbf77">APPROVED</b>' if data['status'] == 'approved' else '<b style="color:#e0603f">DRAFT, waiting on you</b>'
-    html = f'''<!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="description" content="Jonin social posts for the week of {w} (private preview).">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Jonin social week {w}</title>
-<style>body{{background:#15120f;color:#f7f1e3;font:15px/1.5 Inter,system-ui,sans-serif;max-width:1000px;margin:0 auto;padding:24px}}
-.post{{display:flex;gap:18px;border-top:1px solid #2e2822;padding:18px 0}}.imgs img{{width:260px;border-radius:8px;display:block;margin-bottom:6px}}
-.ph{{width:260px;height:325px;background:#1e1a16;border-radius:8px;display:flex;align-items:center;justify-content:center;text-align:center;color:#bdb2a2;padding:16px;box-sizing:border-box}}
-pre{{white-space:pre-wrap;font:14px/1.5 Inter,system-ui,sans-serif;color:#e8e0cf}}h3{{margin:0 0 6px;color:#e0603f}}a{{color:#e0603f}}</style></head><body>
-<h1>Social week of {w}</h1><p>{status}. Instagram + Facebook Page, one post a day at {POST_AT} New York.</p>
-{''.join(block(p) for p in data['posts'])}
-<h2 style="margin-top:40px">Groups pack: post these yourself</h2><p>For the Facebook groups and r/jonincards. Long-press an image to save it.</p>{packs}
-</body></html>'''
-    out = PUBLIC / 'social' / w
-    out.mkdir(parents=True, exist_ok=True)
-    (out / 'index.html').write_text(html)
-
-
-def notify(data):
+def uploads_map():
     import supa
-    w = data['week']
-    lines = [f"Next week's Instagram + Facebook posts are ready for you to check (about 15 minutes after this email):",
-             f"{SITE}/social/{w}/", '',
-             *[f"  {p['slot'].title()} {p['day']}: {p['title']}" for p in data['posts']], '',
-             'To approve:',
-             '1. Open https://github.com/davidjoh140/jonin-site/actions/workflows/social-week.yml',
-             '2. Click "Run workflow" (right side). Set "action" to approve and "week" to ' + w + '.',
-             '   To drop a day, type it in "skip", e.g. wed,fri. Click the green "Run workflow".',
-             'Nothing posts until you approve. The groups pack (copy-paste posts for the Facebook groups and r/jonincards) is at the bottom of the page.']
-    supa.insert('email_outbox', [{'subject': f'Jonin posts for the week of {w} are waiting on you', 'body_text': '\n'.join(lines)}],
-                returning=False)
+    return {(r['card_id'], r['grade_key']): r['url'] for r in supa.select('social_photos', {'select': 'card_id,grade_key,url'})}
 
 
-def approve(week, skip):
-    p = DIR / f'{week}.json'
-    if not p.exists():
-        sys.exit(f'No posts built for {week}.')
-    data = json.loads(p.read_text())
-    bad = [s for s in skip if s not in [x for x, _ in SLOTS]]
-    if bad:
-        sys.exit(f'"skip" must be days like mon,wed (got {bad}).')
-    for x in data['posts']:
-        x['skip'] = x['slot'] in skip
-    data['status'] = 'approved'
-    hist = data.pop('hist', None)                 # the rotation moves on only once a week is approved
-    if hist:
-        for x in data['posts']:
-            if x.get('card') and not x['skip']:
-                hist['cards'][x['card']] = x['day']
-        (DIR / 'history.json').write_text(json.dumps(hist, indent=1, ensure_ascii=False) + '\n')
-    p.write_text(json.dumps(data, indent=1, ensure_ascii=False) + '\n')
-    preview(data)
-    print(f'{week} approved; skipping {skip or "nothing"}')
+def build(week, notify=False):
+    import supa
+    cards, sets = load_cards()
+    sales = fetch_sales()
+    ph = Photos(sales, cards, uploads_map())
+    seen_cards, seen_chars, seen_guides = recent_features()
+    votes = supa.select('card_votes', {'select': 'card_id'})
+    listings = supa.select('listings', {'select': 'card_id,price,grader,grade,url', 'state': 'eq.active', 'kind': 'neq.AUCTION',
+                                        'card_id': 'not.is.null', 'grader': 'not.in.(Raw)'})
+    keep = {r['slot'] for r in supa.select('social_posts', {'select': 'slot,status', 'week': f'eq.{week}'})
+            if r['status'] in ('approved', 'posted')}
+    posts = plan_week(week, sales, cards, sets, ph, seen_cards, seen_chars, seen_guides, votes, listings)
+    mon = datetime.date.fromisoformat(week)
+    offset = {'mon': 0, 'tue': 1, 'thu': 3, 'fri': 4, 'sun': 6}
+    now = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    supa.upsert('social_weeks', [{'week': week, 'built_at': now, 'pack': pack(posts)}], 'week')
+    rows = []
+    for slot, _ in SLOTS:
+        if slot not in posts or slot in keep:
+            print(f'{slot}: {"already approved, left alone" if slot in keep else "nothing suitable this week"}')
+            continue
+        p = posts[slot]
+        rows.append({'week': week, 'slot': slot, 'day': (mon + datetime.timedelta(days=offset[slot])).isoformat(),
+                     'post_at': POST_AT, 'kind': p['kind'], 'title': p['title'],
+                     'caption': (p['caption'] + '\n\n' + HASHTAGS) if p['caption'] else '', 'link': p['link'], 'data': p['data'],
+                     'images': render(p, cards, week, slot), 'needs_photo': any(c.get('needs_photo') for c in p['data'].get('cards', [])),
+                     'status': 'draft', 'tries': 0, 'error': None, 'ig_id': None, 'fb_id': None, 'updated_at': now})
+        print(f"{slot} {p['kind']}: {p['title']}{'  [needs photo]' if rows[-1]['needs_photo'] else ''}")
+    if rows:
+        supa.upsert('social_posts', rows, 'week,slot')
+    if notify:
+        notify_david(week, rows)
+    return rows
 
 
-# ---------- posting (Meta Graph API)
+def notify_david(week, rows):
+    import supa
+    need = sum(1 for r in rows if r['needs_photo'])
+    lines = ["Next week's Instagram + Facebook posts are ready for you to review:", f'{SITE}/admin/social/', '',
+             *[f"  {r['slot'].title()} {r['day']}: {r['title']}{'  (needs a photo)' if r['needs_photo'] else ''}" for r in rows], '',
+             'Approve, skip, fix a caption or replace a photo on each post. Nothing posts until you approve it.']
+    if need:
+        lines.append(f'{need} post{"s" if need != 1 else ""} could use a better photo.')
+    lines.append('The groups pack (copy-paste posts for the Facebook groups and r/jonincards) is at the bottom of the page.')
+    supa.insert('email_outbox', [{'subject': f'Jonin posts for the week of {week} are waiting on you',
+                                  'body_text': '\n'.join(lines)}], returning=False)
+
 
 def now_ny():
-    return datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=TZ_OFFSET)
+    return (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=TZ_OFFSET)).replace(tzinfo=None)
 
 
-def report_post(p):
-    """Fill the Monday slot from the approved weekly report: its slides (as JPEGs) + caption."""
-    snap_p = HERE / 'reports' / 'weekly' / f"{p['report_week']}.json"
-    snap = json.loads(snap_p.read_text()) if snap_p.exists() else {}
+def tick(dry):
+    """Redraw posts whose photo David replaced (back to draft for another look), then post what's approved and due."""
+    import supa
+    rr = supa.select('social_posts', {'select': '*', 'status': 'eq.rerender'})
+    if rr:
+        cards, _ = load_cards()
+        up = uploads_map()
+        for r in rr:
+            dt = r['data']
+            for c in dt.get('cards', []):
+                u = up.get((c['card'], c.get('grade', '')))
+                if u:
+                    c['photo'], c['needs_photo'] = u, False
+            supa.update('social_posts', {'id': r['id']},
+                        {'data': dt, 'images': render({'kind': r['kind'], 'data': dt}, cards, r['week'], r['slot']), 'status': 'draft',
+                         'needs_photo': any(c.get('needs_photo') for c in dt.get('cards', [])),
+                         'updated_at': datetime.datetime.now(datetime.timezone.utc).isoformat()})
+            print(f"redrawn {r['week']} {r['slot']}")
+    post_due(dry)
+
+
+def report_post(r):
+    """The Monday post's pictures from the approved weekly report: its slides (JPEG copies) + caption."""
+    w = r['data']['report_week']
+    sp = HERE / 'reports' / 'weekly' / f'{w}.json'
+    snap = json.loads(sp.read_text()) if sp.exists() else {}
     if snap.get('status') != 'approved' or not snap.get('slides'):
-        return False
-    src = PUBLIC / 'reports' / 'weekly' / p['report_week'] / 'instagram'
+        return None
+    src = PUBLIC / 'reports' / 'weekly' / w / 'instagram'
     urls, made = [], False
     for name in snap['slides']:
         jpg = src / (pathlib.Path(name).stem + '.jpg')
-        if not jpg.exists():   # reports approved before Dec 9 only have PNGs; Instagram needs JPEGs
+        if not jpg.exists():
             Image.open(src / name).convert('RGB').save(jpg, quality=90, optimize=True)
             made = True
-        urls.append(f"{SITE}/reports/weekly/{p['report_week']}/instagram/{jpg.name}")
+        urls.append(f'{SITE}/reports/weekly/{w}/instagram/{jpg.name}')
     if made:
-        return False       # new files go live after this run's commit; post on the next hourly run
-    p['images'], p['caption'] = urls, snap['caption']
-    p['link'] = f"{SITE}/news/{snap.get('news', '')}/"
-    return True
+        return None        # new files go live with this run's commit; post on the next run
+    return urls, snap['caption'], f"{SITE}/news/{snap.get('news', '')}/"
 
+
+def post_due(dry):
+    import supa
+    token = os.environ.get('META_TOKEN', '')
+    dry = dry or not token
+    now = now_ny()
+    acct, errors = None, []
+    for r in supa.select('social_posts', {'select': '*', 'status': 'eq.approved', 'order': 'day'}):
+        if now < datetime.datetime.fromisoformat(f"{r['day']}T{r['post_at']}"):
+            continue
+        imgs, caption = r['images'], r['caption']
+        if r['kind'] == 'report':
+            got = report_post(r)
+            if not got:
+                if (now.date() - datetime.date.fromisoformat(r['day'])).days > REPORT_GRACE_DAYS:
+                    supa.update('social_posts', {'id': r['id']}, {'status': 'skipped', 'error': 'report never approved'})
+                continue
+            imgs, caption, link = got
+            supa.update('social_posts', {'id': r['id']}, {'images': imgs, 'caption': caption, 'link': link})
+        if not imgs:
+            continue
+        if dry:
+            print(f"[dry run] would post {r['day']} {r['kind']}: {len(imgs)} image(s)\n{caption}\n")
+            continue
+        try:
+            acct = acct or accounts(token)
+            page, ptoken, ig = acct
+            ig_id = r.get('ig_id') or post_ig(ig, token, imgs, caption)
+            supa.update('social_posts', {'id': r['id']}, {'ig_id': ig_id})
+            fb_id = r.get('fb_id') or post_fb(page, ptoken, imgs, caption)
+            supa.update('social_posts', {'id': r['id']}, {'fb_id': fb_id, 'status': 'posted', 'error': None})
+            print(f"posted {r['day']} {r['kind']}: ig {ig_id}, fb {fb_id}")
+        except Exception as e:
+            tries = r['tries'] + 1
+            supa.update('social_posts', {'id': r['id']},
+                        {'tries': tries, 'error': str(e)[:500], 'status': 'failed' if tries >= MAX_TRIES else 'approved'})
+            print(f"{r['day']} {r['kind']} failed: {e}")
+            if tries in (1, MAX_TRIES):
+                errors.append(f"{r['day']} {r['title']} (try {tries} of {MAX_TRIES}): {e}")
+    if errors:
+        supa.insert('email_outbox', [{'subject': 'Jonin social post failed', 'body_text':
+                    f'A scheduled post did not go out. It retries every 15 minutes, up to {MAX_TRIES} tries.\n\n'
+                    + '\n'.join(errors) + f'\n\nReview page: {SITE}/admin/social/'}], returning=False)
+        sys.exit(1)
+
+
+# ---------- Meta Graph API
 
 def g(method, path, **params):
     import requests
@@ -532,71 +868,6 @@ def post_fb(page, token, images, caption):
     return g('post', f'{page}/feed', access_token=token, message=caption, **extra)['id']
 
 
-def due(p, now):
-    t = datetime.datetime.fromisoformat(f"{p['day']}T{p['at']}")
-    return now.replace(tzinfo=None) >= t
-
-
-def post(dry):
-    token = os.environ.get('META_TOKEN', '')
-    dry = dry or not token
-    now = now_ny()
-    errors = []
-    acct = None
-    for f in sorted(DIR.glob('20*.json')):
-        data = json.loads(f.read_text())
-        if data.get('status') != 'approved':
-            continue
-        changed = False
-        for p in data['posts']:
-            done = p.setdefault('posted', {})
-            if p.get('skip') or (done.get('ig') and done.get('fb')) or done.get('tries', 0) >= MAX_TRIES or not due(p, now):
-                continue
-            if p['kind'] == 'report' and not p['images']:
-                if not report_post(p):
-                    late = now.date() - datetime.date.fromisoformat(p['day'])
-                    if late.days > REPORT_GRACE_DAYS:
-                        p['skip'] = True
-                        changed = True
-                        print(f"{p['day']} report: never approved, dropped")
-                    continue
-                changed = True
-            if dry:
-                print(f"[dry run] {p['day']} {p['kind']}: {len(p['images'])} image(s)\n{p['caption']}\n")
-                continue
-            try:
-                acct = acct or accounts(token)
-                page, ptoken, ig = acct
-                if not done.get('ig'):
-                    done['ig'] = post_ig(ig, token, p['images'], p['caption'])
-                if not done.get('fb'):
-                    done['fb'] = post_fb(page, ptoken, p['images'], p['caption'])
-                print(f"{p['day']} {p['kind']} posted: {done}")
-            except Exception as e:
-                done['tries'] = done.get('tries', 0) + 1
-                if done['tries'] in (1, MAX_TRIES):      # email on the first failure and when it gives up
-                    errors.append(f"{p['day']} {p['kind']} (try {done['tries']} of {MAX_TRIES}): {e}")
-                print(f"{p['day']} {p['kind']} failed: {e}")
-            changed = True
-        if changed:
-            f.write_text(json.dumps(data, indent=1, ensure_ascii=False) + '\n')
-    if errors:
-        print('\n'.join(errors))
-        alert(errors)
-        sys.exit(1)
-
-
-def alert(errors):
-    """Email David when a post fails (once per failure, on its first try)."""
-    try:
-        import supa
-        supa.insert('email_outbox', [{'subject': 'Jonin social post failed', 'body_text':
-                    f'A scheduled post did not go out. It retries every hour, up to {MAX_TRIES} tries.\n\n' + '\n'.join(errors) +
-                    '\n\nDetails: https://github.com/davidjoh140/jonin-site/actions/workflows/social-week.yml'}], returning=False)
-    except Exception as e:
-        print('alert email failed:', e)
-
-
 def next_monday(today=None):
     t = today or datetime.date.today()
     return t + datetime.timedelta(days=(7 - t.weekday()) % 7 or 7)
@@ -605,9 +876,9 @@ def next_monday(today=None):
 if __name__ == '__main__':
     sys.path.insert(0, str(HERE))
     a = sys.argv[1:]
-    if not a or a[0] not in ('build', 'approve', 'post', 'check'):
-        sys.exit('usage: social_week.py build [YYYY-MM-DD] [--notify] | approve YYYY-MM-DD [--skip mon,wed] | post [--dry-run] | check')
-    if a[0] == 'check':   # does META_TOKEN reach the Page and Instagram? Posts nothing.
+    if not a or a[0] not in ('build', 'tick', 'check'):
+        sys.exit('usage: social_week.py build [YYYY-MM-DD] [--notify] | tick [--dry-run] | check')
+    if a[0] == 'check':
         tok = os.environ.get('META_TOKEN', '')
         if not tok:
             sys.exit('META_TOKEN is not set (GitHub > Settings > Secrets and variables > Actions).')
@@ -615,14 +886,8 @@ if __name__ == '__main__':
         pg = g('get', page, access_token=ptok, fields='name')
         u = g('get', ig, access_token=tok, fields='username')
         print(f"OK: Facebook Page '{pg['name']}' ({page}), Instagram @{u['username']} ({ig}). Ready to post.")
-        sys.exit(0)
-    wk = next((x for x in a[1:] if re.fullmatch(r'\d{4}-\d{2}-\d{2}', x)), '')
-    if a[0] == 'build':
-        d = build(wk or next_monday().isoformat())
-        if '--notify' in a:
-            notify(d)
-    elif a[0] == 'approve':
-        sk = a[a.index('--skip') + 1] if '--skip' in a and a.index('--skip') + 1 < len(a) else ''
-        approve(wk, [s.strip().lower() for s in sk.split(',') if s.strip()])
+    elif a[0] == 'build':
+        wk = next((x for x in a[1:] if re.fullmatch(r'\d{4}-\d{2}-\d{2}', x)), '') or next_monday().isoformat()
+        build(wk, '--notify' in a)
     else:
-        post('--dry-run' in a)
+        tick('--dry-run' in a)
