@@ -2,7 +2,8 @@
 
 No Claude in the loop. Every Sunday the "Social week" workflow builds next week's posts from site data and emails David:
     python pipeline/social_week.py build [YYYY-MM-DD] [--notify]   (Monday of the week; blank = the coming Monday)
-David reviews each post at https://jonin.cards/admin/social/ (Approve / Skip / edit caption / Replace photo).
+David reviews each post in Jonin Hub → Overview → Social posts (or https://jonin.cards/admin/social/):
+Approve / Skip / edit caption / Replace photo.
 Every 15 minutes the workflow redraws posts whose photo he replaced, then posts approved posts that are due:
     python pipeline/social_week.py tick [--dry-run]
     python pipeline/social_week.py check        does META_TOKEN reach the Page and Instagram? Posts nothing.
@@ -380,6 +381,16 @@ def save(img, week, slot):
     return f'{SITE}/social/{week}/{p.name}'
 
 
+def preview_b64(url):
+    """Small JPEG of a rendered picture as base64, for Jonin Hub (which can only show images stored as data)."""
+    import base64
+    p = PUBLIC / url.replace(SITE + '/', '', 1)
+    im = Image.open(p).convert('RGB').resize((540, 675), Image.LANCZOS)
+    buf = io.BytesIO()
+    im.save(buf, 'JPEG', quality=80, optimize=True)
+    return base64.b64encode(buf.getvalue()).decode()
+
+
 def render(post, cards, week, slot):
     """Draw a post's picture from its data; returns the image URLs ([] for the report, which uses its own slides)."""
     k, dt = post['kind'], post['data']
@@ -705,7 +716,8 @@ def build(week, notify=False):
         rows.append({'week': week, 'slot': slot, 'day': (mon + datetime.timedelta(days=offset[slot])).isoformat(),
                      'post_at': POST_AT, 'kind': p['kind'], 'title': p['title'],
                      'caption': (p['caption'] + '\n\n' + HASHTAGS) if p['caption'] else '', 'link': p['link'], 'data': p['data'],
-                     'images': render(p, cards, week, slot), 'needs_photo': any(c.get('needs_photo') for c in p['data'].get('cards', [])),
+                     'images': (imgs := render(p, cards, week, slot)), 'preview_b64': preview_b64(imgs[0]) if imgs else None,
+                     'needs_photo': any(c.get('needs_photo') for c in p['data'].get('cards', [])),
                      'status': 'draft', 'tries': 0, 'error': None, 'ig_id': None, 'fb_id': None, 'updated_at': now})
         print(f"{slot} {p['kind']}: {p['title']}{'  [needs photo]' if rows[-1]['needs_photo'] else ''}")
     if rows:
@@ -718,7 +730,8 @@ def build(week, notify=False):
 def notify_david(week, rows):
     import supa
     need = sum(1 for r in rows if r['needs_photo'])
-    lines = ["Next week's Instagram + Facebook posts are ready for you to review:", f'{SITE}/admin/social/', '',
+    lines = ["Next week's Instagram + Facebook posts are ready for you to review in Jonin Hub → Social posts:",
+             'https://claude.ai/artifact/Ay7MPQfKNGMbU7xRVB6ucg#social', f'(or on the site: {SITE}/admin/social/)', '',
              *[f"  {r['slot'].title()} {r['day']}: {r['title']}{'  (needs a photo)' if r['needs_photo'] else ''}" for r in rows], '',
              'Approve, skip, fix a caption or replace a photo on each post. Nothing posts until you approve it.']
     if need:
@@ -745,8 +758,9 @@ def tick(dry):
                 u = up.get((c['card'], c.get('grade', '')))
                 if u:
                     c['photo'], c['needs_photo'] = u, False
+            imgs = render({'kind': r['kind'], 'data': dt}, cards, r['week'], r['slot'])
             supa.update('social_posts', {'id': r['id']},
-                        {'data': dt, 'images': render({'kind': r['kind'], 'data': dt}, cards, r['week'], r['slot']), 'status': 'draft',
+                        {'data': dt, 'images': imgs, 'preview_b64': preview_b64(imgs[0]) if imgs else None, 'status': 'draft',
                          'needs_photo': any(c.get('needs_photo') for c in dt.get('cards', [])),
                          'updated_at': datetime.datetime.now(datetime.timezone.utc).isoformat()})
             print(f"redrawn {r['week']} {r['slot']}")
