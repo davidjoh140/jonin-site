@@ -605,8 +605,17 @@ def next_monday(today=None):
 if __name__ == '__main__':
     sys.path.insert(0, str(HERE))
     a = sys.argv[1:]
-    if not a or a[0] not in ('build', 'approve', 'post'):
-        sys.exit('usage: social_week.py build [YYYY-MM-DD] [--notify] | approve YYYY-MM-DD [--skip mon,wed] | post [--dry-run]')
+    if not a or a[0] not in ('build', 'approve', 'post', 'check'):
+        sys.exit('usage: social_week.py build [YYYY-MM-DD] [--notify] | approve YYYY-MM-DD [--skip mon,wed] | post [--dry-run] | check')
+    if a[0] == 'check':   # does META_TOKEN reach the Page and Instagram? Posts nothing.
+        tok = os.environ.get('META_TOKEN', '')
+        if not tok:
+            sys.exit('META_TOKEN is not set (GitHub > Settings > Secrets and variables > Actions).')
+        page, ptok, ig = accounts(tok)
+        pg = g('get', page, access_token=ptok, fields='name')
+        u = g('get', ig, access_token=tok, fields='username')
+        print(f"OK: Facebook Page '{pg['name']}' ({page}), Instagram @{u['username']} ({ig}). Ready to post.")
+        sys.exit(0)
     wk = next((x for x in a[1:] if re.fullmatch(r'\d{4}-\d{2}-\d{2}', x)), '')
     if a[0] == 'build':
         d = build(wk or next_monday().isoformat())

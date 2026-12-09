@@ -10,7 +10,7 @@ on:
     - cron: "17 * * * *"    # hourly, off the busy :00/:15 marks: post what's due
   workflow_dispatch:
     inputs:
-      action: { description: "approve, build or post", required: true, default: "approve", type: choice, options: [approve, build, post] }
+      action: { description: "approve, build, post or check (tests the Meta key, posts nothing)", required: true, default: "approve", type: choice, options: [approve, build, post, check] }
       week: { description: "Monday of the week, YYYY-MM-DD (blank = the coming Monday; approve needs it)", required: false, default: "" }
       skip: { description: "Approve only: days NOT to post, e.g. wed,fri (blank = post all)", required: false, default: "" }
 permissions:
@@ -36,7 +36,9 @@ jobs:
           SCHEDULED: ${{ github.event_name == 'schedule' }}
         run: |
           cd pipeline
-          if [ "$ACTION" = "approve" ]; then
+          if [ "$ACTION" = "check" ]; then
+            python social_week.py check
+          elif [ "$ACTION" = "approve" ]; then
             [ -n "$WEEK" ] || { echo "Set week to the Monday (YYYY-MM-DD) shown in the email."; exit 1; }
             python social_week.py approve "$WEEK" --skip "$SKIP"
           elif [ "$ACTION" = "build" ]; then
