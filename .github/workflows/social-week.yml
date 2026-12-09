@@ -1,0 +1,58 @@
+# Daily Instagram + Facebook Page posts (David, Dec 9 2026). See pipeline/social_week.py.
+# - Sundays: builds next week's 7 posts + the groups pack and emails David. Preview: https://jonin.cards/social/<Monday>/
+# - David approves by hand (Actions > Social week > Run workflow): action "approve", week = the Monday, skip = days to drop.
+# - Hourly: posts whatever is approved and due. Needs the META_TOKEN secret (a never-expiring system-user token);
+#   without it the hourly run only prints what it would post.
+name: Social week
+on:
+  schedule:
+    - cron: "23 15 * * 0"   # PLACEHOLDER: Sundays ~10:23am New York (standard time): build + email
+    - cron: "17 * * * *"    # hourly, off the busy :00/:15 marks: post what's due
+  workflow_dispatch:
+    inputs:
+      action: { description: "approve, build or post", required: true, default: "approve", type: choice, options: [approve, build, post] }
+      week: { description: "Monday of the week, YYYY-MM-DD (blank = the coming Monday; approve needs it)", required: false, default: "" }
+      skip: { description: "Approve only: days NOT to post, e.g. wed,fri (blank = post all)", required: false, default: "" }
+permissions:
+  contents: write
+concurrency: { group: social-week, cancel-in-progress: false }
+jobs:
+  social:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q -c pipeline/requirements.txt requests pillow
+      - name: Build, approve or post
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          META_TOKEN: ${{ secrets.META_TOKEN }}
+          ACTION: ${{ inputs.action || (github.event.schedule == '23 15 * * 0' && 'build' || 'post') }}
+          WEEK: ${{ inputs.week }}
+          SKIP: ${{ inputs.skip }}
+          SCHEDULED: ${{ github.event_name == 'schedule' }}
+        run: |
+          cd pipeline
+          if [ "$ACTION" = "approve" ]; then
+            [ -n "$WEEK" ] || { echo "Set week to the Monday (YYYY-MM-DD) shown in the email."; exit 1; }
+            python social_week.py approve "$WEEK" --skip "$SKIP"
+          elif [ "$ACTION" = "build" ]; then
+            if [ "$SCHEDULED" = "true" ]; then python social_week.py build $WEEK --notify; else python social_week.py build $WEEK; fi
+          else
+            python social_week.py post
+          fi
+      - name: Commit
+        if: always()
+        env:
+          ACTION: ${{ inputs.action || (github.event.schedule == '23 15 * * 0' && 'build' || 'post') }}
+        run: |
+          OUT="pipeline/social public/social public/reports"
+          if [ -z "$(git status --porcelain $OUT)" ]; then echo "No change"; exit 0; fi
+          git config user.name "jonin-bot"
+          git config user.email "jonin-bot@users.noreply.github.com"
+          git add $OUT
+          git commit -m "Social week: $ACTION"
+          for i in 1 2 3; do git push && exit 0; git pull --rebase --no-edit || exit 1; done
