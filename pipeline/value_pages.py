@@ -143,7 +143,9 @@ def guide_page(cards, years, mv_chars, sets_by_id):
     url = f'{B.SITE}/{GUIDE_SLUG}/'
     priced = sorted([c for c in cards if c.get('pb') is not None and 0 <= c['pb'] < len(B.BANDS)], key=top_order)
     upd = B.latest_sale(priced)
-    title = "What Are My Naruto Cards Worth? Check Any Card's Value | Jonin"
+    # Dec 10 2026 (David, ranking drop review): "value" belongs to /price-guide/ (seo_targets.json), so this title
+    # no longer says it and the two pages stop competing for "naruto card value".
+    title = "What Are My Naruto Cards Worth? How to Check Yours | Jonin"
     desc = ('Find out what your original Bandai Naruto cards (2006–2013) are worth: read the card, match the exact '
             'version and compare real sold prices.')
     qas = [
