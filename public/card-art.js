@@ -90,7 +90,7 @@
   // Dec 1 redesign: "Available to buy" opens compact (COMPACT rows for the picked edition, no filters); "Browse all
   // listings" opens the full panel (grade ladder, filters, sort) that was here before, so nothing is lost.
   // Join the Discord link under the listings (step 5 of the Discord growth list, David Dec 2 2026). PLACEHOLDER wording.
-  var DCL='<a class="shdc" href="https://discord.gg/XS8JTQeN2M" target="_blank" rel="noopener" data-jt="discord-click" data-jt-placement="card-listings">'+(document.querySelector('.cp4')?'':'💬 ')+'Free big-card alerts on Discord</a>';
+  var DCL='<a class="shdc" href="https://discord.gg/begadan33w" target="_blank" rel="noopener" data-jt="discord-click" data-jt-placement="card-listings">'+(document.querySelector('.cp4')?'':'💬 ')+'Free big-card alerts on Discord</a>';
   // Card page cleanup (.cp4, David Dec 6 2026): the page has one #ad line, above Recent sales, so none here; the
   // "Search eBay for this card" button moves from the hero to the foot of this section; "Above recent sold range"
   // says how far above.

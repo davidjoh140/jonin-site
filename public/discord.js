@@ -7,7 +7,7 @@
 (function () {
   var SUPA = 'https://cfzpayanhvvqtkuqfgof.supabase.co', KEY = 'sb_publishable_ZR1zggWL9FxxwfwoIASwSg_YDV3Nvfe';
   var TK = 'sb-cfzpayanhvvqtkuqfgof-auth-token', NK = 'jonin_dc_next', JK = 'jonin_dc_joined';
-  var INVITE = 'https://discord.gg/XS8JTQeN2M';
+  var INVITE = 'https://discord.gg/begadan33w';
   var SCOPES = 'identify email guilds.join';
   var box = document.getElementById('dj');
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
