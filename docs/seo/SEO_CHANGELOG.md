@@ -1,5 +1,12 @@
 # SEO changelog
 
+## Ranking drop review — 2026-12-10
+Search Console: average position slid from ~10 to ~16–24 from Dec 4–5 (clicks up). Crawl stats clean (Bot Fight Mode not
+blocking Googlebot). Most likely Google re-sorting after the Dec 4/6/7 title changes, plus one gap in the owner map.
+- **"naruto card value(s)"** now has an owner: `/price-guide/` (new target in `seo_targets.json`). The worth guide's title
+  drops "Check Any Card's Value" → `What Are My Naruto Cards Worth? How to Check Yours | Jonin`.
+- Plan: no more title changes on these hub pages for 2–3 weeks so rankings can settle.
+
 ## Keyword owners — 2026-12-06 (David approved the audit)
 One page owns each search; the rest link to it instead of competing. The map is `pipeline/seo_targets.json`, and
 `seo_check.py` now fails the build when another indexable page uses an owned phrase in its `<title>` or `<h1>` (warns when
