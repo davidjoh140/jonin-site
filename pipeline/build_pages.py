@@ -2956,6 +2956,7 @@ def write(path, text):
     return 0
 
 
+FP_VER = 'd'   # first letter of lastmod hashes; bump when content_fingerprint() changes so dates carry over
 LASTMOD = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lastmod.json')
 
 
@@ -2974,6 +2975,9 @@ def content_fingerprint(html):
     m = re.search(r'<main\b[^>]*>(.*)</main>', html, re.S)
     body = m.group(1) if m else html
     body = re.sub(r'<script\b.*?</script>|<style\b.*?</style>|<svg\b.*?</svg>|<!--.*?-->', ' ', body, flags=re.S)
+    # Dec 10 2026: other cards' tiles ("More from <set>", "More <character> cards", the near-top row) don't count.
+    # Their prices moved whenever another card sold, so one sale marked thousands of card pages as changed.
+    body = re.sub(r'<section class="(?:cgroup related|neartop)">.*?</section>', ' ', body, flags=re.S)
     body = re.sub(r'<img\b[^>]*?\balt="([^"]*)"[^>]*>', r' \1 ', body)
     body = re.sub(r'<[^>]+>', ' ', body)
     body = re.sub(r'\s+', ' ', body).strip()
@@ -2987,10 +2991,15 @@ def lastmods(urls):
     today, new = datetime.date.today().isoformat(), {}
     for u in urls:
         p = page_path(u)
-        h = ('c' + hashlib.sha1(content_fingerprint(open(p, encoding='utf-8').read()).encode()).hexdigest()[:15]
+        h = (FP_VER + hashlib.sha1(content_fingerprint(open(p, encoding='utf-8').read()).encode()).hexdigest()[:15]
              if os.path.exists(p) else '')
         prev = old.get(u)
-        new[u] = prev if prev and prev[0] == h else [h, today]
+        if prev and prev[0] == h:
+            new[u] = prev
+        elif prev and h and prev[0][:1] != FP_VER:
+            new[u] = [h, prev[1]]   # fingerprint rule changed, not the page: keep its date (one-time switch)
+        else:
+            new[u] = [h, today]
     return new
 
 
