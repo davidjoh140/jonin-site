@@ -7,11 +7,11 @@
 (function () {
   var SUPA = 'https://cfzpayanhvvqtkuqfgof.supabase.co', KEY = 'sb_publishable_ZR1zggWL9FxxwfwoIASwSg_YDV3Nvfe';
   var TK = 'sb-cfzpayanhvvqtkuqfgof-auth-token', NK = 'jonin_dc_next', JK = 'jonin_dc_joined';
-  var INVITE = 'https://discord.gg/BarT4ePfHx';
+  var INVITE = 'https://discord.gg/XS8JTQeN2M';
   var SCOPES = 'identify email guilds.join';
   var box = document.getElementById('dj');
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function show(h) { box.innerHTML = '<h1>Jonin Club Discord</h1>' + h; }
+  function show(h) { box.innerHTML = '<h1>Jonin Discord</h1>' + h; }
   function raw() { try { return JSON.parse(localStorage.getItem(TK) || 'null'); } catch (_) { return null; } }
   function session() { var s = raw(); if (s && s.currentSession) s = s.currentSession; return s && s.access_token && s.user && (!s.expires_at || s.expires_at * 1000 > Date.now()) ? s : null; }
   function safeNext(n) { return n && /^\/(?![\/\\])/.test(n) ? n : '/'; }
@@ -54,7 +54,7 @@
     if (h.get('expires_at')) tgt.expires_at = +h.get('expires_at');
     var pt = h.get('provider_token');
     history.replaceState(null, '', '/discord/');
-    show('<p class="mt">Adding you to the Jonin Club Discord…</p>');
+    show('<p class="mt">Adding you to the Jonin Discord…</p>');
     // refresh the saved user too (identities now include Discord, so the account menu shows it)
     fetch(SUPA + '/auth/v1/user', { headers: { apikey: KEY, Authorization: 'Bearer ' + tgt.access_token } })
       .then(function (r) { return r.ok ? r.json() : null; }).then(function (u) { if (u && u.id) tgt.user = u; }, function () {})
@@ -85,7 +85,7 @@
   if (h.get('error')) { history.replaceState(null, '', '/discord/'); fail('Discord didn’t connect: ' + (h.get('error_description') || h.get('error'))); return; }
   if (q.get('next')) try { localStorage.setItem(NK, safeNext(q.get('next'))); } catch (_) {}
   if (q.get('go')) { history.replaceState(null, '', '/discord/'); start(); return; }
-  show('<p>Connect your Discord to Jonin and you’re added to the Jonin Club Discord in one click. Every alert channel is free for Jonin members.</p>' +
+  show('<p>Connect your Discord to Jonin and you’re added to the Jonin Discord in one click. Every alert channel is free for Jonin members.</p>' +
     '<p><button class="al-btn pri" type="button" id="dj-go">Connect Discord &amp; join</button></p>' +
     (session() ? '' : '<p class="small">You’ll need to <a href="/#signin">sign in to Jonin</a> first.</p>'));
   document.getElementById('dj-go').onclick = start;
