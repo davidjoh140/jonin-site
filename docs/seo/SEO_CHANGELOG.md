@@ -1,5 +1,10 @@
 # SEO changelog
 
+## Card sitemap dates — 2026-12-10
+Card pages' sitemap `<lastmod>` moved whenever *another* card's price changed, because the "More from <set>",
+"More <character> cards" and near-top rows show other cards' prices (one build on Dec 8 marked 2,140 card pages changed).
+`content_fingerprint()` now leaves those rows out. Hashes start with `d` (`FP_VER`); the first build after the switch
+keeps every page's existing date, so the switch itself changed 0 dates.
 ## Ranking drop review — 2026-12-10
 Search Console: average position slid from ~10 to ~16–24 from Dec 4–5 (clicks up). Crawl stats clean (Bot Fight Mode not
 blocking Googlebot). Most likely Google re-sorting after the Dec 4/6/7 title changes, plus one gap in the owner map.
