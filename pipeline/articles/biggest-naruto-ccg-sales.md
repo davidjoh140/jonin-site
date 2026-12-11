@@ -18,7 +18,7 @@ Below are the 10 biggest sales in the Jonin database, one spot per card, so a ca
 
 ## 1. Pain (Deva Path) & Itachi Uchiha Alt Art /20: $95,000
 
-The alt art version of the Super Rare from Tales of the Gallant Sage, the game's 20th set (2011). Only 20 copies were made, which makes it rarer than any Super Rare. This copy is also signed by both English voice actors, Troy Baker (Pain) and Crispin Freeman (Itachi). It sold privately in August 2026 as part of a [15-slab, $175,000 lot](/news/naruto-ccg-175000-pain-itachi-lot/), with $95,000 of the total credited to this card. That's more than three times the regular card's record, a sign that print run and one-of-one extras can matter more than grade. The [Alt Art /20 guide](/articles/naruto-ccg-alt-art-20/) covers all 20 alt arts.
+The alt art version of the Super Rare from Tales of the Gallant Sage, the game's 20th set (2011). Only 20 copies were made, which makes it rarer than any Super Rare. This copy is also signed by both English voice actors, Troy Baker (Pain) and Crispin Freeman (Itachi). It sold privately in August 2026 as part of a [nine-slab, $175,000 Pain & Itachi lot](/news/naruto-ccg-175000-pain-itachi-lot/), with $95,000 of the total for this card. That's more than three times the regular card's record, a sign that print run and one-of-one extras can matter more than grade. The [Alt Art /20 guide](/articles/naruto-ccg-alt-art-20/) covers all 20 alt arts.
 
 {{sale 3112}}
 
