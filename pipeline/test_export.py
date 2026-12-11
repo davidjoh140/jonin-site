@@ -112,6 +112,7 @@ def test_sale_photos_come_down_after_the_window(tmp_path):
     assert sorted(p.name for p in site.iterdir()) == ["kakashi-pr-071-psa-10-5.jpg"]
     assert json.loads(tiles.read_text()) == {"kakashi-pr-071-psa-10-5.jpg": {"status": "ok"}}
     assert ex.photo_in_window({"sold_at": "2026-11-14"}, now) and not ex.photo_in_window({"sold_at": "2026-08-01"}, now)
+    assert ex.photo_in_window({"sold_at": "2026-08-01", "source": "Private"}, now)
     assert ex.sale_photo({"id": 6, "sold_at": "2026-08-01", "image_url": "https://i.ebayimg.com/b.jpg"}) == ""
 
 

@@ -275,6 +275,9 @@ TILES = Path(__file__).resolve().parent / "slab_tiles.json"
 
 
 def photo_in_window(x, now=None):
+    # David, 2026-12-11: private-sale photos are ours (not eBay's), so they never expire.
+    if (x.get("source") or "").lower() == "private":
+        return True
     d = str(x.get("sold_at") or "")[:10]
     if not d:
         return False
