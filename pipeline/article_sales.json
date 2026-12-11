@@ -1,20 +1,4 @@
 {
- "131": {
-  "c": "28:N-1646",
-  "p": 14000,
-  "d": "2026-10-30",
-  "v": "Unlimited \u00b7 Super Rare \u00b7 PSA 10",
-  "src": "eBay",
-  "url": "https://www.ebay.com/itm/2013-N1646-NARUTO-UZUMAKI-9-TAILS-CLOAK-PSA-10-/900028015840"
- },
- "135": {
-  "c": "21:N-1129",
-  "p": 9800,
-  "d": "2026-11-02",
-  "v": "1st Edition \u00b7 Super Rare \u00b7 PSA 10",
-  "src": "eBay",
-  "url": "https://www.ebay.com/itm/Naruto-CCG-Sasuke-Uchiha-N1129-S21-Foil-1st-Ed-SR-PSA-10-2011-POP5-/407318830821"
- },
  "158": {
   "c": "9:N-US-066",
   "p": 22000,
@@ -22,14 +6,6 @@
   "v": "Unlimited \u00b7 Super Rare \u00b7 PSA 10",
   "src": "eBay",
   "url": "https://www.ebay.com/itm/900057121002"
- },
- "160": {
-  "c": "21:N-1115",
-  "p": 10000,
-  "d": "2026-10-19",
-  "v": "1st Edition \u00b7 Super Rare \u00b7 PSA 10",
-  "src": "eBay",
-  "url": "https://www.ebay.com/itm/168779999579"
  },
  "161": {
   "c": "1:N-001",
@@ -54,14 +30,6 @@
   "v": "Promo \u00b7 PSA 10",
   "src": "eBay",
   "url": "https://www.ebay.com/itm/307233402627"
- },
- "184": {
-  "c": "22:N-1250",
-  "p": 14500,
-  "d": "2026-10-23",
-  "v": "1st Edition \u00b7 Super Rare \u00b7 PSA 10",
-  "src": "eBay",
-  "url": "https://www.ebay.com/itm/800803244221"
  },
  "258": {
   "c": "26:N-1537",
@@ -94,14 +62,6 @@
   "v": "1st Edition \u00b7 Super Rare \u00b7 PSA 8",
   "src": "eBay",
   "url": "https://www.ebay.com/itm/117471734132"
- },
- "639": {
-  "c": "24:N-1395",
-  "p": 12500,
-  "d": "2026-09-16",
-  "v": "1st Edition \u00b7 Super Rare \u00b7 PSA 10",
-  "src": "eBay",
-  "url": "https://www.ebay.com/itm/287590409325"
  },
  "850": {
   "c": "T3:PR-074",
@@ -183,6 +143,14 @@
   "src": "eBay",
   "url": "https://www.ebay.com/itm/820339149154"
  },
+ "1927": {
+  "c": "P:PR087",
+  "p": 20000,
+  "d": "2026-10-16",
+  "v": "Promo \u00b7 PSA 10",
+  "src": "Fanatics",
+  "url": ""
+ },
  "1976": {
   "c": "3:N-128",
   "p": 1800,
@@ -207,6 +175,14 @@
   "src": "eBay",
   "url": "https://www.ebay.com/itm/307300173716?_skw=naruto+ccg&hash=item478c848794:g:W5YAAeSwkKtrBjfU"
  },
+ "2901": {
+  "c": "P:PS002",
+  "p": 25000,
+  "d": "2026-09-23",
+  "v": "Diamond foil \u00b7 BGS 8",
+  "src": "Alt",
+  "url": "https://alt.xyz/itm/baf0b0d9-6a9c-4a48-9fc8-cfa4819d8a75/sold"
+ },
  "2905": {
   "c": "1:N-019",
   "p": 70000,
@@ -223,6 +199,14 @@
   "src": "Private",
   "url": ""
  },
+ "2966": {
+  "c": "28:N-1646",
+  "p": 16000,
+  "d": "2026-12-06",
+  "v": "Unlimited \u00b7 Super Rare \u00b7 PSA 10",
+  "src": "Private",
+  "url": ""
+ },
  "3012": {
   "c": "2:J-052",
   "p": 152.5,
@@ -230,5 +214,13 @@
   "v": "Unlimited \u00b7 Wavy foil \u00b7 PSA 10",
   "src": "eBay",
   "url": "https://www.ebay.com/itm/900122917641?_skw=naruto+ccg&hash=itemd19381bb09:g:v9oAAeSwJQlrB-8j"
+ },
+ "3112": {
+  "c": "20:N-1096-ALT",
+  "p": 95000,
+  "d": "2026-08-01",
+  "v": "1st Edition \u00b7 Alt Art /20 \u00b7 PSA 8",
+  "src": "Private",
+  "url": ""
  }
 }
