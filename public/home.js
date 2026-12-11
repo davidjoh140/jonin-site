@@ -422,7 +422,7 @@ function sellList(){if(!D)return'';const by={},rows={},sl={};D.cards.forEach(c=>
   return Object.keys(rows).map(id=>{const c=by[id],st=c&&D.byId[c.s];return (c?c.name:id)+' - '+(st?setLabel(st)+' ':'')+'#'+(c?c.n:id)+': '+rows[id].join(', ')}).join('\n')}
 function sellState(){try{return localStorage.getItem(SKEY)}catch(_){return null}}
 function sellSet(v){try{localStorage.setItem(SKEY,v)}catch(_){}}
-const sellBox=()=>{const n=sellCount();return `<div class="sellbox"><span><b>Selling?</b> ${n?'Get an offer from Jonin or a trusted buyer. Your card list gets copied so you can paste it in.':'Get an offer from Jonin or a trusted buyer.'}</span><a class="pill" href="${SELL_URL}" target="_blank" rel="noopener" data-sellgo>Get an offer</a></div>`};
+const sellBox=()=>{const n=sellCount();return `<div class="sellbox"><span><b>Selling slabs?</b> ${n?'Get an offer from Jonin or a trusted buyer. Your card list gets copied so you can paste it in.':'Get an offer from Jonin or a trusted buyer.'}</span><a class="pill" href="${SELL_URL}" target="_blank" rel="noopener" data-sellgo>Get an offer</a></div>`};
 function sellAsk(){if(sellCount()<SELL_MIN&&!SLABS.length)return;const st=sellState();if(st==='done'||(st&&Date.now()-(+st||0)<SELL_WAIT))return;
   let seen=null;try{seen=sessionStorage.getItem('jsellv')}catch(_){}if(seen||document.querySelector('.sellask,.mile,.slabask'))return;
   const ao=$('#authov');if(ao&&!ao.hidden)return;try{sessionStorage.setItem('jsellv','1')}catch(_){}
@@ -998,7 +998,7 @@ function vCss(){if(document.getElementById('vs-css'))return;const st=document.cr
   document.head.appendChild(st)}
 let SETOPEN=false;
 // Slim sell line (2026-11-26): one thin row under the header; the card list still gets copied on click (data-sellgo).
-const sellSlim=()=>`<div class="sellslim"><span><b>Selling?</b> ${sellCount()?'Get an offer from Jonin or a trusted buyer.<span class="sx"> Your card list gets copied for you.</span>':'Get an offer from Jonin or a trusted buyer.'}</span><a href="${SELL_URL}" target="_blank" rel="noopener" data-sellgo>Get an offer →</a></div>`;
+const sellSlim=()=>`<div class="sellslim"><span><b>Selling slabs?</b> ${sellCount()?'Get an offer from Jonin or a trusted buyer.<span class="sx"> Your card list gets copied for you.</span>':'Get an offer from Jonin or a trusted buyer.'}</span><a href="${SELL_URL}" target="_blank" rel="noopener" data-sellgo>Get an offer →</a></div>`;
 function rankChip(){if(!FBPTS)return '';const p=FBPTS.xp!=null?FBPTS.xp:(FBPTS.points||0),lo=FBPTS.prev_at||0;const pct=FBPTS.next_at?Math.min(100,Math.round((p-lo)/(FBPTS.next_at-lo)*100)):100;
   return `<a class="mchip rk" href="/missions/" title="${FBPTS.next?`${FBPTS.next_at-p} ${FBPTS.next_at-p===1?'scroll':'scrolls'} to ${esc(FBPTS.next)}. `:''}Missions: earn scrolls">📜 <b>${esc(FBPTS.rank)}</b><span>${p} ${p===1?'scroll':'scrolls'}</span><span class="fbbar" aria-hidden="true"><i style="width:${pct}%"></i></span></a>`}
 document.addEventListener('click',e=>{if(e.target.closest('[data-settoggle]')){SETOPEN=!(SETOPEN||NMEDIT||IGEDIT||FAVEDIT);if(!SETOPEN){NMEDIT=IGEDIT=FAVEDIT=false}renderMine()}});
