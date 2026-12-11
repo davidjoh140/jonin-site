@@ -3,6 +3,10 @@
   "note": "edge20 ratio 0.59 area 0.98 skew 0.6",
   "status": "ok"
  },
+ "asuma-sarutobi-n-1173-psa-9-3474.jpg": {
+  "note": "edge20 ratio 0.58 area 0.98 skew 1.3",
+  "status": "ok"
+ },
  "choji-akimichi-n-519-psa-10-2267.jpg": {
   "note": "edge40 ratio 0.60 area 0.97 skew 2.5",
   "status": "ok"
@@ -77,10 +81,6 @@
  },
  "jiraiya-the-4th-hokage-pr-065-psa-10-147.jpg": {
   "note": "edge20 ratio 0.59 area 0.98 skew 0.7",
-  "status": "ok"
- },
- "kakashi-hatake-itachi-uchiha-pr-063-psa-10-174.jpg": {
-  "note": "edge40 ratio 0.62 area 0.98 skew 1.0",
   "status": "ok"
  },
  "kakashi-hatake-pr-071-psa-10-198.jpg": {
@@ -166,6 +166,10 @@
  "neji-hyuga-hinata-hyuga-n-549-psa-8-233.jpg": {
   "note": "skewed photo (10 degrees off straight-on)",
   "status": "noslab"
+ },
+ "neji-hyuga-n-1172-psa-9-3482.jpg": {
+  "note": "edge20 ratio 0.59 area 0.98 skew 1.3",
+  "status": "ok"
  },
  "neji-hyuga-n-1490-psa-10-2550.jpg": {
   "note": "edge40 ratio 0.59 area 0.97 skew 1.5",
@@ -287,8 +291,16 @@
   "note": "no clean slab crop (no label found on top)",
   "status": "noslab"
  },
+ "shikamaru-nara-n-1171-psa-9-3479.jpg": {
+  "note": "edge20 ratio 0.59 area 0.98 skew 1.3",
+  "status": "ok"
+ },
  "shikamaru-nara-n-578-psa-9-2272.jpg": {
   "note": "edge40 ratio 0.60 area 0.98 skew 1.6",
+  "status": "ok"
+ },
+ "shikamaru-nara-n-us-015-psa-9-3472.jpg": {
+  "note": "edge20 ratio 0.59 area 0.98 skew 1.3",
   "status": "ok"
  },
  "susanoo-n-1114-psa-10-136.jpg": {
