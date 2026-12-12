@@ -1159,23 +1159,21 @@ gLoad();if(sbc()){sb.auth.getSession().then(async({data})=>{await setUser(data.s
 // cards_tracked() in Supabase (db/017_cards_tracked.sql). Rolls up when it changes; re-checks every 5 minutes while the tab is open, and when you return to the tab.
 // Same card also shows "sales verified" = approved sales, on N cards (db/072_cards_tracked_sales.sql, David 2026-12-01).
 // And "value tracked" = every member's raw haves + slabs priced and added up, saved every 15 min (db/116_value_tracked.sql, David 2026-12-12).
-let TICK=null,TICKS=null,TICKV=null;
-function rollDigits(tn,n,old){const str=n.toLocaleString('en-US'),prev=old===null?'':old.toLocaleString('en-US');
-  if(old===null||(str.length!==prev.length))tn.innerHTML=[...str].map(d=>'<span'+(old!==null?' class="up"':'')+'>'+d+'</span>').join('');
-  else tn.innerHTML=[...str].map((d,i)=>'<span'+(d!==prev[i]?' class="up"':'')+'>'+d+'</span>').join('')}
-function paintTick(n,c){const el=$('#tick'),tn=$('#tickn');if(!el||!tn)return;const old=TICK;rollDigits(tn,n,old);
-  $('#tickc').textContent=plural(c,'collector');el.hidden=false;
-  if(old!==null&&n>old){el.classList.add('bump');setTimeout(()=>el.classList.remove('bump'),900)}TICK=n}
-function paintSales(n,c){const tn=$('#ticks');if(!tn)return;if(n===TICKS)return;rollDigits(tn,n,TICKS);
-  $('#tickp').textContent=plural(c,'card');$('#ticksec').hidden=false;TICKS=n}
-function paintValue(n){const tn=$('#tickv');if(!tn||n===TICKV)return;rollDigits(tn,n,TICKV);tn.insertAdjacentHTML('afterbegin','<span>$</span>');$('#tickvsec').hidden=false;TICKV=n}
+// Split layout (David, Dec 12 2026): value left, cards / collectors / sales stacked right. Every number counts up
+// together with one ease-out (about a second) instead of rolling digit by digit; later changes glide to the new number.
+const TV={};
+function tickSet(id,to,money){const el=$('#'+id);if(!el)return false;const from=TV[id]===undefined?0:TV[id];if(from===to)return false;TV[id]=to;
+  const fmt=v=>(money?'$':'')+Math.round(v).toLocaleString('en-US');el.hidden=false;
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){el.textContent=fmt(to);return true}
+  const t0=performance.now(),dur=from===0?1100:700,step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);
+    el.textContent=fmt(from+(to-from)*e);if(k<1&&TV[id]===to)requestAnimationFrame(step)};requestAnimationFrame(step);return true}
 function loadTick(){if(!sbc()||!$('#tick')||document.documentElement.classList.contains('embed'))return;sb.rpc('cards_tracked').then(r=>{const d=r&&r.data;if(!r.error&&d&&typeof d.cards==='number'){
-  if(typeof d.sales==='number'&&d.sales>0)paintSales(d.sales,d.sale_cards||0);
-  if(d.value!=null&&+d.value>0)paintValue(Math.round(+d.value));
-  const to=d.cards,from=TICK===null?Math.max(0,to-Math.min(to,40)):TICK;if(to===TICK)return;
-  // First paint counts up from a little below; later changes roll straight to the new number.
-  if(TICK===null&&to>from&&!matchMedia('(prefers-reduced-motion:reduce)').matches){let i=from;TICK=null;paintTick(i,d.collectors);const st=setInterval(()=>{i+=Math.max(1,Math.ceil((to-i)/8));if(i>=to){i=to;clearInterval(st)}paintTick(i,d.collectors)},45)}
-  else paintTick(to,d.collectors)}}).catch(()=>{})}
+  const el=$('#tick'),first=el.hidden;el.hidden=false;
+  const grew=(TV.tickn!==undefined&&d.cards>TV.tickn);
+  tickSet('tickn',d.cards);tickSet('tickc',d.collectors||0);
+  if(typeof d.sales==='number'&&d.sales>0){tickSet('ticks',d.sales);$('#ticksl').hidden=false}
+  if(d.value!=null&&+d.value>0)tickSet('tickv',Math.round(+d.value),true);
+  if(grew&&!first){el.classList.add('bump');setTimeout(()=>el.classList.remove('bump'),900)}}}).catch(()=>{})}
 setInterval(()=>{if(!document.hidden)loadTick()},300000);   // every 5 minutes (David OK'd, 2026-11-27); also refreshes when you come back to the tab
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadTick()});
 if(!sbc())AUTHREADY=true;paintAcct();loadFounding();loadTick();
