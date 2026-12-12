@@ -39,7 +39,9 @@
   function popUrl(s) { var k = PSA_SETS[String(s.set_id || String(s.card_id).split(':')[0])]; return 'https://www.psacard.com/pop/tcg-cards' + (k ? '/' + k : ''); }
   // Vendor name links to their jonin.cards profile when it's public (featured_slabs_live.profile_url, db/097).
   function sv(s) { return s.seller_verified ? ' <span class="fs-sv" title="Verified seller: Jonin checked this seller">✓ Verified seller</span>' : ''; }
-  function vendorLink(s) { var n = esc(s.vendor_name || 'Seller'); return /^\/u\/[A-Za-z0-9_-]+\/$/.test(s.profile_url || '') ? '<a class="fs-pf" href="' + esc(s.profile_url) + '">' + n + '</a>' : '<b>' + n + '</b>'; }
+  // Special member title (profiles.title via featured_slab_json.vendor_title, db/117), e.g. "Diamond King".
+  function vtitle(s) { return s.vendor_title ? '<span class="ptitle sm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11l4 5.2L12 20.8 2.5 8.7z M2.5 8.7h19 M9 3.5 7.6 8.7 12 20.8l4.4-12.1L15 3.5"/></svg> ' + esc(s.vendor_title) + '</span>' : ''; }
+  function vendorLink(s) { var n = esc(s.vendor_name || 'Seller'); return (/^\/u\/[A-Za-z0-9_-]+\/$/.test(s.profile_url || '') ? '<a class="fs-pf" href="' + esc(s.profile_url) + '">' + n + '</a>' : '<b>' + n + '</b>') + vtitle(s); }
   // Vendor picture (uploaded by David in /admin/, db/099) or their first letter; links to their Instagram / Whatnot /
   // website profile (featured_slabs_live.vendor_link) in a new tab.
   function vLink(s) { return /^https:\/\//.test(s.vendor_link || '') ? s.vendor_link : ''; }
@@ -263,7 +265,7 @@
           (s.pop != null ? stat(esc(s.pop), 'PSA pop at ' + esc(s.grade || '')) + (s.pop_higher != null ? stat(esc(s.pop_higher), 'Graded higher') : '') : stat('—', 'PSA pop')) +
           '</div>' + (psa ? '<a class="fsd-lk" href="' + esc(popUrl(s)) + '" target="_blank" rel="noopener">See the full PSA population report<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>' : '') + '</div>' : '') +
         '<div class="fsd-sel">' + avatar(s, 'fsd-av') + '<div><span class="fsd-lb">Seller</span>' +
-          (pf ? '<a href="' + esc(pf) + '">' + vn + '</a>' : '<b>' + vn + '</b>') + sv(s) + handleLink(s, 'fsd-h', s.contact_label) + '</div></div>' +
+          (pf ? '<a href="' + esc(pf) + '">' + vn + '</a>' : '<b>' + vn + '</b>') + vtitle(s) + sv(s) + handleLink(s, 'fsd-h', s.contact_label) + '</div></div>' +
         '<a class="fsd-2" href="' + cardUrl(s.card_id) + '">View card page<small>Card details and sold prices</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>' +
         (where === 'slabs' ? '' : '<p class="fsd-ft"><a href="/slabs/">All ' + rows.length + ' slabs for sale</a></p>') +
       '</div></div>';

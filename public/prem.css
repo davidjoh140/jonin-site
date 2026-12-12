@@ -295,3 +295,14 @@ header nav a.fsn{color:#EC7A5C}
 .sell:hover{background:#E0603F!important;color:#15120F!important}
 .jsu{background:transparent!important;border-color:color-mix(in srgb,#F7F1E3 40%,transparent)!important;color:#F7F1E3!important;border-radius:6px}
 .jfb-fab{background:#1E1A16!important;border-color:#3A332B!important;color:#F7F1E3!important;border-radius:8px!important;box-shadow:none!important}
+
+/* Special member titles (David, 2026-12-12): admin-given titles like "Diamond King" (profiles.title, db/117).
+   Diamond-foil pill with a slow shimmer; shown on collection pages, the leaderboard and slab listings. */
+.ptitle{display:inline-flex;align-items:center;gap:5px;margin-left:4px;padding:3px 11px 3px 9px;border-radius:999px;font:700 13px/1.3 Inter,sans-serif;color:#17324A;white-space:nowrap;vertical-align:middle;
+  background:linear-gradient(115deg,#E9F6FF 0%,#B8E2FF 18%,#F7E8FF 32%,#C9F3EC 46%,#FFFFFF 52%,#BFD9FF 64%,#FBE3F4 80%,#D7F1FF 100%);background-size:260% 100%;
+  border:1px solid #7FB3D9;box-shadow:0 0 0 2px color-mix(in srgb,#9FD4FF 30%,transparent),inset 0 1px 0 rgba(255,255,255,.9);animation:ptitle-sheen 6s ease-in-out infinite}
+.ptitle svg{width:13px;height:13px;flex:none;fill:#7FD0FF;stroke:#1D5A85;stroke-width:1.3;stroke-linejoin:round}
+.ptitle.sm{font-size:11px;padding:1px 8px 1px 6px;margin-left:6px;box-shadow:none}
+.ptitle.sm svg{width:11px;height:11px}
+@keyframes ptitle-sheen{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@media (prefers-reduced-motion:reduce){.ptitle{animation:none}}
