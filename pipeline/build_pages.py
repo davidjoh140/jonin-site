@@ -280,7 +280,7 @@ HEAD = '''<!DOCTYPE html>
 </head>
 <body>
 <header><div class="hw"><a class="logo" href="/" aria-label="Jonin home"><span class="jc" aria-hidden="true"><i></i><i><b>J</b></i></span><span aria-hidden="true">JONIN</span></a>
-<nav><a href="/sets/">Sets</a><a href="/characters/">Characters</a><div class="pxm"><a href="/price-guide/">Prices</a><div class="pxd"><div class="pxb"><a href="/price-guide/">Price guide</a><a href="/report-sale/">Report a sale</a></div></div></div><a class="fsn" href="/slabs/">For sale<b class="fsn-n" hidden></b></a><a href="/lists/">Rankings</a><a href="/sealed/">Sealed</a><a href="/news/">News</a><a href="/articles/">Guides</a><div class="pn"><a class="pnb" href="/club/">Jonin Club</a><div class="pdd"><div class="scr"><i class="rod"></i><div class="paper"><div class="in"><div class="pad"><p class="pdh">Free with a Jonin account</p><ul><li>Alerts for the cards you&#39;re hunting, on the site, by Discord DM or by email</li><li>Alt Art /20 sniper: a ping the moment a limited alt art is listed</li><li>Buy and sell posts from the Naruto CCG marketplaces</li><li>Average sold price and an estimate for every version</li><li>Every sale, by edition, foil and grade</li><li>Collection value and spreadsheet export</li></ul><a class="go" href="/club/">See what’s free →</a></div></div></div><i class="rod"></i></div></div></div></nav>{igh}</div></header>
+<nav><a href="/sets/">Sets</a><a href="/characters/">Characters</a><div class="pxm"><a href="/price-guide/">Prices</a><div class="pxd"><div class="pxb"><a href="/price-guide/">Price guide</a><a href="/report-sale/">Report a sale</a></div></div></div><a class="fsn" href="/slabs/">For sale<b class="fsn-n" hidden></b></a><a href="/lists/">Rankings</a><a href="/collectors/">Collectors</a><a href="/sealed/">Sealed</a><a href="/news/">News</a><a href="/articles/">Guides</a><div class="pn"><a class="pnb" href="/club/">Jonin Club</a><div class="pdd"><div class="scr"><i class="rod"></i><div class="paper"><div class="in"><div class="pad"><p class="pdh">Free with a Jonin account</p><ul><li>Alerts for the cards you&#39;re hunting, on the site, by Discord DM or by email</li><li>Alt Art /20 sniper: a ping the moment a limited alt art is listed</li><li>Buy and sell posts from the Naruto CCG marketplaces</li><li>Average sold price and an estimate for every version</li><li>Every sale, by edition, foil and grade</li><li>Collection value and spreadsheet export</li></ul><a class="go" href="/club/">See what’s free →</a></div></div></div><i class="rod"></i></div></div></div></nav>{igh}</div></header>
 <main>
 '''
 FOOT = '''</main>
@@ -1461,6 +1461,22 @@ def leaderboard_page():
 '''
     # SEO plan 1.5 (2026-12-01): thin page filled in by JavaScript, so noindex (links still followed), no canonical,
     # no sitemap entry, and no structured data: it does nothing on a noindex page.
+    page = HEAD.format(title=e(title), desc=e(desc), url=url, img=e(SITE + '/og.png'), tw='summary_large_image', ld='<meta name="robots" content="noindex">') + body + FOOT
+    return drop_canonical(page)
+
+
+def collectors_page():
+    """/collectors/: browse every member who shares their profile (David, 2026-12-12). Static shell; /collectors.js reads
+    collectors_directory() (db/118, a snapshot refreshed every 10 minutes). Filled in by JavaScript, so noindex like /leaderboard/."""
+    url = f'{SITE}/collectors/'
+    title = 'Collectors: browse Naruto CCG collections | Jonin'
+    desc = 'Browse the Naruto CCG collections Jonin members share: cards owned, slabs and their best cards.'
+    body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › Collectors</nav>
+<section class="sethead"><h1>Collectors</h1>
+<p class="lede">Browse the collections Jonin members share. Tap a collector to see every card they own. Want to be listed? Turn on sharing on <a href="/#collection">My collection</a>.</p></section>
+<section id="clx"><p class="mt">Loading collectors…</p></section>
+<script src="/collectors.js?v={file_version('collectors.js')}" defer></script>
+'''
     page = HEAD.format(title=e(title), desc=e(desc), url=url, img=e(SITE + '/og.png'), tw='summary_large_image', ld='<meta name="robots" content="noindex">') + body + FOOT
     return drop_canonical(page)
 
@@ -3347,6 +3363,7 @@ def main():
         os.remove(os.path.join(ROOT, 'giveaway', 'index.html'))
         changed += 1
     changed += write(os.path.join(ROOT, 'leaderboard', 'index.html'), leaderboard_page())
+    changed += write(os.path.join(ROOT, 'collectors', 'index.html'), collectors_page())
     changed += write(os.path.join(ROOT, 'alerts', 'index.html'), alerts_page())
     changed += write(os.path.join(ROOT, 'slabs', 'index.html'), slabs_page())
     changed += write(os.path.join(ROOT, 'discord', 'index.html'), discord_page())
