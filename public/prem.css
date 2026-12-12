@@ -306,3 +306,12 @@ header nav a.fsn{color:#EC7A5C}
 .ptitle.sm svg{width:11px;height:11px}
 @keyframes ptitle-sheen{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
 @media (prefers-reduced-motion:reduce){.ptitle{animation:none}}
+/* "#1 Shinobi" (David, 2026-12-12; db/118): automatic title for whoever is #1 on the scroll leaderboard.
+   Gold variant of the .ptitle pill with a crown; sits next to any custom title. Shown on the leaderboard,
+   the public profile and the header profile button. */
+.ptitle.ptop{color:#4A2E00;border-color:#C9962B;
+  background:linear-gradient(115deg,#FFF6D6 0%,#FFD86B 22%,#FFF3C4 40%,#F5C04A 58%,#FFFBEA 72%,#FFD15C 100%);background-size:260% 100%;
+  box-shadow:0 0 0 2px color-mix(in srgb,#FFC94A 30%,transparent),inset 0 1px 0 rgba(255,255,255,.9)}
+.ptitle.ptop svg{fill:#FFC531;stroke:#7A4E00}
+.ptitle.ptop.sm{box-shadow:none}
+.jat small.jtop{color:#D99A12}

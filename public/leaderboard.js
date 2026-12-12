@@ -33,7 +33,7 @@
     var who = r.slug ? '<a href="/#u=' + encodeURIComponent(r.slug) + '">' + name + '</a>' : name;
     return '<li class="lbr p' + r.pos + (r.me ? ' me' : '') + '"><span class="lbp">' + r.pos + '</span>' +
       '<span class="lba ' + (r.badge || '') + '"' + (r.badge ? ' title="' + LABEL[r.badge] + '"' : '') + '>' + pic + '</span>' +
-      '<span class="lbn"><b>' + who + (r.me ? ' (you)' : '') + (r.title ? '<span class="ptitle sm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11l4 5.2L12 20.8 2.5 8.7z M2.5 8.7h19 M9 3.5 7.6 8.7 12 20.8l4.4-12.1L15 3.5"/></svg> ' + esc(r.title) + '</span>' : '') + '</b><span>' + esc(r.rank) + (r.badge ? ' · ' + LABEL[r.badge] : '') + '</span></span>' +
+      '<span class="lbn"><b>' + who + (r.me ? ' (you)' : '') + (r.pos === 1 ? '<span class="ptitle ptop sm" title="#1 on the scroll leaderboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18.5h18l1-11-5.5 4.5L12 4.5 7.5 12 2 7.5z"/></svg> #1 Shinobi</span>' : '') + (r.title ? '<span class="ptitle sm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11l4 5.2L12 20.8 2.5 8.7z M2.5 8.7h19 M9 3.5 7.6 8.7 12 20.8l4.4-12.1L15 3.5"/></svg> ' + esc(r.title) + '</span>' : '') + '</b><span>' + esc(r.rank) + (r.badge ? ' · ' + LABEL[r.badge] : '') + '</span></span>' +
       '<span class="lbs">📜 ' + r.xp + sc(r.xp) + '</span></li>';
   }
 

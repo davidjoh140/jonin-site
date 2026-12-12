@@ -80,9 +80,9 @@
     return '<a class="jbell" href="/alerts/#inbox" title="Your alerts"'+(ALERTN==null?' hidden':'')+' aria-label="Your alerts">'+MI.bell+'<b class="jbn"'+(ALERTN?'':' hidden')+'>'+(ALERTN||'')+'</b></a>'+'<div class="jac">'+
       '<a class="jab jpf st-'+st+'" '+mine+' aria-haspopup="menu" title="'+esc((name||'Profile')+' · '+LABEL[st]+(rank?' · '+rank:''))+'">'+
         '<span class="jav">'+avatar(s,30)+(st==='premium'?band(st):st==='free'?'<i class="jbg">'+ICON[st]+'</i>':'')+'<i class="jdot"'+(UNREAD?'':' hidden')+' title="New message"></i></span>'+
-        '<span class="jat">'+(ld?'<i class="jld"></i>':'<b>'+esc(name)+'</b>')+(rank?'<small>'+esc(rank)+'</small>':'')+'</span>'+CARET+'</a>'+
+        '<span class="jat">'+(ld?'<i class="jld"></i>':'<b>'+esc(name)+'</b>')+(p&&p.top?'<small class="jtop" title="#1 on the scroll leaderboard">#1 Shinobi</small>':rank?'<small>'+esc(rank)+'</small>':'')+'</span>'+CARET+'</a>'+
       '<div class="jam" role="menu">'+
-        '<div class="jah st-'+st+'"><span class="jav big">'+avatar(s,48)+band(st)+'</span><div><b>'+esc(name||'Loading…')+'</b><span class="jst st-'+st+'">'+ICON[st]+LABEL[st]+'</span></div></div>'+
+        '<div class="jah st-'+st+'"><span class="jav big">'+avatar(s,48)+band(st)+'</span><div><b>'+esc(name||'Loading…')+'</b>'+(p&&p.top?'<span class="ptitle ptop sm" style="margin:2px 0 3px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18.5h18l1-11-5.5 4.5L12 4.5 7.5 12 2 7.5z"/></svg> #1 Shinobi</span>':'')+'<span class="jst st-'+st+'">'+ICON[st]+LABEL[st]+'</span></div></div>'+
         (p?'<a class="jrk" href="/missions/" role="menuitem" style="display:block;text-decoration:none" title="See your missions"><div><span>Rank</span> <b>'+esc(rank)+'</b><span class="jpt">📜 '+pts+(pts===1?' scroll':' scrolls')+'</span></div><span class="jbar"><i style="width:'+pct+'%"></i></span>'+
           (p.next?'<small>'+(p.next_at-pts)+((p.next_at-pts)===1?' scroll':' scrolls')+' to '+esc(p.next)+'</small>':'<small>Top rank</small>')+'</a>':'')+
         nextRow(s)+
