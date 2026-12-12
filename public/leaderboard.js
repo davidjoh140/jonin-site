@@ -1,10 +1,10 @@
 /* jonin.cards /leaderboard/: members ranked by scrolls. Reads scroll_leaderboard() from Supabase
    (db/029_scroll_leaderboard.sql). Only members who turned on sharing appear (David, 2026-11-26). Shows name, picture, status, rank and scrolls only.
-   Rules (David approved 2026-11-26): top 25, members with 1+ scroll, ties share a place. Signed-in members outside the
-   top 25 get their own row pinned underneath. */
+   Rules (David approved 2026-11-26; top 10 since 2026-12-12, was 25): members with 1+ scroll, ties share a place. Signed-in members outside the
+   top 10 get their own row pinned underneath. */
 (function () {
   var SUPA = 'https://cfzpayanhvvqtkuqfgof.supabase.co', KEY = 'sb_publishable_ZR1zggWL9FxxwfwoIASwSg_YDV3Nvfe';
-  var TK = 'sb-cfzpayanhvvqtkuqfgof-auth-token', LIMIT = 25;
+  var TK = 'sb-cfzpayanhvvqtkuqfgof-auth-token', LIMIT = 10;
   var THEMEF = ['naruto', 'sasuke', 'itachi', 'kakashi', 'gaara', 'hinata', 'sakura', 'rock-lee'];
   var css = document.createElement('style');
   css.textContent =
