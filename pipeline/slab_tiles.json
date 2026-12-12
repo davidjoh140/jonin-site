@@ -143,6 +143,10 @@
   "note": "skewed photo (7 degrees off straight-on)",
   "status": "noslab"
  },
+ "naruto-uzumaki-pr-077-psa-10-3682.jpg": {
+  "note": "edge20 ratio 0.59 area 0.98 skew 1.1",
+  "status": "ok"
+ },
  "naruto-uzumaki-pr061-psa-6-2536.jpg": {
   "note": "edge20 ratio 0.61 area 0.96 skew 2.1",
   "status": "ok"
