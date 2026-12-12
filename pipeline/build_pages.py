@@ -1823,7 +1823,36 @@ def value_title(c):
             'sale and leans on the newest ones. Best offers show the accepted price.</p>'
             f'<p>{HOW_SALES.strip()}</p></div></details>')
     return (f'<div class="pvhd2"><h2 class="pvt" id="pvt">Sold Prices</h2>{info}</div>'
-            f'<p class="pvsum">{e(ps) if ps else "No sales recorded yet."}</p>')
+            f'<p class="pvsum">{e(ps or sales_line(c) or "No sales recorded yet.")}</p>')
+
+
+PAGE_SALES_CAP = 5   # same as export_cards.CARD_PAGE_SALES: card_recent_sales.json keeps this many per card
+
+
+def sales_line(c):
+    """Fallback summary under "Sold Prices" when the card has sales but no price story (stories need 3+ sales, see
+    price_stories.MIN_SALES). Fixes cards with 1-2 sales (raw, graded or private) saying "No sales recorded yet"
+    while the boxes below show a sale (David, Dec 12 2026). No dollar amounts, like the stories.
+    PLACEHOLDER wording for David."""
+    rs = card_sales(c)
+    if not rs:
+        return ''
+    n = len(rs)
+    times = ('at least {} times'.format(n) if n >= PAGE_SALES_CAP else
+             'once' if n == 1 else 'twice' if n == 2 else f'{n} times')
+    try:
+        import datetime
+        first = datetime.date.fromisoformat(min(r[2] for r in rs if r[2])[:10])
+        when = '' if n >= PAGE_SALES_CAP else (' in ' if n == 1 else ' since ') + first.strftime('%B %Y')   # only the newest 5 are here
+    except Exception:
+        when = ''
+    graded = sum(1 for r in rs if grade_of(r[1]) not in ('', 'Raw'))
+    mix = 'graded' if graded == n else 'raw' if graded == 0 else 'raw and graded'
+    if n > 1 and mix != 'raw and graded':
+        mix = 'all ' + mix
+    priv = sum(1 for r in rs if (r[4] or '') == 'Private')
+    tail = '' if not priv else ', private sale' if priv == n == 1 else ', all private sales' if priv == n else ', incl. private sales'
+    return f'Sold {times}{when}, {mix}{tail}.'
 
 
 def card_text(c):
@@ -1915,7 +1944,7 @@ def about_card(c, s, set_cards, char_lists, chars_by_name):
                    + ', '.join(f'<a href="/card/{slug(x)}/">{e(x["n"])}</a> ({e(SETS_BY_ID[x["s"]]["name"])})' for x in others) + '.')
     elif others:
         out.append(f'{plural(len(others), "other card")} {"is" if len(others) == 1 else "are"} also named {e(c["name"])}.')
-    if not c.get('pr') and c.get('pb') is None:
+    if not c.get('pr') and c.get('pb') is None and not card_sales(c):   # graded/private sales count too (Dec 12)
         out.append('Jonin has no checked sale of this card yet.')
     cs = f'<ul class="facts">{"".join(f"<li>{x}</li>" for x in chips)}</ul>' if chips else ''
     return f'<section class="aboutc"><h3>About this card</h3>{cs}<p>{" ".join(out)}</p></section>\n'
