@@ -1171,7 +1171,7 @@ function loadTick(){if(!sbc()||!$('#tick')||document.documentElement.classList.c
   const el=$('#tick'),first=el.hidden;el.hidden=false;
   const grew=(TV.tickn!==undefined&&d.cards>TV.tickn);
   tickSet('tickn',d.cards);tickSet('tickc',d.collectors||0);
-  if(typeof d.sales==='number'&&d.sales>0){tickSet('ticks',d.sales);$('#ticksl').hidden=false}
+  if(typeof d.sales==='number'&&d.sales>0){tickSet('ticks',d.sales);$('#ticksl').hidden=false;$('#ticksi').hidden=false}
   if(d.value!=null&&+d.value>0)tickSet('tickv',Math.round(+d.value),true);
   if(grew&&!first){el.classList.add('bump');setTimeout(()=>el.classList.remove('bump'),900)}}}).catch(()=>{})}
 setInterval(()=>{if(!document.hidden)loadTick()},300000);   // every 5 minutes (David OK'd, 2026-11-27); also refreshes when you come back to the tab
