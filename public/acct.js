@@ -233,7 +233,7 @@
     if(s.expires_at&&s.expires_at*1000<Date.now()+5000)return; // stale token: keep showing the remembered profile
     var tok=s.access_token,uid=encodeURIComponent(s.user.id);
     Promise.all([
-      rest('/rest/v1/profiles?id=eq.'+uid+'&select=handle,fav_character,avatar',tok).catch(function(){return null}),
+      rest('/rest/v1/profiles?id=eq.'+uid+'&select=handle,fav_character,avatar,title,title_seen,share_slug,sharing',tok).catch(function(){return null}),
       rest('/rest/v1/memberships?user_id=eq.'+uid+'&select=active,until,founding,upgrade_notice',tok).catch(function(){return null}),
       rest('/rest/v1/rpc/my_xp',tok,{}).catch(function(){return null})
     ]).then(function(r){
@@ -244,6 +244,7 @@
       var up=act&&m.upgrade_notice&&upgradeShow(m.upgrade_notice,tok,m.until);
       if(r[2]){base.pts=r[2];rankCheck(s.user.id,r[2],up&&m.upgrade_notice==='reward')}
       paint(base);cache(base);premUI(base.badge||'member');if(!up)introMaybe(base);
+      if(p&&p.title&&p.title!==p.title_seen)titleReveal(p,tok);
     });
   }
   // ---- Rank-up popups (David, 2026-11-27) ----
@@ -269,6 +270,56 @@
     var go=function(){if(!document.body)return setTimeout(go,50);document.body.appendChild(d);if(window.jtrack)jtrack('rank-up',{rank:p.rank})};go();
     d.addEventListener('click',function(e){if(e.target===d||e.target.closest('.jmx,.jsl'))d.remove()});
   }
+  // ---- Title reveal (David, 2026-12-12; db/119) ----
+  // A member given a title by an admin (e.g. "Diamond King") gets a sealed scroll on their next visit. Tapping the seal
+  // unrolls it and shows the title; that calls open_title() so it only happens once per account, on any device.
+  // Closing without breaking the seal keeps it waiting for next time. Only admin-given titles, not #1 Shinobi.
+  // PLACEHOLDER wording and timing for David.
+  var REVEALING=false;
+  function titleReveal(p,tok){
+    if(REVEALING)return;REVEALING=true;
+    var t=p.title,prof=p.sharing&&p.share_slug?'/u/'+encodeURIComponent(p.share_slug)+'/':'/#mine';
+    var d=document.createElement('div');d.className='jmo jsi jtr';
+    d.innerHTML='<div class="jtrw" role="dialog" aria-modal="true" aria-labelledby="jtrh"><button class="jmx" type="button" aria-label="Close">×</button>'+
+      '<p class="jtrk" id="jtrh">A sealed scroll has arrived for you</p>'+
+      '<div class="jtrs"><span class="jtrr l"></span><div class="jtrp"><div class="jtrin">'+
+        '<p class="jtrf">By order of Jonin, you are now</p>'+
+        '<span class="ptitle jtrt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11l4 5.2L12 20.8 2.5 8.7z M2.5 8.7h19 M9 3.5 7.6 8.7 12 20.8l4.4-12.1L15 3.5"/></svg> '+esc(t)+'</span>'+
+        '<p class="jtrn">It shows next to your name on your collection, the leaderboard and your slab listings.</p>'+
+      '</div></div><span class="jtrr r"></span>'+
+      '<button type="button" class="jtrseal" aria-label="Break the seal and open the scroll"><span>封</span></button></div>'+
+      '<p class="jtrh">Tap the seal to open it</p>'+
+      '<div class="jsb jtrb"><a class="jmgo" href="'+prof+'">See it on my profile</a><button type="button" class="jsl">Nice!</button></div></div>';
+    var shown=function(){if(!document.body)return setTimeout(shown,50);
+      if(document.querySelector('.jmo:not(.jtr)'))return setTimeout(shown,800); // wait for any other popup to close first
+      document.body.appendChild(d);if(window.jtrack)jtrack('title-scroll-shown',{title:t})};
+    setTimeout(shown,600);
+    d.querySelector('.jtrseal').addEventListener('click',function(){
+      if(d.classList.contains('open'))return;d.classList.add('open');
+      rest('/rest/v1/rpc/open_title',tok,{}).catch(function(){});
+      if(window.jtrack)jtrack('title-opened',{title:t});
+    });
+    d.addEventListener('click',function(e){if(e.target===d||e.target.closest('.jmx,.jsl')){d.remove();if(!d.classList.contains('open'))REVEALING=false}});
+  }
+  (function(){var c=document.createElement('style');c.textContent=
+    '.jtrw{position:relative;width:min(520px,100%);display:flex;flex-direction:column;align-items:center;gap:14px;color:var(--ink,#F7F1E3);font:14px/1.45 Inter,system-ui,sans-serif;text-align:center}'+
+    '.jtrw .jmx{top:-6px;right:0}.jtrk{margin:0;padding:0 34px;font:800 22px/1.2 "Baloo 2",sans-serif;transition:opacity .4s}.jtrh{margin:0;color:var(--mute,#BDB2A2);font-size:13px;transition:opacity .3s}'+
+    '.jtrs{position:relative;display:flex;align-items:center;justify-content:center;height:230px;width:100%}'+
+    '.jtrr{position:relative;z-index:2;flex:none;width:30px;height:230px;border-radius:15px;background:linear-gradient(90deg,#4A2512,#9A5A2E 35%,#C98A50 50%,#8A4C24 70%,#3E1E0E);box-shadow:0 8px 18px rgba(0,0,0,.5)}'+
+    '.jtrr::before,.jtrr::after{content:"";position:absolute;left:-5px;width:40px;height:14px;border-radius:7px;background:linear-gradient(90deg,#2B140A,#6B3A1C,#2B140A)}.jtrr::before{top:-6px}.jtrr::after{bottom:-6px}'+
+    '.jtrp{position:relative;z-index:1;width:0;height:204px;overflow:hidden;background:linear-gradient(180deg,#F4E6C4,#EAD5A4 50%,#F1E0B8);box-shadow:inset 0 0 22px rgba(120,80,30,.35);transition:width 1.1s cubic-bezier(.2,.8,.2,1) .25s}'+
+    '.jtrin{width:min(400px,calc(100vw - 110px));height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:0 22px;box-sizing:border-box;color:#3A2612;opacity:0;transition:opacity .5s 1.1s}'+
+    '.jtrf{margin:0;font:700 15px/1.3 "Baloo 2",sans-serif;letter-spacing:.02em}.jtrn{margin:0;font-size:12.5px;color:#6B4E2C}'+
+    '.ptitle.jtrt{margin:0;font-size:20px;padding:7px 18px 7px 14px;gap:8px}.ptitle.jtrt svg{width:20px;height:20px}'+
+    '.jtrseal{position:absolute;z-index:3;left:50%;top:50%;width:74px;height:74px;margin:-37px 0 0 -37px;border:0;border-radius:50%;cursor:pointer;padding:0;'+
+      'background:radial-gradient(circle at 38% 32%,#E8605A,#B3221F 55%,#7A0F0D);box-shadow:0 0 0 4px rgba(179,34,31,.35),0 6px 16px rgba(0,0,0,.55),inset 0 -4px 8px rgba(0,0,0,.35);animation:jtrpulse 1.8s ease-in-out infinite;transition:transform .45s,opacity .45s}'+
+    '.jtrseal span{font:700 30px/74px serif;color:#FFD9C9;text-shadow:0 1px 0 rgba(0,0,0,.4)}.jtrseal:focus-visible{outline:3px solid #fff;outline-offset:3px}'+
+    '@keyframes jtrpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}'+
+    '.jsi .jtrb{justify-content:center}.jtr .jsl{margin-left:0}.jtrb{opacity:0;pointer-events:none;transition:opacity .4s 1.6s}'+
+    '.jtr.open .jtrp{width:min(400px,calc(100vw - 110px))}.jtr.open .jtrin{opacity:1}.jtr.open .jtrseal{animation:none;transform:scale(1.6) rotate(25deg);opacity:0;pointer-events:none}'+
+    '.jtr.open .jtrh{opacity:0}.jtr.open .jtrb{opacity:1;pointer-events:auto}'+
+    '@media (prefers-reduced-motion:reduce){.jtrseal{animation:none}.jtrp,.jtrin,.jtrb,.jtrseal{transition:none}}';
+    document.head.appendChild(c)})();
   window.addEventListener('jonin:xp',function(){var s=session();if(!s)return;
     rest('/rest/v1/rpc/my_xp',s.access_token,{}).then(function(x){if(!x)return;var c=ls(CK);if(c&&c.uid===s.user.id){c.pts=x;try{localStorage.setItem(CK,JSON.stringify(c))}catch(_){}}LAST='';load()}).catch(function(){})});
   // ---- delete account (plan v2, B12): type DELETE, then the delete-account edge function does the rest ----
