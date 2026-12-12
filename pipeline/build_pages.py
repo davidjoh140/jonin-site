@@ -1387,8 +1387,27 @@ def discord_page():
     title = 'Join the Jonin Discord | Jonin'
     desc = 'Connect your Discord to Jonin and join the Jonin Discord in one click.'
     body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › Discord</nav>
-<style>.dj{{max-width:560px;margin:24px auto 48px;text-align:center}}.dj h1{{margin-bottom:8px}}.dj p{{margin:8px 0}}.dj .al-btn{{margin:14px 6px 0}}.dj .err{{color:#ff8a80}}</style>
+<style>.dj{{max-width:560px;margin:24px auto 0;text-align:center}}.dj h1{{margin-bottom:8px;justify-content:center}}.dj p{{margin:8px 0}}.dj .al-btn{{margin:14px 6px 0}}.dj .err{{color:#ff8a80}}
+.dj .lnk{{background:none;border:0;padding:0;color:var(--acc);font:inherit;text-decoration:underline;cursor:pointer}}
+.djx{{max-width:560px;margin:36px auto 48px}}.djx h2{{font:700 20px "Baloo 2",sans-serif;margin:0 0 10px}}
+.djx ul{{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}}
+.djx li{{display:grid;grid-template-columns:150px 1fr;gap:12px;padding:11px 16px;border-top:1px solid var(--line)}}.djx li:first-child{{border-top:0}}
+.djx li b{{font-weight:600}}.djx li span{{color:var(--mute);font-size:14px}}.djx li.g b{{color:var(--gold,#D9B45A)}}
+#dj-live{{margin-top:28px}}.dj-post{{display:flex;gap:14px;padding:14px;border:1px solid var(--gold,#D9B45A);border-left-width:4px;border-radius:10px;background:var(--panel);color:var(--ink);text-decoration:none}}
+.dj-post:hover{{background:var(--ib)}}.dj-post img{{width:88px;height:118px;object-fit:cover;border-radius:6px;flex:none;background:var(--art)}}
+.dj-pb{{display:flex;flex-direction:column;gap:4px;min-width:0}}.dj-ch{{color:var(--gold,#D9B45A);font-size:12.5px;font-weight:600}}.dj-pt{{font-weight:600;line-height:1.3}}
+.dj-ps{{color:var(--mute);font-size:13px}}.dj-pp{{margin-top:auto;font:700 22px "Baloo 2",sans-serif;display:flex;align-items:center;gap:8px}}
+.dj-chip{{font:600 12px Inter,sans-serif;border:1px solid var(--gold,#D9B45A);color:var(--gold,#D9B45A);border-radius:99px;padding:2px 8px}}
+@media (max-width:560px){{.djx li{{grid-template-columns:1fr;gap:2px}}}}</style>
 <div class="dj" id="dj"><h1>Jonin Discord</h1><p class="mt">Loading…</p></div>
+<section class="djx" id="dj-x" hidden><h2>What’s inside</h2><ul>
+<li class="g"><b>#grails</b><span>Standout slabs the moment they’re listed. Turn on the ping if you want one.</span></li>
+<li><b>Live listings</b><span>New Naruto CCG listings sorted by type: super rares, foils, promos, graded, lots and sealed.</span></li>
+<li><b>#ending-soon</b><span>Auctions in their last hour.</span></li>
+<li><b>#deals</b><span>Listings priced well under recent sales.</span></li>
+<li><b>#showcase</b><span>Show off your slabs, raw cards and new pickups.</span></li>
+<li><b>#general</b><span>Talk cards with other collectors.</span></li>
+</ul><div id="dj-live" hidden></div></section>
 <script src="/discord.js?v={file_version('discord.js')}" defer></script>
 '''
     page = HEAD.format(title=e(title), desc=e(desc), url=SITE + '/discord/', img=e(SITE + '/og.png'), tw='summary', ld='<meta name="robots" content="noindex">') + body + FOOT

@@ -85,8 +85,47 @@
   if (h.get('error')) { history.replaceState(null, '', '/discord/'); fail('Discord didn’t connect: ' + (h.get('error_description') || h.get('error'))); return; }
   if (q.get('next')) try { localStorage.setItem(NK, safeNext(q.get('next'))); } catch (_) {}
   if (q.get('go')) { history.replaceState(null, '', '/discord/'); start(); return; }
-  show('<p>Connect your Discord to Jonin and you’re added to the Jonin Discord in one click. Every alert channel is free for Jonin members.</p>' +
-    '<p><button class="al-btn pri" type="button" id="dj-go">Connect Discord &amp; join</button></p>' +
-    (session() ? '' : '<p class="small">You’ll need to <a href="/#signin">sign in to Jonin</a> first.</p>'));
+  var s0 = session();
+  if (s0 && linked(s0)) {   // already connected (David 2026-12-12: members saw "Connect" again). PLACEHOLDER wording.
+    show('<p>Your Discord is connected to Jonin.</p>' +
+      '<p><a class="al-btn pri" href="' + INVITE + '" target="_blank" rel="noopener" data-jt="discord-click" data-jt-placement="discord-page">Open the Jonin Discord</a></p>' +
+      '<p class="small">Not in the server anymore? <button class="lnk" type="button" id="dj-go">Add me again</button></p>');
+  } else {
+    show('<p>Connect your Discord to Jonin and you’re added to the Jonin Discord in one click. Every alert channel is free for Jonin members.</p>' +
+      '<p><button class="al-btn pri" type="button" id="dj-go">Connect Discord &amp; join</button></p>' +
+      (s0 ? '' : '<p class="small">You’ll need to <a href="/#signin">sign in to Jonin</a> first.</p>'));
+  }
   document.getElementById('dj-go').onclick = start;
+  extras();
+
+  // What's inside + one live #grails post (David 2026-12-12). Only on the plain page, not mid-join.
+  function money(n) { return '$' + Math.round(+n).toLocaleString('en-US'); }
+  function ago(t) {
+    var m = Math.max(1, Math.round((Date.now() - new Date(t).getTime()) / 60000));
+    return m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + 'd ago';
+  }
+  function extras() {
+    var x = document.getElementById('dj-x'); if (!x) return;
+    x.hidden = false;
+    var since = new Date(Date.now() - 14 * 864e5).toISOString();
+    fetch(SUPA + '/rest/v1/standouts?select=card_id,title,price,grader,grade,printing,edition,image_url,created_at' +
+      '&created_at=gt.' + encodeURIComponent(since) + '&order=created_at.desc&limit=1', { headers: { apikey: KEY } })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        var g = rows && rows[0], el = document.getElementById('dj-live'); if (!g || !el) return;
+        var img = /^https:\/\/i\.ebayimg\.com\//.test(g.image_url || '') ? g.image_url : '';
+        var href = g.card_id ? '/card/' + encodeURIComponent(String(g.card_id).toLowerCase().replace(':', '-')) + '/' : '';
+        var chip = g.grader && g.grader !== 'Raw' ? esc(g.grader + (g.grade ? ' ' + g.grade : '')) : '';
+        var sub = [g.printing, g.edition].filter(function (v) { return v && v !== '?'; }).map(esc).join(' · ');
+        el.innerHTML = '<h2>Latest in #grails</h2>' +
+          '<' + (href ? 'a href="' + href + '"' : 'div') + ' class="dj-post">' +
+          (img ? '<img src="' + esc(img) + '" alt="" loading="lazy">' : '') +
+          '<span class="dj-pb"><span class="dj-ch">#grails · ' + esc(ago(g.created_at)) + '</span>' +
+          '<b class="dj-pt">' + esc(g.title) + '</b>' +
+          (sub ? '<span class="dj-ps">' + sub + '</span>' : '') +
+          '<span class="dj-pp">' + (chip ? '<span class="dj-chip">' + chip + '</span>' : '') + money(g.price) + '</span></span>' +
+          '</' + (href ? 'a' : 'div') + '>';
+        el.hidden = false;
+      }, function () {});
+  }
 })();
