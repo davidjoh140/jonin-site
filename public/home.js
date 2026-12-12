@@ -473,8 +473,12 @@ async function mergeGuest(g){const rows=[];
 //    the confirmation link opens in a different browser. Cleared after the first sign-in.
 // 3. Where the member came from (utm_* from tagged links, else referrer) is recorded once on the profile.
 const NEXT_KEY='jnext',NEXT_TTL=36e5,PEND_MAX_ITEMS=150,PEND_MAX_SLABS=20;
-const safePath=p=>typeof p==='string'&&/^\/(?!\/)[^\s]*$/.test(p)&&!/^\/welcome/.test(p)?p.slice(0,300):'';
-function topPath(){try{const w=window.top;return w.location.pathname+w.location.search.replace(/([?&])(utm_[a-z]+|code|error[a-z_]*)=[^&]*/g,'$1').replace(/[?&]+$/,'').replace(/\?&+/,'?')+w.location.hash}catch(_){return location.pathname+location.hash}}
+// Ad/tracking tags (fbclid from Facebook/Instagram, gclid, utm_*...) are dropped from return pages: a saved "/?fbclid=..."
+// sent new members into an endless reload on the homepage (Dec 12 2026).
+const cleanQ=q=>{q=(q||'').replace(/([?&])(utm_[a-z]+|fbclid|gclid|gbraid|wbraid|msclkid|ttclid|twclid|igshid|mc_[a-z]+|code|error[a-z_]*)=[^&#]*/g,'$1').replace(/[?&]+$/,'').replace(/\?&+/,'?').replace(/&{2,}/g,'&');return q==='?'?'':q};
+const cleanPath=p=>{const h=p.indexOf('#'),a=h<0?p:p.slice(0,h),hs=h<0?'':p.slice(h),i=a.indexOf('?');return i<0?p:a.slice(0,i)+cleanQ(a.slice(i))+hs};
+const safePath=p=>typeof p==='string'&&/^\/(?!\/)[^\s]*$/.test(p)&&!/^\/welcome/.test(p)?cleanPath(p).slice(0,300):'';
+function topPath(){try{const w=window.top;return w.location.pathname+cleanQ(w.location.search)+w.location.hash}catch(_){return location.pathname+location.hash}}
 function nextSet(){const p=safePath(topPath());if(!p||p==='/')return;try{localStorage.setItem(NEXT_KEY,JSON.stringify({p,t:Date.now()}))}catch(_){}}
 function nextTake(u){if(document.documentElement.classList.contains('embed'))return '';let p='';try{const v=JSON.parse(localStorage.getItem(NEXT_KEY)||'null');localStorage.removeItem(NEXT_KEY);if(v&&Date.now()-v.t<NEXT_TTL)p=safePath(v.p)}catch(_){}
   const m=pendingMeta(u);if(!p&&m&&isNew(u))p=safePath(m.next);return p}
@@ -543,7 +547,7 @@ async function setUser(u){if((u&&u.id)===(ME&&ME.id))return;if(u)sentClear();con
   if(u){const [p,it,mb,sl]=await Promise.all([sb.from('profiles').select('*').eq('id',u.id).maybeSingle(),sb.from('collection_items').select('card_id,printing,edition,kind,qty,conds').limit(20000),sb.from('memberships').select('active,until,founding').eq('user_id',u.id).maybeSingle(),sb.from('collection_slabs').select('id,card_id,printing,edition,grader,grade,cert,counted,psa_status,psa_front').order('created_at').limit(5000)]);MYP=p.data;(it.data||[]).forEach(i=>{const k=ck(i.card_id,i.printing,i.edition,i.kind);COLL.set(k,i.qty);if(Array.isArray(i.conds))CONDS.set(k,i.conds)});SLABS=sl.data||[];const m=mb.data,act=!!(m&&m.active&&(!m.until||new Date(m.until)>new Date()));MEMBER=true;MYBADGE=act?(m.founding?'founding':'premium'):null;/* Club tools free for every signed-in member (David, Dec 4 2026; db/083) */loadFbPts();loadLists();loadVendor();
     if(guest&&(guest.items.length||guest.slabs.length||guest.slabsHave))await mergeGuest(guest);
     else{const pg=pendingFromMeta(u);if(pg)await mergeGuest(pg)}   // cards marked in another browser before an email sign-up
-    if(pendingMeta(u))sb.auth.updateUser({data:{jonin_pending:null}}).catch(()=>{});
+    const clr=pendingMeta(u)?sb.auth.updateUser({data:{jonin_pending:null}}).catch(()=>{}):null;
     recordSignupSource(u);setTimeout(mileCheck,1500);
     // Back to the page they signed up from (the card they were saving), set when the sign-up started.
     const nx=nextTake(u);
@@ -552,7 +556,10 @@ async function setUser(u){if((u&&u.id)===(ME&&ME.id))return;if(u)sentClear();con
     // One-time setup page after sign-up (favorite characters, a few questions, theme). Finishing or skipping sets setup_done_at.
     const inFrame=document.documentElement.classList.contains('embed');
     if(MYP&&!MYP.setup_done_at&&!recoverPending()){try{sessionStorage.setItem('jret',nx||safePath(topPath())||'/')}catch(_){}(inFrame?window.top:window).location.href='/welcome/';return}
-    if(nx&&!inFrame&&!recoverPending()&&nx!==location.pathname+location.hash){location.replace(nx);return}}else gLoad();
+    // Back to the saved page once per tab, compared on the full address (search included), after the saved page is cleared
+    // from the account so a reload can't send them again. Before Dec 12 2026 "/?fbclid=..." never matched "/" and looped.
+    const here=location.pathname+location.search+location.hash;let gone='';try{gone=sessionStorage.getItem('jnxgo')||''}catch(_){}
+    if(nx&&!inFrame&&!recoverPending()&&nx!==here&&nx!==cleanPath(here)&&gone!==nx){try{sessionStorage.setItem('jnxgo',nx)}catch(_){}if(clr)await Promise.race([clr,new Promise(r=>setTimeout(r,2500))]);location.replace(nx);return}}else gLoad();
   EST=null;if(MEMBER)await loadEstimates();if(VIEW==='cards'&&D&&D.byId)renderCards(true);
   paintAcct();favFirst();refreshMarks();if(sel>=0&&list[sel])renderMyColl(list[sel]);if(VIEW==='mine'){if(ME||gCount())renderMine();else{history.replaceState(null,'',location.pathname);view('cards')}}}
 let AUTHREADY=false;
