@@ -307,14 +307,15 @@ def record_copies(li, sale, rec, known, stats, t):
         supa.insert("sales", [row], ignore_duplicates=True, returning=False)
         stats[sale["status"]] += 1
 
-def stale_listings(active, ended, seen_ids, t):
-    """Buy It Now listings search hasn't seen for SALES_STALE_RECHECK_HOURS, oldest first, capped per run."""
+def stale_listings(active, ended, seen_ids, t, missing=frozenset()):
+    """Buy It Now listings search hasn't seen for SALES_STALE_RECHECK_HOURS, oldest first, capped per run.
+    `missing` (Dec 13): listings the card-by-card search should have seen but didn't go first, whatever their age."""
     taken = {li["external_id"] for li in ended}
     cut = t - timedelta(hours=cfg.SALES_STALE_RECHECK_HOURS)
     due = [li for li in active if li["kind"] != "AUCTION" and li["external_id"] not in taken
            and li["external_id"] not in seen_ids and li.get("seen_at")
-           and datetime.fromisoformat(li["seen_at"].replace("Z", "+00:00")) < cut]
-    due.sort(key=lambda li: li["seen_at"])
+           and (li["external_id"] in missing or datetime.fromisoformat(li["seen_at"].replace("Z", "+00:00")) < cut)]
+    due.sort(key=lambda li: (li["external_id"] not in missing, li["seen_at"]))
     pick = [dict(li, _stale=True) for li in due[:cfg.SALES_STALE_RECHECK_PER_RUN]]
     return {"due": len(due), "pick": pick}
 
@@ -527,8 +528,9 @@ def main():
         except OutOfCalls:
             stats["stopped"] = "call budget used up"
             full = stats["full"] = False                      # an incomplete sweep can't say what vanished
+        bf_complete, bf_seen = set(), set()
         try:                                                  # 4. card-by-card search for older listings (Dec 13)
-            listing_backfill.run(search, tok, budget, matcher_cards, take, stats, OutOfCalls)
+            _, bf_complete, bf_seen = listing_backfill.run(search, tok, budget, matcher_cards, take, stats, OutOfCalls)
         except Exception as e:                                # never stops the price run
             stats["backfill_error"] = str(e)[:200]
         stats["matched"] = len(rows)
@@ -554,7 +556,11 @@ def main():
                 ended.append(li)
             elif li["kind"] != "AUCTION" and ((ends and ends < t) or (full and stats.get("complete") and li["external_id"] not in seen_ids)):
                 ended.append(li)
-        stale = stale_listings(active, ended, seen_ids, t)
+        # Dec 13: a card the card-by-card search saw in full, whose listing wasn't in the results -> probably ended,
+        # so it is rechecked first (instead of waiting days in the queue).
+        missing = {li["external_id"] for li in active if li.get("card_id") in bf_complete and li["external_id"] not in bf_seen}
+        stats["backfill_missing"] = len(missing)
+        stale = stale_listings(active, ended, seen_ids | bf_seen, t, missing)
         stats["stale_due"] = stale["due"]
         ended += stale["pick"]
         stats["stale_checked"] = stats["stale_live"] = stats["stale_unknown"] = 0

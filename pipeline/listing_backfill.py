@@ -70,20 +70,33 @@ def next_start():
 
 
 def run(search, tok, budget, cards, take, stats, out_of_calls, start=None):
-    """Search the next cards; every item goes to take(). Returns how many cards were searched."""
+    """Search the next cards; every item goes to take(). Returns (cards searched, complete card ids, seen ids):
+    a card whose search ended before the page limit was seen in full, so a live listing of it that wasn't in
+    the results has probably ended (collect_sales rechecks those first)."""
     todo = ordered(cards)
+    complete, seen = set(), set()
     if not todo or cfg.BACKFILL_CARDS_PER_RUN <= 0:
-        return 0
+        return 0, complete, seen
+    same_query = {}
+    for c in cards:
+        q = query(c)
+        if q:
+            same_query.setdefault(q, []).append(c["id"])
     i = (next_start() if start is None else start) % len(todo)
     done = 0
     stats["backfill_seen"] = stats.get("backfill_seen", 0)
     try:
         while done < min(cfg.BACKFILL_CARDS_PER_RUN, len(todo)):
             c = todo[i]
+            got = 0
             for it in search(tok, query(c), budget, cfg.BACKFILL_PAGES_PER_CARD, cfg.BACKFILL_FILTER,
                              category_ids=CATEGORY):
+                got += 1
                 stats["backfill_seen"] += 1
+                seen.add(f"ebay:{it['itemId']}")
                 take(it)
+            if got < cfg.BACKFILL_PAGES_PER_CARD * 200:
+                complete.update(same_query.get(query(c), [c["id"]]))
             done += 1
             i = (i + 1) % len(todo)
     except out_of_calls:
@@ -91,4 +104,4 @@ def run(search, tok, budget, cards, take, stats, out_of_calls, start=None):
     stats["backfill_cards"] = done
     stats["backfill_next"] = i
     stats["backfill_of"] = len(todo)
-    return done
+    return done, complete, seen
