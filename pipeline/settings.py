@@ -43,6 +43,12 @@ SLAB_PAGES_PER_QUERY = 5           # PLACEHOLDER: 200 listings per page (~15 Bro
 # Each run looks up the oldest unseen ones on eBay, so sold or ended listings leave card pages and sold ones become sales.
 SALES_STALE_RECHECK_HOURS = 6      # PLACEHOLDER: not seen by search for this long
 SALES_STALE_RECHECK_PER_RUN = 20   # PLACEHOLDER: GetItem lookups per run (~1,900/day; eBay allows 5,000/day)
+# Card-by-card listing search (listing_backfill.py, Dec 13). PLACEHOLDERS for David.
+# eBay allows 5,000 Browse calls a day; ~3,650 were already used (Dec 13). 8 cards per 15-min run = ~770 calls/day,
+# one pass over all ~4,300 cards about every 5-6 days. Raise it if the daily count leaves room.
+BACKFILL_CARDS_PER_RUN = 8
+BACKFILL_PAGES_PER_CARD = 1        # 200 listings; one card rarely has more
+BACKFILL_FILTER = "buyingOptions:{FIXED_PRICE|AUCTION}"
 
 # Extra title words that mean "not a real single card" for prices.
 SALES_SKIP_WORDS = ["kayou", "mythos", " 2x ", " 3x ", " 4x ", "proxy", "custom", "fan made", "fanmade", "orica", "reprint", "replica", "art card",

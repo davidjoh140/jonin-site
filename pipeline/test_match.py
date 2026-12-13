@@ -99,3 +99,29 @@ def test_printed_number_twins():
     assert m("Naruto CCG PR018 \"Naruto vs Sasuke\" Hologram Card 2002 English Sealed!!")[0] == "P:PR018"
     assert m("Naruto Collectible Card Game: The Tactic Against Sharingan Eye PR 026 Holo Promo")[0] == "P:PR026"
     assert m("Rock Lee & Might Guy PR 024 Foil Promo Naruto CCG Light Play")[0] == "P:PR024B"
+
+
+# Dec 13: Kiba Inuzuka N-US010 showed 1 live listing of ~30 on eBay. Most titles write the number without its N.
+KIBA_TITLES = [
+    "Naruto Ccg Kiba Inuzuka US010 Diamond Foil 1st Edition DMG Bandai Vintage",
+    "Naruto Ccg Kiba Inuzuki us010 Standard Promo Version Mint R1/1",       # typo in the name
+    "Naruto CCG Diamond Holo 1st ED Ninja Card - Kiba Inuzuka US010 (English)",
+    "2006 Naruto CCG: Ninja Clash Naruto CCG Kiba Inuzuka US010 NM",
+    "Naruto #US010 Kiba Inuzuka CCG Card Game",
+    "NARUTO CCG KIBA INUZUKA RARE US10 WAVY FOIL MAN BEAST CLONE 1st Ed",
+    "Naruto CCG Kiba Inuzuka US-010 Rare 1st Edition 2007 NM",
+    "Kiba Inuzuka - N-US010 - Common - 1st Edition - Eternal Rivalry",
+]
+
+
+def test_bare_us_number_finds_the_card():
+    for t in KIBA_TITLES:
+        r = M.match(t, LOT_WORDS, allow_bare=True)
+        assert r and r[0]["id"] == "6:N-US-010", t
+    assert M.match(KIBA_TITLES[0], LOT_WORDS)[3] == "Diamond foil"
+
+
+def test_bare_us_needs_the_name():
+    assert M.match("Naruto CCG US010 Diamond Foil 1st Edition", LOT_WORDS, allow_bare=True) is None
+    assert M.match("Naruto CCG Kiba US010 Foil", LOT_WORDS, allow_bare=True) is None       # half the name
+    assert M.match("Naruto CCG Kibo Inuzuka US010", LOT_WORDS, allow_bare=True) is None    # short words need exact spelling

@@ -19,6 +19,8 @@ OTHER_LANG = re.compile(r"\b(JAPANESE|JAPAN|JPN?|CHINESE|KOREAN|CARDDASS|NARUTIM
 # (David, Dec 6): a title that says alt art / alternate / Untouchables goes to the tin card.
 ALT_ART = re.compile(r"\b(ALT(ERNATE)?\.?\s*ART|ALTERNATE|UNTOUCHABLES?)\b")
 GAME_PHRASES = re.compile(r"\bNARUTO(?=\s+(CCG|TCG|CARD|CARDS|SHIPPUDEN|COLLECTIBLE|TRADING|BANDAI)\b)")
+# PLACEHOLDER (Dec 13): one-letter typos in card-name words this long or longer still count, on bare US numbers only.
+NAME_TYPO_MIN_LEN = 6
 STOP = {"THE", "OF", "A", "AN", "AND", "TO", "NO", "JUTSU", "STYLE"}
 
 
@@ -43,6 +45,24 @@ def _key(n):
 
 def words(s):
     return [w for w in re.findall(r"[A-Z0-9']+", s.upper()) if w not in STOP]
+
+def _near(a, b):
+    """Same word, or one letter swapped/added/dropped in a word of NAME_TYPO_MIN_LEN+ letters ("INUZUKI" for "INUZUKA")."""
+    if a == b:
+        return True
+    if min(len(a), len(b)) < NAME_TYPO_MIN_LEN or abs(len(a) - len(b)) > 1:
+        return False
+    if len(a) == len(b):
+        return sum(x != y for x, y in zip(a, b)) == 1
+    if len(a) > len(b):
+        a, b = b, a
+    return any(b[:i] + b[i + 1:] == a for i in range(len(b)))
+
+
+def name_in(name_words, title_words):
+    """Every word of the card name is in the title, allowing one typo per long word."""
+    return bool(name_words) and all(w in title_words or any(_near(w, x) for x in title_words) for w in name_words)
+
 
 
 class Matcher:
@@ -74,7 +94,11 @@ class Matcher:
         if NOT_A_CARD.search(t) or OTHER_LANG.search(t):
             return None
         nums = {_fmt(m) for m in NUM_RE.finditer(t)}
-        if not nums and allow_bare:
+        if not nums:
+            # "Kiba Inuzuka US010" / "Itachi Uchiha US061" (Dec 13): N-US/J-US/M-US number written without its letter.
+            hit = self._bare_us(t)
+            if hit or not allow_bare:
+                return hit
             return self._bare(t)
         if len(nums) != 1:            # no number, or several cards in one listing
             return None
@@ -121,6 +145,31 @@ class Matcher:
         if edition and edition not in (card.get("editions") or []):
             edition = ""
         return card, round(min(conf, 0.99), 2), ", ".join(reason), printing, edition
+
+    def _bare_us(self, t):
+        """'US010' with no N/J/M in front: keep the one N-US/J-US/M-US card whose full name is in the title
+        (a one-letter typo in a long name word is OK: "Kiba Inuzuki us010")."""
+        tw = set(words(GAME_PHRASES.sub(" ", t)))
+        hits = []
+        for m in re.finditer(r"(?<![A-Z0-9])US\s?-?\s?(\d{2,3})(?![0-9])", t):
+            n = int(m.group(1))
+            for pre in ("N", "J", "M"):
+                for c in self.by_num.get(_key(f"{pre}-US-{n:03d}"), []):
+                    if name_in(words(c["name"]), tw):
+                        hits.append(c)
+        if len({c["id"] for c in hits}) != 1:
+            return None
+        card = hits[0]
+        printing = ""
+        for w, p in FOIL_WORDS:
+            if w in t and p in (card.get("printings") or []):
+                printing = p
+        if not printing and len(card.get("printings") or []) == 1:
+            printing = card["printings"][0]
+        edition = "1st Edition" if re.search(r"1ST\s?(ED|EDITION)?\b", t) else "Unlimited" if "UNLIMITED" in t else ""
+        if edition and edition not in (card.get("editions") or []):
+            edition = ""
+        return card, 0.8, f"number {card['number']} (written without its letter), full name", printing, edition
 
     def _bare(self, t):
         """Bare 2-4 digit numbers: keep the card whose number and full name are both in the title."""
