@@ -2922,15 +2922,49 @@ def news_page(a):
                        tw='summary_large_image', ld=ld) + body + FOOT
 
 
+# News categories, in filter-tab order. A post sets one with "category" in its meta block.
+NEWS_CATS = ['New Game', 'Market', 'Big Sales', 'Events']
+
+
+def news_cat_key(c):
+    return re.sub(r'[^a-z0-9]+', '-', (c or '').lower()).strip('-')
+
+
+def news_tile(a, featured):
+    """One post on /news/: the 1200x630 cover (public/img/news/<slug>.jpg) when there is one, otherwise the card
+    image from the meta shown whole on a dark panel. The newest post is the big featured tile."""
+    img = a.get('image') or ''
+    if img.startswith(SITE + '/img/news/'):
+        pic = f'<span class="ncov"><img src="{e(img[len(SITE):])}" alt="" width="1200" height="630" loading="{"eager" if featured else "lazy"}"></span>'
+    elif img and not img.endswith('/og.png'):
+        pic = f'<span class="ncov ncard"><img src="{e(img)}" alt="" loading="lazy"></span>'
+    else:
+        pic = '<span class="ncov nnone"><img src="/logo-mark.png" alt="" width="190" height="160" loading="lazy"></span>'
+    cat = a.get('category') or ''
+    return (f'<a class="newstile{" newsfeat" if featured else ""}" href="/news/{a["slug"]}/" data-cat="{news_cat_key(cat)}">{pic}'
+            f'<span class="ntx">{f"<span class=ncat>{e(cat)}</span>" if cat else ""}<b>{e(a["title"])}</b>'
+            f'<span class="mt">{fmt_date(a["published"])}</span><span class="nds">{e(a["description"])}</span></span></a>')
+
+
+NEWS_FILTER_JS = ('<script>(function(){var t=[].slice.call(document.querySelectorAll(".newsf .chip")),n=[].slice.call(document.querySelectorAll(".newstile"));'
+                  'function pick(k){t.forEach(function(c){var on=c.getAttribute("data-cat")===k;c.classList.toggle("on",on);c.setAttribute("aria-pressed",on?"true":"false")});'
+                  'n.forEach(function(x){x.hidden=!!k&&x.getAttribute("data-cat")!==k});document.querySelector(".newsgrid").classList.toggle("filtered",!!k)}'
+                  't.forEach(function(c){c.addEventListener("click",function(){pick(c.getAttribute("data-cat"))})})})();</script>\n')
+
+
 def news_index(arts):
     url = f'{SITE}/news/'
     title = 'Naruto Card Game News & Collector Updates | Jonin'
     desc = 'News on Naruto trading card games: Bandai\'s new Naruto Card Game (2027), the original Bandai Naruto CCG (2006–2013) and collecting.'
-    items = ''.join(f'<a class="newsitem" href="/news/{a["slug"]}/"><b>{e(a["title"])}</b><span class="mt">{fmt_date(a["published"])}</span>'
-                    f'<span>{e(a["description"])}</span></a>' for a in arts)
+    items = ''.join(news_tile(a, i == 0) for i, a in enumerate(arts))
+    cats = [c for c in NEWS_CATS if any(a.get('category') == c for a in arts)]
+    chips = ''.join(f'<button type="button" class="chip" data-cat="{news_cat_key(c)}" aria-pressed="false">{e(c)}</button>' for c in cats)
+    tabs = (f'<nav class="chips newsf" aria-label="Filter news"><button type="button" class="chip on" data-cat="" aria-pressed="true">All</button>{chips}</nav>\n'
+            if len(cats) > 1 else '')
     body = (f'<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › News</nav>\n<section class="sethead"><h1>Naruto Card Game News</h1>'
             f'<p class="lede">Naruto card game news, from Bandai\'s new 2027 game to the original CCG.</p></section>\n'
-            f'<section class="newslist">{items}</section>\n')
+            f'{tabs}<section class="newsgrid">{items}</section>\n'
+            + (NEWS_FILTER_JS if tabs else ''))
     ld = ld_json({'@context': 'https://schema.org', '@graph': [
         {'@type': 'CollectionPage', 'name': title, 'description': desc, 'url': url},
         crumbs(('Naruto CCG cards', SITE + '/'), ('News', url))]})

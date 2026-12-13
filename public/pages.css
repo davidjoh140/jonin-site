@@ -123,9 +123,30 @@ a.ghostbtn{display:inline-flex;align-items:center;padding:9px 14px;border:1px so
 .newsfacts{margin:18px 0}.newsfacts h2{margin-top:0}
 .newsnote{color:var(--mute);font-size:14px;margin-top:28px}
 .sources{font-size:14px}
-.newslist{display:grid;gap:12px;max-width:760px}
-.newsitem{display:grid;gap:4px;padding:16px 18px;background:var(--panel);border:1px solid var(--line);border-radius:14px;text-decoration:none;color:var(--ink)}
-.newsitem:hover{border-color:var(--acc);color:var(--ink)}.newsitem b{font:700 20px/1.25 "Baloo 2",sans-serif}.newsitem .mt{margin:0}
+/* /news/: filter tabs, newest post as a wide featured tile, the rest as cover cards */
+.newsf{margin:0 0 16px}.newsf .chip{padding:7px 14px;cursor:pointer;font:500 14px Inter,sans-serif}
+.newsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.newstile{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-decoration:none;color:var(--ink);transition:border-color .15s,transform .15s}
+.newstile[hidden]{display:none}
+.newstile:hover,.newstile:focus-visible{border-color:var(--acc);color:var(--ink);transform:translateY(-2px)}
+.ncov{display:block;aspect-ratio:1200/630;background:var(--deep);overflow:hidden}
+.ncov img{display:block;width:100%;height:100%;object-fit:cover}
+.ncov.ncard img{object-fit:contain;padding:12px;box-sizing:border-box}
+.ncov.nnone{display:grid;place-items:center}.ncov.nnone img{width:72px;height:auto;opacity:.5}
+.ntx{display:flex;flex-direction:column;gap:6px;padding:14px 16px 16px}
+.ntx b{font:700 19px/1.25 "Baloo 2",sans-serif}
+.ntx .mt{margin:0;font-size:13px}
+.nds{font-size:14px;line-height:1.5;color:var(--mute);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ncat{font:700 11px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+@media (min-width:760px){
+.newsfeat{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.newsfeat .ntx{justify-content:center;padding:24px 28px;gap:10px}
+.newsfeat .ntx b{font-size:30px;line-height:1.15}
+.newsfeat .nds{font-size:15.5px;-webkit-line-clamp:5}
+.newsfeat .ncov{aspect-ratio:auto;min-height:100%}
+.newsgrid.filtered .newsfeat{grid-column:auto;display:flex}
+.newsgrid.filtered .newsfeat .ncov{aspect-ratio:1200/630;min-height:0}
+.newsgrid.filtered .newsfeat .ntx{padding:14px 16px 16px;gap:6px}.newsgrid.filtered .newsfeat .ntx b{font-size:19px}}
 /* Articles (/articles/...) */
 .post{max-width:760px}
 .post h1{font:800 38px/1.12 "Baloo 2",sans-serif;margin:4px 0 4px}

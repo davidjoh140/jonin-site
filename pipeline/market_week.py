@@ -360,7 +360,7 @@ def write_news(snap):
             'short': f'Market report: {name}',
             'description': (f"Naruto card sales for the week of {name}: {t['sales']:,} sales, {money(t['dollars'])} total"
                             + (f", top sale {money(lead['price'])} ({card_name(cards, lead['card'])})" if lead else '') + '.'),
-            'published': snap['approved'], 'image': img}
+            'published': snap['approved'], 'image': img, 'category': 'Market'}
     body = (f'<p class="lede"><b>{B.e(summary(snap, cards))}</b></p>\n' + sections(snap, cards, sets_by_id))
     out = HERE / 'news' / f"{snap['news']}.html"
     out.write_text('<!--meta\n' + json.dumps(meta, indent=1, ensure_ascii=False) + '\n-->\n' + STYLE + body)
