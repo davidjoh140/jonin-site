@@ -13,8 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: { python-version: "3.12" }
       - run: pip install -c pipeline/requirements.txt requests pytest playwright && python -m playwright install --with-deps chromium > /dev/null
       - run: cd pipeline && python -m pytest -q test_check_130point.py
