@@ -435,6 +435,13 @@ def top100_lists(sales, n=None):
     return {kind: [v[1] for v in sorted(b.values(), key=lambda v: (-v[0][0], v[1]["card_id"]))[:n]] for kind, b in best.items()}
 
 
+def is_promo_printing(p):
+    """A promo printing of a card: its name starts with "Promo" (Kiba N-US-010 "Promo") or it is a prize card
+    ("1st Place prize"). David, Dec 13 2026: these count as promos when browsing, even on regular set cards."""
+    p = (p or "").strip().lower()
+    return p.startswith("promo") or "prize" in p
+
+
 def printing_scans(scans, url_for=lambda p: p):
     """{(card_id, printing): [(edition, url, rank), ...]} from the public scans, best first (Top 100 photos, Dec 6 2026)."""
     out = {}
@@ -788,6 +795,7 @@ def build(sets, cards, scans=(), url_for=lambda p: p, products=(), version=None,
     for x in sales:
         sales_by.setdefault(x.get("card_id"), []).append(x)
     am = attr_map(attrs)
+    pscans = printing_scans(scans, url_for)
     out_cards = []
     for c in sorted(cards, key=lambda c: (c.get("sort") is None, c.get("sort"), c["id"])):
         o = {"s": c["set_id"], "n": c["number"], "name": c["name"], "t": _s(c.get("type")),
@@ -805,6 +813,12 @@ def build(sets, cards, scans=(), url_for=lambda p: p, products=(), version=None,
         if c["id"] in best:
             u = best[c["id"]][1]["image_url"]
             o["img"] = url_for(u[len("storage:scans/"):]) if u.startswith("storage:scans/") else u
+        promo_v = [p for p in o["v"] if is_promo_printing(p)]
+        if promo_v and o["src"] != "P":
+            o["pv"] = promo_v[0]            # promo printing of a set card: counts as a promo when browsing (Dec 13)
+            pu = next((r[1] for p in promo_v for r in pscans.get((c["id"], p), ()) if r[1].startswith("https://")), "")
+            if pu:
+                o["pimg"] = pu              # its own art, shown on the tile in the Promo filter
         if c["id"] in px:
             raw_rows = [r for r in px[c["id"]] if r[2] == "Raw"]
             if raw_rows:

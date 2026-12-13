@@ -171,7 +171,7 @@ function typoFix(q){if(!VOCAB){const v=new Set();D.cards.forEach(c=>(c.name+' '+
   return changed?out.join(' '):null}
 function match(c){
   if(S.set&&c.s!==S.set)return false;
-  if(S.rars.length&&!S.rars.includes(c.src))return false;
+  if(S.rars.length&&!S.rars.includes(c.src)&&!(c.pv&&S.rars.includes('P')))return false;   // promo printings of set cards count as promos (David, Dec 13 2026)
   if(S.type&&c.t!==S.type)return false;
   for(const [k] of DETAILS)if(k==='kw'?S.kw.length&&!S.kw.every(w=>kwOf(c).includes(w)):S[k]&&String((k==='mp'?mpOf(c):c[k])??'')!==S[k])return false;
   if(S.chars.length){const names=namesOf(c);if(!S.chars.some(v=>v.split('|').some(w=>names.includes(w))))return false}
@@ -246,8 +246,10 @@ const compsFor=(list,p,e,cond)=>list.filter(x=>(x.grader||'Raw')==='Raw'&&x.prin
 const cardUrl=c=>'/card/'+encodeURIComponent((c.s+'-'+c.n).toLowerCase())+'/';
 // Back from a card page puts the grid back where it was (2026-11-26): search/filters live in the hash, scroll + how many were shown here.
 function saveGrid(){try{sessionStorage.setItem('jgrid',JSON.stringify({h:location.hash,y:scrollY,n:shown,v:VIEW}))}catch(_){}}
+// In the Promo filter, a set card with a promo printing shows that printing's art (David, Dec 13 2026).
+const promoArt=c=>c.pv&&c.pimg&&S.rars.includes('P')&&/^https:\/\//.test(c.pimg)?c.pimg:'';
 function tile(c,i,extra,qa){const sr=c.src==='SR'||c.src==='UR';const fl=foilsOf(c);
-  return `<a class="card in" href="${cardUrl(c)}" style="--k:${Math.min(i%PAGE,24)}" data-i="${i}" aria-label="${esc(c.name)}, ${esc(setName(c.s))} ${esc(c.n)}, ${esc(RNAME[c.src]||c.r)}${fl.length?', foils: '+esc(fl.map(f=>f[1]).join(', ')):''}"><div class="art${sr?' sr':''}">${/^https:\/\//.test(c.img||'')?`<img src="${esc(c.th||c.img)}" alt="${esc(c.name)} ${esc(c.n)} Naruto CCG card, ${esc(setName(c.s))}" loading="lazy" decoding="async">`:''}<span class="num">${esc(c.n)}</span><span class="ty">${esc(c.t)}</span>${marks(c)}${fl.length?`<span class="fchips">${fl.map(f=>`<span class="fx f-${f[0]}" title="${f[1]}"></span>`).join('')}</span>`:''}${qa?qaHtml(c):''}</div>${tpx(c)}<div class="nm">${esc(c.name)}</div><div class="mt">${setTag(c.s)}</div><div class="mt tmeta">${esc(c.n)} · ${rsym(c.src)}${c.el?dIcon('el',c.el,'tic'):''}${c.tc!=null?dIcon('tc',c.tc,'tic'):''}</div>${extra||''}</a>`}
+  return `<a class="card in" href="${cardUrl(c)}" style="--k:${Math.min(i%PAGE,24)}" data-i="${i}" aria-label="${esc(c.name)}, ${esc(setName(c.s))} ${esc(c.n)}, ${esc(RNAME[c.src]||c.r)}${fl.length?', foils: '+esc(fl.map(f=>f[1]).join(', ')):''}"><div class="art${sr?' sr':''}">${/^https:\/\//.test(promoArt(c)||c.img||'')?`<img src="${esc(promoArt(c)||c.th||c.img)}" alt="${esc(c.name)} ${esc(c.n)} ${promoArt(c)?esc(c.pv)+' ':''}Naruto CCG card, ${esc(setName(c.s))}" loading="lazy" decoding="async">`:''}<span class="num">${esc(c.n)}</span><span class="ty">${esc(c.t)}</span>${marks(c)}${fl.length?`<span class="fchips">${fl.map(f=>`<span class="fx f-${f[0]}" title="${f[1]}"></span>`).join('')}</span>`:''}${qa?qaHtml(c):''}</div>${tpx(c)}<div class="nm">${esc(c.name)}</div><div class="mt">${setTag(c.s)}</div><div class="mt tmeta">${esc(c.n)} · ${rsym(c.src)}${c.el?dIcon('el',c.el,'tic'):''}${c.tc!=null?dIcon('tc',c.tc,'tic'):''}</div>${extra||''}</a>`}
 // Sort options. PLACEHOLDER choices for David to confirm: rarity order (UR > SR > R > U > C, then Promo, Starter, unknown),
 // "Newest sets first" = main sets 28 down to 1, then packs/tins/promos; "market value" = the price band (free data only); cards with no sales always go last.
 // Default sort (David, 2026-11-26): market value high to low, so visitors see the big cards first. 'num' = set & number.
