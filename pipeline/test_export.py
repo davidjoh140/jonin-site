@@ -180,3 +180,22 @@ def test_set_pages_reveal_each_sets_top_five_without_photos():
     reveal_top_prices({"cards": cards}, sales, fetch=lambda *a: (_ for _ in ()).throw(AssertionError("no photo fetch")))
     assert [len(c["top"]) for c in cards] == [8] * 5 + [4] * 2
     assert cards[0]["top"][4] == 1000 and cards[0]["top"][7] == "" and "rs" not in cards[0]
+
+
+def test_promo_printing_of_set_card():
+    """David, Dec 13 2026: a set card's promo printing counts as a promo when browsing; pimg = that printing's scan."""
+    import export_cards
+    sets = [{"id": "6", "name": "X", "kind": "Main", "sort": 0}]
+    cards = [{"id": "6:N-US-010", "set_id": "6", "number": "N-US-010", "name": "Kiba", "rarity": "Uncommon",
+              "rarity_code": "U", "printings": ["Normal", "Promo"], "editions": ["1st Edition"], "sort": 0},
+             {"id": "6:N-US-025", "set_id": "6", "number": "N-US-025", "name": "Temari", "rarity": "Common",
+              "rarity_code": "C", "printings": ["Normal", "1st Place prize"], "editions": [], "sort": 1},
+             {"id": "P:PR005", "set_id": "6", "number": "PR005", "name": "Naruto", "rarity": "Promo",
+              "rarity_code": "P", "printings": ["Promo"], "editions": [], "sort": 2},
+             {"id": "6:N-1", "set_id": "6", "number": "N-1", "name": "A", "rarity": "Common",
+              "rarity_code": "C", "printings": ["Normal"], "editions": [], "sort": 3}]
+    scans = [{"id": 1, "card_id": "6:N-US-010", "public": True, "printing": "Promo", "image_url": "https://x/p.webp"}]
+    out = {c["n"]: c for c in export_cards.build(sets, cards, scans)["cards"]}
+    assert out["N-US-010"]["pv"] == "Promo" and out["N-US-010"]["pimg"] == "https://x/p.webp"
+    assert out["N-US-025"]["pv"] == "1st Place prize" and "pimg" not in out["N-US-025"]
+    assert "pv" not in out["PR005"] and "pv" not in out["N-1"]
