@@ -24,6 +24,7 @@ from datetime import datetime, timedelta, timezone
 
 import requests
 
+import listing_backfill
 import prices
 import sealed
 import settings as cfg
@@ -52,10 +53,12 @@ def iso(d):
 SEALED_FORMATS = "buyingOptions:{FIXED_PRICE|AUCTION}"
 
 
-def search(tok, q, budget, pages, flt=None):
+def search(tok, q, budget, pages, flt=None, category_ids=None):
     params = {"q": q, "limit": 200}
     if flt:
         params["filter"] = flt
+    if category_ids:
+        params["category_ids"] = category_ids
     for p in range(pages):
         budget.spend()
         params["offset"] = p * 200
@@ -524,6 +527,10 @@ def main():
         except OutOfCalls:
             stats["stopped"] = "call budget used up"
             full = stats["full"] = False                      # an incomplete sweep can't say what vanished
+        try:                                                  # 4. card-by-card search for older listings (Dec 13)
+            listing_backfill.run(search, tok, budget, matcher_cards, take, stats, OutOfCalls)
+        except Exception as e:                                # never stops the price run
+            stats["backfill_error"] = str(e)[:200]
         stats["matched"] = len(rows)
         stats["sealed_matched"] = len(srows)
         batch = list(rows.values())
