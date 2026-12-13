@@ -42,7 +42,7 @@ SLAB_PAGES_PER_QUERY = 5           # PLACEHOLDER: 200 listings per page (~15 Bro
 # Buy It Now listings the capped searches stopped seeing are never settled (the sweep is never "complete").
 # Each run looks up the oldest unseen ones on eBay, so sold or ended listings leave card pages and sold ones become sales.
 SALES_STALE_RECHECK_HOURS = 6      # PLACEHOLDER: not seen by search for this long
-SALES_STALE_RECHECK_PER_RUN = 20   # PLACEHOLDER: GetItem lookups per run (~1,900/day; eBay allows 5,000/day)
+SALES_STALE_RECHECK_PER_RUN = 30   # PLACEHOLDER: GetItem lookups per run (~2,900/day; eBay allows 5,000/day). Dec 13: was 20; ~3,000/day GetItem were in use with 20
 # Card-by-card listing search (listing_backfill.py, Dec 13). PLACEHOLDERS for David.
 # eBay allows 5,000 Browse calls a day; ~3,650 were already used (Dec 13). 8 cards per 15-min run = ~770 calls/day,
 # one pass over all ~4,300 cards about every 5-6 days. Raise it if the daily count leaves room.

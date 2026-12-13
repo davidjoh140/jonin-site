@@ -113,6 +113,7 @@ as $function$
   from listings l
   where l.card_id = p_card_id and l.state = 'active' and l.price > 0
     and (l.ends_at is null or l.ends_at > now())
+    and (l.kind = 'AUCTION' or l.seen_at > now() - interval '7 days')   -- 120 (Dec 13): LISTING_HIDE_AFTER PLACEHOLDER
     and l.url ~ '^https://(www\.)?ebay\.com/itm/'
   order by coalesce(l.price + l.shipping, l.price) asc
   limit 50;

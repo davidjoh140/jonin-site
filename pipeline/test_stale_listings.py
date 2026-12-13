@@ -27,3 +27,9 @@ def test_capped_per_run():
     got = cs.stale_listings(active, [], set(), T)
     assert got["due"] == cfg.SALES_STALE_RECHECK_PER_RUN + 5
     assert len(got["pick"]) == cfg.SALES_STALE_RECHECK_PER_RUN
+
+
+def test_missing_from_card_search_goes_first_dec13():
+    active = [li("old", seen="2026-11-29T10:00:00+00:00"), li("fresh", seen="2026-11-30T20:30:00+00:00")]
+    got = cs.stale_listings(active, [], set(), T, missing={"fresh"})
+    assert [x["external_id"] for x in got["pick"]] == ["fresh", "old"]

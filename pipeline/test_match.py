@@ -125,3 +125,30 @@ def test_bare_us_needs_the_name():
     assert M.match("Naruto CCG US010 Diamond Foil 1st Edition", LOT_WORDS, allow_bare=True) is None
     assert M.match("Naruto CCG Kiba US010 Foil", LOT_WORDS, allow_bare=True) is None       # half the name
     assert M.match("Naruto CCG Kibo Inuzuka US010", LOT_WORDS, allow_bare=True) is None    # short words need exact spelling
+
+
+# Dec 13 title survey (60 random cards): real single cards the matcher missed.
+OTHER_WAYS = [
+    ("11:J-375", "Shadow Possession Jutsu #375 - Naruto CCG Bandai 2002 Common Light Play"),
+    ("23:M-823", "Naruto CCG - #823 - The Man Who Died Twice - 1st Edition - Uncommon"),
+    ("21:M-761", "Naruto Ccg Passing Fates N-761 Lp 1st Edition Foil Bandai Vintage"),   # wrong letter
+    ("7:N-C-004", "Naruto CCG Shikamaru Nara C004 - Common - 1st Edition LP"),
+    ("27:C-060", "NARUTO CCG TCG: Madara Uchiha N060"),
+    ("P:PRUS008", "Naruto CCG, Gaara of the Desert, us008, MP, Foil"),
+    ("3:J-108", "Naruto Card Game Jutsu-108 Rare Byakugan"),
+    ("21:N-1129", "Bandai Naruto CCG Sasuke Uchiha Ninja S21 #1129 2007 English"),
+    ("2:N-046", "Naruto CCG Naruto Uzumaki 046 Wavy Foil"),                       # reprint told apart by foil
+]
+
+
+def test_number_written_another_way():
+    for cid, t in OTHER_WAYS:
+        r = M.match(t, LOT_WORDS, allow_bare=True)
+        assert r and r[0]["id"] == cid, t
+
+
+def test_another_way_still_needs_name_and_one_card():
+    assert M.match("Naruto CCG #375 Common Light Play", LOT_WORDS, allow_bare=True) is None
+    assert M.match("Naruto CCG Kidomaru, Jirobo, Sakon, N-148, N-149,N-150 1st Edition LP", LOT_WORDS, allow_bare=True) is None
+    assert M.match("Naruto Kayou Naruto Uzumaki NR-UR-046 Holo Trading Card", LOT_WORDS, allow_bare=True) is None
+    assert M.match("2026 Kayou NREA01 EN Shikamaru Nara #002LS SP TGA Gem Mint 10", LOT_WORDS, allow_bare=True) is None

@@ -19,6 +19,11 @@ OTHER_LANG = re.compile(r"\b(JAPANESE|JAPAN|JPN?|CHINESE|KOREAN|CARDDASS|NARUTIM
 # (David, Dec 6): a title that says alt art / alternate / Untouchables goes to the tin card.
 ALT_ART = re.compile(r"\b(ALT(ERNATE)?\.?\s*ART|ALTERNATE|UNTOUCHABLES?)\b")
 GAME_PHRASES = re.compile(r"\bNARUTO(?=\s+(CCG|TCG|CARD|CARDS|SHIPPUDEN|COLLECTIBLE|TRADING|BANDAI)\b)")
+# Dec 13 name-confirmed fallback: a number in the title ("#375", "N-761" for M-761, "C004" for N-C-004, "us008"
+# for PRUS008) plus the card's full name. A token must stand alone or carry a card-number prefix, so Kayou codes
+# ("NR-UR-046", "#002LS") and set numbers glued to letters ("S21") never count.
+DIGIT_TOKEN = re.compile(r"(?<![\w-])(?:#\s?|NO\.\s?)?(?:JUTSU-|[NJMC]-?(?:US-?|C-?)?|US-?|PR-?(?:US-?)?|PS-?)?(\d{2,4})(?![\w%/.]|-\d)")
+OTHER_GAME = re.compile(r"\b(KAYOU|MYTHOS|BORUTO|NR-?[A-Z]{1,3}-?\d)")
 # PLACEHOLDER (Dec 13): one-letter typos in card-name words this long or longer still count, on bare US numbers only.
 NAME_TYPO_MIN_LEN = 6
 STOP = {"THE", "OF", "A", "AN", "AND", "TO", "NO", "JUTSU", "STYLE"}
@@ -83,6 +88,11 @@ class Matcher:
                 self.by_num[_key(base[0]["number"])].append(c)
                 self.split.add(_key(base[0]["number"]))
         self.sets = {s["id"]: s for s in sets}
+        self.by_digits = defaultdict(list)
+        for c in cards:
+            d = re.search(r"\d+", c.get("number") or "")
+            if d:
+                self.by_digits[int(d.group())].append(c)
 
     def match(self, title, lot_words=(), allow_bare=False):
         """Returns (card, confidence, reason, printing, edition) or None.
@@ -99,13 +109,13 @@ class Matcher:
             hit = self._bare_us(t)
             if hit or not allow_bare:
                 return hit
-            return self._bare(t)
+            return self._bare(t) or self._by_digits(t)
         if len(nums) != 1:            # no number, or several cards in one listing
             return None
         num = nums.pop()
         cands = self.by_num.get(_key(num), [])
         if not cands:
-            return None
+            return self._by_digits(t)
         tw = set(words(GAME_PHRASES.sub(" ", t)))  # "Naruto CCG" is the game, not the character
         scored = []
         for c in cands:
@@ -120,7 +130,7 @@ class Matcher:
         scored.sort(key=lambda x: (x[0], x[1]), reverse=True)
         name, set_hit, card = scored[0]
         if name < 0.5:
-            return None
+            return self._by_digits(t)     # right digits, wrong letter ("Passing Fates N-761" is M-761)
         conf = 0.6 + 0.3 * name
         reason = [f"number {num}", f"name {int(name * 100)}%"]
         if _key(num) in self.split and len(scored) > 1 and name > scored[1][0]:
@@ -170,6 +180,44 @@ class Matcher:
         if edition and edition not in (card.get("editions") or []):
             edition = ""
         return card, 0.8, f"number {card['number']} (written without its letter), full name", printing, edition
+
+    def _by_digits(self, t):
+        """Name-confirmed fallback (Dec 13): one card whose number's digits are a number in the title and whose
+        full name is in the title (one typo allowed in long words). Reprints are told apart by set or foil."""
+        if OTHER_GAME.search(t):
+            return None
+        tw = set(words(GAME_PHRASES.sub(" ", t)))
+        hits = {}
+        for m in DIGIT_TOKEN.finditer(t):
+            n = int(m.group(1))
+            if 1990 <= n <= 2030:     # a year
+                continue
+            for c in self.by_digits.get(n, []):
+                if name_in(words(c["name"]), tw):
+                    hits[c["id"]] = c
+        cards = list(hits.values())
+        if len(cards) > 1:            # same card in several sets: the set named in the title, else the foil named
+            def set_hit(c):
+                s = self.sets.get(c["set_id"], {})
+                sw = set(words(s.get("name", "")))
+                return bool(sw and sw <= tw) or bool(s.get("code") and f" {s['code'].upper()} " in t)
+            cards = [c for c in cards if set_hit(c)] or cards
+        if len(cards) > 1:
+            foils = {p for w, p in FOIL_WORDS if w in t}
+            cards = [c for c in cards if foils & set(c.get("printings") or [])] if foils else cards
+        if len({c["id"] for c in cards}) != 1:
+            return None
+        card = cards[0]
+        printing = ""
+        for w, p in FOIL_WORDS:
+            if w in t and p in (card.get("printings") or []):
+                printing = p
+        if not printing and len(card.get("printings") or []) == 1:
+            printing = card["printings"][0]
+        edition = "1st Edition" if re.search(r"1ST\s?(ED|EDITION)?\b", t) else "Unlimited" if "UNLIMITED" in t else ""
+        if edition and edition not in (card.get("editions") or []):
+            edition = ""
+        return card, 0.75, f"number {card['number']} (written another way), full name", printing, edition
 
     def _bare(self, t):
         """Bare 2-4 digit numbers: keep the card whose number and full name are both in the title."""
