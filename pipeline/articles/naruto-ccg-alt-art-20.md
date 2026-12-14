@@ -15,19 +15,17 @@ sources: ICv2, January 2011: Bandai's announcement of 20 special ninja cards, 20
 corrections: If you own one of these cards, have a photo of one, or bought or sold one, we'd like to hear about it. Sales help most when they include the listing link.
 draft: false
 ---
-Tales of the Gallant Sage, set 20 of the original Bandai Naruto CCG, hid 20 special alternate-art cards in its packs as random pulls. Each one is an alternate-art version of a regular card from the set, and only 20 copies of each were made. That's 400 cards in total across the whole print run.
+Tales of the Gallant Sage (set 20, 2011) hid 20 alternate-art cards in its packs. Each is a new-art version of a regular card from the set, and only 20 copies of each were made: 400 cards in total.
 
-That number comes from Bandai itself. When it announced the promotion in January 2011, ahead of the set's February 4, 2011 release, Bandai said it had picked 20 ninja cards from the set, made new art for each and produced only 20 of each, inserted at random into Gallant Sage booster and blister packs ([ICv2 report](https://icv2.com/articles/comics/view/19145/special-rainbow-foil-ninja-cards)). We haven't seen any official record of how many survive today.
+That count comes from Bandai. Announcing the promotion in January 2011, ahead of the set's February 4 release, Bandai said it picked 20 ninja cards, made new art for each and inserted only 20 of each at random into Gallant Sage booster and blister packs ([ICv2 report](https://icv2.com/articles/comics/view/19145/special-rainbow-foil-ninja-cards)). We haven't seen any record of how many survive.
 
 ## How to spot one
 
-The only way to tell an alt art apart is the art itself. There's no serial number and no "/20" printed on the card. Each one is a full art with different artwork from the regular version and a very shiny finish. Bandai's announcement called them "special rainbow foil" cards, but they aren't a separate foil type: they're alternate arts. The checklist below links every alt art to its regular card, so you can compare the two artworks side by side.
-
-That's why one can turn up in a listing or a binder under a plain title, with the seller not knowing what they have. If you have Gallant Sage cards, compare them to the 20 below.
+Only the art gives it away. There's no serial number or "/20" on the card: it's a full art with different artwork from the regular version and a very shiny finish. Bandai called them "special rainbow foil" cards, but they're alternate arts, not a separate foil type. That's why one can turn up under a plain listing title, so if you have Gallant Sage cards, compare them to the checklist below.
 
 ## No 1st Edition stamp
 
-{{note As far as we've seen, the alt arts were printed without a 1st Edition stamp, so Jonin lists them with no edition. If you have one with a stamp, please send a photo.}}
+{{note As far as we've seen, the alt arts have no 1st Edition stamp, so Jonin lists them with no edition. If you have one with a stamp, please send a photo.}}
 
 The [1st Edition guide](/articles/naruto-ccg-1st-edition-vs-unlimited/) explains the stamp on regular cards.
 
@@ -35,11 +33,11 @@ The [1st Edition guide](/articles/naruto-ccg-1st-edition-vs-unlimited/) explains
 
 {{cards 20:N-1037-ALT, 20:N-1039-ALT, 20:N-1041-ALT, 20:N-1042-ALT, 20:N-1044-ALT, 20:N-1047-ALT, 20:N-1051-ALT, 20:N-1053-ALT, 20:N-1054-ALT, 20:N-1057-ALT, 20:N-1060-ALT, 20:N-1062-ALT, 20:N-1067-ALT, 20:N-1068-ALT, 20:N-1075-ALT, 20:N-1080-ALT, 20:N-1083-ALT, 20:N-1090-ALT, 20:N-1094-ALT, 20:N-1096-ALT}}
 
-They include Jiraiya (Sage Mode), Pain & Itachi, Kakashi & the Fourth Hokage, Naruto (Four Tails) and Sasuke. The regular versions range from Commons to Super Rares, but every alt art is rarer than any Super Rare.
+The regular versions range from Commons to Super Rares, but every alt art is rarer than any Super Rare.
 
 ### Alt Art /20 checklist
 
-Every alt art shares its card number with the regular version. Use your browser's find (Ctrl+F or Find in Page) to search this list by name or number.
+Each alt art shares its card number with the regular version.
 
 | Number | Alt art card | Regular version |
 |---|---|---|
@@ -68,7 +66,7 @@ Every alt art shares its card number with the regular version. Use your browser'
 
 {{topsales 20:N-1037-ALT, 20:N-1039-ALT, 20:N-1041-ALT, 20:N-1042-ALT, 20:N-1044-ALT, 20:N-1047-ALT, 20:N-1051-ALT, 20:N-1053-ALT, 20:N-1054-ALT, 20:N-1057-ALT, 20:N-1060-ALT, 20:N-1062-ALT, 20:N-1067-ALT, 20:N-1068-ALT, 20:N-1075-ALT, 20:N-1080-ALT, 20:N-1083-ALT, 20:N-1090-ALT, 20:N-1094-ALT, 20:N-1096-ALT}}
 
-If you've bought or sold one, send it through the feedback button on that card's page.
+Bought or sold one? Send it through the feedback button on that card's page.
 
 ## Never miss one
 

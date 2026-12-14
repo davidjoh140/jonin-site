@@ -16,13 +16,13 @@ sources: Untouchable tin opening video | https://www.youtube.com/watch?v=Tr5Oqtd
 corrections: We're still missing photos of some tins, especially Secrets of the Masters and Untouchable tin B (Kakashi & Itachi). If you have one, sealed or opened, or you know which packs and promo came in a tin we haven't confirmed, please send it. Sales help most with the listing link.
 draft: false
 ---
-Bandai released collector tins for the original Naruto CCG from 2007 to 2011. Each tin held a few booster packs from recent sets plus at least one card you couldn't pull from a pack: usually a gold foil promo, and in some tins an alternate-art Super Rare or reprint. Most lines came as three tins with different art on the lid, so a full run means tracking down every version.
+Bandai released collector tins for the original Naruto CCG from 2007 to 2011. Each held a few booster packs from recent sets plus at least one card you couldn't pull from a pack, usually a gold foil promo. Most lines came as three tins with different lid art.
 
-**Quick answer:** there are nine known tin lines, from Ultimate Ninja Way (2007) to Rebirth (late 2011). The packs inside are from the sets out at the time, and the tin number (like "Tin 2 of 3") is printed on the back. Sealed tins are scarce, and very few confirmed sales exist, so asking prices vary a lot.
+**Quick answer:** there are nine known tin lines, from Ultimate Ninja Way (2007) to Rebirth (late 2011). The tin number (like "Tin 2 of 3") is printed on the back. Sealed tins are scarce and confirmed sales are rare, so asking prices vary a lot.
 
 ## Every Naruto CCG tin at a glance
 
-Pack contents come from the tin backs and sealed listings. Set names link to the set checklists.
+Pack contents come from tin backs and sealed listings.
 
 | Tin line | Year | Tins | Packs inside | Exclusive cards |
 |---|---|---|---|---|
@@ -36,11 +36,11 @@ Pack contents come from the tin backs and sealed listings. Set names link to the
 | [Ultimate Battle](/set/t3/) | 2011 | Hokage's Legacy, Dangerous Artists, Duel of the Uchiha | 2 [Path of Pain](/set/19/), 2 [Tales of the Gallant Sage](/set/20/) | Two gold foil chibi promos per tin |
 | [Rebirth](/set/t4/) | Late 2011 | Naruto, Sasuke, Kakashi (Eight Ninja Dogs) | 2 [Weapons of War](/set/22/), 2 [Invasion](/set/23/) | Two gold foil promos per tin |
 
-No tin has turned up with packs from Shattered Truths, Sage's Legacy or Kage's Summit (sets 21, 24 and 25), or from the last three sets.
+No tin has turned up with packs from sets 21, 24 or 25, or from the last three sets.
 
 ## 2007 Ultimate Ninja Way
 
-The first tins. There are four: Naruto (tin 1 of 4), Sasuke (2 of 4), Gaara (3 of 4) and Kakashi (4 of 4). Each one has its promo printed on the back, and PSA labels these cards "2007 Ultimate Ninja Way Tins."
+The first tins, four of them, each with its promo printed on the back. PSA labels these "2007 Ultimate Ninja Way Tins."
 
 - Naruto tin: Naruto Uzumaki [[P:PRUS001]]
 - Sasuke tin: Sasuke Uchiha [[P:PRUS012]]
@@ -51,25 +51,25 @@ The first tins. There are four: Naruto (tin 1 of 4), Sasuke (2 of 4), Gaara (3 o
 
 ## 2008 Secrets of the Masters
 
-We know these tins exist because PSA labels slabs "2008 Secrets of the Masters Tins," including Rock Lee & Might Guy [[P:PR024B]]. We haven't confirmed how many tins there were, what art they used or which packs came inside.
+PSA labels slabs "2008 Secrets of the Masters Tins," including Rock Lee & Might Guy [[P:PR024B]], but we haven't confirmed how many tins there were, their art or their packs.
 
 {{note If you have a Secrets of the Masters tin, or photos of one (front and back), we'd love to see it. It's the one tin line still missing from the sealed catalog.}}
 
 ## 2008 Unstoppable Force
 
-Three tins: Sasuke (1 of 3), Naruto (2 of 3) and Kimimaro (3 of 3). The card in the tin's window tells you which one you have. Each tin's exclusive is a Lineage of the Legends Super Rare or a promo, and PSA labels them "2008 Naruto CCG Unstoppable Force Tins."
+Three tins: Sasuke (1 of 3), Naruto (2 of 3) and Kimimaro (3 of 3), told apart by the card in the window. PSA labels them "2008 Naruto CCG Unstoppable Force Tins."
 
 - Sasuke tin: Sasuke Uchiha [[P:PR035]]
 - Naruto tin: Naruto Uzumaki [[10:N-US-122]]
 - Kimimaro tin: Kimimaro [[10:N-US-124]]
 
-Sasuke Uchiha [[10:N-US-123]] also came in Unstoppable Force tins. We haven't confirmed which one.
+Sasuke Uchiha [[10:N-US-123]] also came in these tins; we haven't confirmed which one.
 
 {{cards P:PR035, 10:N-US-122, 10:N-US-124}}
 
 ## Early 2009 Guardian of the Village
 
-Three tins: Naruto (1 of 3), Kakashi (2 of 3) and Gaara (3 of 3). Each one came with a gold foil Super Rare numbered in Fateful Reunion (set 13).
+Three tins, each with a gold foil Super Rare numbered in Fateful Reunion (set 13):
 
 - Naruto tin: Naruto Uzumaki [[13:N-524]]
 - Kakashi tin: Kakashi Hatake [[13:N-526]]
@@ -79,7 +79,7 @@ Three tins: Naruto (1 of 3), Kakashi (2 of 3) and Gaara (3 of 3). Each one came 
 
 ## 2009 Unbound Power
 
-Three tins: Naruto, Kakashi and Sasuke. Each one has a gold foil promo, and unlike most promos these carry the 1st Edition mark. PSA labels them "UB Power 1st Edition."
+Three tins, each with a gold foil promo that, unlike most promos, carries the 1st Edition mark. PSA labels them "UB Power 1st Edition."
 
 - Naruto tin: Multi Shadow Clone Jutsu [[P:PR043]]
 - Kakashi tin: Lightning Blade [[P:PR044]]
@@ -89,45 +89,45 @@ Three tins: Naruto, Kakashi and Sasuke. Each one has a gold foil promo, and unli
 
 ## 2010 Fierce Ambitions
 
-Three tins, A, B and C, from Tins Series 6. Each one has a gold foil promo and a Black & Gold Super Rare. These are the only Black & Gold cards outside the Broken Promises and Will of Fire boosters.
+Three tins (Tins Series 6), each with a gold foil promo and a Black & Gold Super Rare, the only Black & Golds outside the Broken Promises and Will of Fire boosters.
 
 - Tin A (Naruto & Sakura): Rescue The Fifth Kazekage! [[P:M622]]
 - Tin B (Naruto & Sasuke): Cursed Eyes [[P:M623]]
 - Tin C (Naruto & Akatsuki): Fierce Ambition [[P:M621]]
 
-The 10 Black & Gold Super Rares are reprints of older cards that keep their original numbers, like Kankuro [[T1:N-461]], The Third Hokage [[T1:N-370]] and Rock Lee [[T1:N-US-020]]. They come both with and without the 1st Edition stamp. See the [full Fierce Ambitions checklist](/set/t1/).
+The 10 Black & Golds are reprints of older cards with their original numbers, like Kankuro [[T1:N-461]], The Third Hokage [[T1:N-370]] and Rock Lee [[T1:N-US-020]], and come with and without the 1st Edition stamp. See the [full Fierce Ambitions checklist](/set/t1/).
 
 {{cards P:M622, P:M623, P:M621, T1:N-461}}
 
 ## Late 2010 Untouchable
 
-Three tins from Tins Series 7, each with a gold foil promo showing two characters, visible through the tin's window:
+Three tins (Tins Series 7), each with a two-character gold foil promo visible through the window:
 
 - Tin A: Naruto Uzumaki & Sasuke Uchiha [[T2:PR-064]]
 - Tin B: most likely Kakashi Hatake & Itachi Uchiha [[T2:PR-063]]
 - Tin C: Jiraiya & The 4th Hokage [[T2:PR-065]]
 
-Each tin also has 3 alternate design cards: reprints of older Rares and Uncommons with new art, such as Sasuke Uchiha [[T2:N-086]] and Kisame Hoshigaki [[T2:N-324]]. The [Untouchables checklist](/set/t2/) has all of them.
+Each also has 3 alternate design cards, older Rares and Uncommons with new art, such as Sasuke Uchiha [[T2:N-086]] and Kisame Hoshigaki [[T2:N-324]]. See the [Untouchables checklist](/set/t2/).
 
-{{note We haven't seen a sealed tin B yet, so it isn't in the sealed catalog, and its promo isn't confirmed. Photos welcome.}}
+{{note We haven't seen a sealed tin B yet, so it isn't in the sealed catalog and its promo isn't confirmed. Photos welcome.}}
 
 {{cards T2:PR-064, T2:PR-063, T2:PR-065}}
 
 ## 2011 Ultimate Battle
 
-Three tins from Tins Series 8, each with two gold foil chibi-style promos of a matched pair:
+Three tins (Tins Series 8), each with two gold foil chibi promos of a matched pair:
 
 - Duel of the Uchiha: Sasuke Uchiha [[T3:PR-074]] and Itachi Uchiha [[T3:PR-073]]
 - Dangerous Artists: Sasori [[T3:PR-069]] and Deidara [[T3:PR-070]]
 - Hokage's Legacy: Naruto Uzumaki [[T3:PR-072]] and Kakashi Hatake [[T3:PR-071]]
 
-{{note We've confirmed one promo in each tin (Sasuke, Sasori and Naruto). The second card in each is the natural pair, but we haven't confirmed it yet.}}
+{{note We've confirmed one promo per tin (Sasuke, Sasori and Naruto). The second is the natural pair but not yet confirmed.}}
 
 {{cards T3:PR-074, T3:PR-073, T3:PR-069, T3:PR-070, T3:PR-072, T3:PR-071}}
 
 ## Late 2011 Rebirth
 
-The last tins, from Tins Series 9. Three tins, Naruto, Sasuke and Kakashi (the Eight Ninja Dogs tin), each with two gold foil promos.
+The last tins (Tins Series 9): Naruto, Sasuke and Kakashi (the Eight Ninja Dogs tin), each with two gold foil promos.
 
 - Naruto tin: Naruto Uzumaki [[T4:PR-077]]
 - Sasuke tin: Sasuke Uchiha [[T4:PR-078]]
@@ -135,35 +135,31 @@ The last tins, from Tins Series 9. Three tins, Naruto, Sasuke and Kakashi (the E
 
 The other three Rebirth promos are The Toad Sages [[T4:PR-080]], Shattered Bond [[T4:PR-081]] and Eight Ninja Dogs [[T4:PR-082]].
 
-{{note We think each of those three is the second card in one tin (Eight Ninja Dogs with Kakashi, for example), but we haven't confirmed the pairs yet.}}
+{{note We think each of those three is the second card in one tin (Eight Ninja Dogs with Kakashi, for example), but haven't confirmed the pairs yet.}}
 
 {{cards T4:PR-077, T4:PR-078, T4:PR-079, T4:PR-080, T4:PR-081, T4:PR-082}}
 
 ## What are Naruto CCG tins worth?
 
-Hard to say with confidence, because sealed tins rarely sell in public. As of December 6, 2026, Jonin hasn't recorded a confirmed sale of a sealed tin.
+Hard to say, because sealed tins rarely sell in public. As of December 6, 2026, Jonin hasn't recorded a confirmed sealed tin sale.
 
-- **Asking prices are high.** Most sealed tins listed on eBay right now are priced between about $850 and $2,250, and one Duel of the Uchiha tin is listed at $6,500.
-- **Found sales are much lower.** The handful of completed tin sales we could find online were around $150 to $210, and most had no date, so they're probably a few years old.
+- **Asking prices are high.** Most sealed tins on eBay are listed at about $850 to $2,250, and one Duel of the Uchiha tin is listed at $6,500.
+- **Found sales are much lower.** The few completed sales we found online were around $150 to $210, mostly undated and probably a few years old.
 
-The gap between those two numbers is why we don't show a price for tins yet. An asking price isn't a sale. As tins sell, the sales will show up on each tin's page in the [sealed catalog](/sealed/tins/), and you can set an alert there for the tin you want.
+That gap is why we don't show tin prices yet. As tins sell, sales will appear on each tin's page in the [sealed catalog](/sealed/tins/), where you can also set an alert.
 
-{{tip The tin's exclusive card is usually listed on its own once a tin is opened. If you only want the card, the [promo checklist](/set/p/) shows what each one sells for raw and graded, which is often far cheaper than a sealed tin.}}
+{{tip If you only want the exclusive card, the [promo checklist](/set/p/) shows what each sells for raw and graded, often far cheaper than a sealed tin.}}
 
 ## Naruto CCG tins FAQ
 
 ### How many Naruto CCG tins are there?
 
-We know of nine tin lines released between 2007 and 2011. Most lines had three tins (Ultimate Ninja Way had four), which makes 25 tins in the eight lines we've confirmed, plus however many Secrets of the Masters tins there were.
+Nine known lines from 2007 to 2011. Most had three tins (Ultimate Ninja Way had four), so 25 tins across the eight confirmed lines, plus however many Secrets of the Masters tins there were.
 
 ### How do I tell which tin I have?
 
-Look at the back. Most tins print the tin number (like "Tin 2 of 3"), and later ones the series number too. Some, like Ultimate Ninja Way, also show the exclusive card. The card or art in the tin's window tells the tins in a line apart.
+Check the back for the tin number (like "Tin 2 of 3") and, on later tins, the series number. The card or art in the window tells tins in a line apart.
 
 ### Are tin promos 1st Edition?
 
-Most aren't marked. The Unbound Power promos (PR043, PR044 and PR045) carry the 1st Edition mark, and the Fierce Ambitions Black & Gold Super Rares come both with and without it. Check the card itself, or the PSA label on a slab.
-
-### Which tin has the Black & Gold cards?
-
-Fierce Ambitions (2010). Each of its three tins has one of 10 Black & Gold Super Rares, alongside a gold foil promo.
+Most aren't marked. The Unbound Power promos (PR043, PR044 and PR045) carry the mark, and the Fierce Ambitions Black & Golds come with and without it.

@@ -13,20 +13,17 @@ sets: 1, 2, 3, 5, 6, 12, 14, 16, 19, 21, 24
 corrections: If you know a character's real first printing, a promo that came out earlier than the cards below or a set release date we have wrong, please tell us. Sources and listing links help most.
 draft: false
 ---
-A character's first card is the Naruto CCG's version of a rookie card. Bandai printed the original English game from 2006 to 2013. Team 7 showed up in the very first set, but fan favorites like Itachi, the rest of the Akatsuki and Madara came later, and many of them debuted straight on a Super Rare.
+A character's first card is the Naruto CCG's version of a rookie card. Each character has two worth knowing: the **first card** they appear on, and their **first Super Rare**, often the more valuable of the two. Team 7 showed up in the very first set, but favorites like Itachi, the Akatsuki and Madara came later, many debuting straight on a Super Rare.
 
-For collectors, there are two rookie cards to know for each character: the **first card** they appear on, and their **first Super Rare**, which is often the more valuable of the two.
-
-**Quick answer:** Naruto's rookie card is [[1:N-001]] from The Path to Hokage (2006), and his first Super Rare is [[1:N-019]] from the same set. Itachi, Gaara, Jiraiya, Minato, Madara, Kisame, Deidara, Sasori, Pain, Orochimaru and Tsunade each debuted on a Super Rare, so one card is both their rookie card and their first Super Rare.
+**Quick answer:** Naruto's rookie card is [[1:N-001]] from The Path to Hokage (2006), and his first Super Rare is [[1:N-019]] from the same set. Gaara, Orochimaru, Jiraiya, Minato, Tsunade, Kisame, Itachi, Deidara, Sasori, Pain and Madara each debuted on a Super Rare, so one card is both.
 
 ## How we picked them
 
-- **Ninja cards only.** Jutsu and Mission cards named after a character don't count.
-- **Earliest set first.** Sets are sorted by release order, then by card number within the set.
-- **Main sets, tournament packs and tins.** Promos are left out because most don't have a firm release date. A few early promos may be older than the cards below.
-- **Single-character cards only.** Cards showing two or more characters don't count.
+- **Ninja cards only**, showing a single character. Jutsu, Mission and multi-character cards don't count.
+- **Earliest set first**, by release order, then card number.
+- **Main sets, tournament packs and tins.** Promos are left out because most have no firm release date, so a few early promos may be older.
 
-Each character page has these two cards at the top, and the cards themselves carry a "first card" badge.
+Each character page shows these two cards at the top, and the cards carry a "first card" badge.
 
 ## At a glance
 
@@ -55,125 +52,55 @@ Each character page has these two cards at the top, and the cards themselves car
 
 ## Team 7
 
-### Naruto Uzumaki
-
-Naruto is card N-001, the first Ninja card in the game. It's a Common and was printed in normal, diamond foil and wavy foil, in both 1st Edition and Unlimited. His first Super Rare, N-019, came in the same set. These are the two most valuable rookie cards in the game. As of December 10, 2026, Jonin's top recorded sales are $70,000 for a 1st Edition N-019 PSA 10 and $18,000 for a 1st Edition diamond foil N-001 PSA 10, both private sales.
+Naruto is N-001, the game's first Ninja card: a Common printed in normal, diamond foil and wavy foil, in 1st Edition and Unlimited. With his first Super Rare, N-019, these are the most valuable rookie cards in the game. As of December 10, 2026, Jonin's top recorded sales are $70,000 for a 1st Edition N-019 PSA 10 and $18,000 for a 1st Edition diamond foil N-001 PSA 10, both private sales.
 
 {{cards 1:N-001, 1:N-019}}
 
-### Sasuke Uchiha
+Sasuke (N-002) and Sakura (N-003) follow as Uncommons, and like Naruto both got a Super Rare in the first set.
 
-Sasuke follows Naruto as N-002, an Uncommon. His first Super Rare is N-020 from the same set.
+{{cards 1:N-002, 1:N-020, 1:N-003, 1:N-021}}
 
-{{cards 1:N-002, 1:N-020}}
-
-### Sakura Haruno
-
-Sakura is N-003 in The Path to Hokage, an Uncommon. Her first Super Rare is N-021 from the same set, so all three genin of Team 7 got a Super Rare in the very first set.
-
-{{cards 1:N-003, 1:N-021}}
-
-### Kakashi Hatake
-
-Kakashi's first card is the Uncommon N-011 from The Path to Hokage. He had to wait one set for a Super Rare: N-064 in Coils of the Snake.
+Kakashi debuted on the Uncommon N-011 and waited one set for his Super Rare, N-064 in Coils of the Snake.
 
 {{cards 1:N-011, 2:N-064}}
 
 ## The Konoha 11
 
-### Hinata Hyuga
-
-Hinata's first card is the Uncommon N-030 from The Path to Hokage. Her first Super Rare took much longer: N-1367, a full art from Sage's Legacy, about six years later.
+Hinata, Shikamaru, Rock Lee and Neji all debuted in the first set. Hinata waited about six years for a Super Rare: N-1367, a full art from Sage's Legacy.
 
 {{cards 1:N-030, 24:N-1367}}
 
-### Shikamaru Nara
+Eternal Rivalry (set 6) gave Shikamaru, Rock Lee and Neji their first Super Rares together. Shikamaru's was later reprinted in Tournament Pack 1, and Rock Lee's got a Black & Gold version in the Fierce Ambitions tin. The first set also has a Rare Rock Lee, N-041.
 
-Shikamaru's first card is the Common N-005 from The Path to Hokage. His first Super Rare is N-US-015 from Eternal Rivalry, the sixth set. It was later reprinted in Tournament Pack 1.
+{{cards 1:N-005, 6:N-US-015, 1:N-031, 6:N-US-020, 1:N-033, 6:N-US-017}}
 
-{{cards 1:N-005, 6:N-US-015}}
+## Gaara and the Sannin
 
-### Rock Lee
+Gaara (N-058) and Orochimaru (N-084) arrived on Super Rares in Coils of the Snake, Jiraiya (N-101) in Curse of the Sand, and Tsunade (N-201) in Dream Legacy, the last of the three Sannin to get a card.
 
-Rock Lee's first card is the Common N-031 from The Path to Hokage, and the same set also has a Rare Rock Lee, N-041. His first Super Rare is N-US-020 from Eternal Rivalry, which later got a Black & Gold version in the Fierce Ambitions tin.
-
-{{cards 1:N-031, 6:N-US-020}}
-
-### Neji Hyuga
-
-Neji's first card is the Common N-033 from The Path to Hokage. His first Super Rare, N-US-017, is also from Eternal Rivalry, which gave Shikamaru, Neji and Rock Lee their first Super Rares in the same set.
-
-{{cards 1:N-033, 6:N-US-017}}
-
-## Gaara of the Desert
-
-Gaara arrived in the second set, Coils of the Snake. His first card is the Super Rare N-058.
-
-{{card 2:N-058}}
-
-## The Sannin
-
-### Orochimaru
-
-Orochimaru debuted in Coils of the Snake on the Super Rare N-084.
-
-{{card 2:N-084}}
-
-### Jiraiya
-
-Jiraiya debuted in the third set, Curse of the Sand, on the Super Rare N-101.
-
-{{card 3:N-101}}
-
-### Tsunade
-
-Tsunade debuted in Dream Legacy, the fifth set, on the Super Rare N-201. That makes her the last of the three Sannin to get a card.
-
-{{card 5:N-201}}
+{{cards 2:N-058, 2:N-084, 3:N-101, 5:N-201}}
 
 ## Minato Namikaze (The Fourth Hokage)
 
-Minato is printed as "The Fourth Hokage" on his early cards. His first is the Super Rare N-129 from Curse of the Sand.
+Printed as "The Fourth Hokage" on his early cards. His first is the Super Rare N-129 from Curse of the Sand.
 
 {{card 3:N-129}}
 
 ## The Akatsuki
 
-### Itachi Uchiha
+Itachi didn't appear until Dream Legacy (2007), on the Super Rare N-203. It's the most valuable Akatsuki rookie card: as of December 10, 2026, the top recorded sale is $5,487 for a 1st Edition PSA 9. Kisame debuted next to him on N-202, so Tsunade, Kisame and Itachi are numbered N-201 to N-203.
 
-Itachi didn't appear until Dream Legacy, the fifth set, in 2007. His first card is the Super Rare N-203, so it's both his first card and his first Super Rare. It's the most valuable Akatsuki rookie card: as of December 10, 2026, Jonin's top recorded sale is $5,487 for a 1st Edition PSA 9.
+{{cards 5:N-203, 5:N-202}}
 
-{{card 5:N-203}}
+Deidara (N-480) and Sasori (N-481) debuted side by side in A New Chronicle. Deidara's was later reprinted as a Black & Gold card in the Fierce Ambitions tin. Pain debuted on N-1000, Pain (Deva Path), from Path of Pain.
 
-### Kisame Hoshigaki
-
-Kisame debuted right next to his partner. His first card is the Super Rare N-202 from Dream Legacy, so Tsunade, Kisame and Itachi are numbered N-201, N-202 and N-203.
-
-{{card 5:N-202}}
-
-### Deidara
-
-Deidara's first card is the Super Rare N-480 from A New Chronicle, the twelfth set. It was later reprinted as a Black & Gold card in the Fierce Ambitions tin.
-
-{{card 12:N-480}}
-
-### Sasori
-
-Sasori debuted in the same set as Deidara, on the Super Rare N-481, one number after him.
-
-{{card 12:N-481}}
+{{cards 12:N-480, 12:N-481, 19:N-1000}}
 
 ### Obito Uchiha / Tobi
 
-Obito is the tricky one, because his early cards use two names. His first card is printed as Tobi: the Rare N-604 from Emerging Alliance. His first Super Rare, N-711 from Broken Promises, is printed as Obito Uchiha and also comes in Black & Gold. The first Super Rare printed under the name Tobi is N-1638 from Ultimate Ninja Storm 3, the last set (2013).
+Obito's early cards use two names. His first card is printed as Tobi: the Rare N-604 from Emerging Alliance. His first Super Rare, N-711 from Broken Promises, is printed as Obito Uchiha and also comes in Black & Gold. The first Super Rare named Tobi is N-1638 from Ultimate Ninja Storm 3 (2013).
 
 {{cards 14:N-604, 16:N-711}}
-
-### Pain
-
-Pain's first card is the Super Rare N-1000, Pain (Deva Path), from Path of Pain.
-
-{{card 19:N-1000}}
 
 ## Madara Uchiha
 
