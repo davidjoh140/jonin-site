@@ -35,10 +35,6 @@
   "note": "skewed photo (27 degrees off straight-on)",
   "status": "noslab"
  },
- "itachi-uchiha-deidara-n-502-psa-9-605.jpg": {
-  "note": "edge20 ratio 0.62 area 0.65 skew 2.3",
-  "status": "ok"
- },
  "itachi-uchiha-n-203-psa-9-171.jpg": {
   "note": "skewed photo (6 degrees off straight-on)",
   "status": "noslab"
@@ -296,6 +292,10 @@
   "status": "ok"
  },
  "sasuke-uchiha-pr055-psa-10-153.jpg": {
+  "note": "whole photo ratio 0.59",
+  "status": "ok"
+ },
+ "sasuke-uchiha-pr068b-psa-10-4000.jpg": {
   "note": "whole photo ratio 0.59",
   "status": "ok"
  },

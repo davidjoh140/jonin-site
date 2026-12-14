@@ -1,16 +1,16 @@
 {
- "sales": 2879,
- "cards": 1122,
+ "sales": 2914,
+ "cards": 1125,
  "total_cards": 4350,
  "sources": {
-  "eBay": 2684,
+  "eBay": 2719,
   "Fanatics": 167,
   "Private": 17,
   "Alt": 11
  },
- "graded": 824,
- "raw": 2055,
+ "graded": 848,
+ "raw": 2066,
  "first": "2025-12-07",
- "last": "2026-12-13",
- "pending": 221
+ "last": "2026-12-14",
+ "pending": 263
 }
