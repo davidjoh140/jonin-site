@@ -3123,6 +3123,8 @@ def set_links(sets, chars=(), top_cards=(), articles=(), news=(), years=(), mv_c
     guides = lst('Collector guides', [f'<a href="/articles/{a["slug"]}/">{e(a["title"])}</a>' for a in articles if not a.get('draft')]
                  + ['<a class="exmore" href="/articles/">All articles →</a>'])
     guides += lst('News', [f'<a href="/news/{a["slug"]}/">{e(a["title"])}</a>' for a in list(news)[:3]] + ['<a class="exmore" href="/news/">All news →</a>']) if news else ''
+    guides += row('New Naruto Card Game (2027)', ['<a href="/card-game/">Revealed card list</a>',
+                                                   '<a href="/news/naruto-card-game-2027/">About the new game</a>'])
     guides += row('Collector tools', ['<a href="/#mine" data-v="mine">My collection</a>', '<a href="/alerts/">Listing alerts</a>',
                                       '<a href="/club/">Jonin Club</a>', '<a href="/sell/">Sell your cards</a>'])
     col = lambda h, href, body: f'<section><h3><a href="{href}">{e(h)}</a></h3>{body}</section>' if body else ''
@@ -3469,6 +3471,8 @@ def main():
     if hs2 == hs and '<!--setlinks-->' not in hs:
         hs2 = hs.replace('</main>', links + '\n</main>', 1)
     hs2 = re.sub(r'<!--homestats-->.*?<!--/homestats-->', lambda m: home_stats(sets, d['cards']), hs2, flags=re.S)
+    # Small banner under the search box pointing to the new 2027 game's card list (David, Dec 16 2026). PLACEHOLDER copy.
+    hs2 = re.sub(r'<!--cgband-->.*?<!--/cgband-->', lambda m: CG.home_band(), hs2, flags=re.S)
     # First batch of card tiles in the HTML (SEO audit Dec 6, plan 3.1): see home_tiles().
     tiles = home_tiles(d)
     if '<!--hometiles-->' in hs2:

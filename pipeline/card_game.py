@@ -195,6 +195,19 @@ def card_page(c, s, same_set):
     return head(title, desc, url, c.get('image_url') or SITE + '/og.png', ld) + body + B.FOOT
 
 
+def home_band():
+    """Banner under the homepage search box (David, Dec 16 2026). Stays visible while searching. PLACEHOLDER copy."""
+    n = len(load()['cards'])
+    if not n:
+        return '<!--cgband--><!--/cgband-->'
+    return ('<!--cgband--><a class="cgband" href="/card-game/" data-jt="cgband-click">'
+            '<style>.cgband{display:flex;align-items:center;gap:10px;margin:10px 0 4px;padding:9px 14px;border:1px solid var(--line);'
+            'border-radius:12px;background:var(--panel);color:var(--ink);text-decoration:none;font-size:14px}'
+            '.cgband:hover{border-color:var(--acc)}.cgband b{color:var(--acc)}.cgband .cgn{color:var(--mute);margin-left:auto;white-space:nowrap}'
+            '</style>'
+            f'<b>New</b><span>{GAME} (2027): see every revealed card so far</span><span class="cgn">{n} cards →</span></a><!--/cgband-->')
+
+
 def build(write, root):
     """Writes /card-game/ and its card pages; removes pages for cards that are gone. Returns (files changed, urls)."""
     d = load()
