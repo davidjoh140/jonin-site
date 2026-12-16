@@ -169,3 +169,39 @@ def test_promo_twin_goes_to_promo_card():
               "Naruto CCG TCG Bandai Itachi Uchiha 1511 FOIL Near Mint S26"]:
         r = M.match(t, LOT_WORDS, allow_bare=True)
         assert r and r[0]["id"] == "26:N-1511", t
+
+
+# Dec 16 cleanup: promo twins sorted by David. (title, card it belongs to)
+PROMO_TWIN_CASES = [
+    ("Might Guy (1456) (S25) - Promo Foil - English Naruto TCG", "P:N-1456"),
+    ("Naruto CCG Might Guy (The Blue Beast) 1456 Full Art Foil (LP/NM)", "P:N-1456"),
+    ("Bandai Naruto CCG Might Guy 1456 Kage Summit Super Rare Foil English 2007 NM", "P:N-1456"),
+    ("Naruto CCG FOIL Might Guy (The Blue Beast) 1456 m/nm / unplayed", "P:N-1456"),
+    ("PSA 9 Might Guy 1456 Foil Bandai Naruto Card CCG", "P:N-1456"),
+    ("Might Guy 1456 Naruto Bandai CCG Card Kage Summit", "25:N-1456"),
+    ("Shikamaru Nara 1494 S26 Promo Foil Avengers Wrath Naruto Ccg", "P:N-1494"),
+    ("2012 Naruto CCG Series 26: Avenger's Wrath Organized Play Shikamaru Nara #N1494 PSA 9 MINT", "P:N-1494"),
+    ('Naruto CCG "Sakura Haruno & Tsunade" Foil GenCon Indy Promo Card (N-685) Bandai', "P:N-685"),
+    ("Naruto CCG Sakura Haruno & Tsunade Alt Foil GenCon Indy Promo Card N-685 Bandai", "P:N-685"),
+    ("Sakura Haruno & Tsunade N685 Naruto CCG FOIL Super Rare LP", "15:N-685"),
+    ("Naruto Ccg Sakura Haruno And Tsunade N-685 Lp 1st Edition Super Rare Bandai...", "15:N-685"),
+    ("Naruto Bandai CCG TCG  - Sakura Haruno Foil Full Art 1413 Cherry Blossom NM", "P:N-1413"),
+    ("Naruto Ccg Sakura Haruno 1413 S24 Sages Legacy Promo Foil", "P:N-1413"),
+    ("Naruto Ccg Sakura Haruno N-120 Lp Wavy Foil Gold Text Bandai Vintage", "P:N-120"),
+    ("Naruto CCG Sakura Haruno N-120 -Promo Wavy Foil Uncommon Vintage Bandai", "3:N-120"),
+    ("Naruto Uzumaki 046 Bandai Naruto CCG Promo Card Wavy Foil NM", "2:N-046"),
+    ("Naruto CCG Naruto Uzumaki N-046 Wavy Foil Coils of the Snake Bandai Vintage LP", "2:N-046"),
+    ("Naruto ccg Ointment 102 (Hinata) Wavy Foil Promo Nm/Lp", "P:M-102"),
+    ("Naruto CCG Ointment 102 Curse of the Sand Common LP English 1st Edition", "3:M-102"),
+    ("2007 Naruto CCG: Revenge and Rebirth 1st Edition High-Speed Body #M138", "4:M-138"),
+]
+
+
+def test_promo_twin_cases():
+    bad = []
+    for t, want in PROMO_TWIN_CASES:
+        r = M.match(t, LOT_WORDS, allow_bare=True)
+        got = r and r[0]["id"]
+        if got != want:
+            bad.append((t, want, got))
+    assert not bad, bad
