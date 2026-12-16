@@ -79,7 +79,7 @@ Selling yourself usually gets the most per card, but you list, answer questions,
 2. **Get an offer** from Jonin or a trusted buyer. No obligation, and your info only goes to one buyer with your OK.
 3. **Get paid.** Meet up locally (NJ, NY or PA) or ship. Cash, Zelle, Venmo or PayPal.
 
-We buy singles, graded slabs and sealed product, from a handful of cards to full collections, including from sellers outside the US. [How Jonin works](/help/) explains where our card data and prices come from.
+Jonin or a trusted buyer can make offers on singles, slabs and sealed, from a handful of cards to full collections, including from sellers outside the US. [How Jonin works](/help/) explains where our card data and prices come from.
 
 [Get my cash offer →](/sell/)
 
