@@ -111,12 +111,14 @@
   var q=[];
   // eBay clicks also go into Jonin's own counter (site_events kind 'ebay', Dec 4): page = where the click happened,
   // term = the link's tag minus "jonin_" (spot_key). Jonin Hub → Traffic joins these with Google and EPN earnings.
+  // ref = "itm:<eBay item number>" for listing links (Dec 16, David OK'd): phone clicks open the eBay app, which drops
+  // our customid, so the Hub matches untagged EPN sales back to the card/spot by the item clicked + click time.
   function logEbay(p){var v='';
     try{v=localStorage.getItem('jv')||'';if(!v){v=Math.random().toString(36).slice(2,12);localStorage.setItem('jv',v)}}catch(_){}
     var t=(p.spot||'untagged')+(p.key?'_'+p.key:'');
     try{fetch('https://cfzpayanhvvqtkuqfgof.supabase.co/rest/v1/site_events',{method:'POST',keepalive:true,
       headers:{apikey:'sb_publishable_ZR1zggWL9FxxwfwoIASwSg_YDV3Nvfe','Content-Type':'application/json',Prefer:'return=minimal'},
-      body:JSON.stringify({kind:'ebay',page:location.pathname.replace(/index\.html$/,'').slice(0,120),term:t.slice(0,80),visitor:v})}).catch(function(){})}catch(_){}}
+      body:JSON.stringify({kind:'ebay',page:location.pathname.replace(/index\.html$/,'').slice(0,120),term:t.slice(0,80),ref:p.item?('itm:'+p.item).slice(0,80):null,visitor:v})}).catch(function(){})}catch(_){}}
   window.jtrack=function(name,props){var d=base();for(var k in props||{})d[k]=props[k];
     if(name==='ebay-click')logEbay(props||{});
     if(window.umami&&umami.track)umami.track(name,d);else q.push([name,d])};
@@ -126,6 +128,7 @@
   // type (auction/bin) and deal (yes/no) through data-jt-* attributes where the page knows them.
   function ebayInfo(h){var o={},m=/[?&]customid=([^&#]+)/.exec(h||'');
     o.link=/\/itm\//.test(h)?'listing':/LH_Sold=1|LH_Complete=1/.test(h)?'sold':'search';
+    var it=/\/itm\/(?:[^\/?#]*\/)?(\d{9,15})/.exec(h||'');if(it)o.item=it[1];
     if(m){var p=decodeURIComponent(m[1]).split('_');if(p[1])o.spot=p[1];if(p.length>2)o.key=p.slice(2).join('_')}
     return o}
   document.addEventListener('click',function(ev){var l=ev.target.closest&&ev.target.closest('a[href]');

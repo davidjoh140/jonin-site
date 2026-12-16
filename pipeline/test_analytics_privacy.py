@@ -35,3 +35,19 @@ def test_site_events_page_view_sends_path_only():
     assert "location.pathname" in block
     assert "location.search" not in block and "location.hash" not in block and "location.href" not in block
     assert "p==='/'" in block and "admin" in block
+
+
+def test_ebay_click_logs_item_number_only():
+    """Dec 16: eBay clicks save "itm:<item number>" in ref so untagged phone sales (eBay app drops customid) can be
+    matched to the card clicked. Only the public listing number goes in: no visitor, user or full URL."""
+    s = read("theme.js")
+    i = s.index("kind:'ebay'")
+    line = s[i - 40:i + 260]
+    assert "ref:p.item?('itm:'+p.item).slice(0,80):null" in line
+    assert "location.href" not in line and "user" not in line
+    m = re.search(r"var it=/(.+?)/\.exec\(h\|\|''\);if\(it\)o\.item=it\[1\];", s)
+    assert m, "ebayInfo must read the item number from /itm/ links"
+    rx = re.compile(m.group(1).replace("\\/", "/"))
+    assert rx.search("https://www.ebay.com/itm/407388820657?mkevt=1&customid=jonin_card-shop_x").group(1) == "407388820657"
+    assert rx.search("https://www.ebay.com/itm/Some-Title/227643791137?x=1").group(1) == "227643791137"
+    assert rx.search("https://www.ebay.com/sch/i.html?_nkw=naruto") is None
