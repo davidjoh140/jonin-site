@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths-ignore: ["public/cards.json", "public/card/**", "public/set/**", "public/sets/**", "public/sitemap.xml", "public/sitemap-*.xml", "public/robots.txt", "public/img/**", "public/sealed/**", "pipeline/sealed.json"]
+    paths-ignore: ["public/cards.json", "public/card/**", "public/set/**", "public/sets/**", "public/sitemap.xml", "public/sitemap-*.xml", "public/robots.txt", "public/img/**", "public/sealed/**", "pipeline/sealed.json", "pipeline/card_game.json"]
 permissions:
   contents: write
 concurrency: { group: sync-cards, cancel-in-progress: false }
@@ -100,6 +100,11 @@ jobs:
           python pipeline/slab_tiles.py
       - name: Small copies of each set's picture (box, tin or pack photo) for /sets/
         run: python pipeline/set_art.py || echo "set art skipped"
+      - name: Export Bandai's new 2027 Naruto Card Game cards (own tables, /card-game/ pages)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: cd pipeline && python card_game.py --export || echo "card game export skipped"
       - name: Build card and set pages
         run: python pipeline/build_pages.py
       - name: Check pages before publishing (titles, canonicals, sitemaps, links, alt text, search markup)
@@ -107,7 +112,7 @@ jobs:
       - name: Commit if changed
         # All of public/ (Dec 1 2026): PRs no longer carry built pages, so this commits every page the build wrote.
         run: |
-          OUT="public pipeline/set_art.json pipeline/r2_site.json pipeline/lastmod.json pipeline/article_sales.json pipeline/card_recent_sales.json pipeline/lists_recent_sales.json pipeline/card_price_history.json pipeline/card_grade_ranges.json pipeline/votes.json pipeline/slab_tiles.json pipeline/sale_photos_raw pipeline/sealed.json pipeline/set_intel.json pipeline/sales_coverage.json"
+          OUT="public pipeline/set_art.json pipeline/r2_site.json pipeline/lastmod.json pipeline/article_sales.json pipeline/card_recent_sales.json pipeline/lists_recent_sales.json pipeline/card_price_history.json pipeline/card_grade_ranges.json pipeline/votes.json pipeline/slab_tiles.json pipeline/sale_photos_raw pipeline/sealed.json pipeline/card_game.json pipeline/set_intel.json pipeline/sales_coverage.json"
           if [ -z "$(git status --porcelain $OUT)" ]; then echo "No change"; exit 0; fi
           git config user.name "jonin-bot"
           git config user.email "jonin-bot@users.noreply.github.com"

@@ -1,0 +1,227 @@
+"""Bandai's new NARUTO CARD GAME (2027) on jonin.cards (David, Dec 16 2026).
+
+Kept apart from the vintage Bandai CCG: own Supabase tables (ncg_sets, ncg_cards; db/123_card_game.sql), own JSON
+(pipeline/card_game.json), own pages under /card-game/. The scanner, prices, cards.json and the Card Index never see
+these cards. First version is card pages with card text only (no collections, prices, alerts or deck builder).
+
+  python pipeline/card_game.py --export   Supabase -> pipeline/card_game.json (Sync workflow, needs the service key)
+  build_pages.py calls build() to write the pages, and adds them to sitemap-cardgame.xml.
+
+Adding cards: insert rows into ncg_cards (status demo / revealed / confirmed). Demo cards (Gen Con 2026) may change
+before release and say so on the page. Card text is in Jonin's own words, and every card names its source.
+"""
+import json, os, re, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+DATA = os.path.join(HERE, 'card_game.json')
+SLUG = 'card-game'
+GAME = 'Naruto Card Game'
+NEWS_HUB = '/news/naruto-card-game-2027/'   # Jonin's overview article on the new game
+
+STATUS = {   # PLACEHOLDER wording for David
+    'demo': ('Demo card', 'Shown in the Gen Con 2026 demo decks. The number, stats and text may change before the June 2027 release.'),
+    'revealed': ('Revealed', 'Revealed by Bandai ahead of release. Details may still change.'),
+    'confirmed': ('Confirmed', 'Checked against the released card.'),
+}
+STATS = (('dmg', 'DMG'), ('pow', 'POW'), ('hp', 'HP'), ('life', 'Life'))
+KIND_LABEL = {'demo': 'Demo cards', 'starter': 'Starter deck', 'booster': 'Booster pack', 'promo': 'Promo'}
+
+B = None
+
+
+def setup(build_pages):
+    global B
+    B = build_pages
+
+
+def export():
+    sys.path.insert(0, HERE)
+    import supa
+    sets = supa.select('ncg_sets', {'select': 'id,name,code,kind,released,sort,notes', 'public': 'eq.true', 'order': 'sort,id'})
+    cards = supa.select('ncg_cards', {'select': 'id,set_id,number,name,card_type,traits,dmg,pow,hp,life,rarity,text,status,'
+                                                'source_name,source_url,image_url,image_credit,revealed_on',
+                                      'public': 'eq.true', 'order': 'set_id,number'})
+    out = json.dumps({'sets': sets, 'cards': cards}, indent=1, ensure_ascii=False, sort_keys=True) + '\n'
+    old = open(DATA, encoding='utf-8').read() if os.path.exists(DATA) else ''
+    if out != old:
+        open(DATA, 'w', encoding='utf-8').write(out)
+    print(f'card game: {len(sets)} sets, {len(cards)} cards')
+
+
+def load():
+    if not os.path.exists(DATA):
+        return {'sets': [], 'cards': []}
+    return json.load(open(DATA, encoding='utf-8'))
+
+
+def card_slug(c):
+    """/card-game/<slug>/. Demo cards get a demo- prefix so a release card with the same number gets the clean URL."""
+    pre = 'demo ' if c.get('status') == 'demo' else ''
+    return re.sub(r'[^a-z0-9]+', '-', f"{pre}{c['number']} {c['name']}".lower()).strip('-')
+
+
+def stats_line(c):
+    return ' · '.join(f'{lab} {c[k]}' for k, lab in STATS if c.get(k) is not None)
+
+
+def badge(c):
+    lab = STATUS.get(c['status'], STATUS['demo'])[0]
+    return f'<span class="ncg-st ncg-{B.e(c["status"])}">{B.e(lab)}</span>'
+
+
+def art(c, eager=False):
+    e = B.e
+    if c.get('image_url'):
+        return (f'<img src="{e(c["image_url"])}" alt="{e(c["name"])} {e(c["number"])} {GAME} card" '
+                f'loading="{"eager" if eager else "lazy"}" width="600" height="838">')
+    return (f'<span class="ncg-noimg"><b>{e(c["name"])}</b><span>{e(c["card_type"])}</span>'
+            f'<span>{e(stats_line(c))}</span><i>Image not revealed yet</i></span>')
+
+
+def tile(c):
+    e = B.e
+    return (f'<a class="ncg-tile" href="/{SLUG}/{card_slug(c)}/">{art(c)}'
+            f'<span class="ncg-tn"><b>{e(c["name"])}</b><span>{e(c["number"])} · {e(c["card_type"])}'
+            + (f' · {e(c["rarity"])}' if c.get('rarity') else '') + f'</span>{badge(c)}</span></a>')
+
+
+CSS = ('<style>'
+       '.ncg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin:0 0 28px}'
+       '.ncg-tile{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--ink)}'
+       '.ncg-tile img,.ncg-noimg{width:100%;aspect-ratio:600/838;border-radius:10px;object-fit:cover;background:var(--panel)}'
+       '.ncg-noimg{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;text-align:center;'
+       'border:1px dashed var(--line);color:var(--mute);padding:12px;box-sizing:border-box;font-size:13px}'
+       '.ncg-noimg b{font:800 20px/1.1 "Baloo 2",sans-serif;color:var(--ink)}.ncg-noimg i{font-size:12px;opacity:.8}'
+       '.ncg-tile:hover .ncg-noimg,.ncg-tile:hover img{outline:2px solid var(--acc)}'
+       '.ncg-tn{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--mute)}.ncg-tn b{color:var(--ink);font-size:14px}'
+       '.ncg-st{align-self:flex-start;font-size:11px;font-weight:600;padding:1px 8px;border-radius:99px;border:1px solid var(--line)}'
+       '.ncg-demo{color:#E6B450;border-color:#6b5524}.ncg-revealed{color:var(--acc2);border-color:var(--accdim)}'
+       '.ncg-prod{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:0 0 28px;padding:0;list-style:none}'
+       '.ncg-prod li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}'
+       '.ncg-prod b{display:block}.ncg-prod span{color:var(--mute);font-size:13px}'
+       '.ncg-card{display:grid;grid-template-columns:minmax(220px,340px) 1fr;gap:26px;align-items:start}'
+       '@media(max-width:700px){.ncg-card{grid-template-columns:1fr}}'
+       '.ncg-text{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:0 0 18px}'
+       '.ncg-warn{border-left:3px solid #E6B450;padding:8px 12px;background:var(--panel);border-radius:6px;color:var(--mute);margin:0 0 18px}'
+       '</style>\n')
+
+
+def head(title, desc, url, img, ld, tw='summary_large_image'):
+    e = B.e
+    return B.HEAD.format(title=e(title), desc=e(desc), url=url, img=e(img), tw=tw, ld=ld) + CSS
+
+
+def index_page(d):
+    e, SITE = B.e, B.SITE
+    url = f'{SITE}/{SLUG}/'
+    cards = d['cards']
+    by_set = {}
+    for c in cards:
+        by_set.setdefault(c['set_id'], []).append(c)
+    title = 'Naruto Card Game (2027) Card List: Every Revealed Card | Jonin'
+    desc = (f"Every revealed card for Bandai's new Naruto Card Game (June 2027): {len(cards)} cards with stats and "
+            'card text. Updated as Bandai reveals more.')
+    prods = [s for s in d['sets'] if s['kind'] != 'demo']
+    prod_html = ''
+    if prods:
+        prod_html = (B.sec_head('Launch products', 'June 2027')
+                     + '<ul class="ncg-prod">' + ''.join(
+                         f'<li><b>{e(s["name"])}</b><span>{e(KIND_LABEL.get(s["kind"], s["kind"]))}'
+                         + (f' · {e(s["code"])}' if s.get('code') else '') + f' · {e(s.get("released") or "TBA")}</span>'
+                         + (f' <span>· {len(by_set[s["id"]])} cards</span>' if by_set.get(s['id']) else
+                            '<span> · Card list not revealed yet</span>') + '</li>' for s in prods) + '</ul>\n')
+    secs = ''
+    for s in d['sets']:
+        cs = by_set.get(s['id']) or []
+        if not cs:
+            continue
+        secs += (B.sec_head(e(s['name']), f'{len(cs)} cards')
+                 + (f'<p class="mt">{e(s["notes"])}</p>' if s.get('notes') else '')
+                 + '<div class="ncg-grid">' + ''.join(tile(c) for c in cs) + '</div>\n')
+    body = (f'<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › {GAME} (2027)</nav>\n'
+            f'<section class="sethead"><h1>{GAME} (2027) card list</h1>\n'
+            f'<p class="lede">Every card revealed so far for Bandai\'s new {GAME}, launching worldwide in June 2027. '
+            'This page grows as Bandai reveals more cards.</p>\n'
+            '<p class="mt">This is a different game from the original Bandai Naruto CCG (2006–2013) that the rest of Jonin covers. '
+            f'Old cards can\'t be played in it. <a href="{NEWS_HUB}">Read the overview of the new game</a> · '
+            '<a href="/">Browse the original Naruto CCG</a></p></section>\n'
+            + prod_html + secs
+            + '<p class="note">Card images and names © Masashi Kishimoto / Shueisha. Naruto Card Game is made by Bandai. '
+              'Card text on Jonin is written in our own words; each card names where it was revealed.</p>\n')
+    ld = B.ld_json({'@context': 'https://schema.org', '@graph': [
+        {'@type': 'CollectionPage', 'name': title, 'description': desc, 'url': url},
+        {'@type': 'ItemList', 'name': f'Revealed {GAME} cards', 'numberOfItems': len(cards),
+         'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': f"{c['name']} {c['number']}",
+                              'url': f'{SITE}/{SLUG}/{card_slug(c)}/'} for i, c in enumerate(cards)]},
+        B.crumbs(('Naruto CCG cards', SITE + '/'), (f'{GAME} (2027)', url))]})
+    img = next((c['image_url'] for c in cards if c.get('image_url')), SITE + '/og.png')
+    return head(title, desc, url, img, ld) + body + B.FOOT
+
+
+def card_page(c, s, same_set):
+    e, SITE = B.e, B.SITE
+    url = f'{SITE}/{SLUG}/{card_slug(c)}/'
+    st_label, st_note = STATUS.get(c['status'], STATUS['demo'])
+    title = f"{c['name']} {c['number']} | {GAME} (2027) | Jonin"
+    desc = (f"{c['name']} ({c['number']}), a {c['card_type']} from Bandai's new {GAME}"
+            + (f": {stats_line(c)}" if stats_line(c) else '') + f". {st_label}, with card text and traits.")
+    rows = [('Number', c['number']), ('Card type', c['card_type'])]
+    if c.get('rarity'):
+        rows.append(('Rarity', c['rarity']))
+    rows += [(lab, c[k]) for k, lab in STATS if c.get(k) is not None]
+    if c.get('traits'):
+        rows.append(('Traits', c['traits']))
+    rows.append(('From', s['name']))
+    dl = '<dl>' + ''.join(f'<dt>{e(k)}</dt><dd>{e(v)}</dd>' for k, v in rows) + '</dl>'
+    src = (f'<a href="{e(c["source_url"])}" target="_blank" rel="noopener">{e(c.get("source_name") or "source")}</a>'
+           if c.get('source_url') else e(c.get('source_name') or ''))
+    more = [x for x in same_set if x['id'] != c['id']][:12]
+    body = (f'<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/{SLUG}/">{GAME} (2027)</a> › '
+            f'{e(c["name"])} {e(c["number"])}</nav>\n'
+            f'<div class="ncg-card"><div>{art(c, eager=True)}'
+            + (f'<p class="mt" style="font-size:12px;margin-top:6px">{e(c.get("image_credit") or "")}</p>' if c.get('image_url') else '')
+            + '</div><div>'
+            f'<h1>{e(c["name"])} <span class="mt">{e(c["number"])}</span></h1>{badge(c)}\n'
+            f'<p class="ncg-warn">{e(st_note)}</p>\n'
+            + (f'<h2>Card text</h2><div class="ncg-text"><p>{e(c["text"])}</p></div>\n' if c.get('text') else '')
+            + dl
+            + (f'<p class="mt">Source: {src}. Card text written in our own words.</p>' if src else '')
+            + '</div></div>\n'
+            + (B.sec_head(f'More from {e(s["name"])}') + '<div class="ncg-grid">' + ''.join(tile(x) for x in more) + '</div>\n' if more else '')
+            + f'<p class="mt"><a href="/{SLUG}/">All revealed {GAME} cards</a> · <a href="{NEWS_HUB}">About the new game</a></p>\n')
+    ld = B.ld_json({'@context': 'https://schema.org', '@graph': [
+        {'@type': 'WebPage', 'name': title, 'description': desc, 'url': url},
+        B.crumbs(('Naruto CCG cards', SITE + '/'), (f'{GAME} (2027)', f'{SITE}/{SLUG}/'), (f"{c['name']} {c['number']}", url))]})
+    return head(title, desc, url, c.get('image_url') or SITE + '/og.png', ld) + body + B.FOOT
+
+
+def build(write, root):
+    """Writes /card-game/ and its card pages; removes pages for cards that are gone. Returns (files changed, urls)."""
+    d = load()
+    base = os.path.join(root, SLUG)
+    if not d['cards'] and not d['sets']:
+        return 0, []
+    sets = {s['id']: s for s in d['sets']}
+    cards = [c for c in d['cards'] if c['set_id'] in sets]
+    d = {'sets': d['sets'], 'cards': sorted(cards, key=lambda c: (sets[c['set_id']]['sort'], c['number']))}
+    changed = write(os.path.join(base, 'index.html'), index_page(d))
+    urls = [f'{B.SITE}/{SLUG}/']
+    keep = set()
+    for c in d['cards']:
+        sl = card_slug(c)
+        keep.add(sl)
+        same = [x for x in d['cards'] if x['set_id'] == c['set_id']]
+        changed += write(os.path.join(base, sl, 'index.html'), card_page(c, sets[c['set_id']], same))
+        urls.append(f'{B.SITE}/{SLUG}/{sl}/')
+    import shutil
+    for name in sorted(os.listdir(base)):
+        if os.path.isdir(os.path.join(base, name)) and name not in keep:
+            shutil.rmtree(os.path.join(base, name))
+    return changed, urls
+
+
+if __name__ == '__main__':
+    if '--export' in sys.argv:
+        export()
+    else:
+        print(__doc__)

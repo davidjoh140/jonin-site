@@ -477,6 +477,7 @@ import reports as RP
 import market_week as MW
 import value_pages as VP
 import sealed_pages as SP
+import card_game as CG   # Bandai's new 2027 Naruto Card Game, own tables and pages (David, Dec 16 2026)
 import sets_build as SB
 import titles as T
 featured_in = lambda c: AB.featured_in(c)
@@ -3430,6 +3431,9 @@ def main():
     SP.setup(sys.modules[__name__])
     schanged, sealed_urls = SP.build(sets_by_id)
     changed += schanged
+    CG.setup(sys.modules[__name__])
+    cg_changed, cg_urls = CG.build(write, ROOT)
+    changed += cg_changed
     VP.setup(sys.modules[__name__])
     years = VP.years_of(sets)
     changed += write(os.path.join(ROOT, VP.GUIDE_SLUG, 'index.html'), VP.guide_page(d['cards'], years, mv_chars, sets_by_id))
@@ -3516,6 +3520,7 @@ def main():
         'characters': [f'{SITE}/character/{ch["slug"]}/' for ch in chars],
         'sets': [f'{SITE}/set/{set_slug(s)}/' for s in sets],
         'sealed': sealed_urls,
+        'cardgame': cg_urls,
         'cards': [f'{SITE}/card/{slug(c)}/' for s in sets for c in by_set[s['id']] if card_indexable(c)],
     }
     seen_u = set()
