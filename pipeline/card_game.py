@@ -41,11 +41,40 @@ def export():
     cards = supa.select('ncg_cards', {'select': 'id,set_id,number,name,card_type,traits,dmg,pow,hp,life,rarity,text,status,'
                                                 'source_name,source_url,image_url,image_credit,revealed_on',
                                       'public': 'eq.true', 'order': 'set_id,number'})
+    fetch_images(cards)
     out = json.dumps({'sets': sets, 'cards': cards}, indent=1, ensure_ascii=False, sort_keys=True) + '\n'
     old = open(DATA, encoding='utf-8').read() if os.path.exists(DATA) else ''
     if out != old:
         open(DATA, 'w', encoding='utf-8').write(out)
     print(f'card game: {len(sets)} sets, {len(cards)} cards')
+
+
+IMG_DIR = os.path.join(HERE, '..', 'public', 'img', SLUG)
+
+
+def fetch_images(cards):
+    """Jonin keeps its own copy of each card image (public/img/card-game/<id>.<ext>), downloaded once from image_url,
+    so pages never hotlink another site. Sets c['img'] to the local path; a failed download leaves the card text-only."""
+    import requests
+    os.makedirs(IMG_DIR, exist_ok=True)
+    for c in cards:
+        src = c.get('image_url') or ''
+        if not src:
+            continue
+        ext = (re.search(r'\.(webp|jpe?g|png)(?:$|\?)', src, re.I) or [None, 'webp'])[1].lower().replace('jpeg', 'jpg')
+        name = f"{c['id']}.{ext}"
+        path = os.path.join(IMG_DIR, name)
+        if not os.path.exists(path):
+            try:
+                r = requests.get(src, timeout=30, headers={'User-Agent': 'Mozilla/5.0 (jonin.cards card image copy)'})
+                r.raise_for_status()
+                if not r.headers.get('content-type', '').startswith('image/'):
+                    raise ValueError('not an image')
+                open(path, 'wb').write(r.content)
+            except Exception as ex:   # keep going; the card stays text-only until the next run
+                print(f'card game image failed for {c["id"]}: {ex}')
+                continue
+        c['img'] = f'/img/{SLUG}/{name}'
 
 
 def load():
@@ -71,8 +100,8 @@ def badge(c):
 
 def art(c, eager=False):
     e = B.e
-    if c.get('image_url'):
-        return (f'<img src="{e(c["image_url"])}" alt="{e(c["name"])} {e(c["number"])} {GAME} card" '
+    if c.get('img'):
+        return (f'<img src="{e(c["img"])}" alt="{e(c["name"])} {e(c["number"])} {GAME} card" '
                 f'loading="{"eager" if eager else "lazy"}" width="600" height="838">')
     return (f'<span class="ncg-noimg"><b>{e(c["name"])}</b><span>{e(c["card_type"])}</span>'
             f'<span>{e(stats_line(c))}</span><i>Image not revealed yet</i></span>')
@@ -154,7 +183,7 @@ def index_page(d):
          'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': f"{c['name']} {c['number']}",
                               'url': f'{SITE}/{SLUG}/{card_slug(c)}/'} for i, c in enumerate(cards)]},
         B.crumbs(('Naruto CCG cards', SITE + '/'), (f'{GAME} (2027)', url))]})
-    img = next((c['image_url'] for c in cards if c.get('image_url')), SITE + '/og.png')
+    img = next((SITE + c['img'] for c in cards if c.get('img')), SITE + '/og.png')
     return head(title, desc, url, img, ld) + body + B.FOOT
 
 
@@ -179,7 +208,7 @@ def card_page(c, s, same_set):
     body = (f'<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/{SLUG}/">{GAME} (2027)</a> › '
             f'{e(c["name"])} {e(c["number"])}</nav>\n'
             f'<div class="ncg-card"><div>{art(c, eager=True)}'
-            + (f'<p class="mt" style="font-size:12px;margin-top:6px">{e(c.get("image_credit") or "")}</p>' if c.get('image_url') else '')
+            + (f'<p class="mt" style="font-size:12px;margin-top:6px">{e(c.get("image_credit") or "")}</p>' if c.get('img') else '')
             + '</div><div>'
             f'<h1>{e(c["name"])} <span class="mt">{e(c["number"])}</span></h1>{badge(c)}\n'
             f'<p class="ncg-warn">{e(st_note)}</p>\n'
@@ -192,7 +221,7 @@ def card_page(c, s, same_set):
     ld = B.ld_json({'@context': 'https://schema.org', '@graph': [
         {'@type': 'WebPage', 'name': title, 'description': desc, 'url': url},
         B.crumbs(('Naruto CCG cards', SITE + '/'), (f'{GAME} (2027)', f'{SITE}/{SLUG}/'), (f"{c['name']} {c['number']}", url))]})
-    return head(title, desc, url, c.get('image_url') or SITE + '/og.png', ld) + body + B.FOOT
+    return head(title, desc, url, (SITE + c['img']) if c.get('img') else SITE + '/og.png', ld) + body + B.FOOT
 
 
 def home_band():
