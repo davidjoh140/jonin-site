@@ -31,6 +31,10 @@
   "note": "edge40 ratio 0.59 area 0.98 skew 1.2",
   "status": "ok"
  },
+ "hinata-hyuga-n-1170-psa-9-4244.jpg": {
+  "note": "no clean slab crop (no label found on top)",
+  "status": "noslab"
+ },
  "hinata-hyuga-student-n-797-psa-8-2290.jpg": {
   "note": "skewed photo (27 degrees off straight-on)",
   "status": "noslab"
