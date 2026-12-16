@@ -95,7 +95,7 @@ CSS = ('<style>'
        '.ncg-tile:hover .ncg-noimg,.ncg-tile:hover img{outline:2px solid var(--acc)}'
        '.ncg-tn{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--mute)}.ncg-tn b{color:var(--ink);font-size:14px}'
        '.ncg-st{align-self:flex-start;font-size:11px;font-weight:600;padding:1px 8px;border-radius:99px;border:1px solid var(--line)}'
-       '.ncg-demo{color:#E6B450;border-color:#6b5524}.ncg-revealed{color:var(--acc2);border-color:var(--accdim)}'
+       '.ncg-demo{color:#E6B450;border-color:#6b5524}.ncg-revealed{color:var(--acc2,#EC7A5C);border-color:var(--accdim)}'
        '.ncg-prod{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:0 0 28px;padding:0;list-style:none}'
        '.ncg-prod li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}'
        '.ncg-prod b{display:block}.ncg-prod span{color:var(--mute);font-size:13px}'
@@ -201,11 +201,14 @@ def home_band():
     if not n:
         return '<!--cgband--><!--/cgband-->'
     return ('<!--cgband--><a class="cgband" href="/card-game/" data-jt="cgband-click">'
-            '<style>.cgband{display:flex;align-items:center;gap:10px;margin:10px 0 4px;padding:9px 14px;border:1px solid var(--line);'
-            'border-radius:12px;background:var(--panel);color:var(--ink);text-decoration:none;font-size:14px}'
-            '.cgband:hover{border-color:var(--acc)}.cgband b{color:var(--acc)}.cgband .cgn{color:var(--mute);margin-left:auto;white-space:nowrap}'
+            '<style>.cgband{display:flex;align-items:center;gap:12px;margin:10px 0 6px;padding:12px 16px;border-radius:12px;'
+            'background:var(--acc,#E0603F);color:#1A0F02;text-decoration:none;font-size:15px;font-weight:600;'
+            'box-shadow:0 4px 18px rgba(224,96,63,.28)}'
+            '.cgband:hover{background:var(--acc2,#EC7A5C);color:#1A0F02}'
+            '.cgband b{background:#1A0F02;color:var(--acc,#E0603F);font-size:11px;letter-spacing:.06em;padding:2px 8px;border-radius:99px}'
+            '.cgband .cgn{margin-left:auto;white-space:nowrap;font-weight:700}'
             '</style>'
-            f'<b>New</b><span>{GAME} (2027): see every revealed card so far</span><span class="cgn">{n} cards →</span></a><!--/cgband-->')
+            f'<b>NEW</b><span>{GAME} (2027): see every revealed card so far</span><span class="cgn">{n} cards →</span></a><!--/cgband-->')
 
 
 def build(write, root):
