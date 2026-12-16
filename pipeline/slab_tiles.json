@@ -159,14 +159,6 @@
   "note": "edge20 ratio 0.61 area 0.96 skew 2.1",
   "status": "ok"
  },
- "naruto-uzumaki-ps001-bgs-8-2902.jpg": {
-  "note": "no clean slab crop (no label found on top)",
-  "status": "noslab"
- },
- "naruto-uzumaki-sage-mode-n-1395-psa-10-639.jpg": {
-  "note": "edge20 ratio 0.60 area 0.56 skew 4.0",
-  "status": "ok"
- },
  "naruto-uzumaki-sasuke-uchiha-n-us-066-psa-10-158.jpg": {
   "note": "edge20 ratio 0.58 area 0.95 skew 1.2",
   "status": "ok"
