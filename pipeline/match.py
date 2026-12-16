@@ -18,12 +18,25 @@ OTHER_LANG = re.compile(r"\b(JAPANESE|JAPAN|JPN?|CHINESE|KOREAN|CARDDASS|NARUTIM
 # Untouchables tin alternate-art (full-art) Ninja cards share their number with the regular set card
 # (David, Dec 6): a title that says alt art / alternate / Untouchables goes to the tin card.
 ALT_ART = re.compile(r"\b(ALT(ERNATE)?\.?\s*ART|ALTERNATE|UNTOUCHABLES?)\b")
-# Promo twins (David, Dec 16): a promo printed with the same number and name as a set card. For the numbers listed
-# here, a title with these words goes to the Promos card and a title without them goes to the set card.
-# Only Itachi Uchiha N-1511 (Organized Play winner promo vs Avenger's Wrath) for now: the other twins (Might Guy
-# N-1456, Sakura N-1413, N-685, ...) have promo sales whose titles don't say promo, so words can't decide them.
+# Promo twins (David, Dec 16): a promo printed with the same number and name as a set card. Per number:
+# (words that make it the promo, words that rule the promo out). A title with the first and without the second goes
+# to the Promos card; any other title goes to the set card. PLACEHOLDER rules from the card notes and the Dec 16
+# cleanup; David to adjust.
 PROMO_WORDS = re.compile(r"\b(PROMO|PROMOTIONAL|WINNERS?|1ST\s*PLACE|FIRST\s*PLACE|ORGANI[SZ]ED\s*PLAY)\b")
-PROMO_TWINS = {"N-1511": PROMO_WORDS}
+_GOLD_NAME = re.compile(r"\bGOLD(EN)?\s*(TEXT|NAME|LETTER(ING|S)?|FOIL\s*(TEXT|NAME))\b")   # gold name text promos
+_PROMO = re.compile(r"\bPROMO(TIONAL)?\b")
+PROMO_TWINS = {
+    "N-1511": (PROMO_WORDS, None),                                             # Itachi, Organized Play winner
+    "N-1494": (re.compile(r"\b(PROMO(TIONAL)?|FULL\s*ART|ORGANI[SZ]ED\s*PLAY)\b"), None),  # Shikamaru full art
+    "N-1413": (re.compile(r"\b(PROMO(TIONAL)?|FULL\s*ART)\b"), None),        # Sakura full art, Sage's Legacy stamp
+    # Might Guy: unstamped foil is the promo; David filed "Kage Summit Super Rare Foil" sales there.
+    "N-1456": (re.compile(r"\b(PROMO(TIONAL)?|FULL\s*ART|FOIL)\b"), re.compile(r"\b1ST\b|FIRST\s*ED")),
+    "N-685": (re.compile(r"\b(GEN\s*CON|INDY|PROMO(TIONAL)?)\b"), None),      # Sakura & Tsunade Gen Con
+    # Gold foil promos: only the gold name tells them apart ("Promo Wavy Foil" titles were regular cards).
+    "N-046": (_GOLD_NAME, None), "N-095": (_GOLD_NAME, None), "N-102": (_GOLD_NAME, None),
+    "N-120": (_GOLD_NAME, None), "J-103": (_GOLD_NAME, None), "M-072": (_GOLD_NAME, None),
+    "M-102": (_PROMO, None), "M-138": (_PROMO, None),                         # set launch promos
+}
 GAME_PHRASES = re.compile(r"\bNARUTO(?=\s+(CCG|TCG|CARD|CARDS|SHIPPUDEN|COLLECTIBLE|TRADING|BANDAI)\b)")
 # Dec 13 name-confirmed fallback: a number in the title ("#375", "N-761" for M-761, "C004" for N-C-004, "us008"
 # for PRUS008) plus the card's full name. A token must stand alone or carry a card-number prefix, so Kayou codes
@@ -63,6 +76,11 @@ def promo_twin_words(c):
     return PROMO_TWINS.get((c.get("number") or "").upper())
 
 
+def says_promo(rule, t):
+    yes, no = rule
+    return bool(yes.search(t)) and not (no and no.search(t))
+
+
 def promo_twin_pick(cards, t, sets):
     """Same card printed in a set and as a promo (PROMO_TWINS): the words in the title decide which one."""
     if len(cards) < 2 or len({tuple(words(c["name"])) for c in cards}) != 1:
@@ -70,7 +88,7 @@ def promo_twin_pick(cards, t, sets):
     rx = {promo_twin_words(c) for c in cards}
     if len(rx) != 1 or None in rx:
         return cards
-    want = bool(rx.pop().search(t))
+    want = says_promo(rx.pop(), t)
     keep = [c for c in cards if is_promo(c, sets) == want]
     return keep or cards
 
@@ -154,7 +172,7 @@ class Matcher:
                 bool(ALT_ART.search(t) and (s.get("kind") == "Tin" or "(TIN)" in s.get("name", "").upper())
                      and "BLACK & GOLD" not in " ".join(c.get("printings") or []).upper())
             rx = promo_twin_words(c)
-            twin = bool(rx) and len(cands) > 1 and is_promo(c, self.sets) == bool(rx.search(t))
+            twin = bool(rx) and len(cands) > 1 and is_promo(c, self.sets) == says_promo(rx, t)
             if twin and is_promo(c, self.sets):
                 set_hit = True       # "1st Place Winner Promo" names the Promos set
             scored.append((name, set_hit, twin, c))
