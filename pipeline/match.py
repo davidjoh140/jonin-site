@@ -18,6 +18,12 @@ OTHER_LANG = re.compile(r"\b(JAPANESE|JAPAN|JPN?|CHINESE|KOREAN|CARDDASS|NARUTIM
 # Untouchables tin alternate-art (full-art) Ninja cards share their number with the regular set card
 # (David, Dec 6): a title that says alt art / alternate / Untouchables goes to the tin card.
 ALT_ART = re.compile(r"\b(ALT(ERNATE)?\.?\s*ART|ALTERNATE|UNTOUCHABLES?)\b")
+# Promo twins (David, Dec 16): a promo printed with the same number and name as a set card. For the numbers listed
+# here, a title with these words goes to the Promos card and a title without them goes to the set card.
+# Only Itachi Uchiha N-1511 (Organized Play winner promo vs Avenger's Wrath) for now: the other twins (Might Guy
+# N-1456, Sakura N-1413, N-685, ...) have promo sales whose titles don't say promo, so words can't decide them.
+PROMO_WORDS = re.compile(r"\b(PROMO|PROMOTIONAL|WINNERS?|1ST\s*PLACE|FIRST\s*PLACE|ORGANI[SZ]ED\s*PLAY)\b")
+PROMO_TWINS = {"N-1511": PROMO_WORDS}
 GAME_PHRASES = re.compile(r"\bNARUTO(?=\s+(CCG|TCG|CARD|CARDS|SHIPPUDEN|COLLECTIBLE|TRADING|BANDAI)\b)")
 # Dec 13 name-confirmed fallback: a number in the title ("#375", "N-761" for M-761, "C004" for N-C-004, "us008"
 # for PRUS008) plus the card's full name. A token must stand alone or carry a card-number prefix, so Kayou codes
@@ -46,6 +52,27 @@ def _key(n):
     """Compare numbers without dashes or padding differences."""
     n = n.upper().replace("-", "")
     return re.sub(r"(?<=[A-Z])0+(?=\d)", "", n)
+
+
+def is_promo(c, sets):
+    s = sets.get(c["set_id"], {})
+    return c["set_id"] == "P" or s.get("kind") == "Promo"
+
+
+def promo_twin_words(c):
+    return PROMO_TWINS.get((c.get("number") or "").upper())
+
+
+def promo_twin_pick(cards, t, sets):
+    """Same card printed in a set and as a promo (PROMO_TWINS): the words in the title decide which one."""
+    if len(cards) < 2 or len({tuple(words(c["name"])) for c in cards}) != 1:
+        return cards
+    rx = {promo_twin_words(c) for c in cards}
+    if len(rx) != 1 or None in rx:
+        return cards
+    want = bool(rx.pop().search(t))
+    keep = [c for c in cards if is_promo(c, sets) == want]
+    return keep or cards
 
 
 def words(s):
@@ -126,9 +153,13 @@ class Matcher:
                 bool(s.get("code") and f" {s['code'].upper()} " in t) or \
                 bool(ALT_ART.search(t) and (s.get("kind") == "Tin" or "(TIN)" in s.get("name", "").upper())
                      and "BLACK & GOLD" not in " ".join(c.get("printings") or []).upper())
-            scored.append((name, set_hit, c))
-        scored.sort(key=lambda x: (x[0], x[1]), reverse=True)
-        name, set_hit, card = scored[0]
+            rx = promo_twin_words(c)
+            twin = bool(rx) and len(cands) > 1 and is_promo(c, self.sets) == bool(rx.search(t))
+            if twin and is_promo(c, self.sets):
+                set_hit = True       # "1st Place Winner Promo" names the Promos set
+            scored.append((name, set_hit, twin, c))
+        scored.sort(key=lambda x: (x[0], x[1], x[2]), reverse=True)
+        name, set_hit, _, card = scored[0]
         if name < 0.5:
             return self._by_digits(t)     # right digits, wrong letter ("Passing Fates N-761" is M-761)
         conf = 0.6 + 0.3 * name
@@ -136,7 +167,7 @@ class Matcher:
         if _key(num) in self.split and len(scored) > 1 and name > scored[1][0]:
             reason.append("printed-number twin told apart by name")
         elif len(cands) > 1:            # reprint: same number in several sets
-            if set_hit and not (len(scored) > 1 and scored[1][:2] == scored[0][:2]):
+            if set_hit and not (len(scored) > 1 and scored[1][:3] == scored[0][:3]):
                 conf += 0.05
                 reason.append("set named")
             else:
@@ -202,6 +233,7 @@ class Matcher:
                 sw = set(words(s.get("name", "")))
                 return bool(sw and sw <= tw) or bool(s.get("code") and f" {s['code'].upper()} " in t)
             cards = [c for c in cards if set_hit(c)] or cards
+        cards = promo_twin_pick(cards, t, self.sets)
         if len(cards) > 1:
             foils = {p for w, p in FOIL_WORDS if w in t}
             cards = [c for c in cards if foils & set(c.get("printings") or [])] if foils else cards
@@ -232,6 +264,7 @@ class Matcher:
                     nw = words(c["name"])
                     if nw and all(w in tw for w in nw):
                         hits.append(c)
+        hits = promo_twin_pick(list({c["id"]: c for c in hits}.values()), t, self.sets)
         ids = {c["id"] for c in hits}
         if len(ids) != 1:             # nothing, or ambiguous (reprint in several sets / several cards)
             return None

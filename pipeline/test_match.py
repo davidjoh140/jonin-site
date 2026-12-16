@@ -152,3 +152,20 @@ def test_another_way_still_needs_name_and_one_card():
     assert M.match("Naruto CCG Kidomaru, Jirobo, Sakon, N-148, N-149,N-150 1st Edition LP", LOT_WORDS, allow_bare=True) is None
     assert M.match("Naruto Kayou Naruto Uzumaki NR-UR-046 Holo Trading Card", LOT_WORDS, allow_bare=True) is None
     assert M.match("2026 Kayou NREA01 EN Shikamaru Nara #002LS SP TGA Gem Mint 10", LOT_WORDS, allow_bare=True) is None
+
+
+# Dec 16: the Organized Play winner promo of Itachi Uchiha N-1511 shares number and name with the Avenger's Wrath card.
+def test_promo_twin_goes_to_promo_card():
+    for t in ['Naruto CCG "Itachi Uchiha" 1st Place Winner Foil Promo Card (N-1511) Bandai',
+              "Naruto CCG Itachi Uchiha 1ST PLACE WINNER Foil Promo Card (N-1511)",
+              "Itachi Uchiha 1511 1st Place Tournament Winner promo Bandai Naruto Card CCG",
+              "BGS 9.5 Itachi Uchiha 1511 1st Place Tournament Winner Bandai Naruto Card CCG",
+              "2012 Naruto CCG Itachi Uchiha S26 N1511 Promo Foil Organized Play PSA 9",
+              "2012 Bandai Naruto CCG | ITACHI UCHIHA #N1511 S26 Winner| PSA 10 | LOW POP"]:
+        r = M.match(t, LOT_WORDS, allow_bare=True)
+        assert r and r[0]["id"] == "P:N-1511", t
+    for t in ["Naruto CCG Itachi Uchiha N-1511 Avenger's Wrath Rare Flat Foil NM",
+              "Itachi Uchiha - N-1511 - Rare - Unlimited Edition Avenger's Wrath NM/LP - Naruto",
+              "Naruto CCG TCG Bandai Itachi Uchiha 1511 FOIL Near Mint S26"]:
+        r = M.match(t, LOT_WORDS, allow_bare=True)
+        assert r and r[0]["id"] == "26:N-1511", t
