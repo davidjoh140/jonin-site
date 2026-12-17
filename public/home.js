@@ -851,7 +851,7 @@ function gradeParts(g,grader){const m=String(g||'').trim().match(/^(\d+(?:\.\d+)
 const PSHORT={'Super Rare':'SR','Promo':'Promo','Normal':'','Flat foil':'Foil','Diamond foil':'Diamond','Wavy foil':'Wavy','Spiral foil':'Spiral','Prism foil':'Prism'};
 function slabArt(c,s){const g=['PSA','BGS','CGC','TAG'].includes(s.grader)?s.grader.toLowerCase():'oth';const set=D.byId[c.s]||{},yr=((set.rel||'').match(/(19|20)\d\d/)||[''])[0];
   const pr=PSHORT[s.printing]!=null?PSHORT[s.printing]:(s.printing||''),ed=/1st/.test(s.edition||'')?'1st Ed':/unl/i.test(s.edition||'')?'Unl':'';
-  const [gn,gw]=gradeParts(s.grade,s.grader),img=c.th||c.img;
+  const [gn,gw]=gradeParts(s.grade,s.grader),pa=pArt(c,s.printing),img=pa?(pa.t||pa.i):(c.th||c.img);
   return `<div class="sbx sb-${g}"><div class="sbay"><div class="slab-l"><div class="sl-l"><span class="sl-g">${esc(s.grader==='Other'?'Graded':s.grader)}</span><span class="sl-y">${esc([yr,set.name].filter(Boolean).join(' '))}</span><span class="sl-n">${esc(c.name)}</span><span class="sl-no">${esc(['#'+c.n,pr,ed].filter(Boolean).join(' · '))}</span></div><div class="sl-r">${gw?`<span class="sl-w">${esc(gw)}</span>`:''}<span class="sl-gr">${esc(gn)}</span></div><span class="sl-bc"></span></div></div><div class="swin">${/^https:\/\//.test(img||'')?`<img src="${esc(img)}" alt="${esc(c.name)} ${esc(c.n)} in a ${esc(s.grader)} ${esc(s.grade)} slab" loading="lazy" decoding="async">`:''}</div></div>`}
 function slabInfo(c,s,ro){const v=slabVal(s,ro),ver=ro?s.verified:s.psa_status==='verified';
   const val=!ME&&!ro?`<div class="sv none"><b>Value</b><span>Sign up free to see what it’s worth</span></div>`:!v?`<div class="sv none"><b>…</b></div>`:v.value!=null?`<div class="sv"><b>${money(+v.value)}</b><span>value · from ${plural(Math.min(v.n,3),'sale')} at ${esc(s.grader+' '+s.grade)}</span></div>`:`<div class="sv none"><b>No sales yet at ${esc(s.grader+' '+s.grade)}</b><span>not counted in slab value</span></div>`;
@@ -880,7 +880,7 @@ function slabTotal(SL,ro){let t=0,n=0;SL.forEach(s=>{const v=slabVal(s,ro);if(v&
 function slabStat(SL,ro){if(!ro&&!ME)return signStat('Slab value');const {t,n}=slabTotal(SL,ro);return `<div class="vstat" id="slabv"><b>${n?'≈ '+money(t):'–'}</b><span>slab value · ${n} of ${SL.length} priced</span></div>`}
 function slabStatPaint(){const el=$('#slabv');if(el&&MCTX)el.outerHTML=slabStat(MCTX.SL,MCTX.ro)}
 function mGrid(items,SL,ro,total){if(!cfOn())total=0;MITEMS=items;const g=$('#mgrid');if(g)g.classList.toggle('slabgrid',MTAB==='slab'&&items.length>0);
-  return items.length?items.map((c,i)=>{if(MTAB!=='slab'){const ed=ro?'':mEdit(c,i);return ed?`<div class="mcell">${tile(c,i)}${ed}</div>`:tile(c,i)}
+  return items.length?items.map((c,i)=>{if(MTAB!=='slab'){const ed=ro?'':mEdit(c,i),oc=MCTX?ownCard(c,MCTX.src,MTAB==='want'?'want':'have'):c;return ed?`<div class="mcell">${tile(oc,i)}${ed}</div>`:tile(oc,i)}
     return SL.filter(x=>x.card_id===cid(c)).map(s=>slabCell(c,s,ro,SL.indexOf(s))).join('')}).join(''):total?`<p class="empty">No cards match these filters. <button type="button" class="clear" data-cfreset>Clear filters</button></p>`:`<p class="empty">${ro?'Nothing here yet.':MTAB==='slab'?'No slabs yet. Open any card and tap + Add a slab.':MTAB==='have'?'No cards yet. Open any card and use + to add the printings you have.':'No wants yet. Open any card and tap ♡ Want.'}</p>`}
 function cfGridOnly(){if(!MCTX||!LAST)return;const el=$("#mgrid");if(!el)return listView(...LAST);
   const ids=new Set(MCTX.SL.map(x=>x.card_id));const base=MTAB==='slab'?D.cards.filter(c=>ids.has(cid(c))):cardsWith(MTAB,MCTX.src);
@@ -982,7 +982,7 @@ window.addEventListener('jonin:xp',()=>loadFbPts());   // daily battle vote etc.
 function loadFbPts(){if(!ME||!sbc())return;sb.rpc('my_xp').then(r=>{if(!r.error&&r.data){FBPTS=r.data;if(window.JoninAcct&&JoninAcct.rankCheck)JoninAcct.rankCheck(ME.id,r.data);paintAcct();const el=$('#v-mine');if(el&&el.innerHTML)renderMine()}}).catch(()=>{})}
 function rankRow(){if(!FBPTS)return '';const p=FBPTS.xp!=null?FBPTS.xp:(FBPTS.points||0),lo=FBPTS.prev_at||0;const pct=FBPTS.next_at?Math.min(100,Math.round((p-lo)/(FBPTS.next_at-lo)*100)):100;
   return `<div class="share fbrank"><span>Rank:</span><b>${esc(FBPTS.rank)}</b><span class="mt">📜 ${p} ${p===1?'scroll':'scrolls'}${FBPTS.next?` · ${FBPTS.next_at-p} ${FBPTS.next_at-p===1?'scroll':'scrolls'} to ${esc(FBPTS.next)}`:''}</span><span class="fbbar" aria-hidden="true"><i style="width:${pct}%"></i></span><a class="clear" href="/missions/" style="text-decoration:none">Missions: earn scrolls</a></div>`}
-function renderMine(){const el=$('#v-mine');if(ME){setTimeout(slabAsk,800);loadSlabVals()}if(!ME){const n=gCount();if(!n){el.innerHTML='<h1>My collection</h1><p class="mt">Sign up or sign in to track your haves, wants and slabs.</p><div class="row"><button class="pill" data-auth="up">Sign up</button><button class="clear" data-auth="in">Sign in</button></div><p class="mt">Or start right away: add cards on this device.</p><div class="row">'+bulkBtns()+'</div>'+sellBox();return}
+function renderMine(){const el=$('#v-mine');if(!PART)loadPArt().then(()=>{if(VIEW==='mine')renderMine()});if(ME){setTimeout(slabAsk,800);loadSlabVals()}if(!ME){const n=gCount();if(!n){el.innerHTML='<h1>My collection</h1><p class="mt">Sign up or sign in to track your haves, wants and slabs.</p><div class="row"><button class="pill" data-auth="up">Sign up</button><button class="clear" data-auth="in">Sign in</button></div><p class="mt">Or start right away: add cards on this device.</p><div class="row">'+bulkBtns()+'</div>'+sellBox();return}
     listView(el,`<div class="mhead"><h1>My collection</h1><div class="macts">${bulkBtns()}</div></div><div class="gsave"><span><b>Saved on this device only.</b> If you clear your browser or switch phones, it’s gone. Make a free account to keep it and share it.</span><button type="button" class="pill" data-auth="up">Sign up so you don’t lose it</button><button type="button" class="clear" data-auth="in">I have an account</button></div>${sellSlim()}`,COLL,false);return}
   const link=MYP?atLink():'';
   // Cleanup (2026-11-26): profile/sharing rows live in one collapsible "Profile settings" panel; rank, share link and Get an offer sit in the header.
@@ -1123,12 +1123,27 @@ async function toggleShare(){if(!MYP)return;const v=!MYP.sharing;const r=await s
 // "Show my slabs" (profiles.show_slabs, off by default); grader + grade only, never cert numbers.
 let VSLABS=[];
 async function renderUser(slug){const el=$('#v-user');el.innerHTML='<p class="empty">Loading…</p>';VSLABS=[];if(!sbc()){el.innerHTML='<p class="empty">Could not load this profile.</p>';return}
-  const [r,pr,ss,sc]=await Promise.all([allRows(()=>sb.rpc('shared_list',{slug}).order('card_id').order('printing').order('edition').order('kind')),sb.rpc('shared_profile',{slug}),sb.rpc('shared_slab_values',{slug}),sb.rpc('shared_showcase',{slug}).then(x=>x,()=>({data:null}))]);const prof=pr&&pr.data&&pr.data[0],ig=prof&&prof.instagram,fav=prof&&prof.fav_character&&favName(prof.fav_character)?prof.fav_character:null;if(!r.error&&prof&&(!r.data||!r.data.length))r.data=[];if(r.error||!r.data||(!r.data.length&&!prof)){el.innerHTML='<h1>Collector profile</h1><p class="empty">This profile is private, or the link is wrong.</p>';return}
+  const [r,pr,ss,sc]=await Promise.all([allRows(()=>sb.rpc('shared_list',{slug}).order('card_id').order('printing').order('edition').order('kind')),sb.rpc('shared_profile',{slug}),sb.rpc('shared_slab_values',{slug}),sb.rpc('shared_showcase',{slug}).then(x=>x,()=>({data:null})),loadPArt()]);const prof=pr&&pr.data&&pr.data[0],ig=prof&&prof.instagram,fav=prof&&prof.fav_character&&favName(prof.fav_character)?prof.fav_character:null;if(!r.error&&prof&&(!r.data||!r.data.length))r.data=[];if(r.error||!r.data||(!r.data.length&&!prof)){el.innerHTML='<h1>Collector profile</h1><p class="empty">This profile is private, or the link is wrong.</p>';return}
   VSLABS=(ss&&!ss.error&&ss.data)||[];
   const m=new Map();r.data.forEach(i=>m.set(ck(i.card_id,i.printing,i.edition,i.kind),i.qty));const who=(prof&&prof.handle)||(r.data[0]&&r.data[0].handle)||'A collector';
   const since=prof&&prof.joined?new Date(prof.joined).toLocaleDateString('en-US',{month:'short',year:'numeric'}):'';
   const own=ME&&MYP&&MYP.share_slug===slug;
   listView(el,`<h1 class="ph">${fav?avImg(fav,prof.avatar,56):''}<span>${esc(who)}'s collection</span>${badgeHtml(prof&&prof.badge)}${topHtml(prof&&prof.top)}${titleHtml(prof&&prof.title)}</h1><div class="pbadges">${fav?`<a class="favchip big" href="/character/${esc(fav)}/">${favImg(fav)}<span><small>Favorite character</small>${esc(favName(fav))}</span></a>`:''}${prof&&prof.rank?`<span class="pchip">📜 ${esc(prof.rank)}${prof.xp?' · '+prof.xp+' scrolls':''}</span>`:''}${since?`<span class="pchip">Member since ${esc(since)}</span>`:''}${ig?`<a class="igbadge" href="${igUrl(ig)}" target="_blank" rel="noopener"><span aria-hidden="true">📷</span> @${esc(ig)} on Instagram</a>`:''}</div>${scRow(sc&&!sc.error?sc.data:null,own)}<p class="mt">${own?'This is how others see your profile. <a class="clear" href="#mine" data-v="mine">Back to My collection</a>':'Shared from Jonin. '+(ME?'':'<button class="clear" data-auth="up">Make your own profile</button>')}</p>`,m,true)}
+// Printing photos (David, Dec 17 2026): /printing-art.json (export_cards.py printing_art) has a photo of each card's
+// other printings, e.g. its Diamond foil. Collections, profiles, showcases and slabs show the printing the member has,
+// when there's a photo of it; otherwise the card's main scan. PRANK = same order as showcase_rank() in db/127.
+var PART=null,PARTP=null;
+function loadPArt(){if(PART)return Promise.resolve(PART);if(!PARTP)PARTP=fetch('/printing-art.json').then(r=>r.ok?r.json():{cards:{}}).then(j=>(PART=j.cards||{})).catch(()=>(PART={}));return PARTP}
+function pArt(c,pr){const e=PART&&c&&pr&&PART[cid(c)];const x=e&&e[pr];return x&&/^https:\/\//.test(x.i)?x:null}
+var PRANK=['Alt Art /20','1st Place prize','Shonen Jump Championship prize','Prism foil','Diamond foil','Wavy foil','Spiral foil','Super Rare','Black & Gold foil','Black & Gold','Promo','Flat foil'];
+function prRank(p){const i=PRANK.indexOf(p);return i<0?99:i}
+// The card as it should look in someone's collection: the best printing they have (PRANK) that has a photo, else the
+// card's main scan (also what a printing with no photo yet, or the main scan's own printing, shows).
+function ownCard(c,src,kind){if(!PART||!src)return c;const id=cid(c),prs=[];
+  for(const [k,q] of src){if(!q)continue;const a=k.split('|');if(a[0]===id&&a[3]===kind&&prs.indexOf(a[1])<0)prs.push(a[1])}
+  prs.sort((a,b)=>prRank(a)-prRank(b));
+  for(const p of prs){const x=pArt(c,p);if(x)return Object.assign({},c,{img:x.i,th:x.t||x.i,pimg:null,pv:null,_pr:p})}
+  return c}
 // Collection showcase + Share panel (David, Dec 17 2026; db/127). The top of a public profile shows up to 8 cards/slabs:
 // the member's own picks, or (no picks) Jonin's automatic best — PLACEHOLDER order in showcase_rank(): Alt Art /20 and
 // prize cards, then Prism > Diamond > Wavy > Spiral > Super Rare > other foils, slabs first, ties by value, one spot per
@@ -1139,7 +1154,7 @@ function atLink(){return MYP&&MYP.handle?location.origin+'/@'+encodeURIComponent
 var FOILCLS={'Diamond foil':'fd','Prism foil':'fp','Wavy foil':'fw','Spiral foil':'fs','Super Rare':'fsr','Alt Art /20':'fa','1st Place prize':'fpz','Shonen Jump Championship prize':'fpz','Black & Gold foil':'fbg','Black & Gold':'fbg','Flat foil':'ff','Promo':'fpr'};
 function scTile(r){const c=D&&D.cards.find(x=>cid(x)===r.card_id);if(!c)return '';
   if(r.grader){const s={grader:r.grader,grade:r.grade,printing:r.printing,edition:r.edition};return `<a class="sctile scslab" href="${cardUrl(c)}" title="${esc(c.name+' · '+r.grader+' '+r.grade)}">${slabArt(c,s)}</a>`}
-  const img=c.img||c.th,ed=/1st/.test(r.edition||'')?'1st Ed':'';
+  const pa=pArt(c,r.printing),img=pa?pa.i:(c.img||c.th),ed=/1st/.test(r.edition||'')?'1st Ed':'';
   return `<a class="sctile ${FOILCLS[r.printing]||''}" href="${cardUrl(c)}" title="${esc(c.name)}"><span class="scimg">${/^https:\/\//.test(img||'')?`<img src="${esc(img)}" alt="${esc(c.name)} ${esc(c.n)}" loading="lazy" decoding="async">`:''}<i class="scfoil" aria-hidden="true"></i></span><span class="scn">${esc(c.name)}</span><span class="scp">${esc([r.printing&&r.printing!=='Normal'?r.printing:'',ed].filter(Boolean).join(' · ')||c.n)}</span></a>`}
 function scRow(rows,own){if(!rows||!rows.length)return '';const t=rows.map(scTile).join('');if(!t)return '';
   return `<section class="showcase" aria-label="Showcase"><div class="schead"><b>Showcase</b>${own?`<button type="button" class="clear" data-sharepanel="pick">${rows[0].pinned?'Change my picks':'Pick my cards'}</button>`:''}</div><div class="scrow">${t}</div></section>`}
@@ -1147,7 +1162,7 @@ var SHP={card:null,sc:null,pool:null,pick:null,q:'',busy:false};
 async function sharePanel(mode){if(!ME||!MYP){toast('Sign in to share your collection.');return}SHP={card:null,sc:null,pool:null,pick:null,q:'',busy:false};
   let m=document.querySelector('.shmod');if(!m){m=document.createElement('div');m.className='slmod shmod';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-label','Share your collection');document.body.appendChild(m);
     m.addEventListener('click',shClick);m.addEventListener('input',e=>{if(e.target.matches('[data-shq]')){SHP.q=e.target.value.trim().toLowerCase();shPaint(true)}})}
-  shPaint();const [a,b]=await Promise.all([sb.rpc('my_showcase').then(x=>x,()=>({})),sb.rpc('my_profile_card').then(x=>x,()=>({}))]);
+  shPaint();const [a,b]=await Promise.all([loadPArt().then(()=>sb.rpc('my_showcase')).then(x=>x,()=>({})),sb.rpc('my_profile_card').then(x=>x,()=>({}))]);
   SHP.sc=(a&&!a.error&&a.data)||[];SHP.card=(b&&!b.error&&b.data&&b.data[0])||null;if(mode==='pick')await shStartPick();else shPaint()}
 function shClose(){const m=document.querySelector('.shmod');if(m)m.remove();if(VIEW==='user')renderUser(uSlug())}
 async function shStartPick(){SHP.pick=SHP.sc&&SHP.sc.length&&SHP.sc[0].pinned?SHP.sc.map(r=>shKey(r)):[];shPaint();

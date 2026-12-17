@@ -757,6 +757,35 @@ def attr_map(rows):
     return out
 
 
+PART_OUT = OUT.parent / "printing-art.json"
+
+
+def printing_art(scans, url_for=lambda p: p, thumb=lambda u: None):
+    """Photos of each card's other printings (David, Dec 17 2026): {"cards": {card_id: {printing: {"i": url, "t": thumb}}}}.
+    The card's main image (cards.json "img") is left out. home.js uses it so collections, profiles and showcases show the
+    printing a member actually has (a Diamond foil shows the Diamond foil photo); profile_cards.py uses it for share images."""
+    main = {}
+    for sc in scans:
+        if not sc.get("public"):
+            continue
+        rank = (QUALITY_RANK.get(sc.get("quality") or "", 0), sc.get("printing") == "Normal", sc.get("id", 0))
+        if sc["card_id"] not in main or rank > main[sc["card_id"]][0]:
+            main[sc["card_id"]] = (rank, sc.get("printing") or "")
+    out = {}
+    for (cid, pr), rows in sorted(printing_scans(scans, url_for).items()):
+        if not pr or pr == main.get(cid, (0, None))[1]:
+            continue
+        u = next((r[1] for r in rows if r[1].startswith("https://")), "")
+        if not u:
+            continue
+        e = {"i": u}
+        t = thumb(u)
+        if t:
+            e["t"] = t
+        out.setdefault(cid, {})[pr] = e
+    return {"cards": out}
+
+
 def build(sets, cards, scans=(), url_for=lambda p: p, products=(), version=None, ranges=(), sales=(), attrs=(), deck_cards=()):
     """Pure transform: Supabase rows -> the cards.json object (same key order as before).
     A card with recorded sales gets "pb": its free price band (see price_band); exact prices are Jonin Club only.
@@ -890,6 +919,13 @@ def main():
                      decks)
         revealed = reveal_top_prices(data, sales)
         top100 = attach_top100(data, sales, pscans=printing_scans(scans, image_url))
+        try:                                   # printing photos for collections / profiles (Dec 17 2026)
+            import thumbs
+            ptext = json.dumps(printing_art(scans, image_url, thumbs.thumb_url), separators=(",", ":"), sort_keys=True)
+            if not PART_OUT.exists() or PART_OUT.read_text() != ptext:
+                PART_OUT.write_text(ptext)
+        except Exception as ex:
+            print("printing art skipped:", ex)
         write_article_sales(sales)
         write_card_sales(sales)
         write_recent_big_sales(sales, approved)
