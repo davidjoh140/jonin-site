@@ -80,8 +80,8 @@
     '.rs-acts{display:flex;gap:6px;margin-top:10px}.rs-acts .ss-btn{flex:1;padding:0 10px}.rs-acts .rs-ic{flex:0 0 auto}' +
     '.rs-lbar{position:sticky;bottom:0;margin:0 -16px -16px;padding:8px 16px 12px;background:var(--deep,#110E0C);border-top:1px solid var(--line2,#29231E)}' +
     '.rs-lhead{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:40px;background:none;border:0;color:var(--ink,#F7F1E3);font:14px Inter,sans-serif;cursor:pointer;padding:0}' +
-    '.rs-litems{max-height:34vh;overflow:auto}.rs-li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line2,#29231E);font-size:13px}.rs-li img{width:30px;border-radius:3px}.rs-li span{flex:1;display:flex;flex-direction:column}.rs-li small{color:var(--mute,#BDB2A2)}' +
-    '.rs-x{background:none;border:0;color:var(--mute,#BDB2A2);font-size:20px;cursor:pointer;padding:0 4px}.rs-lacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.rs-lacts .ss-btn{flex:1}' +
+    '.rs-litems{max-height:42vh;overflow:auto}.rs-li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line2,#29231E);font-size:13px}.rs-li img{width:30px;border-radius:3px}.rs-li small{color:var(--mute,#BDB2A2)}' +
+    '.rs-x{background:none;border:0;color:var(--mute,#BDB2A2);font-size:20px;cursor:pointer;padding:0 4px}.rs-lacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.rs-x{min-width:40px;min-height:40px;font-size:24px;line-height:1;border-radius:8px}.rs-x:hover,.rs-x:active{color:var(--ink,#F7F1E3);background:var(--line2,#29231E)}.rs-lm{flex:1;min-width:0;display:flex;flex-direction:column}.rs-lm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rs-li{flex-wrap:wrap}.rs-lsel{flex:1 0 100%;display:flex;gap:6px;padding-left:38px;box-sizing:border-box}.rs-sel{background:var(--deep,#110E0C);color:var(--ink,#F7F1E3);border:1px solid var(--edge,#3A332B);border-radius:6px;font:12px Inter,sans-serif;padding:4px 6px;max-width:130px}.rs-lv{flex:0 0 92px;display:flex;flex-direction:column;align-items:flex-end;gap:2px}.rs-lv small{font-size:11px;color:var(--mute,#BDB2A2)}.rs-in{display:flex;align-items:center;width:100%;background:var(--deep,#110E0C);border:1px solid var(--edge,#3A332B);border-radius:7px;padding:0 6px;box-sizing:border-box}.rs-in i{font-style:normal;color:var(--mute,#BDB2A2);font-size:13px}.rs-in input{width:100%;min-width:0;background:none;border:0;color:var(--ink,#F7F1E3);font:16px Inter,sans-serif;padding:6px 2px;text-align:right;outline:none}.rs-in input::placeholder{color:var(--mute,#BDB2A2);opacity:.75}.rs-eb{font-size:11.5px;color:var(--mute,#BDB2A2);text-decoration:underline;white-space:nowrap}.rs-sum{margin-top:8px;padding:10px 12px;border:1px solid var(--edge,#3A332B);border-radius:12px;background:var(--panel,#1E1A16);font-size:13.5px}.rs-sr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 0}.rs-pct{width:100%;margin:6px 0;accent-color:var(--red,#C9474B);height:28px}.rs-off{font-size:16px;border-top:1px solid var(--line2,#29231E);padding-top:6px;margin-top:2px}.rs-off b{font-size:20px}.rs-qa{margin:4px 0 10px}#rs-qal{display:flex;flex-direction:column;gap:6px}.rs-qr{display:flex;align-items:center;gap:10px;padding:6px;border:1px solid var(--edge,#3A332B);border-radius:10px;background:var(--panel,#1E1A16);font-size:13.5px}.rs-qr img{width:34px;border-radius:4px}.rs-qr span{flex:1;min-width:0;display:flex;flex-direction:column}.rs-qr small{color:var(--mute,#BDB2A2);font-size:12px}.rs-qr .ss-btn{flex:0 0 auto;padding:0 12px;min-height:36px}.rs-lacts .ss-btn{flex:1}' +
     '.rs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.rs-g{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;border:1px solid var(--edge,#3A332B);border-radius:10px;background:var(--panel,#1E1A16);color:var(--ink,#F7F1E3);font:600 12px Inter,sans-serif;cursor:pointer}.rs-g img{width:100%;border-radius:5px}.rs-g span{display:flex;flex-direction:column;text-align:center}.rs-g small{font-weight:400;color:var(--mute,#BDB2A2)}' +
     '.rs-wrong{align-self:flex-start;background:none;border:0;padding:4px 0;color:var(--mute,#BDB2A2);text-decoration:underline;font:13px Inter,sans-serif;cursor:pointer}' +
     '.rs-alt{margin:8px 0;padding:10px;border:1px solid var(--edge,#3A332B);border-radius:12px;background:var(--panel,#1E1A16)}.rs-alts{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}' +
@@ -118,6 +118,20 @@
       ov.addEventListener('input', function (e) {
         var t = e.target;
         if (t.matches('[data-rsfq]')) findList(t.value);
+        else if (t.matches('[data-rsqa]')) qaList(t.value);
+        else if (t.matches('[data-rslv]')) {
+          var a = listGet(), x = a[+t.dataset.rslv]; if (!x) return;
+          var v = t.value.replace(/[$,\s]/g, '');
+          if (v === '' || isNaN(+v)) delete x.mv; else x.mv = v;
+          listSet(a); paintSums();
+        } else if (t.matches('[data-rslpct]')) { pctSet(+t.value); paintSums(); }
+      });
+      ov.addEventListener('change', function (e) {
+        var t = e.target;
+        if (t.matches('[data-rslsel]')) {
+          var a = listGet(), x = a[+t.dataset.rslsel], f = t.dataset.f; if (!x || ['p', 'e', 'cond'].indexOf(f) < 0) return;
+          x[f] = t.value; x.est = null; x.wait = true; listSet(a); paintList(); priceItem(x.at);
+        } else if (t.matches('[data-rslpct]')) track('raw-lot-pct', { pct: +t.value });
       });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ov && !ov.hidden && !document.querySelector('.jb-ov:not([hidden])') && !document.querySelector('dialog[open]')) close(); });
     }
@@ -415,7 +429,7 @@
     ov.querySelector('#ss-in').innerHTML = '<div class="rs-cam" id="rs-cam"><video id="rs-v" playsinline muted autoplay></video><div class="rs-guide" id="rs-g"></div>' +
       '<button type="button" class="rs-torch" id="rs-torch" data-rstorch hidden aria-pressed="false" aria-label="Flashlight">🔦</button>' +
       '<button type="button" class="rs-srch" data-rsfind aria-label="Search by name">🔍</button><div class="rs-stat" id="rs-stat"></div></div><div id="rs-panel"></div>';
-    stat(); paintList(); startRaw();
+    stat(); paintList(); listGet().forEach(function (x) { if (x.wait) priceItem(x.at); }); startRaw();
     if (RW.left == null) J().identify({ check: true }).then(function (r) { if (r && r.status === 'allowance') { RW.left = r.left; RW.period = r.period; stat(); } }, function () {});
   }
   function stat(msg, bad) {
@@ -541,8 +555,21 @@
   function findList(q) {
     var D = J().data(), el = ov.querySelector('#rs-fl'); if (!el) return;
     q = q.trim().toLowerCase(); var qn = q.replace(/\s+/g, '');
-    var list = q.length < 2 ? [] : (D && D.cards || []).filter(function (c) { return String(c.name || '').toLowerCase().indexOf(q) > -1 || String(c.n).toLowerCase().replace(/\s+/g, '') === qn; }).slice(0, 15);
+    var list = searchCards(q, 15);
     el.innerHTML = list.map(cardBtn).join('') || (q.length >= 2 ? '<p class="ss-help">No cards match that.</p>' : '');
+  }
+
+  // Name contains q, or number matches (spaces/dashes ignored; digits alone match the end, so 525 finds N-525).
+  function searchCards(q, max) {
+    var D = J().data(); q = String(q || '').trim().toLowerCase(); if (q.length < 2) return [];
+    var nk = function (v) { return String(v || '').toLowerCase().replace(/[\s-]+/g, ''); }, qn = nk(q), dig = /^\d+$/.test(qn), qd = qn.replace(/^0+/, '');
+    var hit = [], num = [];
+    (D && D.cards || []).forEach(function (c) {
+      var n = nk(c.n);
+      if (n === qn || (dig && n.replace(/^[a-z]+/, '').replace(/^0+/, '') === qd)) num.push(c);
+      else if (String(c.name || '').toLowerCase().indexOf(q) > -1) hit.push(c);
+    });
+    return num.concat(hit).slice(0, max);
   }
 
   /* ---------- the card found: versions, condition, price, + List / + Collection ---------- */
@@ -636,8 +663,9 @@
       '<button type="button" class="ss-btn rs-ic" data-qalert="' + esc(J().cid(c)) + '" title="Alert me when one is listed" aria-label="Alert me">🔔</button>' +
       '<a class="ss-btn rs-ic" href="/sell/" target="_blank" rel="noopener" data-jt="sell-click" data-jt-placement="raw-scan" title="Sell to Jonin">Sell</a>';
   }
-  function closest(rows) {
-    var r = S.raw, ci = CONDS.map(function (x) { return x[0]; }), k = ci.indexOf(r.cond);
+  function closest(rows) { return closestFor(rows, S.raw, S.pr.est); }
+  function closestFor(rows, r, estRows) {
+    var ci = CONDS.map(function (x) { return x[0]; }), k = ci.indexOf(r.cond);
     var same = function (x) { return x.printing === r.p && ek(x.edition) === ek(r.e); };
     var exact = rows.find(function (x) { return same(x) && x.condition === r.cond && x.estimate != null; });
     if (exact) return { row: exact, label: '' };
@@ -647,58 +675,145 @@
     var other = rows.filter(function (x) { return !same(x) && x.condition === r.cond && x.estimate != null; })
       .sort(function (a, b) { return (b.printing === r.p ? 1 : 0) - (a.printing === r.p ? 1 : 0) || (ek(b.edition) === ek(r.e) ? 1 : 0) - (ek(a.edition) === ek(r.e) ? 1 : 0) || b.sales_count - a.sales_count; })[0];
     if (other) return { row: other, label: 'No sales of this version yet. Showing ' + r.cond + ' copies of ' + (other.printing || 'Normal') + (other.edition ? ', ' + other.edition : '') + '.' };
-    var all = (S.pr.est || []).find(function (x) { return same(x) && (x.grader || 'Raw') === 'Raw' && x.estimate != null; });
+    var all = (estRows || []).find(function (x) { return same(x) && (x.grader || 'Raw') === 'Raw' && x.estimate != null; });
     if (all) return { row: all, label: 'No sales of this version in any one condition yet. Showing raw sales of this version across all conditions.' };
     return null;
   }
-  /* ---------- + List and the list bar ---------- */
+  /* ---------- + List and the list bar: the list is the lot ----------
+     Each card shows the Jonin raw estimate for its version + condition when there is one; anyone can type their own
+     value over it (mv), and cards with no estimate get an eBay sold-listings search + a value box. The % slider sets
+     the offer on the whole lot (remembered on this device). Quick add by name or number sits above, always there. */
+  var PKEY = 'jss-pct', PDEF = 50;
+  function pctGet() { var v = NaN; try { v = parseInt(localStorage.getItem(PKEY), 10); } catch (_) {} return isNaN(v) ? PDEF : Math.max(0, Math.min(100, v)); }
+  function pctSet(v) { try { localStorage.setItem(PKEY, String(v)); } catch (_) {} }
+  function valOf(x) { return x.mv != null && x.mv !== '' && !isNaN(+x.mv) ? +x.mv : x.est != null && !isNaN(+x.est) ? +x.est : null; }
+  function lotSums(a) {
+    var tot = 0, un = 0; a.forEach(function (x) { var v = valOf(x); if (v != null) tot += v; else un++; });
+    var pct = pctGet(); return { tot: tot, un: un, pct: pct, offer: tot * pct / 100 };
+  }
   function listAdd() {
     var c = S.c, r = S.raw, a = listGet();
-    a.push({ id: J().cid(c), name: c.name, n: c.n, th: c.th || c.img || '', p: r.p, e: r.e, cond: r.cond, est: curEst(), at: Date.now() });
-    listSet(a); r.listed = true; track('raw-list-add', { n: a.length }); paintCard(); paintList();
+    var est = curEst(), at = Date.now(); while (a.some(function (y) { return y.at === at; })) at++;
+    a.push({ id: J().cid(c), name: c.name, n: c.n, th: c.th || c.img || '', p: r.p, e: r.e, cond: r.cond, est: est, wait: est == null, at: at });
+    listSet(a); r.listed = true; track('raw-list-add', { n: a.length }); paintCard(); paintList(); if (est == null) priceItem(at);
+  }
+  // Prices for list rows (estimates only), cached per card for this visit.
+  var EST = {};
+  function priceItem(at) {
+    var a = listGet(), x = a.find(function (y) { return y.at === at; }); if (!x) return;
+    var go = EST[x.id] || (EST[x.id] = J().rawEst ? J().rawEst(x.id) : J().rawPrices(x.id));
+    go.then(function (pr) {
+      var a2 = listGet(), y = a2.find(function (z) { return z.at === at; }); if (!y) return;
+      var hit = pr && pr.cond ? closestFor(pr.cond, y, pr.est) : null;
+      y.est = hit ? +hit.row.estimate : null; y.wait = false; listSet(a2); paintList();
+    }, function () { delete EST[x.id]; var a2 = listGet(), y = a2.find(function (z) { return z.at === at; }); if (y) { y.wait = false; listSet(a2); paintList(); } });
+  }
+  function quickAdd(id, b) {
+    var c = J().card(id); if (!c) return;
+    var vs = c.v && c.v.length ? c.v : ['Normal'], eds = (c.ed || []).filter(Boolean);
+    var p = vs.indexOf('Normal') > -1 ? 'Normal' : vs[0], e = eds.length < 2 ? (eds[0] || '') : (eds.indexOf('Unlimited') > -1 ? 'Unlimited' : eds[0]);
+    var a = listGet(), at = Date.now(); while (a.some(function (y) { return y.at === at; })) at++;
+    a.push({ id: id, name: c.name, n: c.n, th: c.th || c.img || '', p: p, e: e, cond: 'NM', est: null, wait: true, at: at });
+    listSet(a); track('raw-list-quickadd', { n: a.length });
+    if (b) { b.textContent = '✓ Added'; setTimeout(function () { if (b.isConnected) b.textContent = '+ Add'; }, 1200); }
+    paintList(); priceItem(at);
+  }
+  function qaList(q) {
+    var el = ov && ov.querySelector('#rs-qal'); if (!el) return;
+    var list = searchCards(q, 8);
+    el.innerHTML = list.map(function (c) {
+      return '<div class="rs-qr"><img src="' + esc(c.th || c.img || '') + '" alt="" loading="lazy"><span><b>' + esc(c.name) + '</b><small>' + esc(setName(c) + ' · ' + c.n) + '</small></span>' +
+        '<button type="button" class="ss-btn" data-rsqadd="' + esc(J().cid(c)) + '">+ Add</button></div>';
+    }).join('') || (String(q).trim().length >= 2 ? '<p class="ss-help">No cards match that.</p>' : '');
+  }
+  function sel(i, f, opts, on, lab) {
+    if (opts.length < 2) return '';
+    return '<select class="rs-sel" data-rslsel="' + i + '" data-f="' + f + '" aria-label="' + lab + '">' + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === on ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>';
+  }
+  function ebaySold(x) {
+    var q = 'Naruto ' + x.name + ' ' + x.n + (x.e === '1st Edition' ? ' 1st' : '');
+    return J().ebay('https://www.ebay.com/sch/i.html?_nkw=' + encodeURIComponent(q) + '&LH_Sold=1&LH_Complete=1', x.id, 'raw-lot');
+  }
+  function rowHtml(x, i) {
+    var c = J().card(x.id) || {}, vs = c.v && c.v.length ? c.v : [x.p || 'Normal'], eds = (c.ed || []).filter(Boolean);
+    var own = x.mv != null && x.mv !== '', has = x.est != null;
+    var note = own ? 'Your value' : x.wait ? 'Pricing…' : has ? 'Jonin est.' : '<span class="ss-bad">No price</span>';
+    return '<div class="rs-li"><img src="' + esc(x.th) + '" alt=""><span class="rs-lm"><b>' + esc(x.name) + '</b><small>' + esc(x.n) + '</small></span>' +
+      '<span class="rs-lv"><label class="rs-in"><i>$</i><input inputmode="decimal" data-rslv="' + i + '" value="' + (own ? esc(x.mv) : '') + '" placeholder="' + (has ? esc((+x.est).toFixed(2)) : '0.00') + '" aria-label="Market value"></label>' +
+      '<small>' + note + '</small><a class="rs-eb" href="' + esc(ebaySold(x)) + '" target="_blank" rel="sponsored noopener" data-jt="raw-lot-ebay">eBay sold ↗</a></span>' +
+      '<button type="button" class="rs-x" data-rslrm="' + i + '" aria-label="Remove ' + esc(x.name) + '">×</button>' +
+      '<span class="rs-lsel">' + sel(i, 'p', vs.map(function (p) { return [p, p.replace(/ foil$/, '')]; }), x.p, 'Foil') +
+      sel(i, 'e', eds.map(function (e) { return [e, e === '1st Edition' ? '1st' : e]; }), x.e, 'Edition') +
+      sel(i, 'cond', CONDS.map(function (y) { return [y[0], y[0]]; }), x.cond, 'Condition') + '</span></div>';
+  }
+  function sumsHtml(a) {
+    var m = lotSums(a);
+    return '<div class="rs-sum" id="rs-sum"><div class="rs-sr"><span>Market value · ' + a.length + ' card' + (a.length === 1 ? '' : 's') + '</span><b>' + money(m.tot) + '</b></div>' +
+      (m.un ? '<div class="rs-sr ss-bad"><span>' + m.un + ' card' + (m.un === 1 ? '' : 's') + ' without a value</span><span>not counted</span></div>' : '') +
+      '<div class="rs-sr"><span>Offer at</span><b id="rs-pctv">' + m.pct + '%</b></div>' +
+      '<input type="range" class="rs-pct" min="0" max="100" step="1" value="' + m.pct + '" data-rslpct aria-label="Offer percent">' +
+      '<div class="rs-sr rs-off"><span>Offer</span><b>' + money(m.offer) + '</b></div></div>';
+  }
+  function headHtml(a) {
+    var m = lotSums(a);
+    return '<b>List · ' + a.length + ' card' + (a.length === 1 ? '' : 's') + '</b><span>' + money(m.tot) + (m.un ? ' + ' + m.un + ' no value' : '') + ' · offer ' + money(m.offer) + ' ' + (RW.listOpen ? '▴' : '▾') + '</span>';
+  }
+  // Totals only (typing a value or moving the slider), so the box being typed in keeps focus.
+  function paintSums() {
+    var a = listGet(), s = ov && ov.querySelector('#rs-sum'), h = ov && ov.querySelector('[data-rslopen]');
+    if (h) h.innerHTML = headHtml(a);
+    if (s) { var t = document.createElement('div'); t.innerHTML = sumsHtml(a); var n = t.firstChild, old = s.querySelector('[data-rslpct]');
+      // keep the slider element itself while it is being dragged
+      var nr = n.querySelector('[data-rslpct]'); if (old && nr) nr.replaceWith(old); s.replaceWith(n); }
+    var notes = ov && ov.querySelectorAll('[data-rslv]'); if (notes) notes.forEach(function (inp) {
+      var x = a[+inp.dataset.rslv], sm = inp.closest('.rs-lv').querySelector('small'); if (!x || !sm) return;
+      sm.innerHTML = x.mv != null && x.mv !== '' ? 'Your value' : x.wait ? 'Pricing…' : x.est != null ? 'Jonin est.' : '<span class="ss-bad">No price</span>';
+    });
   }
   function paintList() {
     var el = ov && ov.querySelector('#rs-list'); if (!el) return;
-    var a = listGet(); if (!a.length) { el.innerHTML = ''; return; }
-    var tot = 0, un = 0; a.forEach(function (x) { if (x.est != null) tot += x.est; else un++; });
-    var h = '<div class="rs-lbar"><button type="button" class="rs-lhead" data-rslopen aria-expanded="' + RW.listOpen + '"><b>List · ' + a.length + ' card' + (a.length === 1 ? '' : 's') + '</b><span>' + money(tot) + (un ? ' + ' + un + ' unpriced' : '') + ' ' + (RW.listOpen ? '▴' : '▾') + '</span></button>';
+    if (!el.querySelector('#rs-qa')) el.innerHTML = '<div class="rs-qa" id="rs-qa"><input class="rs-q" data-rsqa placeholder="Add a card by name or number" aria-label="Add a card by name or number" autocomplete="off"><div id="rs-qal"></div></div><div id="rs-lb"></div>';
+    var lb = el.querySelector('#rs-lb'), a = listGet(); if (!a.length) { lb.innerHTML = ''; return; }
+    var h = '<div class="rs-lbar"><button type="button" class="rs-lhead" data-rslopen aria-expanded="' + RW.listOpen + '">' + headHtml(a) + '</button>';
     if (RW.listOpen) {
-      h += '<div class="rs-litems">' + a.slice().reverse().map(function (x, k) {
-        var i = a.length - 1 - k, v = [x.p && x.p !== 'Normal' ? x.p.replace(/ foil$/, '') : '', x.e === '1st Edition' ? '1st' : '', x.cond].filter(Boolean).join(' · ');
-        return '<div class="rs-li"><img src="' + esc(x.th) + '" alt=""><span><b>' + esc(x.name) + '</b><small>' + esc(x.n + ' · ' + v) + '</small></span><b>' + (x.est != null ? money(x.est) : '—') + '</b><button type="button" class="rs-x" data-rslrm="' + i + '" aria-label="Remove">×</button></div>';
-      }).join('') + '</div><div class="rs-lacts"><button type="button" class="ss-btn" data-rslall>Add all to collection</button><button type="button" class="ss-btn" data-rslcsv>Export CSV</button><button type="button" class="ss-btn" data-rslclear>Clear list</button></div>';
+      var rows = a.map(function (x, i) { return [x, i]; }).reverse();
+      h += '<div class="rs-litems">' + rows.map(function (r) { return rowHtml(r[0], r[1]); }).join('') + '</div>' + sumsHtml(a) +
+        '<div class="rs-lacts"><button type="button" class="ss-btn" data-rslall>Add all to collection</button><button type="button" class="ss-btn" data-rslcsv>Export CSV</button><button type="button" class="ss-btn" data-rslclear>Clear list</button></div>';
     }
-    el.innerHTML = h + '</div>';
+    lb.innerHTML = h + '</div>';
   }
-  /* Export CSV: the list as a spreadsheet file. Same card + foil + edition + condition = one row with a quantity.
-     Price is the Jonin estimate saved when the card went on the list. The list itself is left as it is. */
+  /* Export CSV: the lot as a spreadsheet file. Same card + foil + edition + condition + value = one row with a quantity.
+     Jonin estimate = the estimate shown on the list; Your value = what was typed over it; Value each = what the lot uses.
+     Ends with the market total, the offer % and the offer. The list itself is left as it is. */
   function listCsv() {
     var a = listGet(); if (!a.length) return;
     var D = J().data() || {}, rows = [], by = {};
     a.forEach(function (x) {
-      var k = [x.id, x.p, x.e, x.cond].join('|'), r = by[k];
+      var own = x.mv != null && x.mv !== '' ? +x.mv : null, k = [x.id, x.p, x.e, x.cond, own, x.est].join('|'), r = by[k];
       if (r) { r.q++; return; }
       var c = J().card(x.id), s = c ? (D.byId && D.byId[c.s] || {}).name || c.s : '';
-      r = by[k] = { name: x.name, n: x.n, set: s, p: x.p || '', e: x.e || '', cond: x.cond || '', q: 1, est: x.est, id: x.id };
+      r = by[k] = { name: x.name, n: x.n, set: s, p: x.p || '', e: x.e || '', cond: x.cond || '', q: 1, est: x.est, own: own, v: valOf(x), id: x.id };
       rows.push(r);
     });
     var cell = function (v) { v = v == null ? '' : String(v); if (/^[=+\-@]/.test(v)) v = "'" + v; return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
     var num = function (v) { return v == null || v === '' || isNaN(+v) ? '' : (+v).toFixed(2); };
     var link = function (id) { return location.origin + '/card/' + encodeURIComponent(String(id).toLowerCase().replace(':', '-')) + '/'; };
-    var out = [['Card', 'Number', 'Set', 'Foil', 'Edition', 'Condition', 'Qty', 'Price each', 'Line total', 'Link']], tot = 0, n = 0, un = 0;
+    var out = [['Card', 'Number', 'Set', 'Foil', 'Edition', 'Condition', 'Qty', 'Jonin estimate', 'Your value', 'Value each', 'Line total', 'Link']], n = 0;
     rows.forEach(function (r) {
-      var has = r.est != null && r.est !== '' && !isNaN(+r.est), lt = has ? +r.est * r.q : null;
-      if (has) tot += lt; else un += r.q; n += r.q;
-      out.push([r.name, r.n, r.set, r.p, r.e, r.cond, r.q, num(r.est), num(lt), link(r.id)]);
+      n += r.q;
+      out.push([r.name, r.n, r.set, r.p, r.e, r.cond, r.q, num(r.est), num(r.own), num(r.v), r.v != null ? num(r.v * r.q) : '', link(r.id)]);
     });
+    var m = lotSums(a);
     out.push([]);
-    out.push(['Total', '', '', '', '', '', n, '', num(tot), un ? un + ' unpriced' : '']);
+    out.push(['Market value', '', '', '', '', '', n, '', '', '', num(m.tot), m.un ? m.un + ' without a value (not counted)' : '']);
+    out.push(['Offer %', '', '', '', '', '', '', '', '', '', m.pct + '%']);
+    out.push(['Offer', '', '', '', '', '', '', '', '', '', num(m.offer)]);
     var csv = '\ufeff' + out.map(function (r) { return r.map(cell).join(','); }).join('\r\n') + '\r\n';
     var d = new Date(), day = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
     var url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })), el = document.createElement('a');
     el.href = url; el.download = 'jonin-scan-list-' + day + '.csv'; document.body.appendChild(el); el.click(); el.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
-    track('raw-list-csv', { n: n, rows: rows.length });
+    track('raw-list-csv', { n: n, rows: rows.length, pct: m.pct });
   }
   function rawAdd(b) {
     var r = S.raw; if (!S.c || r.added) return;
@@ -726,6 +841,7 @@
     if (b.matches('[data-rslclear]')) { if (b.dataset.sure) { listSet([]); RW.listOpen = false; paintList(); } else { b.dataset.sure = 1; b.textContent = 'Tap again to clear'; } return true; }
     if (b.matches('[data-rslall]')) { listAll(b); return true; }
     if (b.matches('[data-rslcsv]')) { listCsv(); return true; }
+    if (b.matches('[data-rsqadd]')) { quickAdd(b.dataset.rsqadd, b); return true; }
     if (!r || !c) return false;
     if (b.matches('[data-rswrong]')) { r.wrong = !r.wrong; paintCard(); return true; }
     if (b.matches('[data-rsmore]')) { r.more = !r.more; track('raw-more', { open: r.more }); paintCard(); return true; }
