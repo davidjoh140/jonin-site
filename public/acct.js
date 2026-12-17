@@ -57,7 +57,7 @@
     return src?'<img src="'+esc(src)+'" alt="" width="'+sz+'" height="'+sz+'" decoding="async">':'<span class="jini">'+esc((s.handle||'').charAt(0).toUpperCase())+'</span>';
   }
 
-  // s = {home, user, handle, fav, avatar, badge:'founding'|'premium'|null, pts:{xp,rank,next,next_at,prev_at}|null (from my_xp), guest}
+  // s = {home, user, handle, fav, avatar, badge:'founding'|'premium'|null, pts:{xp,rank,next,next_at,prev_at}|null (from my_xp), guest, seller (approved vendor)}
   function html(s){
     if(s&&s.user&&s.pts&&s.home)introMaybe(s);
     try{if(!s||!s.user){premUI(null);freeUI(false)}else premUI(s.badge||'member')}catch(_){}  // Club is free for every signed-in member (db/083)
@@ -89,6 +89,8 @@
         '<a class="jmi" role="menuitem" '+mine+'>'+lb('shelf','My collection<small>Haves, wants, slabs and profile</small>')+'</a>'+
         // Quick add (David, Dec 17 2026): paste cards, slabs or PSA certs into My collection, then list slabs for sale.
         (s.home?'<button type="button" class="jmi" role="menuitem" data-bulk="import">':'<a class="jmi" role="menuitem" href="/?quickadd=1#mine">')+lb('join','Quick add<small>Add cards and slabs fast, then list slabs for sale</small>')+(s.home?'</button>':'</a>')+
+        // Slab scanner (David, Dec 17 2026): approved vendors only (profiles.seller_verified). Opens public/slab-scan.js.
+        (s.seller?(s.home?'<button type="button" class="jmi" role="menuitem" data-slabscan>':'<a class="jmi" role="menuitem" href="/?scan=1#mine">')+lb('join','Scan a slab<small>Point your phone at a PSA label to price it or add it</small>')+(s.home?'</button>':'</a>'):'')+
         '<a class="jmi" role="menuitem" '+(s.home?'href="#lists" data-v="mine" data-lmine':'href="/#lists"')+'>'+lb('scrollOpen','My lists<small>Your own card lists</small>')+'</a>'+
         '<a class="jmi" role="menuitem" href="/alerts/">'+lb('bell','My alerts<small>Get pinged when a card you want is listed</small>')+'</a>'+
         // Discord in the account menu (David, 2026-12-01; one-click join for everyone 2026-12-02): "Connect Discord & join"
@@ -106,7 +108,7 @@
   }
 
   // Remember what the header showed, so other pages can show it right away
-  function cache(s){try{if(s&&s.user)localStorage.setItem(CK,JSON.stringify({uid:s.uid,handle:s.handle,fav:s.fav,avatar:s.avatar,badge:s.badge,pts:s.pts}));else localStorage.removeItem(CK)}catch(_){}}
+  function cache(s){try{if(s&&s.user)localStorage.setItem(CK,JSON.stringify({uid:s.uid,handle:s.handle,fav:s.fav,avatar:s.avatar,badge:s.badge,pts:s.pts,seller:!!s.seller}));else localStorage.removeItem(CK)}catch(_){}}
 
   // Interactions: hover/focus opens on desktop (CSS); on touch the first tap opens the menu
   var touch=window.matchMedia&&matchMedia('(hover: none)').matches;
@@ -230,17 +232,17 @@
     var key=s?s.user.id:'out:'+guestCount();if(key===LAST)return;LAST=key;
     if(!s){paint({user:false,guest:guestCount()});return}
     var c=ls(CK);if(!c||c.uid!==s.user.id)c={uid:s.user.id};
-    var base={user:true,uid:s.user.id,handle:c.handle||'',fav:c.fav,avatar:c.avatar,badge:c.badge,pts:c.pts};
+    var base={user:true,uid:s.user.id,handle:c.handle||'',fav:c.fav,avatar:c.avatar,badge:c.badge,pts:c.pts,seller:!!c.seller};
     paint(base);
     if(s.expires_at&&s.expires_at*1000<Date.now()+5000)return; // stale token: keep showing the remembered profile
     var tok=s.access_token,uid=encodeURIComponent(s.user.id);
     Promise.all([
-      rest('/rest/v1/profiles?id=eq.'+uid+'&select=handle,fav_character,avatar,title,title_seen,share_slug,sharing',tok).catch(function(){return null}),
+      rest('/rest/v1/profiles?id=eq.'+uid+'&select=handle,fav_character,avatar,title,title_seen,share_slug,sharing,seller_verified',tok).catch(function(){return null}),
       rest('/rest/v1/memberships?user_id=eq.'+uid+'&select=active,until,founding,upgrade_notice',tok).catch(function(){return null}),
       rest('/rest/v1/rpc/my_xp',tok,{}).catch(function(){return null})
     ]).then(function(r){
       var p=r[0]&&r[0][0],m=r[1]&&r[1][0];
-      if(p){base.handle=p.handle||base.handle;base.fav=p.fav_character||null;base.avatar=p.avatar||null}
+      if(p){base.handle=p.handle||base.handle;base.fav=p.fav_character||null;base.avatar=p.avatar||null;base.seller=!!p.seller_verified}
       // Club went free (David, Dec 4 2026; db/083): every signed-in member gets the Club tools; only founders wear a badge.
       var act=!!(m&&m.active&&(!m.until||new Date(m.until)>new Date())),on=true;if(r[1])base.badge=act?(m.founding?'founding':'premium'):null
       var up=act&&m.upgrade_notice&&upgradeShow(m.upgrade_notice,tok,m.until);
