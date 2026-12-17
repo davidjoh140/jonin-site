@@ -34,21 +34,30 @@ Read what is printed on it and answer with JSON only:
 
 // Thinking off for speed (the first real snaps took ~7 s). Newer models take thinkingLevel, older ones thinkingBudget;
 // a model that refuses one setting gets the next. Which one worked is remembered per model for this server instance.
+// low = Gemini's low-detail image setting (about a quarter of the image tokens, usually faster); dropped if refused.
 const THINK = [{ thinkingLevel: "minimal" }, { thinkingBudget: 0 }, null];
 const thinkOk: Record<string, number> = {};
-async function ask(model: string, key: string, image: string) {
+let lowOk = true;
+async function ask(model: string, key: string, image: string, low = false) {
   const t0 = Date.now();
   for (let i = thinkOk[model] ?? 0; i < THINK.length; i++) {
+    const useLow = low && lowOk;
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`, {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ contents: [{ parts: [{ inline_data: { mime_type: "image/jpeg", data: image } }, { text: PROMPT }] }],
-        generationConfig: { responseMimeType: "application/json", temperature: 0, ...(THINK[i] ? { thinkingConfig: THINK[i] } : {}) } }) });
-    if (r.status === 400 && i < THINK.length - 1) { await r.text(); continue; }
+        generationConfig: { responseMimeType: "application/json", temperature: 0, ...(useLow ? { mediaResolution: "MEDIA_RESOLUTION_LOW" } : {}),
+          ...(THINK[i] ? { thinkingConfig: THINK[i] } : {}) } }) });
+    if (r.status === 400) {
+      const t = await r.text();
+      if (useLow && /mediaResolution|media_resolution/i.test(t)) { lowOk = false; i--; continue; }   // this model refuses low detail
+      if (i < THINK.length - 1) continue;                                                           // try the next thinking setting
+      return { error: `gemini 400: ${t.slice(0, 200)}`, ms: Date.now() - t0 };
+    }
     thinkOk[model] = i;
     if (!r.ok) return { error: `gemini ${r.status}: ${(await r.text()).slice(0, 200)}`, ms: Date.now() - t0 };
     const j = await r.json();
     const txt = j?.candidates?.[0]?.content?.parts?.map((p: any) => p.text || "").join("") || "";
-    const meta = { ms: Date.now() - t0, think: i, tokens: j?.usageMetadata || null };
+    const meta = { ms: Date.now() - t0, think: i, low: useLow, tokens: j?.usageMetadata || null };
     try { return { read: JSON.parse(txt.replace(/^```(json)?|```$/g, "").trim()), ...meta }; } catch (_) { return { error: "bad reply: " + txt.slice(0, 120), ...meta }; }
   }
   return { error: "no setting worked", ms: Date.now() - t0 };
@@ -118,12 +127,22 @@ Deno.serve(async (req) => {
   const key = await geminiKey();
   if (!key) return json({ status: "error", reason: "no_key" });
 
-  const t0 = Date.now(); let models = "lite"; const steps: any = {};
-  let a: any = await ask(LITE, key, image); steps.lite = { ms: a.ms, think: a.think, tokens: a.tokens?.totalTokenCount ?? null, err: a.error || null };
+  /* Speed (David, Dec 17): 1. Flash-Lite at low image detail (fastest). 2. Not settled: Flash-Lite again at full detail
+     (the small number may need it). 3. Still not settled and a number was read (a misread, not a missing number):
+     Flash. A read with no number visible skips Flash (it can't find what isn't in the photo) and goes to the pick list. */
+  const t0 = Date.now(); let models = "lite-low"; const steps: any = {};
+  const step = (k: string, x: any) => { steps[k] = { ms: x.ms, think: x.think, low: x.low, tokens: x.tokens?.totalTokenCount ?? null, err: x.error || null }; };
+  const better = (r1: any, r2: any) => r2.status === "ok" || (r1.status !== "ok" && r1.status !== "pick");   // a full-detail ok replaces a low-detail ok
+  let a: any = await ask(LITE, key, image, true); step("lite_low", a);
   let res: any = a.read ? await findCard(a.read) : { status: a.error?.startsWith("bad") ? "bad_reply" : "gemini_error" };
-  if (res.status !== "ok" && !res.final) {   // not one card: read it again with the stronger model
-    const b: any = await ask(FLASH, key, image); models = "lite+flash"; steps.flash = { ms: b.ms, think: b.think, tokens: b.tokens?.totalTokenCount ?? null, err: b.error || null };
-    if (b.read) { const r2 = await findCard(b.read); if (r2.status === "ok" || res.status !== "pick") { res = r2; a = b; } }   // keep Lite's pick list unless Flash does better
+  // low detail but Gemini says it isn't sure of the name or number: check at full detail before trusting it
+  if ((res.status !== "ok" && !res.final) || (res.status === "ok" && a.read?.sure === false)) {
+    const b: any = await ask(LITE, key, image, false); step("lite", b); models = "lite-low+lite";
+    if (b.read) { const r2 = await findCard(b.read); if (better(res, r2)) { res = r2; a = b; } }
+  }
+  if (res.status !== "ok" && !res.final && a.read?.number) {
+    const c: any = await ask(FLASH, key, image, false); step("flash", c); models += "+flash";
+    if (c.read) { const r3 = await findCard(c.read); if (better(res, r3)) { res = r3; a = c; } }
   }
   const read = a.read || null, ms = Date.now() - t0;
   await sb.from("card_snaps").insert({ user_id: u.user.id, status: res.status, models, ms, read: { ...(read || { error: a.error || null }), _steps: steps, _kb: Math.round(image.length * 0.75 / 1024) }, card_id: res.card_id || null, how: res.how || (a.error ? String(a.error).slice(0, 200) : null), candidates: (res.candidates || []).slice(0, 60) });
