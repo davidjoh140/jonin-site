@@ -83,7 +83,7 @@
     if (!ov) {
       ov = document.createElement('div'); ov.className = 'jb-ov'; ov.hidden = true;
       ov.innerHTML = '<div class="jb" role="dialog" aria-modal="true" aria-labelledby="jb-h"><div class="jb-hd"><h2 id="jb-h">Add cards fast</h2><button class="jb-x" type="button" data-jbx aria-label="Close">×</button></div>' +
-        '<div class="jb-tabs"><button type="button" class="pill" data-jbtab="set">Add a whole set</button><button type="button" class="pill" data-jbtab="import">Quick add</button></div><div id="jb-in"></div></div>';
+        '<div class="jb-tabs"><button type="button" class="pill" data-jbtab="import">Quick add</button><button type="button" class="pill" data-jbtab="set">Whole set</button></div><div id="jb-in"></div></div>';
       document.body.appendChild(ov);
       ov.addEventListener('click', onClick); ov.addEventListener('change', onChange); ov.addEventListener('input', onInput);
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ov && !ov.hidden) close(); });
@@ -97,9 +97,9 @@
     if (st.list) { st.list = null; API().done(); if (location.hash !== '#mine') location.hash = 'mine'; }   // closed the "List any for sale?" step
   }
   function paint() {
-    // Quick add and Add a whole set are separate buttons now (David, Dec 17 2026), so no tabs and each has its own title.
-    [].forEach.call(ov.querySelectorAll('[data-jbtab]'), function (b) { b.hidden = true; });
-    ov.querySelector('#jb-h').textContent = st.tab === 'set' ? 'Add a whole set' : 'Quick add';
+    // One window, two tabs (David, Dec 17 2026): Quick add from the profile menu, Whole set is its second tab.
+    [].forEach.call(ov.querySelectorAll('[data-jbtab]'), function (b) { b.hidden = false; b.setAttribute('aria-pressed', String(b.dataset.jbtab === st.tab)); });
+    ov.querySelector('#jb-h').textContent = 'Add cards';
     var box = ov.querySelector('#jb-in');
     if (st.tab === 'set') paintSet(box); else if (st.paste) paintImport(box); else paintPicker(box);
   }
