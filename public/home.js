@@ -224,14 +224,18 @@ const gradeLab=r=>r.grader+' '+(r.grade||'');
 function gradedEst(c){const rows=(EST&&EST.get(c.s+':'+c.n)||[]).filter(r=>r.grader==='PSA'&&!isNaN(parseFloat(r.grade)));if(!rows.length)return null;
   const top=Math.max(...rows.map(r=>parseFloat(r.grade)));
   return rows.filter(r=>parseFloat(r.grade)===top).sort((a,b)=>b.sales_count-a.sales_count||(a.edition!=='Unlimited')-(b.edition!=='Unlimited')||(a.printing!=='Normal')-(b.printing!=='Normal'))[0]}
+// Supabase returns at most 1,000 rows per request (found Dec 17 2026: Adsil_cs's 1,203 collection rows and the ~1,900
+// price estimates were being cut off). allRows() asks again in pages of 1,000 until it has everything. mk() must build a
+// fresh, ordered query each time.
+async function allRows(mk){let out=[];for(let i=0;i<60000;i+=1000){const r=await mk().range(i,i+999);if(r.error)return i?{data:out,error:null}:r;const d=r.data||[];out=out.concat(d);if(d.length<1000)break}return {data:out,error:null}}
 async function loadEstimates(){if(!MEMBER||!sbc()){EST=null;return}
   // Card-page collection frame: only this card's estimates (audit fix 2026-11-27), not every card's.
   const one=document.documentElement.classList.contains('embed')?new URLSearchParams(location.search).get('card'):null;
-  let qe=sb.from('price_estimates').select('card_id,printing,edition,grader,grade,estimate,sales_count,last_sold_at,last_price');if(one)qe=qe.eq('card_id',one);
-  const r=await qe.limit(20000);
+  const qe=()=>{let q=sb.from('price_estimates').select('card_id,printing,edition,grader,grade,estimate,sales_count,last_sold_at,last_price');if(one)q=q.eq('card_id',one);return q.order('card_id').order('printing').order('edition').order('grader').order('grade')};
+  const r=await allRows(qe);
   if(r.error||!MEMBER){EST=null;return}EST=new Map();(r.data||[]).forEach(x=>{if(!EST.has(x.card_id))EST.set(x.card_id,[]);EST.get(x.card_id).push(x)});
-  let qc=sb.from('price_estimates_cond').select('card_id,printing,edition,condition,estimate,sales_count,last_sold_at,last_price');if(one)qc=qc.eq('card_id',one);
-  const rc=await qc.limit(20000);
+  const qc=()=>{let q=sb.from('price_estimates_cond').select('card_id,printing,edition,condition,estimate,sales_count,last_sold_at,last_price');if(one)q=q.eq('card_id',one);return q.order('card_id').order('printing').order('edition').order('condition')};
+  const rc=await allRows(qc);
   ESTC=new Map();if(!rc.error)(rc.data||[]).forEach(x=>{if(!ESTC.has(x.card_id))ESTC.set(x.card_id,[]);ESTC.get(x.card_id).push(x)})}
 // Conditional pricing: the RAW estimate of this exact version in this condition, from price-check sales with that condition.
 // David (2026-11-26): only condition-specific estimates. No sales in that condition = no price (the copy counts as unpriced).
@@ -546,7 +550,7 @@ document.addEventListener('jonin:alerts',()=>refreshMarks());
 if(window.JoninQA)JoninQA.signup=m=>openAuth(m==='in'?'in':'up');else document.addEventListener('DOMContentLoaded',()=>{if(window.JoninQA)JoninQA.signup=m=>openAuth(m==='in'?'in':'up')});
 function sbc(){if(!sb&&window.supabase)sb=window.supabase.createClient(SUPA,SUPA_KEY);return sb}
 async function setUser(u){if((u&&u.id)===(ME&&ME.id))return;if(u)sentClear();const guest=!ME?{items:[...COLL],conds:new Map(CONDS),slabs:SLABS.slice(),slabsHave:GSH}:null;ME=u;COLL.clear();CONDS.clear();COMPS.clear();SLABS=[];SLABFORM='';VENDOR=null;VSELL='';MYP=null;MEMBER=false;MYBADGE=null;NMNEXT=undefined;NMEDIT=false;LISTS=[];LITEMS=new Map();OPENL='';
-  if(u){const [p,it,mb,sl]=await Promise.all([sb.from('profiles').select('*').eq('id',u.id).maybeSingle(),sb.from('collection_items').select('card_id,printing,edition,kind,qty,conds').limit(20000),sb.from('memberships').select('active,until,founding').eq('user_id',u.id).maybeSingle(),sb.from('collection_slabs').select('id,card_id,printing,edition,grader,grade,cert,counted,psa_status,psa_front').order('created_at').limit(5000)]);MYP=p.data;(it.data||[]).forEach(i=>{const k=ck(i.card_id,i.printing,i.edition,i.kind);COLL.set(k,i.qty);if(Array.isArray(i.conds))CONDS.set(k,i.conds)});SLABS=sl.data||[];const m=mb.data,act=!!(m&&m.active&&(!m.until||new Date(m.until)>new Date()));MEMBER=true;MYBADGE=act?(m.founding?'founding':'premium'):null;/* Club tools free for every signed-in member (David, Dec 4 2026; db/083) */loadFbPts();loadLists();loadVendor();
+  if(u){const [p,it,mb,sl]=await Promise.all([sb.from('profiles').select('*').eq('id',u.id).maybeSingle(),allRows(()=>sb.from('collection_items').select('card_id,printing,edition,kind,qty,conds').order('card_id').order('printing').order('edition').order('kind')),sb.from('memberships').select('active,until,founding').eq('user_id',u.id).maybeSingle(),sb.from('collection_slabs').select('id,card_id,printing,edition,grader,grade,cert,counted,psa_status,psa_front').order('created_at').limit(5000)]);MYP=p.data;(it.data||[]).forEach(i=>{const k=ck(i.card_id,i.printing,i.edition,i.kind);COLL.set(k,i.qty);if(Array.isArray(i.conds))CONDS.set(k,i.conds)});SLABS=sl.data||[];const m=mb.data,act=!!(m&&m.active&&(!m.until||new Date(m.until)>new Date()));MEMBER=true;MYBADGE=act?(m.founding?'founding':'premium'):null;/* Club tools free for every signed-in member (David, Dec 4 2026; db/083) */loadFbPts();loadLists();loadVendor();
     if(guest&&(guest.items.length||guest.slabs.length||guest.slabsHave))await mergeGuest(guest);
     else{const pg=pendingFromMeta(u);if(pg)await mergeGuest(pg)}   // cards marked in another browser before an email sign-up
     const clr=pendingMeta(u)?sb.auth.updateUser({data:{jonin_pending:null}}).catch(()=>{}):null;
@@ -1119,7 +1123,7 @@ async function toggleShare(){if(!MYP)return;const v=!MYP.sharing;const r=await s
 // "Show my slabs" (profiles.show_slabs, off by default); grader + grade only, never cert numbers.
 let VSLABS=[];
 async function renderUser(slug){const el=$('#v-user');el.innerHTML='<p class="empty">Loading…</p>';VSLABS=[];if(!sbc()){el.innerHTML='<p class="empty">Could not load this profile.</p>';return}
-  const [r,pr,ss,sc]=await Promise.all([sb.rpc('shared_list',{slug}),sb.rpc('shared_profile',{slug}),sb.rpc('shared_slab_values',{slug}),sb.rpc('shared_showcase',{slug}).then(x=>x,()=>({data:null}))]);const prof=pr&&pr.data&&pr.data[0],ig=prof&&prof.instagram,fav=prof&&prof.fav_character&&favName(prof.fav_character)?prof.fav_character:null;if(!r.error&&prof&&(!r.data||!r.data.length))r.data=[];if(r.error||!r.data||(!r.data.length&&!prof)){el.innerHTML='<h1>Collector profile</h1><p class="empty">This profile is private, or the link is wrong.</p>';return}
+  const [r,pr,ss,sc]=await Promise.all([allRows(()=>sb.rpc('shared_list',{slug}).order('card_id').order('printing').order('edition').order('kind')),sb.rpc('shared_profile',{slug}),sb.rpc('shared_slab_values',{slug}),sb.rpc('shared_showcase',{slug}).then(x=>x,()=>({data:null}))]);const prof=pr&&pr.data&&pr.data[0],ig=prof&&prof.instagram,fav=prof&&prof.fav_character&&favName(prof.fav_character)?prof.fav_character:null;if(!r.error&&prof&&(!r.data||!r.data.length))r.data=[];if(r.error||!r.data||(!r.data.length&&!prof)){el.innerHTML='<h1>Collector profile</h1><p class="empty">This profile is private, or the link is wrong.</p>';return}
   VSLABS=(ss&&!ss.error&&ss.data)||[];
   const m=new Map();r.data.forEach(i=>m.set(ck(i.card_id,i.printing,i.edition,i.kind),i.qty));const who=(prof&&prof.handle)||(r.data[0]&&r.data[0].handle)||'A collector';
   const since=prof&&prof.joined?new Date(prof.joined).toLocaleDateString('en-US',{month:'short',year:'numeric'}):'';
