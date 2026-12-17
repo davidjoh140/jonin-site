@@ -355,6 +355,31 @@
   var FK = ['ch', 'set', 'rar', 'gr', 'gd', 'foil', 'ed', 'sel'];
   var FL = { ch: 'Character', set: 'Set', rar: 'Rarity', gr: 'Grader', gd: 'Grade', foil: 'Foil type', ed: 'Edition', sel: 'Seller' };
   function gnum(s) { var n = parseFloat(s.grade); return isNaN(n) ? -1 : n; }
+  // Character icons (David, Dec 17 2026): the character filter is a row of face icons at the top instead of a
+  // dropdown. A slab's character name ("Itachi Uchiha & Kisame Hoshigaki") is matched to the site's characters
+  // (/chars.json) by name, so a pair slab shows under both. A name with no character page gets a letter icon.
+  var CL = null;
+  function charList() {
+    if (CL) return Promise.resolve(CL);
+    return fetch('/chars.json').then(function (r) { return r.json(); }).then(function (a) {
+      CL = (a || []).map(function (c) {
+        var lab = String(c.label || c.slug);
+        return { slug: c.slug, label: lab, re: new RegExp('(^|[^a-z])' + lab.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^a-z]|$)') };
+      });
+      return CL;
+    }).catch(function () { CL = []; return CL; });
+  }
+  function chKeys(s) {
+    var nm = String(s.character || ''), lo = nm.toLowerCase(); if (!nm) return [];
+    var out = (CL || []).filter(function (c) { return c.re.test(lo); }).map(function (c) { return c.slug; });
+    return out.length ? out : [nm];
+  }
+  function chInfo(k) { return (CL || []).filter(function (c) { return c.slug === k; })[0] || null; }
+  // Old shared links used the full name (?ch=Sasuke Uchiha): turn that into the character it names.
+  function chNorm(v) {
+    if (!v || chInfo(v)) return v;
+    var ks = chKeys({ character: v }); return ks[0] || v;
+  }
   function fval(s, k) {
     if (k === 'ch') return s.character || '';
     if (k === 'set') return String(s.set_id || String(s.card_id).split(':')[0]);
@@ -375,6 +400,7 @@
     for (var i = 0; i < FK.length; i++) {
       var k = FK[i]; if (k === skip || !F[k]) continue;
       if (k === 'gd') { if (gnum(s) < parseFloat(F.gd)) return false; continue; }
+      if (k === 'ch') { if (chKeys(s).indexOf(F.ch) < 0) return false; continue; }
       if (fval(s, k) !== F[k]) return false;
     }
     var pr = s.price == null || s.price === '' ? null : Number(s.price);
@@ -413,6 +439,14 @@
       '.fsf-b{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;font:600 13.5px Inter,sans-serif;color:var(--mute,#BDB2A2)}' +
       '.fsf-b b{color:var(--ink,#F7F1E3)}.fsf-x{margin-left:auto;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line,#2E2822);background:none;color:var(--ink,#F7F1E3);font:700 13px Inter,sans-serif;cursor:pointer}.fsf-x[hidden]{display:none}' +
       '.fsf-t{display:none}@media(max-width:620px){.fsf-t{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:40px;padding:0;border:0;background:none;color:var(--ink,#F7F1E3);font:800 15px Inter,sans-serif;cursor:pointer}.fsf-t:after{content:"▾"}.fsf.cl .fsf-g,.fsf.cl .fsf-b{display:none}.fsf:not(.cl) .fsf-t{margin-bottom:8px}.fsf:not(.cl) .fsf-t:after{content:"▴"}.fsf-g{grid-template-columns:1fr 1fr}}' +
+      '.fsci{display:flex;gap:8px;overflow-x:auto;margin:0 0 12px;padding:2px 2px 8px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}' +
+      '.fsci button{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;width:76px;padding:8px 4px 7px;border-radius:14px;border:1px solid var(--line,#2E2822);background:var(--panel,#1E1A16);color:var(--ink,#F7F1E3);font:700 12.5px Inter,sans-serif;cursor:pointer}' +
+      '.fsci button:hover{background:rgba(255,255,255,.05)}.fsci button[aria-pressed="true"]{border-color:var(--acc,#E0603F);box-shadow:0 0 0 1px var(--acc,#E0603F);background:rgba(224,96,63,.12)}' +
+      '.fsci button:disabled{opacity:.38;cursor:default}' +
+      '.fsci i{width:52px;height:52px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:var(--line,#2E2822);font:800 20px "Baloo 2",sans-serif;font-style:normal;color:var(--ink,#F7F1E3)}.fsci i img{width:100%;height:100%;object-fit:cover}' +
+      '.fsci button[aria-pressed="true"] i{box-shadow:0 0 0 2px var(--acc,#E0603F)}' +
+      '.fsci span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fsci em{font:600 11.5px Inter,sans-serif;font-style:normal;color:var(--mute,#BDB2A2)}' +
+      '@media(max-width:520px){.fsci button{width:66px}.fsci i{width:46px;height:46px}}' +
       '.fsh{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;margin:4px 0 18px;padding:18px;border:1px solid var(--line,#2E2822);border-radius:18px;background:var(--panel,#1E1A16)}' +
       '.fsh-av{width:84px;height:84px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:var(--line,#2E2822);color:var(--ink,#F7F1E3);font:800 32px "Baloo 2",sans-serif}.fsh-av img{width:100%;height:100%;object-fit:cover}' +
       '.fsh h1{margin:0;font:800 30px/1.1 "Baloo 2",sans-serif;overflow-wrap:anywhere}.fsh-m{margin:4px 0 0;font:500 14px Inter,sans-serif;color:var(--mute,#BDB2A2)}.fsh-m a{color:inherit}.fsh-m b{color:var(--ink,#F7F1E3)}' +
@@ -429,9 +463,26 @@
     opts = opts || {}; css(); fcss();
     var F = readF(), keys = FK.filter(function (k) { return !(opts.noSeller && k === 'sel'); });
     if (opts.noSeller) delete F.sel;
+    if (F.ch) F.ch = chNorm(F.ch);
     var show = rows.length > 1;
-    box.innerHTML = (show ? '<div class="fsf' + (window.innerWidth <= 620 && !keys.some(function (k) { return F[k]; }) ? ' cl' : '') + '"><button type="button" class="fsf-t" aria-expanded="false">Filter and sort</button><div class="fsf-g">' +
-      keys.map(function (k) { return '<label><span>' + FL[k] + '</span><select data-fk="' + k + '"></select></label>'; }).join('') +
+    // Characters on these slabs, most slabs first; the icon row only shows when there's more than one.
+    var chTot = {}, chOrd = [];
+    rows.forEach(function (s) { chKeys(s).forEach(function (k) { if (!chTot[k]) { chTot[k] = 0; chOrd.push(k); } chTot[k]++; }); });
+    chOrd.sort(function (a, b) { return chTot[b] - chTot[a] || chLab(a).localeCompare(chLab(b)); });
+    var chips = show && chOrd.length > 1, sel = keys.filter(function (k) { return k !== 'ch'; });
+    function chLab(k) { var c = chInfo(k); return c ? c.label : k; }
+    function chIcon(k) { var c = chInfo(k); return '<i>' + (c ? '<img src="/chars/' + esc(c.slug) + '.webp" alt="" loading="lazy" decoding="async">' : esc(String(k).charAt(0).toUpperCase())) + '</i>'; }
+    function chipsHtml() {
+      var pool = rows.filter(function (s) { return match(s, F, 'ch'); }), n = {};
+      pool.forEach(function (s) { chKeys(s).forEach(function (k) { n[k] = (n[k] || 0) + 1; }); });
+      return '<button type="button" data-fch="" aria-pressed="' + !F.ch + '"><i>All</i><span>All</span><em>' + pool.length + '</em></button>' +
+        chOrd.map(function (k) {
+          var c = n[k] || 0, on = F.ch === k;
+          return '<button type="button" data-fch="' + esc(k) + '" aria-pressed="' + on + '"' + (c || on ? '' : ' disabled') + ' title="' + esc(chLab(k)) + '">' + chIcon(k) + '<span>' + esc(chLab(k)) + '</span><em>' + c + '</em></button>';
+        }).join('');
+    }
+    box.innerHTML = (chips ? '<div class="fsci" role="group" aria-label="Filter by character"></div>' : '') + (show ? '<div class="fsf' + (window.innerWidth <= 620 && !keys.some(function (k) { return F[k]; }) ? ' cl' : '') + '"><button type="button" class="fsf-t" aria-expanded="false">Filter and sort</button><div class="fsf-g">' +
+      sel.map(function (k) { return '<label><span>' + FL[k] + '</span><select data-fk="' + k + '"></select></label>'; }).join('') +
       '<label class="fsf-w"><span>Price</span><span class="fsf-pr"><input type="number" inputmode="numeric" min="0" placeholder="Min $" data-fk="min" value="' + esc(F.min || '') + '"><input type="number" inputmode="numeric" min="0" placeholder="Max $" data-fk="max" value="' + esc(F.max || '') + '"></span></label>' +
       '<label><span>Sort</span><select data-fk="sort"><option value="new">Newest</option><option value="phi">Price: high to low</option><option value="plo">Price: low to high</option><option value="grade">Grade: high to low</option></select></label>' +
       '</div><div class="fsf-b"><span class="fsf-n"></span><button type="button" class="fsf-x">Clear filters</button></div></div>' : '') +
@@ -458,7 +509,8 @@
     }
     function draw() {
       if (show) {
-        keys.forEach(function (k) { var el = box.querySelector('select[data-fk="' + k + '"]'); el.innerHTML = opts1(k); el.classList.toggle('on', !!F[k]); });
+        sel.forEach(function (k) { var el = box.querySelector('select[data-fk="' + k + '"]'); el.innerHTML = opts1(k); el.classList.toggle('on', !!F[k]); });
+        if (chips) box.querySelector('.fsci').innerHTML = chipsHtml();
         var so = box.querySelector('select[data-fk="sort"]'); so.value = F.sort || 'new';
         ['min', 'max'].forEach(function (k) { box.querySelector('input[data-fk="' + k + '"]').classList.toggle('on', !!F[k]); });
       }
@@ -484,6 +536,12 @@
       F[k] = e.target.value.replace(/[^\d.]/g, ''); clearTimeout(tmr); tmr = setTimeout(function () { writeF(F); draw(); }, 250);
     });
     box.addEventListener('click', function (e) {
+      var cb = e.target.closest && e.target.closest('[data-fch]');
+      if (cb) {
+        var v = cb.getAttribute('data-fch'); F.ch = v && F.ch !== v ? v : ''; writeF(F); draw();
+        if (window.jtrack) try { jtrack('slab-filter', { key: 'ch', value: F.ch, page: where, via: 'icon' }); } catch (_) {}
+        return;
+      }
       if (e.target.closest && e.target.closest('.fsf-t')) { var f = box.querySelector('.fsf'); f.classList.toggle('cl'); e.target.setAttribute('aria-expanded', String(!f.classList.contains('cl'))); return; }
       if (e.target.closest && e.target.closest('.fsf-x')) {
         F = { sort: F.sort || 'new' }; writeF(F);
@@ -621,7 +679,7 @@
     var loadShop = function () {
       var sold = fetch(SUPA + '/rest/v1/rpc/featured_slabs_sold', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: '{"p_limit":200}' })
         .then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; });
-      Promise.all([live({}), sold])
+      Promise.all([live({}), sold, charList()])
         .then(function (x) { shopPage(x[0] || [], x[1] || []); })
         .catch(function () { failed(shop, loadShop); });
     };
@@ -630,7 +688,7 @@
   }
   var arg = cardBox && !car && !all ? { p_card_id: cardBox.getAttribute('data-fslab-card') } : {};
   var load = function () {
-    live(arg)
+    Promise.all([live(arg), all ? charList() : null]).then(function (x) { return x[0]; })
       .then(function (rows) { return (rows.length ? mrpc('my_featured_matches') : Promise.resolve(null)).then(function (m) { return [rows, m || []]; }); })
       .then(function (res) {
         var rows = res[0], matches = res[1];
