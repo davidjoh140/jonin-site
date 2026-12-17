@@ -191,7 +191,8 @@ def lists_index(chars, cards, sets_by_id, mv_chars, pop_chars, overall, all_vote
     rec = load_recent()
     recent = [(by_key[k], p, v, d, src) for k, p, v, d, _u, src in rec.get('sales', []) if k in by_key][:LISTS_PREVIEW_N]
     favs = overall[:LISTS_PREVIEW_N]
-    bands = [sum(1 for c in cards if c.get('pb') == b) for b in range(len(B.BANDS))]
+    # Dec 17 2026: same grouping as the price guide's Raw value view, so the #band-N links land on matching counts
+    bands = [sum(1 for c in cards if c.get('pb') is not None and B.guide_raw_band(c) == b) for b in range(len(B.BANDS))]
     latest = max((c['top'][3] for c in sold if c['top'][3]), default='')
     mv_set, pop_set = {c['slug'] for c in mv_chars}, {c['slug'] for c in pop_chars}
     n_sold = len(sold)
