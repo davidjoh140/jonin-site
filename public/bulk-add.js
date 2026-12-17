@@ -690,5 +690,5 @@
     var J = API(); if (!J || !J.data() || !slabs.length) return;
     open('import'); ov.querySelector('#jb-h').textContent = 'List for sale'; listStep(slabs, '');
   }
-  window.JoninBulkUI = { open: open, sell: sell, parse: function (t) { return parse(t, 'NM'); } };
+  window.JoninBulkUI = { open: open, sell: sell, parse: function (t) { return parse(t, 'NM'); }, ver: verFrom, short: short };
 })();
