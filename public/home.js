@@ -550,7 +550,7 @@ document.addEventListener('jonin:alerts',()=>refreshMarks());
 if(window.JoninQA)JoninQA.signup=m=>openAuth(m==='in'?'in':'up');else document.addEventListener('DOMContentLoaded',()=>{if(window.JoninQA)JoninQA.signup=m=>openAuth(m==='in'?'in':'up')});
 function sbc(){if(!sb&&window.supabase)sb=window.supabase.createClient(SUPA,SUPA_KEY);return sb}
 async function setUser(u){if((u&&u.id)===(ME&&ME.id))return;if(u)sentClear();const guest=!ME?{items:[...COLL],conds:new Map(CONDS),slabs:SLABS.slice(),slabsHave:GSH}:null;ME=u;COLL.clear();CONDS.clear();COMPS.clear();SLABS=[];SLABFORM='';VENDOR=null;VSELL='';MYP=null;MEMBER=false;MYBADGE=null;NMNEXT=undefined;NMEDIT=false;LISTS=[];LITEMS=new Map();OPENL='';
-  if(u){const [p,it,mb,sl]=await Promise.all([sb.from('profiles').select('*').eq('id',u.id).maybeSingle(),allRows(()=>sb.from('collection_items').select('card_id,printing,edition,kind,qty,conds').order('card_id').order('printing').order('edition').order('kind')),sb.from('memberships').select('active,until,founding').eq('user_id',u.id).maybeSingle(),sb.from('collection_slabs').select('id,card_id,printing,edition,grader,grade,cert,counted,psa_status,psa_front').order('created_at').limit(5000)]);MYP=p.data;(it.data||[]).forEach(i=>{const k=ck(i.card_id,i.printing,i.edition,i.kind);COLL.set(k,i.qty);if(Array.isArray(i.conds))CONDS.set(k,i.conds)});SLABS=sl.data||[];const m=mb.data,act=!!(m&&m.active&&(!m.until||new Date(m.until)>new Date()));MEMBER=true;MYBADGE=act?(m.founding?'founding':'premium'):null;/* Club tools free for every signed-in member (David, Dec 4 2026; db/083) */loadFbPts();loadLists();loadVendor();
+  if(u){const [p,it,mb,sl]=await Promise.all([sb.from('profiles').select('*').eq('id',u.id).maybeSingle(),allRows(()=>sb.from('collection_items').select('card_id,printing,edition,kind,qty,conds').order('card_id').order('printing').order('edition').order('kind')),sb.from('memberships').select('active,until,founding').eq('user_id',u.id).maybeSingle(),sb.from('collection_slabs').select('id,card_id,printing,edition,grader,grade,cert,counted,psa_status,psa_front,psa_back').order('created_at').limit(5000)]);MYP=p.data;(it.data||[]).forEach(i=>{const k=ck(i.card_id,i.printing,i.edition,i.kind);COLL.set(k,i.qty);if(Array.isArray(i.conds))CONDS.set(k,i.conds)});SLABS=sl.data||[];const m=mb.data,act=!!(m&&m.active&&(!m.until||new Date(m.until)>new Date()));MEMBER=true;MYBADGE=act?(m.founding?'founding':'premium'):null;/* Club tools free for every signed-in member (David, Dec 4 2026; db/083) */loadFbPts();loadLists();loadVendor();
     if(guest&&(guest.items.length||guest.slabs.length||guest.slabsHave))await mergeGuest(guest);
     else{const pg=pendingFromMeta(u);if(pg)await mergeGuest(pg)}   // cards marked in another browser before an email sign-up
     const clr=pendingMeta(u)?sb.auth.updateUser({data:{jonin_pending:null}}).catch(()=>{}):null;
@@ -1023,11 +1023,13 @@ const vContactRow=()=>VENDOR&&VENDOR.contact?'':`<label>Buyers reach me on<selec
 function vSellForm(s){if(!ME||!VENDOR||VSELL!==String(s.id))return '';const f=vMatch(s),msg=`<span class="mt" data-vsmsg>${esc(VSMSG)}</span>`;
   if(f){const exp=f.status==='live'&&!f.live;return `<div class="vsf" data-vsf="${esc(s.id)}" data-vlid="${esc(f.id)}"><label>Price ($)<input name="vp" type="number" min="1" step="1" inputmode="numeric" placeholder="Empty = Make offer" value="${f.price==null?'':esc(f.price)}"></label>
     <label class="wide">Short note (optional)<input name="vn" maxlength="90" value="${esc(f.note||'')}"></label>
+    ${vBackRow(f)}
     <div class="row"><button type="button" class="pill" data-vact="edit">Save</button>${f.status==='live'?`<button type="button" class="clear" data-vact="renew">${exp?'Put it back up':'Renew 30 days'}</button>`:''}<button type="button" class="clear" data-vact="sold">Sold it</button><button type="button" class="clear" data-vact="remove">Take down</button><button type="button" class="clear" data-vcancel>Close</button>${msg}</div>
     <p class="mt" style="margin:0">${f.status==='pending'?'Jonin checks every listing before it goes up.':`Up until ${new Date(f.expires_at).toLocaleDateString()} · ${f.clicks} buyer click${f.clicks==1?'':'s'} so far. Changing the price restarts your 30 days.`}</p></div>`}
   const ph=/^https:\/\//.test(s.psa_front||'');
   return `<div class="vsf" data-vsf="${esc(s.id)}">${vContactRow()}<label>Price ($)<input name="vp" type="number" min="1" step="1" inputmode="numeric" placeholder="Empty = Make offer"></label>
-  ${ph?'<span class="mt">Uses PSA’s photo of this slab.</span>':'<label class="wide">Photo of the slab front<input name="vf" type="file" accept="image/*"></label>'}
+  ${ph?'<span class="mt">Uses PSA’s photo of this slab'+(/^https:\/\//.test(s.psa_back||'')?', front and back':'')+'.</span>':'<label class="wide">Photo of the slab front<input name="vf" type="file" accept="image/*"></label>'}
+  ${ph&&/^https:\/\//.test(s.psa_back||'')?'':'<label class="wide">Photo of the slab back (optional)<input name="vb" type="file" accept="image/*"></label>'}
   <label>Pop at this grade<input name="vpp" type="number" min="0" step="1" inputmode="numeric" placeholder="Optional"></label><label>Pop graded higher<input name="vph" type="number" min="0" step="1" inputmode="numeric" placeholder="Optional"></label>
   <label class="wide">Short note (optional)<input name="vn" maxlength="90" placeholder="Cleanest copy around"></label>
   <div class="row"><button type="button" class="pill" data-vsend="${esc(s.id)}">List for sale</button><button type="button" class="clear" data-vcancel>Cancel</button>${msg}</div>
@@ -1044,7 +1046,8 @@ async function vSend(id){const s=SLABS.find(x=>String(x.id)===id),box=document.q
   b.disabled=true;m.textContent='Sending…';
   try{if(!VENDOR.contact)await vSaveContact(box);
     const fi=box.querySelector('[name=vf]');
-    await vList(s,{price,file:fi&&fi.files[0],note:box.querySelector('[name=vn]').value.trim()||null,pop:vInt(box,'vpp'),popHigher:vInt(box,'vph')});
+    const bi=box.querySelector('[name=vb]');
+    await vList(s,{price,file:fi&&fi.files[0],back:bi&&bi.files[0],note:box.querySelector('[name=vn]').value.trim()||null,pop:vInt(box,'vpp'),popHigher:vInt(box,'vph')});
     VSELL='';VSMSG='';toast('Listed. Jonin will check it, then it goes up for sale.');await loadVendor()}
   catch(er){m.textContent=er.message||String(er);b.disabled=false}}
 // One slab listing (used by the slab row form and by Quick add's "List any for sale?" step): photo = PSA's slab photo, else the uploaded file.
@@ -1053,13 +1056,25 @@ async function vList(s,o){let photo=/^https:\/\//.test(s.psa_front||'')?s.psa_fr
   if(!photo){const ext=((file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,''))||'jpg',path='u'+ME.id+'/'+String(s.card_id).replace(/[^A-Za-z0-9]/g,'-')+'-'+Date.now()+'.'+ext;
     const up=await sb.storage.from('featured-slabs').upload(path,file,{contentType:file.type||'image/jpeg'});if(up.error)throw up.error;photo=sb.storage.from('featured-slabs').getPublicUrl(path).data.publicUrl}
   const r=await sb.rpc('list_my_slab',{p_slab:s.id,p_price:o.price,p_note:o.note||null,p_photo_url:photo,p_pop:o.pop??null,p_pop_higher:o.popHigher??null});if(r.error)throw r.error;
+  if(o.back&&r.data)await vSetBack(r.data,s.card_id,o.back);
   if(window.jtrack)try{jtrack('slab-list',{card:s.card_id})}catch(_){}return r.data}
+// Back photo of a listed slab (db/132, David Dec 17 2026): optional; PSA-verified slabs use PSA's photo of the back.
+function vBackRow(f){const own=/^https:\/\//.test(f.back_url||''),psa=!own&&/^https:\/\//.test(f.psa_back||'');
+  if(psa)return '<span class="mt wide">Uses PSA’s photo of the back.</span>';
+  return own?'<span class="mt wide">Back photo added. <button type="button" class="clear" data-vact="noback">Remove it</button></span>':'<label class="wide">Photo of the slab back (optional)<input name="vb" type="file" accept="image/*"></label>'}
+async function vSetBack(id,cardId,file){let url=null;
+  if(file){const ext=((file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,''))||'jpg',path='u'+ME.id+'/'+String(cardId).replace(/[^A-Za-z0-9]/g,'-')+'-back-'+Date.now()+'.'+ext;
+    const up=await sb.storage.from('featured-slabs').upload(path,file,{contentType:file.type||'image/jpeg'});if(up.error)throw up.error;url=sb.storage.from('featured-slabs').getPublicUrl(path).data.publicUrl}
+  const r=await sb.rpc('set_my_listing_back',{p_id:id,p_url:url});if(r.error)throw r.error}
 async function vAct(box,act){const m=box.querySelector('[data-vsmsg]'),id=+box.dataset.vlid,pv=(box.querySelector('[name=vp]')||{}).value,price=pv==null||String(pv).trim()===''?null:+pv;
   if(act==='edit'&&price!=null&&!(price>0)){m.textContent='Enter a price above 0, or leave it empty for Make offer.';return}
   const old=((VENDOR&&VENDOR.listings)||[]).find(f=>f.id===id),reup=act==='edit'&&old&&old.status==='live'&&(old.price==null?null:+old.price)!==price;
   if(act==='remove'&&!confirm('Take this slab off sale? It stays in your collection.'))return;
+  if(act==='noback'){const m2=box.querySelector('[data-vsmsg]');m2.textContent='Saving…';try{await vSetBack(+box.dataset.vlid,null,null);toast('Back photo removed.');await loadVendor();vRefresh()}catch(er){m2.textContent=er.message||String(er)}return}
   if(act==='sold'&&!confirm('Mark it sold? The listing comes down and the slab stays in your collection (remove it there if it’s gone).'))return;
-  m.textContent='Saving…';const r=await sb.rpc('my_listing_action',{p_id:id,p_action:act,p_price:price,p_note:(box.querySelector('[name=vn]')||{}).value||null});
+  m.textContent='Saving…';
+  const bf=act==='edit'&&box.querySelector('[name=vb]');if(bf&&bf.files[0]){try{await vSetBack(id,old&&old.card_id,bf.files[0])}catch(er){m.textContent=er.message||String(er);return}}
+  const r=await sb.rpc('my_listing_action',{p_id:id,p_action:act,p_price:price,p_note:(box.querySelector('[name=vn]')||{}).value||null});
   if(r.error){m.textContent=r.error.message;return}VSELL='';VSMSG='';toast({edit:reup?'Price saved. Up for another 30 days.':'Saved.',renew:'Renewed for 30 days.',remove:'Taken down.',sold:'Nice sale! Listing taken down.'}[act]);await loadVendor();vRefresh()}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-vsell],[data-vsend],[data-vcancel],[data-vact],[data-vcedit],[data-vcsave]');if(!t)return;
   if(t.dataset.vsell!=null){VSELL=t.dataset.vsell;VSMSG='';vRefresh()}else if(t.dataset.vsend!=null)vSend(t.dataset.vsend);
