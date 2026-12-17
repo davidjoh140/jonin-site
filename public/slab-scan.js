@@ -93,13 +93,29 @@
     ov.querySelector('#ss-acts').hidden = true;
     ov.querySelector('#ss-in').innerHTML = '<div class="ss-cam" id="ss-cam"></div>' +
       '<p class="ss-help" id="ss-camm">' + (msg ? msg : 'Fill the box with the <b>barcode</b> or <b>QR code</b> on the PSA label (newer slabs have both on the back). Hold still a second.') + '</p>' +
+      '<div class="ss-man"><button type="button" class="ss-btn" data-ssrescan style="flex:1">↻ Rescan</button></div>' +
       '<form class="ss-man"><input data-ssman inputmode="numeric" autocomplete="off" placeholder="Or type the cert number" aria-label="PSA cert number"><button class="ss-btn" type="submit">Look up</button></form>';
     startCam();
+  }
+  /* Rescan (David, Dec 17 2026): the ↻ Rescan button, or tapping the camera picture, restarts the camera from scratch
+     and forgets what it had read so far. */
+  var restarting = false;
+  function rescan() {
+    if (restarting || S.busy) return;
+    restarting = true; R = { last: '', n: 0, bad: 0, seen: R.seen || {} };
+    camMsg('Restarting the camera…');
+    stopCam().then(function () {
+      restarting = false;
+      if (!ov || ov.hidden || !ov.querySelector('#ss-cam')) return;
+      ov.querySelector('#ss-cam').innerHTML = '';
+      camMsg('Fill the box with the <b>barcode</b> or <b>QR code</b> on the PSA label. Hold still a second.');
+      startCam();
+    });
   }
   function camMsg(html) { var m = ov && ov.querySelector('#ss-camm'); if (m) m.innerHTML = html; }
   function startCam() {
     loadLib().then(function () {
-      if (!ov || ov.hidden || !ov.querySelector('#ss-cam')) return;
+      if (!ov || ov.hidden || !ov.querySelector('#ss-cam') || scanner) return;
       var F = window.Html5QrcodeSupportedFormats;
       scanner = new window.Html5Qrcode('ss-cam', { verbose: false, formatsToSupport: [F.QR_CODE, F.CODE_128, F.CODE_39],
         experimentalFeatures: { useBarCodeDetectorIfSupported: true } });
@@ -205,7 +221,7 @@
     else if (d.reason === 'psa_limit') msg = 'Jonin has used today’s PSA lookups. Slabs someone already looked up still work. For this one, add it by hand with Quick add, or scan it again tomorrow.';
     else msg = 'PSA can’t look this up right now. Try again in a bit, or add it by hand with Quick add.';
     ov.querySelector('#ss-in').innerHTML = '<p class="ss-help" style="font-size:14px;color:var(--ink,#F7F1E3)">' + msg + '</p><p class="ss-help">Cert ' + cert + '</p>';
-    acts('<button type="button" class="ss-btn" data-ssquick>Quick add</button><button type="button" class="ss-btn go" data-ssnext>Scan next</button>');
+    acts('<button type="button" class="ss-btn" data-ssquick>Quick add</button><button type="button" class="ss-btn go" data-ssnext>↻ Scan again</button>');
   }
 
   function acts(html) { var a = ov.querySelector('#ss-acts'); a.innerHTML = html; a.hidden = false; }
@@ -273,7 +289,9 @@
   function onClick(e) {
     var t = e.target;
     if (t === ov || t.closest('[data-ssx]')) return close();
+    if (t.closest('#ss-cam')) { rescan(); return; }
     var b = t.closest('button'); if (!b || b.disabled) return;
+    if (b.matches('[data-ssrescan]')) { rescan(); return; }
     if (b.matches('[data-ssnext]')) { camView(''); return; }
     if (b.matches('[data-ssquick]')) { if (UI()) UI().open('import'); return; }
     if (b.matches('[data-ssadd]')) { add(b.dataset.ssadd === 'sell', b); return; }
