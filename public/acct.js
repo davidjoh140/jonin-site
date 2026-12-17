@@ -87,8 +87,6 @@
           (p.next?'<small>'+(p.next_at-pts)+((p.next_at-pts)===1?' scroll':' scrolls')+' to '+esc(p.next)+'</small>':'<small>Top rank</small>')+'</a>':'')+
         nextRow(s)+
         '<a class="jmi" role="menuitem" '+mine+'>'+lb('shelf','My collection<small>Haves, wants, slabs and profile</small>')+'</a>'+
-        // Quick add (David, Dec 17 2026): paste cards, slabs or PSA certs into My collection, then list slabs for sale.
-        (s.home?'<button type="button" class="jmi" role="menuitem" data-bulk="import">':'<a class="jmi" role="menuitem" href="/?quickadd=1#mine">')+lb('join','Quick add<small>Add cards and slabs fast, then list slabs for sale</small>')+(s.home?'</button>':'</a>')+
         '<a class="jmi" role="menuitem" '+(s.home?'href="#lists" data-v="mine" data-lmine':'href="/#lists"')+'>'+lb('scrollOpen','My lists<small>Your own card lists</small>')+'</a>'+
         '<a class="jmi" role="menuitem" href="/alerts/">'+lb('bell','My alerts<small>Get pinged when a card you want is listed</small>')+'</a>'+
         // Discord in the account menu (David, 2026-12-01; one-click join for everyone 2026-12-02): "Connect Discord & join"

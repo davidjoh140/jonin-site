@@ -1021,17 +1021,13 @@ async function vSend(id){const s=SLABS.find(x=>String(x.id)===id),box=document.q
   if(price!=null&&!(price>0)){m.textContent='Enter a price above 0, or leave it empty for Make offer.';return}
   b.disabled=true;m.textContent='Sending…';
   try{if(!VENDOR.contact)await vSaveContact(box);
-    const fi=box.querySelector('[name=vf]');
-    await vList(s,{price,file:fi&&fi.files[0],note:box.querySelector('[name=vn]').value.trim()||null,pop:vInt(box,'vpp'),popHigher:vInt(box,'vph')});
-    VSELL='';VSMSG='';toast('Listed. Jonin will check it, then it goes up for sale.');await loadVendor()}
+    let photo=/^https:\/\//.test(s.psa_front||'')?s.psa_front:null;const fi=box.querySelector('[name=vf]'),file=fi&&fi.files[0];
+    if(!photo&&!file)throw new Error('Add a photo of the front of the slab.');
+    if(file){const ext=((file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,''))||'jpg',path='u'+ME.id+'/'+String(s.card_id).replace(/[^A-Za-z0-9]/g,'-')+'-'+Date.now()+'.'+ext;
+      const up=await sb.storage.from('featured-slabs').upload(path,file,{contentType:file.type||'image/jpeg'});if(up.error)throw up.error;photo=sb.storage.from('featured-slabs').getPublicUrl(path).data.publicUrl}
+    const r=await sb.rpc('list_my_slab',{p_slab:s.id,p_price:price,p_note:box.querySelector('[name=vn]').value.trim()||null,p_photo_url:photo,p_pop:vInt(box,'vpp'),p_pop_higher:vInt(box,'vph')});if(r.error)throw r.error;
+    VSELL='';VSMSG='';toast('Listed. Jonin will check it, then it goes up for sale.');if(window.jtrack)try{jtrack('slab-list',{card:s.card_id})}catch(_){}await loadVendor()}
   catch(er){m.textContent=er.message||String(er);b.disabled=false}}
-// One slab listing (used by the slab row form and by Quick add's "List any for sale?" step): photo = PSA's slab photo, else the uploaded file.
-async function vList(s,o){let photo=/^https:\/\//.test(s.psa_front||'')?s.psa_front:null;const file=o.file;
-  if(!photo&&!file)throw new Error('Add a photo of the front of the slab.');
-  if(!photo){const ext=((file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,''))||'jpg',path='u'+ME.id+'/'+String(s.card_id).replace(/[^A-Za-z0-9]/g,'-')+'-'+Date.now()+'.'+ext;
-    const up=await sb.storage.from('featured-slabs').upload(path,file,{contentType:file.type||'image/jpeg'});if(up.error)throw up.error;photo=sb.storage.from('featured-slabs').getPublicUrl(path).data.publicUrl}
-  const r=await sb.rpc('list_my_slab',{p_slab:s.id,p_price:o.price,p_note:o.note||null,p_photo_url:photo,p_pop:o.pop??null,p_pop_higher:o.popHigher??null});if(r.error)throw r.error;
-  if(window.jtrack)try{jtrack('slab-list',{card:s.card_id})}catch(_){}return r.data}
 async function vAct(box,act){const m=box.querySelector('[data-vsmsg]'),id=+box.dataset.vlid,pv=(box.querySelector('[name=vp]')||{}).value,price=pv==null||String(pv).trim()===''?null:+pv;
   if(act==='edit'&&price!=null&&!(price>0)){m.textContent='Enter a price above 0, or leave it empty for Make offer.';return}
   if(act==='remove'&&!confirm('Take this slab off sale? It stays in your collection.'))return;
@@ -1357,23 +1353,7 @@ window.JoninBulk={data:()=>D,signed:()=>!!ME,combos,cid,
     const rows=[...touched.keys()].map(k=>{const a=k.split('|');return {user_id:ME.id,card_id:a[0],printing:a[1],edition:a[2],kind:'have',qty:COLL.get(k),conds:condsOf(k),updated_at:now}});
     let ok=true;for(let i=0;i<rows.length;i+=400){const part=rows.slice(i,i+400),r=await sb.from('collection_items').upsert(part);
       if(r.error){ok=false;part.forEach(x=>{const k=ck(x.card_id,x.printing,x.edition,'have'),[q0,c0]=touched.get(k);if(q0)COLL.set(k,q0);else COLL.delete(k);if(c0)CONDS.set(k,c0);else CONDS.delete(k)})}}
-    if(ok)mileCheck();return done(ok)},
-  // Quick add (David, Dec 17 2026): slabs from the same box, then "List any for sale?" for the new ones.
-  // PSA cert on its own: psa-lookup without a card finds the card (needs PSA API access; until then it comes back queued).
-  card:id=>D&&D.cards.find(x=>cid(x)===id)||null,
-  async psaLookup(cert){if(!ME||!sb)return {status:'signin'};try{const r=await sb.functions.invoke('psa-lookup',{body:{cert}});return r.error||!r.data?{status:'queued'}:r.data}catch(_){return {status:'queued'}}},
-  async addSlabs(items){const rows=[];items.forEach(it=>{for(let i=0;i<Math.max(1,Math.min(20,+it.q||1));i++)rows.push({card_id:cid(it.c),printing:it.p,edition:it.e||'',grader:it.grader,grade:String(it.grade).slice(0,12),cert:i===0&&it.cert?String(it.cert).slice(0,30):null,counted:slabsHave()})});
-    if(!rows.length)return {ok:true,slabs:[]};let made=[];
-    if(ME){const r=await sb.from('collection_slabs').insert(rows).select('id,card_id,printing,edition,grader,grade,cert,counted,psa_status,psa_front');if(r.error)return {ok:false,slabs:[]};made=r.data||[]}
-    else{made=rows.map((x,i)=>Object.assign({id:'g'+Date.now()+'-'+i},x))}
-    SLABS.push(...made);if(!ME){gSave();paintAcct()}
-    const have=made.filter(x=>x.counted).map(x=>({c:D.cards.find(c=>cid(c)===x.card_id),p:x.printing,e:x.edition,q:1,cond:'NM'})).filter(x=>x.c);
-    if(have.length)await this.add(have);else{refreshMarks();if(VIEW==='mine')renderMine();if(ME)mileCheck()}
-    if(window.jtrack)try{jtrack('collection-quick-slabs',{n:made.length,signed_in:!!ME})}catch(_){}return {ok:true,slabs:made}},
-  async vendor(){if(!ME)return null;if(!VENDOR)await loadVendor();return VENDOR},
-  async saveContact(kind,contact){const r=await sb.rpc('set_sell_contact',{p_kind:kind,p_contact:contact});if(r.error)throw r.error;if(VENDOR){VENDOR.contact_kind=r.data.kind;VENDOR.contact=r.data.contact;VENDOR.contact_url=r.data.url}},
-  async listSlab(id,o){const s=SLABS.find(x=>String(x.id)===String(id));if(!s)throw new Error('That slab isn’t in your collection.');return vList(s,o)},
-  async done(){await loadVendor();vRefresh()}};
-const bulkBtns=()=>'<button type="button" class="pill" data-bulk="set" title="Tick the cards you have from a set checklist and add them all at once">＋ Add a whole set</button><button type="button" class="pill" data-bulk="import" title="Paste card numbers, slabs or PSA certs, or upload a CSV">⚡ Quick add</button>';
+    if(ok)mileCheck();return done(ok)}};
+const bulkBtns=()=>'<button type="button" class="pill" data-bulk="set" title="Tick the cards you have from a set checklist and add them all at once">＋ Add a whole set</button><button type="button" class="pill" data-bulk="import" title="Paste a card list or upload a CSV">⇪ Import a list</button>';
 }
 
