@@ -242,9 +242,11 @@ html body header .hw .jat small{letter-spacing:0;font-size:10px}
    you drag the row up/down into it and the links slid out of view. Lock the up/down axis and drop the dropdown where it
    can never open (no hover under 1025px). */
 @media (max-width:1199px){
-  html body header .hw>nav{overflow-y:hidden;touch-action:pan-x;overscroll-behavior:contain}
+  html body header .hw>nav{overflow-y:hidden;touch-action:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 }
-@media (max-width:1024px){html body header .hw>nav .pdd{display:none}}
+/* Menu wouldn't swipe on iPhone (David, Dec 17 2026): touch-action:pan-x plus the hidden Prices dropdown inside the row
+   blocked the swipe. Phones/tablets never open the dropdowns, so take them out of the row entirely. */
+@media (max-width:1024px){html body header .hw>nav .pdd,html body header .hw>nav .pxd{display:none}}
 /* Footer directory links (SEO 4.3, Dec 1): their own line under the disclaimer, wrapping on phones. */
 footer .flinks{display:block;margin-top:10px;line-height:2}
 footer .flinks a{white-space:nowrap}

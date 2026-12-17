@@ -236,10 +236,10 @@ def home_band():
             'background:var(--acc,#E0603F);color:#1A0F02;text-decoration:none;font-size:15px;font-weight:600;'
             'box-shadow:0 4px 18px rgba(224,96,63,.28)}'
             '.cgband:hover{background:var(--acc2,#EC7A5C);color:#1A0F02}'
-            '.cgband b{background:#1A0F02;color:var(--acc,#E0603F);font-size:11px;letter-spacing:.06em;padding:2px 8px;border-radius:99px}'
-            '.cgband .cgn{margin-left:auto;white-space:nowrap;font-weight:700}'
+            '.cgband b{flex:none;display:inline-flex;align-items:center;justify-content:center;line-height:1;background:#1A0F02;color:var(--acc,#E0603F);font-size:11px;letter-spacing:.06em;padding:5px 9px;border-radius:99px}.cgband .cgt{flex:1;min-width:0;line-height:1.3}'
+            '.cgband .cgn{flex:none;margin-left:auto;white-space:nowrap;font-weight:700}@media(max-width:600px){.cgband{gap:10px;padding:11px 14px;font-size:14px;margin-bottom:16px}.cgband .cgn{font-size:13px}}'
             '</style>'
-            f'<b>NEW</b><span>{GAME} (2027): see every revealed card so far</span><span class="cgn">{n} cards →</span></a><!--/cgband-->')
+            f'<b>NEW</b><span class="cgt">{GAME} (2027): see every revealed card so far</span><span class="cgn">{n} cards →</span></a><!--/cgband-->')
 
 
 def build(write, root):
