@@ -112,7 +112,39 @@ def main():
             changed += 1
     if changed:
         CARDS.write_text(json.dumps(data, ensure_ascii=True, separators=(",", ":")))
-    print(json.dumps({"images": len(urls), "made": made, "failed": failed, "cards_json_changed": changed}))
+    pmade = printing_thumbs(m)
+    print(json.dumps({"images": len(urls), "made": made, "failed": failed, "cards_json_changed": changed, "printing_thumbs": pmade}))
+
+
+PART = ROOT / "printing-art.json"
+MAX_PRINTING_THUMBS = 1500      # per run; first run makes ~2,600 over two runs
+
+
+def printing_thumbs(m):
+    """Grid thumbnails for the other-printing photos in printing-art.json (David, Dec 17 2026), added as "t"."""
+    if not PART.exists():
+        return 0
+    data = json.loads(PART.read_text())
+    entries = [e for prs in data["cards"].values() for e in prs.values()]
+    todo = sorted({e["i"] for e in entries if thumb_name(e["i"]) not in m["t"]})[:MAX_PRINTING_THUMBS]
+    made = 0
+    if todo and r2.configured():
+        with cf.ThreadPoolExecutor(8) as ex:
+            for u, res in zip(todo, ex.map(lambda u: _safe(make, u), todo)):
+                if res == "made":
+                    m["t"].add(thumb_name(u))
+                    made += 1
+        if made:
+            r2.save_manifest(m)
+    changed = False
+    for e in entries:
+        t = thumb_url(e["i"], m)
+        if t and e.get("t") != t:
+            e["t"] = t
+            changed = True
+    if changed:
+        PART.write_text(json.dumps(data, separators=(",", ":"), sort_keys=True))
+    return made
 
 
 def _safe(fn, u):

@@ -199,3 +199,12 @@ def test_promo_printing_of_set_card():
     assert out["N-US-010"]["pv"] == "Promo" and out["N-US-010"]["pimg"] == "https://x/p.webp"
     assert out["N-US-025"]["pv"] == "1st Place prize" and "pimg" not in out["N-US-025"]
     assert "pv" not in out["PR005"] and "pv" not in out["N-1"]
+
+
+def test_printing_art_skips_main_image_and_adds_thumbs():
+    scans = [{"id": 1, "card_id": "1:N-1", "printing": "Normal", "quality": "clean", "public": True, "image_url": "https://x/a.webp"},
+             {"id": 2, "card_id": "1:N-1", "printing": "Diamond foil", "quality": "clean", "public": True, "image_url": "https://x/d.webp"},
+             {"id": 3, "card_id": "1:N-2", "printing": "Super Rare", "quality": "clean", "public": True, "image_url": "https://x/s.webp"}]
+    from export_cards import printing_art
+    out = printing_art(scans, thumb=lambda u: "T" if u.endswith("d.webp") else None)
+    assert out == {"cards": {"1:N-1": {"Diamond foil": {"i": "https://x/d.webp", "t": "T"}}}}

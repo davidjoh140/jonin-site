@@ -93,10 +93,15 @@ def sheen(im, printing):
     return Image.composite(glow, im, band.filter(ImageFilter.GaussianBlur(2)).point(lambda v: v * 0.55))
 
 
+PART = {}
+
+
 def card_tile(item, cards, w):
-    """One showcase card (or slab) as an RGBA image of width w."""
+    """One showcase card (or slab) as an RGBA image of width w, showing the printing the member has when there's a
+    photo of it (public/printing-art.json, Dec 17 2026)."""
     c = cards.get(item["card_id"])
-    src = card_image(c and (c.get("img") or c.get("th")))
+    pa = PART.get(item["card_id"], {}).get(item.get("printing") or "", {})
+    src = card_image(pa.get("i") or (c and (c.get("img") or c.get("th"))))
     h = round(w * 7 / 5)
     if src is None:
         im = Image.new("RGB", (w, h), PANEL)
@@ -253,6 +258,10 @@ def main():
     local = "--local" in sys.argv
     import supa  # noqa: E402  (needs env)
     cards = {f"{c['s']}:{c['n']}": c for c in json.load(open(os.path.join(ROOT, "cards.json")))["cards"]}
+    try:
+        PART.update(json.load(open(os.path.join(ROOT, "printing-art.json")))["cards"])
+    except Exception as e:
+        print("no printing photos:", e)
     with supa.Run("profile_cards") as run:
         jobs = supa.rpc("profile_card_jobs") or []
         todo = [j for j in jobs if local or j["state"] != j.get("drawn_state")][:MAX_PER_RUN]
@@ -262,7 +271,8 @@ def main():
                 print("R2 not configured; skipping", len(todo))
                 todo = []
         # Warm the image cache in parallel (most time is downloads).
-        urls = {(cards.get(it["card_id"]) or {}).get("img") for j in todo for it in (j.get("showcase") or [])[:6]}
+        urls = {PART.get(it["card_id"], {}).get(it.get("printing") or "", {}).get("i") or (cards.get(it["card_id"]) or {}).get("img")
+                for j in todo for it in (j.get("showcase") or [])[:6]}
         with ThreadPoolExecutor(8) as ex:
             list(ex.map(card_image, [u for u in urls if u]))
         done = failed = 0
