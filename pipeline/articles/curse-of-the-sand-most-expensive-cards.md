@@ -48,6 +48,6 @@ A BGS 8.5, sold for $325 on an accepted Best Offer in November.
 
 ## See more
 
-For every set's biggest sales together, see the [Top 100 most expensive Naruto cards](/top-100/). The first two sets have their own lists: [The Path to Hokage](/articles/path-to-hokage-most-expensive-cards/) and [Coils of the Snake](/articles/coils-of-the-snake-most-expensive-cards/).
+For every set's biggest sales together, see the [Top 100 most expensive Naruto cards](/top-100/). The sets before and after have their own lists: [Coils of the Snake](/articles/coils-of-the-snake-most-expensive-cards/) and [Revenge and Rebirth](/articles/revenge-and-rebirth-most-expensive-cards/).
 
 Prices are final sales (accepted offers for Best Offers). Sales we can't confirm are left out.
