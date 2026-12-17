@@ -859,8 +859,16 @@ function slabCell(c,s,ro,i){const v=slabVal(s,ro),pr=(ME||ro)&&v&&v.value!=null?
   return `<div class="scell" role="button" tabindex="0" data-slabview="${i}" aria-label="${esc(c.name+' '+s.grader+' '+s.grade)}, show details"><div class="sart">${slabArt(c,s)}</div>${pr}</div>`}
 function slabModal(i){const s=MCTX&&MCTX.SL[+i];if(!s)return;const c=D.cards.find(x=>cid(x)===s.card_id);if(!c)return;slabModalClose();
   const m=document.createElement('div');m.className='slmod';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-label',c.name+' slab');
-  m.innerHTML=`<div class="slmodb"><button type="button" class="x" data-slabx aria-label="Close">×</button>${slabInfo(c,s,MCTX.ro)}</div>`;
+  m.innerHTML=`<div class="slmodb"><button type="button" class="x" data-slabx aria-label="Close">×</button>${slabInfo(c,s,MCTX.ro)}${MCTX.ro?'':slabSellRow(s)}</div>`;
   m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-slabx]'))slabModalClose()});document.body.appendChild(m);m.querySelector('[data-slabx]').focus()}
+// Sell from the slab itself (David, Dec 17 2026): your own slab's pop-up has List for sale (opens the same listing step as
+// Quick add) or, once listed, its status and Manage (the slab row form on My collection → Slabs).
+function slabSellRow(s){if(!ME||String(s.id).startsWith('g'))return '';const f=VENDOR&&vMatch(s);
+  if(f){const exp=f.status==='live'&&!f.live;return `<div class="slsell"><span class="vsst${exp?' vsx':''}" style="margin:0">${f.status==='pending'?'Listed · waiting for Jonin':exp?'Listing expired':'For sale · '+vMoney(f.price)}</span><button type="button" class="pill" data-slabmanage="${esc(s.id)}">Manage</button></div>`}
+  return `<div class="slsell"><button type="button" class="slsb" data-slabsell="${esc(s.id)}">List for sale</button></div>`}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-slabsell],[data-slabmanage]');if(!t)return;const id=t.dataset.slabsell||t.dataset.slabmanage;slabModalClose();
+  if(t.dataset.slabsell!=null){const s=SLABS.find(x=>String(x.id)===id);if(s&&window.JoninBulkUI)window.JoninBulkUI.sell([s])}
+  else{MTAB='slab';VSELL=id;VSMSG='';if(VIEW!=='mine')location.hash='mine';else renderMine();setTimeout(()=>{const b=document.querySelector('[data-vsf="'+id+'"]');if(b)b.scrollIntoView({block:'center'})},60)}});
 function slabModalClose(){const m=document.querySelector('.slmod');if(m)m.remove()}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-slabview]');if(t)slabModal(t.dataset.slabview)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')slabModalClose();const t=e.target;if((e.key==='Enter'||e.key===' ')&&t&&t.dataset&&t.dataset.slabview!=null){e.preventDefault();slabModal(t.dataset.slabview)}});

@@ -80,7 +80,7 @@
     }
     st.tab = tab || st.tab;
     if (set && J.data().byId[set]) { st.set = set; st.ticks = null; }
-    ov.hidden = false; document.body.style.overflow = 'hidden'; paint();
+    ov.hidden = false; document.body.style.overflow = 'hidden'; ov.querySelector('#jb-h').textContent = 'Add cards fast'; paint();
   }
   function close() {
     if (ov) ov.hidden = true; document.body.style.overflow = '';
@@ -505,11 +505,11 @@
       var J = API(), needContact = !(v && v.contact);
       var rows = slabs.map(function (s, i) {
         var c = J.card(s.card_id), ph = /^https:\/\//.test(s.psa_front || '');
-        return '<tr><td><input type="checkbox" data-jbl="' + i + '" aria-label="List this slab"></td><td class="nm">' + esc(c ? c.name + ' · ' + c.n : s.card_id) + ' <span class="jb-note">' + esc(short(s.printing || 'Normal', s.edition || '')) + '</span></td>' +
+        return '<tr><td><input type="checkbox" data-jbl="' + i + '"' + (msg ? '' : ' checked') + ' aria-label="List this slab"></td><td class="nm">' + esc(c ? c.name + ' · ' + c.n : s.card_id) + ' <span class="jb-note">' + esc(short(s.printing || 'Normal', s.edition || '')) + '</span></td>' +
           '<td><b>' + esc(s.grader + ' ' + s.grade) + '</b></td><td><input type="number" min="1" step="1" inputmode="numeric" data-jblp="' + i + '" placeholder="Make offer" aria-label="Price in dollars" style="width:110px"></td>' +
           '<td class="nm">' + (ph ? '<span class="jb-note">PSA’s photo</span>' : '<label class="jb-note" style="cursor:pointer">Photo of the front <input type="file" accept="image/*" data-jblf="' + i + '" style="max-width:190px"></label>') + '</td><td class="nm jb-note" data-jbls="' + i + '"></td></tr>';
       }).join('');
-      box.innerHTML = '<div class="jb-body"><p class="jb-help"><b class="jb-ok">' + esc(msg) + '</b><br>List any of these slabs for sale? Tick them and add a price (empty = Make offer). Jonin checks every listing before it goes up on <a href="/slabs/">Slabs for sale</a> and the card’s page. Buyers message you directly.</p>' +
+      box.innerHTML = '<div class="jb-body"><p class="jb-help">' + (msg ? '<b class="jb-ok">' + esc(msg) + '</b><br>List any of these slabs for sale? Tick them and add a price (empty = Make offer).' : 'Add a price (empty = Make offer).') + ' Jonin checks every listing before it goes up on <a href="/slabs/">Slabs for sale</a> and the card’s page. Buyers message you directly.</p>' +
         (needContact ? '<div class="jb-bar" style="padding:0 0 10px"><label>Buyers reach me on <select data-jblck><option value="instagram">Instagram</option><option value="whatnot">Whatnot</option><option value="website">My website</option></select></label><label>Handle or link <input data-jblc maxlength="120" placeholder="yourhandle" style="background:var(--panel,#1E1A16);border:1px solid var(--edge,#3A332B);border-radius:10px;color:var(--ink,#F7F1E3);padding:7px 10px;font:14px Inter,sans-serif"></label></div>' : '') +
         '<table class="jb-t"><thead><tr><th></th><th class="nm">Slab</th><th>Grade</th><th>Price ($)</th><th class="nm">Photo</th><th class="nm"></th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
         '<div class="jb-ft"><span class="jb-s" id="jb-sum"></span><button type="button" class="pill" data-jbldone>Not now</button><button type="button" class="jb-go" data-jblgo disabled>List for sale</button></div>';
@@ -555,6 +555,7 @@
     var L = st.list || {}; st.list = null;
     [].forEach.call(ov.querySelectorAll('[data-jbtab]'), function (b) { b.hidden = false; });
     API().done(); close();
+    if (!n && !L.msg) return;
     toast(n ? 'Listed ' + n + ' slab' + (n === 1 ? '' : 's') + '. Jonin will check ' + (n === 1 ? 'it' : 'them') + ', then ' + (n === 1 ? 'it goes' : 'they go') + ' up for sale.' : (L.msg || 'Added.') + ' You can list slabs anytime from My collection.');
     if (location.hash !== '#mine') location.hash = 'mine';
   }
@@ -578,5 +579,10 @@
       else if (++tries > 100) clearInterval(wait);
     }, 150);
   }
-  window.JoninBulkUI = { open: open, parse: function (t) { return parse(t, 'NM'); } };
+  /* List for sale straight from a slab (the slab pop-up on My collection): the same listing step as after Quick add. */
+  function sell(slabs) {
+    var J = API(); if (!J || !J.data() || !slabs.length) return;
+    open('import'); ov.querySelector('#jb-h').textContent = 'List for sale'; listStep(slabs, '');
+  }
+  window.JoninBulkUI = { open: open, sell: sell, parse: function (t) { return parse(t, 'NM'); } };
 })();
