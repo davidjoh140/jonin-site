@@ -61,6 +61,7 @@
     '.rs-cam{position:relative;width:100%;aspect-ratio:3/4;max-height:56vh;margin:0 auto;border-radius:12px;overflow:hidden;background:#000}.rs-cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}' +
     '.rs-guide{position:absolute;left:50%;top:50%;height:84%;aspect-ratio:63/88;transform:translate(-50%,-50%);border:3px dashed rgba(255,255,255,.85);border-radius:14px;box-shadow:0 0 0 999px rgba(0,0,0,.38);transition:border-color .2s}.rs-guide.near{border-color:#8be38b;border-style:solid}' +
     '.rs-live{display:flex;align-items:center;gap:10px;margin:8px 0;padding:8px;border:1px solid var(--edge,#3A332B);border-radius:12px;background:var(--panel,#1E1A16)}.rs-live img{width:44px;border-radius:5px}.rs-live span{flex:1;display:flex;flex-direction:column;font-size:12px;color:var(--mute,#BDB2A2)}.rs-live b{color:var(--ink,#F7F1E3);font-size:14px}.rs-live .ss-btn{min-height:38px}' +
+    '.rs-pic{position:relative;flex:0 0 96px;padding:0;border:0;background:none;cursor:pointer}.rs-pic img{width:96px!important;display:block}.rs-pic small{position:absolute;left:4px;right:4px;bottom:4px;background:rgba(0,0,0,.72);color:#fff;border-radius:6px;font:600 10.5px Inter,sans-serif;padding:2px 0}.rs-pic:disabled{cursor:default}' +
     '.rs-wrong{align-self:flex-start;background:none;border:0;padding:4px 0;color:var(--mute,#BDB2A2);text-decoration:underline;font:13px Inter,sans-serif;cursor:pointer}' +
     '.rs-alt{margin:8px 0;padding:10px;border:1px solid var(--edge,#3A332B);border-radius:12px;background:var(--panel,#1E1A16)}.rs-alts{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}' +
     '.rs-a{display:flex;align-items:center;gap:10px;padding:6px;border:1px solid var(--edge,#3A332B);border-radius:10px;background:var(--deep,#110E0C);color:var(--ink,#F7F1E3);font:600 14px Inter,sans-serif;text-align:left;cursor:pointer}.rs-a img{width:40px;border-radius:4px}.rs-a span{display:flex;flex-direction:column}.rs-a small{font-weight:400;color:var(--mute,#BDB2A2);font-size:12px}' +
@@ -338,6 +339,7 @@
     var t = e.target;
     if (t === ov || t.closest('[data-ssx]')) return close();
     if (t.closest('#ss-cam')) { rescan(); return; }
+    if (t.closest('#rs-cam')) { flipLive(); return; }
     var b = t.closest('button'); if (!b || b.disabled) return;
     if (b.matches('[data-ssmode]')) { setMode(b.dataset.ssmode); return; }
     if (b.matches('[data-qalert]')) return;   // quick-alert.js opens its own popup
@@ -370,16 +372,29 @@
      seen for STALE ms. It locks once the held card has been seen LOCK_FRAMES times at LOCK_MIN with a LOCK_GAP lead,
      and shows the held card with a "That's it" button as soon as it's seen twice at GUESS_MIN. All PLACEHOLDERS.
      Scans that end without a lock log the best guess to site_events (kind 'raw-scan-miss') so we can tune these. */
-  var LOCK_MIN = 0.75, LOCK_GAP = 0.03, TWIN = 0.97, LOCK_FRAMES = 2, SEEN = 0.6, SWITCH = 0.05, STALE = 3000, GUESS_MIN = 0.6, AR = 63 / 88, PAD = 0.08, CH = 180, SHORT = 40;
+  var LOCK_MIN = 0.75, LOCK_GAP = 0.05, TWIN = 0.97, LOCK_FRAMES = 2, SEEN = 0.6, SWITCH = 0.05, STALE = 3000, GUESS_MIN = 0.6, AR = 63 / 88, PAD = 0.08, CH = 180, SHORT = 40;
   var CONDS = [['NM', 'Near Mint'], ['LP', 'Lightly Played'], ['MP', 'Moderately Played'], ['HP', 'Heavily Played'], ['DMG', 'Damaged']];
   var ek = function (x) { return x || 'Unlimited'; };
 
+  /* Fingerprints: /art-sigs2.json + .bin (pipeline/art_sigs2.py, the card's art in color plus whole-card grey; David
+     Dec 17 2026 after grey-only guesses came out wrong on his phone). Falls back to the grey-only /art-sigs.json. */
   var sigsP = null;
+  function unit(f, n) { for (var o = 0; o < f.length; o += n) { var q = 0, j; for (j = 0; j < n; j++) q += f[o + j] * f[o + j]; q = Math.sqrt(q) || 1; for (j = 0; j < n; j++) f[o + j] /= q; } return f; }
   function sigs() {
-    if (!sigsP) sigsP = fetch('/art-sigs.json', { cache: 'force-cache' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
-      var b = atob(j.sig), f = new Float32Array(b.length);
-      for (var i = 0; i < b.length; i++) f[i] = ((b.charCodeAt(i) << 24) >> 24) / 127;
-      j.f = f; j.n = j.w * j.h; return j;
+    if (!sigsP) sigsP = Promise.all([fetch('/art-sigs2.json', { cache: 'no-cache' }), fetch('/art-sigs2.bin', { cache: 'no-cache' })]).then(function (r) {
+      if (!r[0].ok || !r[1].ok) throw 0;
+      return Promise.all([r[0].json(), r[1].arrayBuffer()]);
+    }).then(function (x) {
+      var j = x[0], b = new Int8Array(x[1]);
+      if (j.v !== 2 || b.length !== j.ids.length * j.dim) throw 0;
+      var f = new Float32Array(b.length); for (var i = 0; i < b.length; i++) f[i] = b[i];
+      j.f = unit(f, j.dim); j.n = j.dim; return j;
+    }).catch(function () {
+      return fetch('/art-sigs.json', { cache: 'force-cache' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
+        var b = atob(j.sig), f = new Float32Array(b.length);
+        for (var i = 0; i < b.length; i++) f[i] = ((b.charCodeAt(i) << 24) >> 24) / 127;
+        j.v = 1; j.f = f; j.n = j.w * j.h; return j;
+      });
     }).catch(function () { sigsP = null; return null; });
     return sigsP;
   }
@@ -389,21 +404,31 @@
     return partP;
   }
 
-  /* grey g (w x h, the guide box plus PAD on each side) -> card-shaped windows -> each the same W x H cells as
-     art_sigs.py, mean removed, unit length. Centered windows at 3 sizes first, then the same sizes nudged a little. */
-  function rawWindows(g, w, h, W, H) {
-    var I = new Float64Array((w + 1) * (h + 1)), x, y, s = w + 1;
-    for (y = 1; y <= h; y++) { var row = 0; for (x = 1; x <= w; x++) { row += g[(y - 1) * w + x - 1]; I[y * s + x] = I[(y - 1) * s + x] + row; } }
-    function sig(xx, yy, ww, wh) {
-      var v = new Float32Array(W * H), m = 0, j = 0, cw = ww / W, ch = wh / H, r, k;
+  /* px (RGBA, w x h: the guide box plus PAD on each side) -> card-shaped windows -> each the same fingerprint as
+     art_sigs2.py (art window in color, each channel brightness-free, plus whole-card grey at weight wg) or, with the
+     old file, art_sigs.py (whole-card grey). Centered windows at 3 sizes first, then the same sizes nudged a little. */
+  function rawWindows(px, w, h, S) {
+    var s = w + 1, L = new Float64Array(s * (h + 1)), Rr = new Float64Array(s * (h + 1)), Gg = new Float64Array(s * (h + 1)), Bb = new Float64Array(s * (h + 1)), x, y;
+    for (y = 1; y <= h; y++) { var l = 0, r0 = 0, g0 = 0, b0 = 0; for (x = 1; x <= w; x++) { var q = ((y - 1) * w + x - 1) * 4, R = px[q], G = px[q + 1], B = px[q + 2];
+      l += R * .299 + G * .587 + B * .114; r0 += R; g0 += G; b0 += B; var at = y * s + x, up = at - s; L[at] = L[up] + l; Rr[at] = Rr[up] + r0; Gg[at] = Gg[up] + g0; Bb[at] = Bb[up] + b0; } }
+    function cells(I, xx, yy, ww, wh, W, H, out, o) {   // W x H box means, mean removed, unit length, written at out[o..]
+      var cw = ww / W, ch = wh / H, m = 0, r, k, j = o;
       for (r = 0; r < H; r++) for (k = 0; k < W; k++) {
         var x0 = Math.max(0, Math.floor(xx + k * cw)), y0 = Math.max(0, Math.floor(yy + r * ch));
         var x1 = Math.min(w, Math.max(x0 + 1, Math.floor(xx + (k + 1) * cw))), y1 = Math.min(h, Math.max(y0 + 1, Math.floor(yy + (r + 1) * ch)));
-        v[j] = (I[y1 * s + x1] - I[y0 * s + x1] - I[y1 * s + x0] + I[y0 * s + x0]) / Math.max(1, (x1 - x0) * (y1 - y0)); m += v[j++];
+        out[j] = (I[y1 * s + x1] - I[y0 * s + x1] - I[y1 * s + x0] + I[y0 * s + x0]) / Math.max(1, (x1 - x0) * (y1 - y0)); m += out[j++];
       }
-      m /= v.length; var n = 0; for (j = 0; j < v.length; j++) { v[j] -= m; n += v[j] * v[j]; }
-      n = Math.sqrt(n); if (n < 1e-3) return null; for (j = 0; j < v.length; j++) v[j] /= n;
-      return v;
+      var n = W * H, q = 0; m /= n; for (j = o; j < o + n; j++) { out[j] -= m; q += out[j] * out[j]; }
+      q = Math.sqrt(q); if (q < 1e-3) { for (j = o; j < o + n; j++) out[j] = 0; return false; } for (j = o; j < o + n; j++) out[j] /= q; return true;
+    }
+    function sig(xx, yy, ww, wh) {
+      var v = new Float32Array(S.n), j;
+      if (S.v !== 2) return cells(L, xx, yy, ww, wh, S.w, S.h, v, 0) ? v : null;
+      var a = S.art, ax = xx + a[0] * ww, ay = yy + a[1] * wh, aw = (a[2] - a[0]) * ww, ah = (a[3] - a[1]) * wh, k = S.aw * S.ah;
+      cells(Rr, ax, ay, aw, ah, S.aw, S.ah, v, 0); cells(Gg, ax, ay, aw, ah, S.aw, S.ah, v, k); cells(Bb, ax, ay, aw, ah, S.aw, S.ah, v, 2 * k);
+      if (!cells(L, xx, yy, ww, wh, S.w, S.h, v, 3 * k)) return null;
+      var q = 0; for (j = 3 * k; j < v.length; j++) v[j] *= S.wg; for (j = 0; j < v.length; j++) q += v[j] * v[j];
+      q = Math.sqrt(q); for (j = 0; j < v.length; j++) v[j] /= q; return v;
     }
     var center = [], nudged = [], base = 1 / (1 + 2 * PAD);
     [0.93, 1, 1.07].forEach(function (f) {
@@ -423,8 +448,8 @@
     return top;
   }
   // -> [{id, score}] best first (top 6). Pass 1: centered windows against every card; pass 2: all windows on the top SHORT.
-  function rawMatch(g, w, h, S) {
-    var W = rawWindows(g, w, h, S.w, S.h); if (!W.center.length) return [];
+  function rawMatch(px, w, h, S) {
+    var W = rawWindows(px, w, h, S); if (!W.center.length) return [];
     var a = [], i;
     for (i = 0; i < S.ids.length; i++) a.push([i, best(W.center, S, i)]);
     a.sort(function (x, y) { return y[1] - x[1]; });
@@ -453,7 +478,7 @@
   }
   function startRaw() {
     var run = ++RW.run;
-    RW.t0 = Date.now(); RW.top = []; RW.cand = null; RW.locked = false; RW.frames = 0;
+    RW.t0 = Date.now(); RW.top = []; RW.cand = null; RW.locked = false; RW.frames = 0; RW.manual = false; RW.alt = 0;
     Promise.all([sigs(), navigator.mediaDevices && navigator.mediaDevices.getUserMedia ? navigator.mediaDevices.getUserMedia({ audio: false,
       video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 960 } } }) : Promise.reject(new Error('nocam'))]).then(function (r) {
       var st = r[1];
@@ -484,9 +509,7 @@
     var cw = Math.max(20, Math.round(CH * (x1 - x0) / (y1 - y0)));
     var cv = RW.cv || (RW.cv = document.createElement('canvas')); cv.width = cw; cv.height = CH;
     var cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(v, x0, y0, x1 - x0, y1 - y0, 0, 0, cw, CH);
-    var d = cx.getImageData(0, 0, cw, CH).data, g = new Float32Array(cw * CH);
-    for (var i = 0, q = 0; i < g.length; i++, q += 4) g[i] = d[q] * .299 + d[q + 1] * .587 + d[q + 2] * .114;
-    return rawMatch(g, cw, CH, S2);
+    return rawMatch(cx.getImageData(0, 0, cw, CH).data, cw, CH, S2);
   }
   function tick(run, S2) {
     if (run !== RW.run) return;
@@ -499,22 +522,32 @@
         else if (!k || a.score > k.score + SWITCH || now - k.at > STALE) RW.cand = k = { id: a.id, score: a.score, gap: a.gap, hits: 1, at: now, top: m };
       }
       ov.querySelector('#rs-g').classList.toggle('near', !!(k && k.score >= LOCK_MIN - 0.05));
-      if (k && k.hits >= LOCK_FRAMES && k.score >= LOCK_MIN && k.gap >= LOCK_GAP) { RW.top = k.top; lock(k.id, 'auto', k.score, k.gap); return; }
+      if (!RW.manual && k && k.hits >= LOCK_FRAMES && k.score >= LOCK_MIN && k.gap >= (S2.v === 2 ? LOCK_GAP : 0.03)) { RW.top = k.top; lock(k.id, 'auto', k.score, k.gap); return; }
       if (k && k.hits >= 2 && k.score >= GUESS_MIN) liveGuess(k);
+      else if (RW.manual && k) liveGuess(k);
     }
     RW.timer = setTimeout(function () { tick(run, S2); }, 220);
   }
-  function liveGuess(a) {
-    var el = ov.querySelector('#rs-live'), c = J().card(a.id); if (!el || !c) return;
-    if (el.dataset.id === a.id && !el.hidden) return;
+  /* Tap to flip (David, Dec 17 2026: "if you tap the screen it changes the guess"). Tapping the camera while a card is
+     recognized shows the next closest match instead (twins first) and stops it locking on by itself; "That's it"
+     takes the one shown. On the result, tapping the card picture swaps to the next closest match. */
+  function shownId(k) { var t = k.top || [], i = (RW.alt || 0) % Math.max(1, t.length); return RW.alt && t[i] ? t[i].id : k.id; }
+  function flipLive() {
+    var k = RW.cand; if (!k) return false;
+    RW.manual = true; RW.alt = (RW.alt || 0) + 1; liveGuess(k); track('raw-scan-flip', { where: 'camera' }); return true;
+  }
+  function liveGuess(k) {
+    var id = shownId(k), el = ov.querySelector('#rs-live'), c = J().card(id); if (!el || !c) return;
+    if (el.dataset.id === id && !el.hidden) return;
+    var a = { id: id };
     el.dataset.id = a.id; el.hidden = false;
-    el.innerHTML = '<img src="' + esc(c.th || c.img || '') + '" alt=""><span>Recognized<b>' + esc(c.name) + '</b><small>' + esc(setName(c) + ' · ' + c.n) + '</small></span><button type="button" class="ss-btn go" data-rspick="' + esc(a.id) + '">That’s it</button>';
+    el.innerHTML = '<img src="' + esc(c.th || c.img || '') + '" alt=""><span>' + (RW.alt ? 'Next guess · tap the camera for another' : 'Recognized · tap the camera if it’s wrong') + '<b>' + esc(c.name) + '</b><small>' + esc(setName(c) + ' · ' + c.n) + '</small></span><button type="button" class="ss-btn go" data-rspick="' + esc(a.id) + '">That’s it</button>';
   }
   function setName(c) { var D = J().data(); return ((D && D.byId && D.byId[c.s]) || {}).name || c.s; }
   function logLock(id, how, score, gap) { logEv('raw-scan-lock', id, how + ' s:' + (score != null ? score.toFixed(3) : '-') + ' g:' + (gap != null ? gap.toFixed(3) : '-')); }
   function logEv(kind, id, ref) {
     try {
-      fetch('https://cfzpayanhvvqtkuqfgof.supabase.co/rest/v1/site_events', { method: 'POST', keepalive: true,
+      fetch('https://cfzpayanhvvqtkuqfgof.supabase.co/rest/v1/site_events', { method: 'POST',
         headers: { apikey: 'sb_publishable_ZR1zggWL9FxxwfwoIASwSg_YDV3Nvfe', 'Content-Type': 'application/json', Prefer: 'return=minimal' },
         body: JSON.stringify({ kind: kind, page: '/scan', term: String(id).slice(0, 80), ref: String(ref).slice(0, 80) }) }).catch(function () {});
     } catch (_) {}
@@ -526,7 +559,7 @@
     var alts = (RW.top || []).filter(function (x) { return x.id !== id; }).map(function (x) { return x.id; });
     RW.locked = true; stopRaw();
     try { if (navigator.vibrate) navigator.vibrate(40); } catch (_) {}
-    track('raw-scan-lock', { how: how }); if (how !== 'search') logLock(id, how, score, gap);
+    track('raw-scan-lock', { how: how }); if (how !== 'search' && how !== 'flip') logLock(id, how, score, gap);
     var vs = c.v && c.v.length ? c.v : ['Normal'], eds = (c.ed || []).filter(Boolean);
     S.c = c; S.pr = null;
     S.raw = { alts: alts, wrong: false, q: '', p: vs.length === 1 ? vs[0] : '', e: eds.length < 2 ? (eds[0] || '') : '', cond: '', added: false, art: {} };
@@ -537,7 +570,8 @@
   function ready() { var r = S.raw; return !!(r && r.p && r.cond && (r.e || !(S.c.ed || []).filter(Boolean).length)); }
   function paintRaw() {
     var c = S.c, r = S.raw, vs = c.v && c.v.length ? c.v : ['Normal'], eds = (c.ed || []).filter(Boolean);
-    var h = '<div class="ss-card"><img src="' + esc(c.th || c.img || '') + '" alt=""><div><b>' + esc(c.name) + '</b><span class="ss-help" style="margin:0">' + esc(setName(c) + ' · ' + c.n) + '</span>' +
+    var h = '<div class="ss-card"><button type="button" class="rs-pic" data-rsflip aria-label="Show the next closest match"' + (r.alts.length ? '' : ' disabled') + '><img src="' + esc(c.th || c.img || '') + '" alt="">' +
+      (r.alts.length ? '<small>Tap for next guess</small>' : '') + '</button><div><b>' + esc(c.name) + '</b><span class="ss-help" style="margin:0">' + esc(setName(c) + ' · ' + c.n) + '</span>' +
       '<button type="button" class="rs-wrong" data-rswrong aria-expanded="' + r.wrong + '">Wrong card?</button></div></div>';
     if (r.wrong) h += wrongHtml();
     if (vs.length > 1) h += '<div class="ss-h">Foil type</div><div class="ss-vers rs-foils" role="group" aria-label="Foil type">' + vs.map(function (p, j) {
@@ -656,6 +690,13 @@
     if (b.matches('[data-rsalt]')) { var was = r ? r.alts : []; lock(b.dataset.rsalt, 'search', null, null); if (S.raw) S.raw.alts = was.filter(function (x) { return x !== b.dataset.rsalt; }); return true; }
     if (!r) return false;
     if (b.matches('[data-rswrong]')) { r.wrong = !r.wrong; paintRaw(); return true; }
+    if (b.matches('[data-rsflip]')) {   // next closest match; the one shown goes to the back of the line
+      var nx = r.alts[0]; if (!nx) return true;
+      var rest = r.alts.slice(1).concat([J().cid(c)]), wr = r.wrong;
+      track('raw-scan-flip', { where: 'result' }); lock(nx, 'flip', null, null);
+      if (S.raw) { S.raw.alts = rest; S.raw.wrong = wr; paintRaw(); }
+      return true;
+    }
     if (b.matches('[data-rsp]')) { r.p = (c.v && c.v.length ? c.v : ['Normal'])[+b.dataset.rsp]; r.added = false; paintRaw(); return true; }
     if (b.matches('[data-rse]')) { r.e = (c.ed || []).filter(Boolean)[+b.dataset.rse]; r.added = false; paintRaw(); return true; }
     if (b.matches('[data-rsc]')) { r.cond = b.dataset.rsc; r.added = false; paintRaw(); return true; }

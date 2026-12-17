@@ -1,0 +1,35 @@
+# Rebuilds public/art-sigs2.json + .bin (pipeline/art_sigs2.py): color art fingerprints of every card scan that the
+# raw card scanner (public/slab-scan.js) compares the phone camera with. Weekly, on demand, when the script changes,
+# and on the raw-scan-accuracy branch so the files are there before merging. No AI.
+name: Card art fingerprints v2
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "37 7 * * 1"
+  push:
+    branches: ["main", "raw-scan-accuracy"]
+    paths: ["pipeline/art_sigs2.py", ".github/workflows/art-sigs2.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: art-sigs2-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.12" }
+      - run: pip install -q -c pipeline/requirements.txt pillow requests numpy pytest
+      - run: cd pipeline && python -m pytest -q test_art_sigs2.py
+      - run: python pipeline/art_sigs2.py
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add public/art-sigs2.json public/art-sigs2.bin
+          git diff --cached --quiet && exit 0
+          git commit -m "Refresh card art fingerprints v2"
+          git pull --rebase -q && git push
