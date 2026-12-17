@@ -552,7 +552,8 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hashOpen);else setTimeout(hashOpen,0);
 
   // "For sale" header link (every page, David Dec 6 2026): accent colour + live count of slabs on /slabs/.
-  // Count = rows from featured_slabs_live, cached 10 minutes in localStorage so browsing doesn't refetch on every page.
+  // Count = rows from featured_slabs_live, cached 2 minutes in localStorage so browsing doesn't refetch on every page
+  // (was 10; David saw 8 while 10 were up). featured-slabs.js also updates it whenever it loads the full list.
   function fsNav(){
     var links=document.querySelectorAll('header nav a.fsn');if(!links.length)return;
     if(!document.getElementById('fsn-css')){var st=document.createElement('style');st.id='fsn-css';
@@ -561,7 +562,7 @@
     if(location.pathname.indexOf('/slabs/')===0)for(var i=0;i<links.length;i++)links[i].classList.add('on');
     function paint(n){for(var i=0;i<links.length;i++){var b=links[i].querySelector('.fsn-n');if(!b)continue;if(n>0){b.textContent=n;b.hidden=false}else b.hidden=true}}
     var SK='jonin_fscount',c=ls(SK);if(c)paint(c.n);
-    if(!c||Date.now()-c.t>6e5)fetch(SUPA+'/rest/v1/rpc/featured_slabs_live',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:'{}'})
+    if(!c||Date.now()-c.t>12e4)fetch(SUPA+'/rest/v1/rpc/featured_slabs_live',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:'{}'})
       .then(function(r){return r.ok?r.json():null}).then(function(rows){if(!Array.isArray(rows))return;var n=rows.length;
         try{localStorage.setItem(SK,JSON.stringify({n:n,t:Date.now()}))}catch(_){}paint(n)}).catch(function(){});
   }

@@ -46,9 +46,12 @@ function images(o: any) {
   const walk = (v: any, path: string) => {
     if (typeof v === "string") { if (/^https:\/\/\S+\.(jpe?g|png|webp)(\?|$)/i.test(v)) found.push({ url: v, path }); }
     else if (Array.isArray(v)) v.forEach((x, i) => walk(x, path + "." + i));
-    else if (v && typeof v === "object") Object.keys(v).forEach((k) => walk(v[k], path + "." + k + (typeof v.side === "string" ? ":" + v.side : "") + (v.isFront === true || v.IsFrontImage === true ? ":front" : v.isFront === false || v.IsFrontImage === false ? ":back" : "")));
+    else if (v && typeof v === "object") Object.keys(v).forEach((k) => walk(v[k], path + "." + k + (typeof v.side === "string" ? ":" + v.side : "") + (typeof v.imageSide === "string" ? ":" + v.imageSide : "") + (v.isFront === true || v.IsFrontImage === true ? ":front" : v.isFront === false || v.IsFrontImage === false ? ":back" : "")));
   };
   walk(o, "");
+  // The new API lists each side in several sizes (imageSide Front/Back; /thumbnail/, /small/ … in the URL): keep the original first.
+  const sized = (u: string) => /\/(thumbnail|small|medium|large)\//i.test(u) ? 1 : 0;
+  found.sort((a, b) => sized(a.url) - sized(b.url));
   const front = found.find((f) => /front/i.test(f.path) || /front/i.test(f.url)) || found.find((f) => !/back|reverse/i.test(f.path + f.url)) || null;
   const back = found.find((f) => f !== front && (/back|reverse/i.test(f.path) || /back|reverse/i.test(f.url))) || null;
   return { front: front?.url || null, back: back?.url || null };
