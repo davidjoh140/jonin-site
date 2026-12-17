@@ -811,16 +811,18 @@
     var cell = function (v) { v = v == null ? '' : String(v); if (/^[=+\-@]/.test(v)) v = "'" + v; return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
     var num = function (v) { return v == null || v === '' || isNaN(+v) ? '' : (+v).toFixed(2); };
     var link = function (id) { return location.origin + '/card/' + encodeURIComponent(String(id).toLowerCase().replace(':', '-')) + '/'; };
-    var out = [['Card', 'Number', 'Set', 'Foil', 'Edition', 'Condition', 'Qty', 'Jonin estimate', 'Your value', 'Value each', 'Line total', 'Link']], n = 0;
+    var m = lotSums(a), pc = m.pct + '%';
+    var out = [['Card', 'Number', 'Set', 'Foil', 'Edition', 'Condition', 'Qty', 'Jonin estimate', 'Your value', 'Value each', 'Line total', 'Offer each @ ' + pc, 'Offer total @ ' + pc, 'Link']], n = 0;
     rows.forEach(function (r) {
       n += r.q;
-      out.push([r.name, r.n, r.set, r.p, r.e, r.cond, r.q, num(r.est), num(r.own), num(r.v), r.v != null ? num(r.v * r.q) : '', link(r.id)]);
+      var has = r.v != null;
+      out.push([r.name, r.n, r.set, r.p, r.e, r.cond, r.q, num(r.est), num(r.own), num(r.v), has ? num(r.v * r.q) : '',
+        has ? num(r.v * m.pct / 100) : '', has ? num(r.v * r.q * m.pct / 100) : '', link(r.id)]);
     });
-    var m = lotSums(a);
     out.push([]);
-    out.push(['Market value', '', '', '', '', '', n, '', '', '', num(m.tot), m.un ? m.un + ' without a value (not counted)' : '']);
-    out.push(['Offer %', '', '', '', '', '', '', '', '', '', m.pct + '%']);
-    out.push(['Offer', '', '', '', '', '', '', '', '', '', num(m.offer)]);
+    out.push(['Market value', '', '', '', '', '', n, '', '', '', num(m.tot), '', '', m.un ? m.un + ' without a value (not counted)' : '']);
+    out.push(['Offer %', '', '', '', '', '', '', '', '', '', '', pc]);
+    out.push(['Offer', '', '', '', '', '', '', '', '', '', '', '', num(m.offer)]);
     var csv = '\ufeff' + out.map(function (r) { return r.map(cell).join(','); }).join('\r\n') + '\r\n';
     var d = new Date(), day = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
     var url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })), el = document.createElement('a');
