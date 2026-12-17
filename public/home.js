@@ -756,7 +756,7 @@ function collClick(t,e){
   else if(t.dataset.have!=null||t.dataset.want!=null){const c=list[sel];if(!c)return;const [p,ed]=combos(c)[+(t.dataset.have??t.dataset.want)];
     if(t.dataset.have!=null){const k=ck(cid(c),p,ed,'have');setItem(c,p,ed,'have',Math.max(0,(COLL.get(k)||0)+ +t.dataset.d))}
     else{const k=ck(cid(c),p,ed,'want');setItem(c,p,ed,'want',COLL.has(k)?0:1)}}
-  else if(t.dataset.mtab){MTAB=t.dataset.mtab;MISS='';LAST?listView(...LAST):renderMine()}
+  else if(t.dataset.mtab){MTAB=t.dataset.mtab;MISS='';/* My collection's header holds the Slabs-only sell box, so redraw it whole (Dec 17 2026) */VIEW==='mine'||!LAST?renderMine():listView(...LAST)}
   else if(t.dataset.miss!=null){MISS=MISS===t.dataset.miss?'':t.dataset.miss;listView(...LAST)}
   else if(t.dataset.redosetup!=null)redoSetup();
   else if(t.dataset.share!=null)toggleShare();
