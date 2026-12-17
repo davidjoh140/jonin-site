@@ -71,7 +71,7 @@
     '.rs-lbar{position:sticky;bottom:0;margin:0 -16px -16px;padding:8px 16px 12px;background:var(--deep,#110E0C);border-top:1px solid var(--line2,#29231E)}' +
     '.rs-lhead{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:40px;background:none;border:0;color:var(--ink,#F7F1E3);font:14px Inter,sans-serif;cursor:pointer;padding:0}' +
     '.rs-litems{max-height:34vh;overflow:auto}.rs-li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line2,#29231E);font-size:13px}.rs-li img{width:30px;border-radius:3px}.rs-li span{flex:1;display:flex;flex-direction:column}.rs-li small{color:var(--mute,#BDB2A2)}' +
-    '.rs-x{background:none;border:0;color:var(--mute,#BDB2A2);font-size:20px;cursor:pointer;padding:0 4px}.rs-lacts{display:flex;gap:8px;margin-top:8px}.rs-lacts .ss-btn{flex:1}' +
+    '.rs-x{background:none;border:0;color:var(--mute,#BDB2A2);font-size:20px;cursor:pointer;padding:0 4px}.rs-lacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.rs-lacts .ss-btn{flex:1}' +
     '.rs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.rs-g{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;border:1px solid var(--edge,#3A332B);border-radius:10px;background:var(--panel,#1E1A16);color:var(--ink,#F7F1E3);font:600 12px Inter,sans-serif;cursor:pointer}.rs-g img{width:100%;border-radius:5px}.rs-g span{display:flex;flex-direction:column;text-align:center}.rs-g small{font-weight:400;color:var(--mute,#BDB2A2)}' +
     '.rs-wrong{align-self:flex-start;background:none;border:0;padding:4px 0;color:var(--mute,#BDB2A2);text-decoration:underline;font:13px Inter,sans-serif;cursor:pointer}' +
     '.rs-alt{margin:8px 0;padding:10px;border:1px solid var(--edge,#3A332B);border-radius:12px;background:var(--panel,#1E1A16)}.rs-alts{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}' +
@@ -621,9 +621,39 @@
       h += '<div class="rs-litems">' + a.slice().reverse().map(function (x, k) {
         var i = a.length - 1 - k, v = [x.p && x.p !== 'Normal' ? x.p.replace(/ foil$/, '') : '', x.e === '1st Edition' ? '1st' : '', x.cond].filter(Boolean).join(' · ');
         return '<div class="rs-li"><img src="' + esc(x.th) + '" alt=""><span><b>' + esc(x.name) + '</b><small>' + esc(x.n + ' · ' + v) + '</small></span><b>' + (x.est != null ? money(x.est) : '—') + '</b><button type="button" class="rs-x" data-rslrm="' + i + '" aria-label="Remove">×</button></div>';
-      }).join('') + '</div><div class="rs-lacts"><button type="button" class="ss-btn" data-rslall>Add all to collection</button><button type="button" class="ss-btn" data-rslclear>Clear list</button></div>';
+      }).join('') + '</div><div class="rs-lacts"><button type="button" class="ss-btn" data-rslall>Add all to collection</button><button type="button" class="ss-btn" data-rslcsv>Export CSV</button><button type="button" class="ss-btn" data-rslclear>Clear list</button></div>';
     }
     el.innerHTML = h + '</div>';
+  }
+  /* Export CSV: the list as a spreadsheet file. Same card + foil + edition + condition = one row with a quantity.
+     Price is the Jonin estimate saved when the card went on the list. The list itself is left as it is. */
+  function listCsv() {
+    var a = listGet(); if (!a.length) return;
+    var D = J().data() || {}, rows = [], by = {};
+    a.forEach(function (x) {
+      var k = [x.id, x.p, x.e, x.cond].join('|'), r = by[k];
+      if (r) { r.q++; return; }
+      var c = J().card(x.id), s = c ? (D.byId && D.byId[c.s] || {}).name || c.s : '';
+      r = by[k] = { name: x.name, n: x.n, set: s, p: x.p || '', e: x.e || '', cond: x.cond || '', q: 1, est: x.est, id: x.id };
+      rows.push(r);
+    });
+    var cell = function (v) { v = v == null ? '' : String(v); if (/^[=+\-@]/.test(v)) v = "'" + v; return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var num = function (v) { return v == null || v === '' || isNaN(+v) ? '' : (+v).toFixed(2); };
+    var link = function (id) { return location.origin + '/card/' + encodeURIComponent(String(id).toLowerCase().replace(':', '-')) + '/'; };
+    var out = [['Card', 'Number', 'Set', 'Foil', 'Edition', 'Condition', 'Qty', 'Price each', 'Line total', 'Link']], tot = 0, n = 0, un = 0;
+    rows.forEach(function (r) {
+      var has = r.est != null && r.est !== '' && !isNaN(+r.est), lt = has ? +r.est * r.q : null;
+      if (has) tot += lt; else un += r.q; n += r.q;
+      out.push([r.name, r.n, r.set, r.p, r.e, r.cond, r.q, num(r.est), num(lt), link(r.id)]);
+    });
+    out.push([]);
+    out.push(['Total', '', '', '', '', '', n, '', num(tot), un ? un + ' unpriced' : '']);
+    var csv = '\ufeff' + out.map(function (r) { return r.map(cell).join(','); }).join('\r\n') + '\r\n';
+    var d = new Date(), day = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    var url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })), el = document.createElement('a');
+    el.href = url; el.download = 'jonin-scan-list-' + day + '.csv'; document.body.appendChild(el); el.click(); el.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+    track('raw-list-csv', { n: n, rows: rows.length });
   }
   function rawAdd(b) {
     var r = S.raw; if (!S.c || r.added) return;
@@ -650,6 +680,7 @@
     if (b.matches('[data-rslrm]')) { var a = listGet(); a.splice(+b.dataset.rslrm, 1); listSet(a); paintList(); return true; }
     if (b.matches('[data-rslclear]')) { if (b.dataset.sure) { listSet([]); RW.listOpen = false; paintList(); } else { b.dataset.sure = 1; b.textContent = 'Tap again to clear'; } return true; }
     if (b.matches('[data-rslall]')) { listAll(b); return true; }
+    if (b.matches('[data-rslcsv]')) { listCsv(); return true; }
     if (!r || !c) return false;
     if (b.matches('[data-rswrong]')) { r.wrong = !r.wrong; paintCard(); return true; }
     if (b.matches('[data-rsp]')) { r.p = (c.v && c.v.length ? c.v : ['Normal'])[+b.dataset.rsp]; r.added = r.listed = false; paintCard(); return true; }
