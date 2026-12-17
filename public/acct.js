@@ -67,7 +67,7 @@
     var inB=s.home?'<button type="button" class="jmi" role="menuitem" data-auth="in">'+lb('key','Sign in')+'</button>':'<a class="jmi" role="menuitem" href="/#signin">'+lb('key','Sign in')+'</a>';
     var fb='<button type="button" class="jmi" role="menuitem" data-fb data-fbname="Header profile menu">'+lb('chat','Send feedback<small>Notes we use earn scrolls</small>')+'</button>';
     if(!s.user){
-      return '<div class="jac">'+up+' aria-haspopup="menu">'+'<span>'+(s.guest?'Sign up<span class="jx"> to save</span>':'Sign up')+'</span>'+CARET+upEnd+
+      return '<div class="jac'+(OPEN?' open':'')+'">'+up+' aria-haspopup="menu">'+'<span>'+(s.guest?'Sign up<span class="jx"> to save</span>':'Sign up')+'</span>'+CARET+upEnd+
         '<div class="jam" role="menu"><div class="jmp"><b>Free account</b><span>Save your collection and vote for the coolest cards. '+offerLine()+'</span></div>'+
         (s.home?'<button type="button" class="jmi jgo" role="menuitem" data-auth="up">'+lb('join','Create free account')+'</button>':'<a class="jmi jgo" role="menuitem" href="/#signup">'+lb('join','Create free account')+'</a>')+
         inB+(s.guest?'<a class="jmi" role="menuitem" '+mine+'>'+lb('shelf','My collection<small>'+s.guest+' card'+(s.guest===1?'':'s')+' saved on this device only</small>')+'</a>':'')+
@@ -77,7 +77,7 @@
     var p=s.pts,rank=p&&p.rank?p.rank:'',pts=p?(p.xp!=null?p.xp:(p.points||0)):0,lo=p&&p.prev_at||0;
     var pct=p&&p.next_at?Math.min(100,Math.round((pts-lo)/(p.next_at-lo)*100)):100;
     var name=s.handle||'',ld=!name; // no name yet: profile still loading, show a quiet placeholder
-    return '<a class="jbell" href="/alerts/#inbox" title="Your alerts"'+(ALERTN==null?' hidden':'')+' aria-label="Your alerts">'+MI.bell+'<b class="jbn"'+(ALERTN?'':' hidden')+'>'+(ALERTN||'')+'</b></a>'+'<div class="jac">'+
+    return '<a class="jbell" href="/alerts/#inbox" title="Your alerts"'+(ALERTN==null?' hidden':'')+' aria-label="Your alerts">'+MI.bell+'<b class="jbn"'+(ALERTN?'':' hidden')+'>'+(ALERTN||'')+'</b></a>'+'<div class="jac'+(OPEN?' open':'')+'">'+
       '<a class="jab jpf st-'+st+'" '+mine+' aria-haspopup="menu" title="'+esc((name||'Profile')+' · '+LABEL[st]+(rank?' · '+rank:''))+'">'+
         '<span class="jav">'+avatar(s,30)+(st==='premium'?band(st):st==='free'?'<i class="jbg">'+ICON[st]+'</i>':'')+'<i class="jdot"'+(UNREAD?'':' hidden')+' title="New message"></i></span>'+
         '<span class="jat">'+(ld?'<i class="jld"></i>':'<b>'+esc(name)+'</b>')+(p&&p.top?'<small class="jtop" title="#1 on the scroll leaderboard">#1 Shinobi</small>':rank?'<small>'+esc(rank)+'</small>':'')+'</span>'+CARET+'</a>'+
@@ -112,12 +112,16 @@
   function cache(s){try{if(s&&s.user)localStorage.setItem(CK,JSON.stringify({uid:s.uid,handle:s.handle,fav:s.fav,avatar:s.avatar,badge:s.badge,pts:s.pts,seller:!!s.seller}));else localStorage.removeItem(CK)}catch(_){}}
 
   // Interactions: hover/focus opens on desktop (CSS); on touch the first tap opens the menu
-  var touch=window.matchMedia&&matchMedia('(hover: none)').matches;
-  function closeAll(except){var o=document.querySelectorAll('.jac.open');for(var i=0;i<o.length;i++)if(o[i]!==except)o[i].classList.remove('open');var a=document.activeElement;if(a&&a.closest&&a.closest('.jac')&&!(except&&except.contains(a)))a.blur()}
+  // Phones: (hover:none) or a coarse pointer (some Android phones report hover). OPEN keeps the menu open when the
+  // header is redrawn (profile, scrolls and alert count arrive after load); before, a redraw closed it and the
+  // profile picture needed a second tap (David, Dec 17 2026).
+  var touch=window.matchMedia&&matchMedia('(hover: none), (pointer: coarse)').matches;
+  var OPEN=false;
+  function closeAll(except){OPEN=!!except;var o=document.querySelectorAll('.jac.open');for(var i=0;i<o.length;i++)if(o[i]!==except)o[i].classList.remove('open');var a=document.activeElement;if(a&&a.closest&&a.closest('.jac')&&!(except&&except.contains(a)))a.blur()}
   document.addEventListener('click',function(ev){
     var t=ev.target;
     var ab=t.closest&&t.closest('.jab');
-    if(ab&&touch){var w=ab.parentNode;if(!w.classList.contains('open')){ev.preventDefault();ev.stopPropagation();closeAll(w);w.classList.add('open');return}}
+    if(ab&&touch){var w=ab.parentNode;if(!w.classList.contains('open')){ev.preventDefault();ev.stopPropagation();closeAll(w);w.classList.add('open');OPEN=true;return}}
     var th=t.closest&&t.closest('[data-jt]');
     if(th&&window.joninSetTheme){var id=window.joninSetTheme(th.getAttribute('data-jt'));var b=document.querySelectorAll('[data-jt]');for(var i=0;i<b.length;i++)b[i].setAttribute('aria-checked',b[i].getAttribute('data-jt')===id);return}
     if(t.closest&&t.closest('[data-jsignout]')){signOut();return}
