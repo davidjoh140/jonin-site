@@ -317,3 +317,20 @@ header nav a.fsn{color:#EC7A5C}
 .ptitle.ptop svg{fill:#FFC531;stroke:#7A4E00}
 .ptitle.ptop.sm{box-shadow:none}
 .jat small.jtop{color:#D99A12}
+
+/* Profile menu fits the screen (David, Dec 17 2026): long menu scrolls inside itself so Sign out etc. are reachable on phones. */
+.jam{max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+/* Quick add button beside Sell (David, Dec 17 2026). PLACEHOLDER look: outline pill; just a + on narrow phones. */
+.jqa{display:inline-flex;align-items:center;gap:6px;box-sizing:border-box;height:36px;padding:0 14px;margin-right:8px;border-radius:999px;border:1px solid var(--edge,var(--line));background:transparent;color:var(--ink)!important;font:600 14px Inter,sans-serif;text-decoration:none!important;cursor:pointer;white-space:nowrap;flex:none}
+.jqa span{font-size:20px;line-height:1;font-weight:500;margin-top:-2px}.jqa i{font-style:normal}
+.jqa:hover{border-color:var(--acc);color:var(--acc)!important}
+@media (max-width:520px){.jqa{width:36px;padding:0;justify-content:center;margin-right:4px}.jqa i{display:none}}
+/* Header buttons match (David, Dec 17 2026): Sell, Quick add, alerts bell and profile are all the same outlined pill,
+   same height, border and radius. PLACEHOLDER values: 40px tall, accent outline at 65%, transparent fill. */
+html body header .hw :is(.sell,.jqa,.jbell,.jab.jpf){box-sizing:border-box!important;height:40px!important;border-radius:999px!important;border:1.5px solid color-mix(in srgb,var(--acc) 65%,transparent)!important;background:transparent!important;color:var(--ink)!important;margin-right:0!important;flex:none}
+html body header .hw :is(.sell,.jqa,.jbell,.jab.jpf):hover,html body header .hw .jac.open .jab.jpf{border-color:var(--acc)!important;background:color-mix(in srgb,var(--acc) 12%,transparent)!important;color:var(--ink)!important}
+html body header .hw :is(.jqa,.jbell){width:44px!important;padding:0!important;justify-content:center}
+html body header .hw .jqa i{display:none}
+html body header .hw .jab.jpf{padding:0 10px 0 3px!important}
+html body header .hw .acct,html body header .hw #acct{display:inline-flex;align-items:center;gap:8px}
+@media (max-width:420px){html body header .hw :is(.jqa,.jbell){width:40px!important}html body header .hw .acct,html body header .hw #acct{gap:6px}}
