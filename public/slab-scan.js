@@ -372,7 +372,7 @@
      seen for STALE ms. It locks once the held card has been seen LOCK_FRAMES times at LOCK_MIN with a LOCK_GAP lead,
      and shows the held card with a "That's it" button as soon as it's seen twice at GUESS_MIN. All PLACEHOLDERS.
      Scans that end without a lock log the best guess to site_events (kind 'raw-scan-miss') so we can tune these. */
-  var LOCK_MIN = 0.75, LOCK_GAP = 0.05, TWIN = 0.97, LOCK_FRAMES = 2, SEEN = 0.6, SWITCH = 0.05, STALE = 3000, GUESS_MIN = 0.6, AR = 63 / 88, PAD = 0.08, CH = 180, SHORT = 40;
+  var LOCK_MIN = 0.85, LOCK_GAP = 0.08, TWIN = 0.97, LOCK_FRAMES = 2, SEEN = 0.6, SWITCH = 0.05, STALE = 3000, GUESS_MIN = 0.6, AR = 63 / 88, PAD = 0.08, CH = 180, SHORT = 40;
   var CONDS = [['NM', 'Near Mint'], ['LP', 'Lightly Played'], ['MP', 'Moderately Played'], ['HP', 'Heavily Played'], ['DMG', 'Damaged']];
   var ek = function (x) { return x || 'Unlimited'; };
 
@@ -430,30 +430,53 @@
       var q = 0; for (j = 3 * k; j < v.length; j++) v[j] *= S.wg; for (j = 0; j < v.length; j++) q += v[j] * v[j];
       q = Math.sqrt(q); for (j = 0; j < v.length; j++) v[j] /= q; return v;
     }
-    var center = [], nudged = [], base = 1 / (1 + 2 * PAD);
-    [0.93, 1, 1.07].forEach(function (f) {
-      var wh = h * base * f, ww = wh * AR;
-      if (ww > w) { ww = w; wh = ww / AR; }
-      var cx = (w - ww) / 2, cy = (h - wh) / 2, d = h * 0.035;
-      var c = sig(cx, cy, ww, wh); if (c) center.push(c);
-      [[-d, 0], [d, 0], [0, -d], [0, d], [-d, -d], [d, d], [-d, d], [d, -d]].forEach(function (o) {
-        var v = sig(Math.min(Math.max(0, cx + o[0]), w - ww), Math.min(Math.max(0, cy + o[1]), h - wh), ww, wh); if (v) nudged.push(v);
-      });
+    return sig;
+  }
+  /* Where to look (David, Dec 17 2026: "the scanner isn't finding cards"): a real hand rarely fills the outline
+     exactly, and the color fingerprint only matches a window that lines up with the card. So each frame tries one size
+     from SIZES (as a share of the outline) at 9 spots across the outline, plus, once a card has been seen, the window
+     it was seen in and small nudges of it (TRACK), so it follows the card as the hand moves. */
+  var SIZES = [1, 0.84, 0.72, 0.93, 0.78, 1.08, 0.64, 0.88];
+  function rect(w, h, f, fx, fy) {
+    var wh = h / (1 + 2 * PAD) * f, ww = wh * AR;
+    if (ww > w) { ww = w; wh = ww / AR; } if (wh > h) { wh = h; ww = wh * AR; }
+    return [Math.max(0, (w - ww) * fx), Math.max(0, (h - wh) * fy), ww, wh];
+  }
+  function around(r, w, h) {
+    var out = [], d = r[3] * 0.04;
+    [[0, 0, 1], [-d, 0, 1], [d, 0, 1], [0, -d, 1], [0, d, 1], [0, 0, 0.95], [0, 0, 1.05], [-d, -d, 1], [d, d, 1]].forEach(function (o) {
+      var ww = Math.min(w, r[2] * o[2]), wh = ww / AR; if (wh > h) { wh = h; ww = wh * AR; }
+      var cx = r[0] + r[2] / 2 + o[0], cy = r[1] + r[3] / 2 + o[1];
+      out.push([Math.min(Math.max(0, cx - ww / 2), w - ww), Math.min(Math.max(0, cy - wh / 2), h - wh), ww, wh]);
     });
-    return { center: center, all: center.concat(nudged) };
+    return out;
   }
-  function best(wins, S, i) {
-    var o = i * S.n, top = -2, n = S.n, f = S.f;
-    for (var k = 0; k < wins.length; k++) { var v = wins[k], d = 0; for (var j = 0; j < n; j++) d += v[j] * f[o + j]; if (d > top) top = d; }
-    return top;
-  }
-  // -> [{id, score}] best first (top 6). Pass 1: centered windows against every card; pass 2: all windows on the top SHORT.
-  function rawMatch(px, w, h, S) {
-    var W = rawWindows(px, w, h, S); if (!W.center.length) return [];
-    var a = [], i;
-    for (i = 0; i < S.ids.length; i++) a.push([i, best(W.center, S, i)]);
+  function sweep(w, h, f) { var out = []; [0.15, 0.5, 0.85].forEach(function (fy) { [0.15, 0.5, 0.85].forEach(function (fx) { out.push(rect(w, h, f, fx, fy)); }); }); return out; }
+  /* -> [{id, score}] best first (top 6); out[0].rect = the window the top card was seen in.
+     st = {n: frame count, track: rect or null}; without st (tests) every size is tried at once. */
+  function rawMatch(px, w, h, S, st) {
+    var sigAt = rawWindows(px, w, h, S), rects = [];
+    if (st) { rects = sweep(w, h, SIZES[st.n % SIZES.length]); if (st.track) rects = around(st.track, w, h).concat(rects); else rects.push(rect(w, h, 1, 0.5, 0.5)); }
+    else SIZES.forEach(function (f) { rects = rects.concat(sweep(w, h, f)); });
+    var wins = [], wr = [];
+    rects.forEach(function (r) { var v = sigAt(r[0], r[1], r[2], r[3]); if (v) { wins.push(v); wr.push(r); } });
+    if (!wins.length) return [];
+    var a = [], i, n = S.n, f = S.f, nw = wins.length;
+    for (i = 0; i < S.ids.length; i++) {
+      var o = i * n, top = -2, tk = 0;
+      for (var k = 0; k < nw; k++) { var v = wins[k], d = 0; for (var j = 0; j < n; j++) d += v[j] * f[o + j]; if (d > top) { top = d; tk = k; } }
+      a.push([i, top, tk]);
+    }
     a.sort(function (x, y) { return y[1] - x[1]; });
-    a = a.slice(0, SHORT).map(function (x) { return [x[0], best(W.all, S, x[0])]; });
+    a = a.slice(0, SHORT);
+    // refine: nudges around the window where the leader was seen, for the shortlist only
+    var extra = around(wr[a[0][2]], w, h), ew = [], er = [];
+    extra.forEach(function (r) { var v = sigAt(r[0], r[1], r[2], r[3]); if (v) { ew.push(v); er.push(r); } });
+    a = a.map(function (x) {
+      var o = x[0] * n, top = x[1], r = wr[x[2]];
+      for (var k = 0; k < ew.length; k++) { var v = ew[k], d = 0; for (var j = 0; j < n; j++) d += v[j] * f[o + j]; if (d > top) { top = d; r = er[k]; } }
+      return [x[0], top, r];
+    });
     a.sort(function (x, y) { return y[1] - x[1]; });
     /* Twins: reprints with the same art have near-identical fingerprints (about 120 cards), so the lead is measured
        against the best card that isn't a twin of the top guess, and twins are listed first under "Wrong card?". */
@@ -461,7 +484,7 @@
     var tw = [], rest = [];
     a.slice(1).forEach(function (x) { (sim(x[0]) > TWIN ? tw : rest).push(x); });
     var out = [a[0]].concat(tw, rest).slice(0, 6).map(function (x) { return { id: S.ids[x[0]], score: Math.round(x[1] * 1000) / 1000 }; });
-    out[0].gap = Math.round((a[0][1] - (rest[0] ? rest[0][1] : 0)) * 1000) / 1000;
+    out[0].gap = Math.round((a[0][1] - (rest[0] ? rest[0][1] : 0)) * 1000) / 1000; out[0].rect = a[0][2];
     return out;
   }
 
@@ -478,7 +501,7 @@
   }
   function startRaw() {
     var run = ++RW.run;
-    RW.t0 = Date.now(); RW.top = []; RW.cand = null; RW.locked = false; RW.frames = 0; RW.manual = false; RW.alt = 0;
+    RW.t0 = Date.now(); RW.top = []; RW.cand = null; RW.locked = false; RW.frames = 0; RW.manual = false; RW.alt = 0; RW.st = { n: 0, track: null, miss: 0 };
     Promise.all([sigs(), navigator.mediaDevices && navigator.mediaDevices.getUserMedia ? navigator.mediaDevices.getUserMedia({ audio: false,
       video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 960 } } }) : Promise.reject(new Error('nocam'))]).then(function (r) {
       var st = r[1];
@@ -509,7 +532,8 @@
     var cw = Math.max(20, Math.round(CH * (x1 - x0) / (y1 - y0)));
     var cv = RW.cv || (RW.cv = document.createElement('canvas')); cv.width = cw; cv.height = CH;
     var cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(v, x0, y0, x1 - x0, y1 - y0, 0, 0, cw, CH);
-    return rawMatch(cx.getImageData(0, 0, cw, CH).data, cw, CH, S2);
+    RW.st.n++;
+    return rawMatch(cx.getImageData(0, 0, cw, CH).data, cw, CH, S2, RW.st);
   }
   function tick(run, S2) {
     if (run !== RW.run) return;
@@ -517,6 +541,8 @@
     if (m && m.length) {
       RW.frames++;
       var a = m[0], k = RW.cand, now = Date.now();
+      // follow the card: keep looking where it was seen while it scores well; forget the spot after a few weak frames
+      if (a.score >= SEEN) { RW.st.track = a.rect; RW.st.miss = 0; } else if (++RW.st.miss > 4) RW.st.track = null;
       if (a.score >= SEEN) {
         if (k && a.id === k.id) { k.hits++; k.at = now; if (a.score > k.score) { k.score = a.score; k.top = m; } k.gap = Math.max(k.gap, a.gap); }
         else if (!k || a.score > k.score + SWITCH || now - k.at > STALE) RW.cand = k = { id: a.id, score: a.score, gap: a.gap, hits: 1, at: now, top: m };
