@@ -40,7 +40,8 @@
   var TYPE = { best_offer: 'Best offer', auction: 'Auction', buy_it_now: 'Buy It Now', private: 'Private sale' };
   var track = function (n, o) { try { if (window.jtrack) window.jtrack(n, o || {}); } catch (_) {} };
 
-  var css = '.ss-ov[hidden]{display:none}.ss-ov{position:fixed;inset:0;z-index:29;display:flex;align-items:center;justify-content:center;padding:12px;background:color-mix(in srgb,var(--deeper,#0C0A08) 86%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}' +
+  // The floating Feedback button sat on top of the lot count in the list bar (David, Dec 17), so it hides while the scanner is open.
+  var css = 'html.ss-open .jfb-fab{display:none!important}.ss-ov[hidden]{display:none}.ss-ov{position:fixed;inset:0;z-index:29;display:flex;align-items:center;justify-content:center;padding:12px;background:color-mix(in srgb,var(--deeper,#0C0A08) 86%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}' +
     '.ss{position:relative;width:min(560px,100%);max-height:calc(100vh - 24px);display:flex;flex-direction:column;background:var(--deep,#110E0C);border:1px solid var(--edge2,#332C25);border-radius:18px;box-shadow:0 30px 80px -20px rgba(0,0,0,.8);color:var(--ink,#F7F1E3);font:14px Inter,sans-serif}' +
     '.ss-hd{display:flex;align-items:center;gap:8px;padding:8px 10px 6px 14px}.ss-hd h2{margin:0;font:800 18px "Baloo 2",sans-serif;flex:1;white-space:nowrap}.ss-hd .ss-m{min-height:30px;padding:0 10px;font-size:13px}.ss-hd .ss-x{padding:2px 6px}' +
     '.ss-x{background:none;border:0;color:var(--mute,#BDB2A2);font-size:26px;cursor:pointer;line-height:1;padding:4px 8px}' +
@@ -139,13 +140,13 @@
       });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ov && !ov.hidden && !document.querySelector('.jb-ov:not([hidden])') && !document.querySelector('dialog[open]')) close(); });
     }
-    ov.hidden = false; document.documentElement.style.overflow = 'hidden';
+    ov.hidden = false; document.documentElement.style.overflow = 'hidden'; document.documentElement.classList.add('ss-open');
     var m = ''; try { m = localStorage.getItem('jss-mode') || ''; } catch (_) {}
     MODE = m === 'slab' && canSlab() ? 'slab' : 'raw';
     track('card-scan-open', { mode: MODE });
     show();
   }
-  function close() { stopCam(); stopRaw(); if (ov) ov.hidden = true; document.documentElement.style.overflow = ''; }
+  function close() { stopCam(); stopRaw(); if (ov) ov.hidden = true; document.documentElement.style.overflow = ''; document.documentElement.classList.remove('ss-open'); }
   // The Raw card / Graded switch. Graded is locked unless the member is on the scanner access list (PSA call limits).
   function paintMode() {
     var lk = !canSlab();
