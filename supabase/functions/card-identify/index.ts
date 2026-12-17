@@ -152,17 +152,17 @@ async function allowance(uid: string) {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  /* Fewer waits on the database (David, Dec 17): sign-in check and reading the photo run together, then the allowance
+     and the Gemini key together; the scan log is saved after the answer is sent. */
   const jwt = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
-  const { data: u } = await sb.auth.getUser(jwt);
+  const [{ data: u }, body] = await Promise.all([sb.auth.getUser(jwt), req.json().catch(() => ({}))]);
   if (!u?.user) return json({ status: "signin" }, 401);
-  const body = await req.json().catch(() => ({}));
-  const al = await allowance(u.user.id);
+  const [al, key] = await Promise.all([allowance(u.user.id), body.check ? Promise.resolve("") : geminiKey()]);
   const left = (x: number) => al.limit == null ? null : Math.max(0, al.limit - al.used - x);
   if (body.check) return json({ status: "allowance", left: left(0), limit: al.limit, period: al.period });
   if (al.limit != null && al.used >= al.limit) return json({ status: "limit", left: 0, limit: al.limit, period: al.period });
   const image = String(body.image || "");
   if (image.length < 1000 || image.length > 4_000_000) return json({ status: "error", reason: "image" });
-  const key = await geminiKey();
   if (!key) return json({ status: "error", reason: "no_key" });
 
   /* Speed (David, Dec 17): 1. Flash-Lite at low image detail (fastest). 2. Not settled: Flash-Lite again at full detail
@@ -199,7 +199,9 @@ Deno.serve(async (req) => {
     if (c.read) { const r3 = await findCard(c.read); if (better(res, r3)) { res = r3; a = c; } }
   }
   const read = a.read || null, ms = Date.now() - t0;
-  await sb.from("card_snaps").insert({ user_id: u.user.id, status: res.status, models, ms, read: { ...(read || { error: a.error || null }), _steps: steps, _kb: Math.round(image.length * 0.75 / 1024) }, card_id: res.card_id || null, how: res.how || (a.error ? String(a.error).slice(0, 200) : null), candidates: (res.candidates || []).slice(0, 60) });
+  const saved = sb.from("card_snaps").insert({ user_id: u.user.id, status: res.status, models, ms, read: { ...(read || { error: a.error || null }), _steps: steps, _kb: Math.round(image.length * 0.75 / 1024) }, card_id: res.card_id || null, how: res.how || (a.error ? String(a.error).slice(0, 200) : null), candidates: (res.candidates || []).slice(0, 60) });
+  const bg = Promise.resolve(saved).then(({ error }: any) => { if (error) console.error("card_snaps insert", error.message); });
+  try { (globalThis as any).EdgeRuntime?.waitUntil(bg); } catch (_) { /* older runtime: the insert still runs */ }
   if (res.status === "gemini_error" || res.status === "bad_reply") return json({ status: "error", reason: "read", left: left(0) });
   return json({ status: res.status, final: !!res.final, card_id: res.card_id || null, candidates: (res.candidates || []).slice(0, 60), read,
     edition: read?.edition ? "1st Edition" : null, foil: !!read?.foil, left: left(res.status === "ok" || res.status === "pick" ? 1 : 0), limit: al.limit, period: al.period, ms });
