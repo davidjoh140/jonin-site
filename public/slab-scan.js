@@ -61,6 +61,7 @@
     '.rs-cam{position:relative;width:auto;height:38vh;aspect-ratio:3/4;max-width:100%;margin:0 auto;border-radius:12px;overflow:hidden;background:#000}.rs-cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}' +
     '.rs-guide{position:absolute;left:50%;top:50%;height:84%;aspect-ratio:63/88;transform:translate(-50%,-50%);border:3px dashed rgba(255,255,255,.85);border-radius:14px;box-shadow:0 0 0 999px rgba(0,0,0,.38);transition:border-color .2s}' +
     '.rs-guide.steady{border-color:#8be38b;border-style:solid}.ss-bad a{color:inherit;text-decoration:underline}.rs-snap{width:100%;min-height:52px;font-size:17px;margin-top:4px}.rs-left{text-align:center;margin:6px 0 0}' +
+    '.rs-torch{position:absolute;right:8px;top:8px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(0,0,0,.55);font-size:20px;cursor:pointer}.rs-torch.on{background:#f2d36b}' +
     '.rs-stat{display:flex;flex-direction:column;align-items:center;gap:2px;margin:8px 0;text-align:center;font-size:13.5px}.rs-msg{color:var(--ink,#F7F1E3)}.rs-sub{color:var(--mute,#BDB2A2);font-size:12px}' +
     '.rs-link{background:none;border:0;padding:0;color:var(--mute,#BDB2A2);text-decoration:underline;font:inherit;cursor:pointer}' +
     '.rs-spin{display:inline-block;width:12px;height:12px;border:2px solid var(--mute,#BDB2A2);border-top-color:transparent;border-radius:50%;animation:rsspin .8s linear infinite;vertical-align:-1px}@keyframes rsspin{to{transform:rotate(360deg)}}' +
@@ -349,6 +350,7 @@
     var t = e.target;
     if (t === ov || t.closest('[data-ssx]')) return close();
     if (t.closest('#ss-cam')) { rescan(); return; }
+    if (t.closest('[data-rstorch]')) { torch(); return; }
     if (t.closest('#rs-cam')) { RW.paused = false; RW.miss = 0; RW.lastRead = null; RW.lastAt = 0; stat(''); return; }   // tap: resume / read again
     var b = t.closest('button'); if (!b || b.disabled) return;
     if (b.matches('[data-ssmode]')) { setMode(b.dataset.ssmode); return; }
@@ -401,7 +403,8 @@
   function rawView() {
     S.c = null; S.pr = null; S.raw = null; RW.busy = false; RW.msg = '';
     ov.querySelector('#ss-acts').hidden = true;
-    ov.querySelector('#ss-in').innerHTML = '<div class="rs-cam" id="rs-cam"><video id="rs-v" playsinline muted autoplay></video><div class="rs-guide" id="rs-g"></div></div>' +
+    ov.querySelector('#ss-in').innerHTML = '<div class="rs-cam" id="rs-cam"><video id="rs-v" playsinline muted autoplay></video><div class="rs-guide" id="rs-g"></div>' +
+      '<button type="button" class="rs-torch" id="rs-torch" data-rstorch hidden aria-pressed="false" aria-label="Flashlight">🔦</button></div>' +
       '<div class="rs-stat" id="rs-stat"></div><div id="rs-panel"></div><div id="rs-list"></div>';
     stat(); paintList(); startRaw();
     if (RW.left == null) J().identify({ check: true }).then(function (r) { if (r && r.status === 'allowance') { RW.left = r.left; RW.period = r.period; stat(); } }, function () {});
@@ -421,10 +424,22 @@
       RW.stream = st;
       var v = ov.querySelector('#rs-v'); v.srcObject = st; var p = v.play(); if (p && p.catch) p.catch(function () {});
       RW.lastAt = 0; RW.miss = 0; RW.paused = false; autoTick(run);
+      /* Flashlight (David, Dec 17 2026, for dark rooms): only shown when this phone's browser lets a page turn the light on
+         (Android Chrome does; iPhone Safari may not). Off by default: it adds glare on foil and toploaders. */
+      setTimeout(function () {
+        var tr = st.getVideoTracks()[0], cap = null; try { cap = tr && tr.getCapabilities ? tr.getCapabilities() : null; } catch (_) {}
+        var tb = ov && ov.querySelector('#rs-torch'); if (tb && cap && cap.torch && run === RW.run) { tb.hidden = false; RW.torch = false; }
+      }, 500);
     }).catch(function (e) {
       var why = String((e && (e.name || e.message)) || e || '');
       stat(/NotAllowed|Permission/i.test(why) ? 'Camera access is off for jonin.cards. Allow the camera in your browser’s site settings, or search by name.' : 'Couldn’t start the camera. Search by name instead.', true);
     });
+  }
+  function torch() {
+    var tr = RW.stream && RW.stream.getVideoTracks()[0], tb = ov.querySelector('#rs-torch'); if (!tr || !tb) return;
+    var on = !RW.torch;
+    tr.applyConstraints({ advanced: [{ torch: on }] }).then(function () { RW.torch = on; tb.setAttribute('aria-pressed', String(on)); tb.classList.toggle('on', on); track('raw-torch', { on: on }); },
+      function () { tb.hidden = true; });
   }
   function stopRaw() {
     RW.run++; clearTimeout(RW.timer);
