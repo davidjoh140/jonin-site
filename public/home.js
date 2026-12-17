@@ -998,10 +998,12 @@ function renderMine(){const el=$('#v-mine');if(!PART)loadPArt().then(()=>{if(VIE
   // Cleanup (2026-11-26): profile/sharing rows live in one collapsible "Profile settings" panel; rank, share link and Get an offer sit in the header.
   const open=SETOPEN||NMEDIT||IGEDIT||FAVEDIT,todo=MYP&&!MYP.fav_character;
     const head=`<div class="mhead"><h1 class="ph">${MYP?avImg(MYP.fav_character,MYP.avatar,48):''}<span>${esc(MYP&&MYP.handle?MYP.handle+"'s collection":'My collection')}</span>${badgeHtml(MYBADGE)}${titleHtml(MYP&&MYP.title)}</h1>
-  <div class="macts">${bulkBtns()}${MYP?`<button type="button" class="pill" data-settoggle aria-expanded="${!!open}">⚙ Profile settings${todo&&!open?'<i class="mdot" aria-label="Unfinished"></i>':''}</button>`:''}</div></div>
+  <div class="macts">${MYP?`<button type="button" class="pill" data-settoggle aria-expanded="${!!open}">⚙ Profile settings${todo&&!open?'<i class="mdot" aria-label="Unfinished"></i>':''}</button>`:''}</div></div>
   <div class="msub">${rankChip()}${MYP?(MYP.sharing?`<button type="button" class="mchip shbtn" data-sharepanel>📣 Share your collection</button><a class="mchip" href="/@${esc(encodeURIComponent(MYP.handle))}">View my profile</a>`:`<button type="button" class="mchip off" data-sharepanel>🔒 Profile is private · Share your collection</button>`):''}${todo&&!open?'<button type="button" class="mchip nudge" data-settoggle>Pick your favorite character</button>':''}</div>`;
   const panel=MYP&&open?`<div class="mset">${nameRow()}${favRow()}${avRow()}${igRow()}<div class="share"><span>Share link${MYP.sharing?'':' (off)'}:</span>${MYP.sharing?`<code>${esc(link)}</code><button class="clear" data-copy="${esc(link)}">Copy</button>`:''}<button class="clear" data-share>${MYP.sharing?'Turn off sharing':'Turn on sharing'}</button></div>${MYP.sharing?`<div class="share"><span>Slabs on profile:</span><button class="clear" data-showslabs>${MYP.show_slabs?'Hide my slabs':'Show my slabs'}</button><span class="mt">${MYP.show_slabs?'On. Grader and grade only, never cert numbers.':'Off. Your slabs stay private.'}</span></div>`:''}${setupRow()}</div>`:'';
-  listView(el,head+panel+sellSlim()+vendorBox(),COLL,false)}
+  // Cleanup (David, Dec 17 2026): Quick add + Whole set live in the profile menu now (one window, two tabs), so no buttons here;
+  // "Selling slabs?" only shows on the Slabs tab when you have slabs. Signed-out views keep their buttons (no menu there).
+  listView(el,head+panel+vendorBox()+(MTAB==='slab'&&SLABS.length?sellSlim():''),COLL,false)}
 // Slabs for sale (David, Dec 6 2026; db/102): any signed-in member can list a slab from their collection, on the card
 // page's slab row or in "Sell your cards" on My collection → Slabs. Every listing waits for David's approval in Jonin Hub
 // (verified sellers in his main queue, unverified ones grouped by person). Approved listings show on /slabs/, the
