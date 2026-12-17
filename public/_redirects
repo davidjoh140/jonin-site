@@ -5,6 +5,8 @@
 /premium/* /club/:splat 301
 /u/* /u/ 200
 /join/* /join/ 200
+# Seller shops (David, 2026-12-17): jonin.cards/shop/<slug>/ all use one page; featured-slabs.js reads the slug.
+/shop/* /shop/ 200
 # Card scans and grid thumbnails moved to R2 (audit fix 2026-11-27); old links and Google Images go to the new address.
 /img/scans/* https://img.jonin.cards/site/scans/:splat 301
 /img/t/* https://img.jonin.cards/site/t/:splat 301

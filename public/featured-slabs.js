@@ -9,6 +9,11 @@
      #fslabs            homepage: turns on the "For sale" ticker under the header (+ preview popup)
      #fslabs-all        /slabs/ page: every live slab
      [data-fslab-card]  card page box: live slabs of that card (data-fslab-card="<set>:<number>")
+     #fshop             /shop/<slug>/ page: one seller's shop (David, Dec 17 2026)
+   Filters (David, Dec 17 2026): /slabs/ and shop pages filter by character, set, rarity, grader, grade, foil type,
+   edition, seller and price, with a sort. Filters live in the address (?ch=…&set=…) so a filtered view can be shared.
+   Seller shops: every seller's name links to jonin.cards/shop/<slug>/, a page with only their slabs, their sales
+   through Jonin, a contact button and a copy-link button, for sellers to put in their Instagram bio.
    Each stays hidden when there's nothing to show. PLACEHOLDER wording.
    Want matches (db/100, David Dec 6 2026): for a signed-in member, slabs of cards on their Wants (or fitting one of
    their eBay alerts) get an "On your want list" badge, and the homepage shows a banner for the newest unseen match
@@ -25,8 +30,8 @@
   }
   function want(s) { return !!MINE[String(s.id)]; }
   var WANT_TAG = 'On your want list';
-  var car = document.getElementById('fslabs'), all = document.getElementById('fslabs-all'), cardBox = document.querySelector('[data-fslab-card]');
-  if (!car && !all && !cardBox) return;
+  var car = document.getElementById('fslabs'), all = document.getElementById('fslabs-all'), cardBox = document.querySelector('[data-fslab-card]'), shop = document.getElementById('fshop');
+  if (!car && !all && !cardBox && !shop) return;
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function money(n) { return n == null || n === '' ? 'Make offer' : '$' + Number(n).toLocaleString('en-US', { maximumFractionDigits: 0 }); }
@@ -41,7 +46,35 @@
   function sv(s) { return s.seller_verified ? ' <span class="fs-sv" title="Verified seller: Jonin checked this seller">✓ Verified seller</span>' : ''; }
   // Special member title (profiles.title via featured_slab_json.vendor_title, db/117), e.g. "Diamond King".
   function vtitle(s) { return s.vendor_title ? '<span class="ptitle sm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11l4 5.2L12 20.8 2.5 8.7z M2.5 8.7h19 M9 3.5 7.6 8.7 12 20.8l4.4-12.1L15 3.5"/></svg> ' + esc(s.vendor_title) + '</span>' : ''; }
-  function vendorLink(s) { var n = esc(s.vendor_name || 'Seller'); return (/^\/u\/[A-Za-z0-9_-]+\/$/.test(s.profile_url || '') ? '<a class="fs-pf" href="' + esc(s.profile_url) + '">' + n + '</a>' : '<b>' + n + '</b>') + vtitle(s); }
+  // Shop slug (db/126 sends shop_slug; worked out the same way here when it's missing). PLACEHOLDER rule: the seller's
+  // Instagram handle when buyers reach them on Instagram, otherwise their Jonin username.
+  function cleanSlug(x) { return String(x || '').replace(/^@/, '').replace(/[^A-Za-z0-9._-]/g, '').toLowerCase(); }
+  function slugOf(s) {
+    if (s.shop_slug) return s.shop_slug;
+    var l = String(s.contact_label || '');
+    return cleanSlug((s.contact_kind || 'instagram') === 'instagram' && l.length > 1 ? l : s.vendor_name);
+  }
+  function shopUrl(s) { var g = slugOf(s); return g ? '/shop/' + encodeURIComponent(g) + '/' : ''; }
+  function vendorLink(s) { var n = esc(s.vendor_name || 'Seller'), u = shopUrl(s); return (u ? '<a class="fs-pf" href="' + esc(u) + '">' + n + '</a>' : '<b>' + n + '</b>') + vtitle(s); }
+  // The slab's own printing and edition: from its collection record (db/126) or read from its note
+  // ("1st Edition · Diamond foil"); when the card only comes in one printing or edition, that one.
+  function printEd(s) {
+    var arr = function (a) { return Array.isArray(a) ? a : []; }, pr = arr(s.printings), ed = arr(s.editions), rest = [], p = s.printing || '', e = s.edition || '';
+    String(s.note || '').split(/\s*[·,|]\s*/).forEach(function (t) {
+      if (!t) return;
+      if (/^(1st|first)\b|^unlimited$/i.test(t)) { if (!e) e = /unlimited/i.test(t) ? 'Unlimited' : '1st Edition'; return; }
+      if (/foil|^normal$|^non-?foil$/i.test(t)) {
+        if (p) return;
+        var hit = pr.filter(function (x) { return x.toLowerCase() === t.toLowerCase(); })[0];
+        if (!hit && /^foil$/i.test(t)) { var f = pr.filter(function (x) { return /foil/i.test(x); }); if (f.length === 1) hit = f[0]; }
+        p = hit || t; return;
+      }
+      rest.push(t);
+    });
+    if (!p && pr.length === 1) p = pr[0];
+    if (!e && ed.length === 1) e = ed[0];
+    return { p: p, e: e, rest: rest.join(' · ') };
+  }
   // Vendor picture (uploaded by David in /admin/, db/099) or their first letter; links to their Instagram / Whatnot /
   // website profile (featured_slabs_live.vendor_link) in a new tab.
   function vLink(s) { return /^https:\/\//.test(s.vendor_link || '') ? s.vendor_link : ''; }
@@ -198,19 +231,7 @@
   // its note ("1st Edition · Diamond foil"); when the card only comes in one printing or edition, that one is used.
   // Whatever's left of the note shows under the title. Rows with nothing known are left out.
   function cardInfo(s) {
-    var arr = function (a) { return Array.isArray(a) ? a : []; }, pr = arr(s.printings), ed = arr(s.editions), rest = [], p = '', e = '';
-    String(s.note || '').split(/\s*[·,|]\s*/).forEach(function (t) {
-      if (!t) return;
-      if (!e && /^(1st|first)\b|^unlimited$/i.test(t)) { e = /unlimited/i.test(t) ? 'Unlimited' : '1st Edition'; return; }
-      if (!p && /foil|^normal$|^non-?foil$/i.test(t)) {
-        var hit = pr.filter(function (x) { return x.toLowerCase() === t.toLowerCase(); })[0];
-        if (!hit && /^foil$/i.test(t)) { var f = pr.filter(function (x) { return /foil/i.test(x); }); if (f.length === 1) hit = f[0]; }
-        p = hit || t; return;
-      }
-      rest.push(t);
-    });
-    if (!p && pr.length === 1) p = pr[0];
-    if (!e && ed.length === 1) e = ed[0];
+    var pe = printEd(s), p = pe.p, e = pe.e;
     var sid = String(s.set_id || String(s.card_id).split(':')[0]), sn = s.set_name || sid;
     var setSub = [s.set_kind === 'Main' ? 'Series ' + sid : '', s.set_released || ''].filter(Boolean).join(' · ');
     // Every value is a link (David, Dec 6 2026): set → set page, rarity → card search filtered to that rarity,
@@ -229,7 +250,7 @@
     ].filter(Boolean);
     // Keep the grid even: a lone last cell spans the full width.
     if ((rows.length - 1) % 2) rows[rows.length - 1] = rows[rows.length - 1].replace('<div>', '<div class="w">');
-    return { html: '<dl class="fsd-inf">' + rows.join('') + '</dl>', rest: rest.join(' · ') };
+    return { html: '<dl class="fsd-inf">' + rows.join('') + '</dl>', rest: pe.rest };
   }
   function preview(s, rows, where) {
     where = where || 'home';
@@ -249,7 +270,7 @@
     var g = esc(((s.grader || '') + ' ' + (s.grade || '')).trim()), psa = (s.grader || 'PSA') === 'PSA', low = s.pop != null && s.pop < 5;
     var ci = cardInfo(s);
     var stat = function (v, l) { return '<div class="fsd-st"><span>' + l + '</span><b>' + v + '</b></div>'; };
-    var vn = esc(s.vendor_name || 'Seller'), pf = /^\/u\/[A-Za-z0-9_-]+\/$/.test(s.profile_url || '') ? s.profile_url : '';
+    var vn = esc(s.vendor_name || 'Seller'), pf = shopUrl(s);
     var via = { instagram: 'Opens an Instagram DM with the seller', whatnot: 'Opens the seller on Whatnot', website: "Opens the seller's website" }[s.contact_kind || 'instagram'] || 'Contact the seller directly';
     var buy = cu ? '<a class="fsd-cta" href="' + esc(cu) + '" target="_blank" rel="noopener" data-fsid="' + esc(s.id) + '" data-fsw="' + where + '">Message to buy<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>' : '';
     d.innerHTML = '<div class="fsd-b"><button type="button" class="fsd-x" data-fsx aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
@@ -266,6 +287,7 @@
           '</div>' + (psa ? '<a class="fsd-lk" href="' + esc(popUrl(s)) + '" target="_blank" rel="noopener">See the full PSA population report<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>' : '') + '</div>' : '') +
         '<div class="fsd-sel">' + avatar(s, 'fsd-av') + '<div><span class="fsd-lb">Seller</span>' +
           (pf ? '<a href="' + esc(pf) + '">' + vn + '</a>' : '<b>' + vn + '</b>') + vtitle(s) + sv(s) + handleLink(s, 'fsd-h', s.contact_label) + '</div></div>' +
+        (pf && where !== 'shop' ? '<a class="fsd-2" href="' + esc(pf) + '">See ' + vn + '’s shop<small>Every slab they have for sale</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>' : '') +
         '<a class="fsd-2" href="' + cardUrl(s.card_id) + '">View card page<small>Card details and sold prices</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>' +
         (where === 'slabs' ? '' : '<p class="fsd-ft"><a href="/slabs/">All ' + rows.length + ' slabs for sale</a></p>') +
       '</div></div>';
@@ -294,33 +316,244 @@
     if (window.jtrack) try { jtrack('featured-want-banner', { slab: s.id, card: s.card_id }); } catch (_) {}
   }
 
-  function grid(rows) {
-    css();
-    var SOLD = null, tab = 'sale';
+  // ---- Filters (David, Dec 17 2026) -------------------------------------------------------------------------------
+  // Each dropdown only offers values that some listing has, with how many match given the other filters, so a pick
+  // never leads to an empty page. PLACEHOLDER: grade is a minimum ("9+"), the top grade is exact.
+  var FK = ['ch', 'set', 'rar', 'gr', 'gd', 'foil', 'ed', 'sel'];
+  var FL = { ch: 'Character', set: 'Set', rar: 'Rarity', gr: 'Grader', gd: 'Grade', foil: 'Foil type', ed: 'Edition', sel: 'Seller' };
+  function gnum(s) { var n = parseFloat(s.grade); return isNaN(n) ? -1 : n; }
+  function fval(s, k) {
+    if (k === 'ch') return s.character || '';
+    if (k === 'set') return String(s.set_id || String(s.card_id).split(':')[0]);
+    if (k === 'rar') return s.rarity || '';
+    if (k === 'gr') return s.grader || '';
+    if (k === 'foil') return printEd(s).p;
+    if (k === 'ed') return printEd(s).e;
+    if (k === 'sel') return slugOf(s);
+    return '';
+  }
+  function flabel(s, k) {
+    if (k === 'set') { var id = fval(s, 'set'); return (s.set_kind === 'Main' ? id + '. ' : '') + (s.set_name || id); }
+    if (k === 'sel') return s.vendor_name || slugOf(s);
+    return fval(s, k);
+  }
+  function setOrder(id) { var n = parseInt(id, 10); return isNaN(n) ? 1000 + String(id).charCodeAt(0) * 10 + (parseInt(String(id).replace(/\D/g, ''), 10) || 0) : n; }
+  function match(s, F, skip) {
+    for (var i = 0; i < FK.length; i++) {
+      var k = FK[i]; if (k === skip || !F[k]) continue;
+      if (k === 'gd') { if (gnum(s) < parseFloat(F.gd)) return false; continue; }
+      if (fval(s, k) !== F[k]) return false;
+    }
+    var pr = s.price == null || s.price === '' ? null : Number(s.price);
+    if (F.min && (pr == null || pr < Number(F.min))) return false;
+    if (F.max && (pr == null || pr > Number(F.max))) return false;
+    return true;
+  }
+  function sorted(list, how) {
+    var l = list.slice(), pv = function (s) { return s.price == null || s.price === '' ? null : Number(s.price); };
+    if (how === 'phi' || how === 'plo') l.sort(function (a, b) { var x = pv(a), y = pv(b); if (x == null) return y == null ? 0 : 1; if (y == null) return -1; return how === 'phi' ? y - x : x - y; });
+    else if (how === 'grade') l.sort(function (a, b) { return gnum(b) - gnum(a); });
+    return l;
+  }
+  function readF() {
+    var F = { sort: 'new' }, u = new URLSearchParams(location.search);
+    FK.concat(['min', 'max', 'sort']).forEach(function (k) { var v = u.get(k); if (v) F[k] = v; });
+    return F;
+  }
+  function writeF(F) {
+    var u = new URLSearchParams(location.search);
+    FK.concat(['min', 'max', 'sort']).forEach(function (k) { if (F[k] && !(k === 'sort' && F[k] === 'new')) u.set(k, F[k]); else u.delete(k); });
+    u.delete('s');
+    var q = u.toString();
+    try { history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash); } catch (_) {}
+  }
+  function fcss() {
+    if (document.getElementById('fsf-css')) return;
+    var st = document.createElement('style'); st.id = 'fsf-css';
+    st.textContent =
+      '.fsf{margin:0 0 14px;padding:12px;border:1px solid var(--line,#2E2822);border-radius:14px;background:var(--panel,#1E1A16)}' +
+      '.fsf-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}' +
+      '.fsf label{display:flex;flex-direction:column;gap:4px;min-width:0;font:600 12.5px Inter,sans-serif;color:var(--mute,#BDB2A2)}' +
+      '.fsf select,.fsf input{width:100%;min-height:38px;padding:0 10px;border-radius:10px;border:1px solid var(--line,#2E2822);background:var(--deep,#110E0C);color:var(--ink,#F7F1E3);font:600 14px Inter,sans-serif}' +
+      '.fsf select.on,.fsf input.on{border-color:var(--acc,#E0603F);box-shadow:0 0 0 1px var(--acc,#E0603F)}' +
+      '.fsf-pr{display:flex;gap:6px}.fsf-pr input{min-width:0}.fsf label.fsf-w{grid-column:span 2}' +
+      '.fsf-b{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;font:600 13.5px Inter,sans-serif;color:var(--mute,#BDB2A2)}' +
+      '.fsf-b b{color:var(--ink,#F7F1E3)}.fsf-x{margin-left:auto;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line,#2E2822);background:none;color:var(--ink,#F7F1E3);font:700 13px Inter,sans-serif;cursor:pointer}.fsf-x[hidden]{display:none}' +
+      '.fsf-t{display:none}@media(max-width:620px){.fsf-t{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:40px;padding:0;border:0;background:none;color:var(--ink,#F7F1E3);font:800 15px Inter,sans-serif;cursor:pointer}.fsf-t:after{content:"▾"}.fsf.cl .fsf-g,.fsf.cl .fsf-b{display:none}.fsf:not(.cl) .fsf-t{margin-bottom:8px}.fsf:not(.cl) .fsf-t:after{content:"▴"}.fsf-g{grid-template-columns:1fr 1fr}}' +
+      '.fsh{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;margin:4px 0 18px;padding:18px;border:1px solid var(--line,#2E2822);border-radius:18px;background:var(--panel,#1E1A16)}' +
+      '.fsh-av{width:84px;height:84px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:var(--line,#2E2822);color:var(--ink,#F7F1E3);font:800 32px "Baloo 2",sans-serif}.fsh-av img{width:100%;height:100%;object-fit:cover}' +
+      '.fsh h1{margin:0;font:800 30px/1.1 "Baloo 2",sans-serif;overflow-wrap:anywhere}.fsh-m{margin:4px 0 0;font:500 14px Inter,sans-serif;color:var(--mute,#BDB2A2)}.fsh-m a{color:inherit}.fsh-m b{color:var(--ink,#F7F1E3)}' +
+      '.fsh-a{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px}.fsh-a a,.fsh-a button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;font:800 15px Inter,sans-serif;text-decoration:none;cursor:pointer}' +
+      '.fsh-c{background:var(--acc,#E0603F);color:#15120F;border:0}.fsh-c:hover{background:var(--acc2,#EC7A5C)}.fsh-s{background:none;color:var(--ink,#F7F1E3);border:1px solid var(--line,#2E2822)}.fsh-s:hover{background:rgba(255,255,255,.05)}' +
+      '.fsy{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,193,61,.45);background:rgba(255,193,61,.08);font:600 14px Inter,sans-serif;color:var(--ink,#F7F1E3)}' +
+      '.fsy code{font:700 14px Inter,sans-serif;color:#FFC94F}.fsy button,.fsy a{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line,#2E2822);background:none;color:var(--ink,#F7F1E3);font:700 13px Inter,sans-serif;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}.fsy span{flex:1;min-width:200px}' +
+      '.fsh2{margin:26px 0 12px;font:800 22px/1.1 "Baloo 2",sans-serif}' +
+      '@media(max-width:520px){.fsh{grid-template-columns:auto minmax(0,1fr);padding:14px}.fsh-av{width:64px;height:64px;font-size:24px}.fsh h1{font-size:24px}.fsh-a a,.fsh-a button{flex:1;justify-content:center;padding:0 10px;font-size:14px;white-space:nowrap}}';
+    document.head.appendChild(st);
+  }
+  // A filter bar + slab grid over `rows`, drawn into `box`. opts.noSeller hides the seller filter (shop pages).
+  function filtered(box, rows, where, opts) {
+    opts = opts || {}; css(); fcss();
+    var F = readF(), keys = FK.filter(function (k) { return !(opts.noSeller && k === 'sel'); });
+    if (opts.noSeller) delete F.sel;
+    var show = rows.length > 1;
+    box.innerHTML = (show ? '<div class="fsf' + (window.innerWidth <= 620 && !keys.some(function (k) { return F[k]; }) ? ' cl' : '') + '"><button type="button" class="fsf-t" aria-expanded="false">Filter and sort</button><div class="fsf-g">' +
+      keys.map(function (k) { return '<label><span>' + FL[k] + '</span><select data-fk="' + k + '"></select></label>'; }).join('') +
+      '<label class="fsf-w"><span>Price</span><span class="fsf-pr"><input type="number" inputmode="numeric" min="0" placeholder="Min $" data-fk="min" value="' + esc(F.min || '') + '"><input type="number" inputmode="numeric" min="0" placeholder="Max $" data-fk="max" value="' + esc(F.max || '') + '"></span></label>' +
+      '<label><span>Sort</span><select data-fk="sort"><option value="new">Newest</option><option value="phi">Price: high to low</option><option value="plo">Price: low to high</option><option value="grade">Grade: high to low</option></select></label>' +
+      '</div><div class="fsf-b"><span class="fsf-n"></span><button type="button" class="fsf-x">Clear filters</button></div></div>' : '') +
+      '<div class="fsf-l"></div>';
+    var list = box.querySelector('.fsf-l');
+    function opts1(k) {
+      var pool = rows.filter(function (s) { return match(s, F, k); }), seen = {}, out = [];
+      if (k === 'gd') {
+        rows.forEach(function (s) { var g = gnum(s); if (g >= 0 && !seen[g]) { seen[g] = 1; out.push(g); } });
+        out.sort(function (a, b) { return b - a; });
+        return '<option value="">Any grade</option>' + out.map(function (g, i) {
+          var n = pool.filter(function (s) { return gnum(s) >= g; }).length;
+          return '<option value="' + g + '"' + (String(F.gd) === String(g) ? ' selected' : '') + (n ? '' : ' disabled') + '>' + g + (i ? '+' : '') + ' (' + n + ')</option>';
+        }).join('');
+      }
+      rows.forEach(function (s) { var v = fval(s, k); if (v && !seen[v]) { seen[v] = { v: v, l: flabel(s, k), n: 0 }; out.push(seen[v]); } });
+      pool.forEach(function (s) { var v = fval(s, k); if (seen[v]) seen[v].n++; });
+      if (k === 'set') out.sort(function (a, b) { return setOrder(a.v) - setOrder(b.v); });
+      else out.sort(function (a, b) { return a.l.localeCompare(b.l); });
+      if (F[k] && !seen[F[k]]) out.unshift({ v: F[k], l: F[k], n: 0 });
+      return '<option value="">All</option>' + out.map(function (o) {
+        return '<option value="' + esc(o.v) + '"' + (F[k] === o.v ? ' selected' : '') + (o.n || F[k] === o.v ? '' : ' disabled') + '>' + esc(o.l) + ' (' + o.n + ')</option>';
+      }).join('');
+    }
     function draw() {
-      var list = tab === 'sold' ? (SOLD || []) : rows;
-      all.innerHTML = '<div class="fsl-tabs" role="group" aria-label="Show"><button type="button" data-fst="sale" aria-pressed="' + (tab === 'sale') + '">For sale · ' + rows.length + '</button>' +
-        '<button type="button" data-fst="sold" aria-pressed="' + (tab === 'sold') + '">Sold' + (SOLD ? ' · ' + SOLD.length : '') + '</button></div>' +
-        (tab === 'sold' && !SOLD ? '<p class="mt">Loading…</p>' : list.length ? '<div class="fsl-g">' + list.map(function (s) { return slide(s, 'slabs', true, tab === 'sale'); }).join('') + '</div><p class="fsl-f">' + esc(NOTE) + '</p>'
-          : '<p class="mt">' + (tab === 'sold' ? 'No sales through Jonin yet.' : 'No slabs for sale right now. Check back soon.') + '</p>');
+      if (show) {
+        keys.forEach(function (k) { var el = box.querySelector('select[data-fk="' + k + '"]'); el.innerHTML = opts1(k); el.classList.toggle('on', !!F[k]); });
+        var so = box.querySelector('select[data-fk="sort"]'); so.value = F.sort || 'new';
+        ['min', 'max'].forEach(function (k) { box.querySelector('input[data-fk="' + k + '"]').classList.toggle('on', !!F[k]); });
+      }
+      var hit = sorted(rows.filter(function (s) { return match(s, F); }), F.sort);
+      var any = keys.some(function (k) { return F[k]; }) || F.min || F.max;
+      if (show) {
+        box.querySelector('.fsf-n').innerHTML = any ? 'Showing <b>' + hit.length + '</b> of ' + rows.length + ' slabs' : '<b>' + rows.length + '</b> slabs for sale';
+        box.querySelector('.fsf-x').hidden = !any;
+      }
+      list.innerHTML = hit.length ? '<div class="fsl-g">' + hit.map(function (s) { return slide(s, where, true, true); }).join('') + '</div>'
+        : '<p class="mt">No slabs match these filters. <button type="button" class="fsf-x" style="margin:0 0 0 6px">Clear filters</button></p>';
+      if (opts.onDraw) opts.onDraw(hit);
     }
     draw();
-    wire(all, rows);
-    all.addEventListener('click', function (e) {
-      var tb = e.target.closest && e.target.closest('[data-fst]');
-      if (tb) {
-        tab = tb.getAttribute('data-fst'); draw();
-        if (tab === 'sold' && !SOLD) fetch(SUPA + '/rest/v1/rpc/featured_slabs_sold', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: '{}' })
-          .then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }).then(function (x) { SOLD = x || []; if (tab === 'sold') draw(); });
-        return;
+    var tmr = null;
+    box.addEventListener('change', function (e) {
+      var k = e.target.getAttribute && e.target.getAttribute('data-fk'); if (!k) return;
+      F[k] = e.target.value; writeF(F); draw();
+      if (window.jtrack) try { jtrack('slab-filter', { key: k, value: e.target.value, page: where }); } catch (_) {}
+    });
+    box.addEventListener('input', function (e) {
+      var k = e.target.getAttribute && e.target.getAttribute('data-fk'); if (k !== 'min' && k !== 'max') return;
+      F[k] = e.target.value.replace(/[^\d.]/g, ''); clearTimeout(tmr); tmr = setTimeout(function () { writeF(F); draw(); }, 250);
+    });
+    box.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('.fsf-t')) { var f = box.querySelector('.fsf'); f.classList.toggle('cl'); e.target.setAttribute('aria-expanded', String(!f.classList.contains('cl'))); return; }
+      if (e.target.closest && e.target.closest('.fsf-x')) {
+        F = { sort: F.sort || 'new' }; writeF(F);
+        box.querySelectorAll('input[data-fk]').forEach(function (i) { i.value = ''; });
+        draw(); return;
       }
       if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
       var t = e.target.closest && e.target.closest('[data-fsprev]'); if (!t) return;
       var s = rows.filter(function (x) { return String(x.id) === t.getAttribute('data-fsprev'); })[0];
-      if (s) { e.preventDefault(); preview(s, rows, 'slabs'); }
+      if (s) { e.preventDefault(); preview(s, rows, where); }
+    });
+    wire(box, rows);
+  }
+
+  // The signed-in member's own shop slug, worked out from their profile the same way as slugOf().
+  function myShopSlug() {
+    var x = session(); if (!x) return Promise.resolve('');
+    return fetch(SUPA + '/rest/v1/profiles?id=eq.' + encodeURIComponent(x.user.id) + '&select=handle,instagram,sell_contact,sell_contact_kind', { headers: { apikey: KEY, Authorization: 'Bearer ' + x.access_token } })
+      .then(function (r) { return r.ok ? r.json() : []; }).then(function (a) {
+        var p = a && a[0]; if (!p) return '';
+        var kind = p.sell_contact ? p.sell_contact_kind : (p.instagram ? 'instagram' : ''), c = p.sell_contact || p.instagram || '';
+        return cleanSlug(kind === 'instagram' && c ? c : p.handle);
+      }).catch(function () { return ''; });
+  }
+  function copyLink(btn, url) {
+    var done = function () { var t = btn.textContent; btn.textContent = 'Copied!'; setTimeout(function () { btn.textContent = t; }, 1600); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { window.prompt('Copy your shop link:', url); });
+    else window.prompt('Copy your shop link:', url);
+    if (window.jtrack) try { jtrack('shop-link-copy', { url: url }); } catch (_) {}
+  }
+  // "Your shop" box: a seller sees their own shop link, ready to paste into their Instagram bio.
+  function yourShop(box, slug) {
+    var url = 'https://jonin.cards/shop/' + slug + '/', y = document.createElement('div');
+    y.className = 'fsy';
+    y.innerHTML = '<span>Your shop link: <code>jonin.cards/shop/' + esc(slug) + '</code>. Put it in your Instagram bio so buyers see every slab you have for sale.</span>' +
+      '<button type="button">Copy link</button>' + (location.pathname.indexOf('/shop/') === 0 ? '' : '<a href="/shop/' + esc(slug) + '/">View my shop</a>');
+    y.querySelector('button').addEventListener('click', function () { copyLink(this, url); });
+    box.insertBefore(y, box.firstChild);
+  }
+
+  function grid(rows) {
+    css(); fcss();
+    var SOLD = null, tab = 'sale';
+    function draw() {
+      all.innerHTML = '<div class="fsl-tabs" role="group" aria-label="Show"><button type="button" data-fst="sale" aria-pressed="' + (tab === 'sale') + '">For sale · ' + rows.length + '</button>' +
+        '<button type="button" data-fst="sold" aria-pressed="' + (tab === 'sold') + '">Sold' + (SOLD ? ' · ' + SOLD.length : '') + '</button></div><div class="fsl-b"></div><p class="fsl-f">' + esc(NOTE) + '</p>';
+      var b = all.querySelector('.fsl-b');
+      if (tab === 'sale') {
+        if (rows.length) filtered(b, rows, 'slabs');
+        else b.innerHTML = '<p class="mt">No slabs for sale right now. Check back soon.</p>';
+      } else {
+        b.innerHTML = !SOLD ? '<p class="mt">Loading…</p>' : SOLD.length ? '<div class="fsl-g">' + SOLD.map(function (s) { return slide(s, 'slabs', true, false); }).join('') + '</div>' : '<p class="mt">No sales through Jonin yet.</p>';
+      }
+      if (MYSLUG && rows.concat(SOLD || []).some(function (s) { return slugOf(s) === MYSLUG; })) yourShop(all, MYSLUG);
+    }
+    var MYSLUG = '';
+    draw();
+    myShopSlug().then(function (m) { MYSLUG = m; if (m && rows.some(function (s) { return slugOf(s) === m; })) yourShop(all, m); });
+    all.addEventListener('click', function (e) {
+      var tb = e.target.closest && e.target.closest('[data-fst]'); if (!tb) return;
+      tab = tb.getAttribute('data-fst'); draw();
+      if (tab === 'sold' && !SOLD) fetch(SUPA + '/rest/v1/rpc/featured_slabs_sold', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: '{}' })
+        .then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }).then(function (x) { SOLD = x || []; if (tab === 'sold') draw(); });
     });
     var q = /[?&]s=(\d+)/.exec(location.search), d = q && rows.filter(function (x) { return String(x.id) === q[1]; })[0];
     if (d) preview(d, rows, 'alert-link');
+  }
+
+  // ---- Seller shop page: /shop/<slug>/ (David, Dec 17 2026) -------------------------------------------------------
+  function shopPage(live, sold) {
+    css(); fcss();
+    var m = /^\/shop\/([^/]+)/.exec(location.pathname), slug = cleanSlug(decodeURIComponent(m ? m[1] : (new URLSearchParams(location.search).get('n') || '')));
+    var mine = live.filter(function (s) { return slugOf(s) === slug; }), done = sold.filter(function (s) { return slugOf(s) === slug; });
+    var s = mine[0] || done[0];
+    if (!s) {
+      document.title = 'Shop not found | Jonin';
+      shop.innerHTML = '<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/slabs/">For sale</a> › Shop</nav><h1>Shop not found</h1><p class="mt">No seller on Jonin goes by that name, or they have nothing listed. <a href="/slabs/">See every slab for sale →</a></p>';
+      return;
+    }
+    var vn = s.vendor_name || 'Seller', h = handle(s.vendor_ig), cu = /^https:\/\//.test(s.contact_url || '') ? s.contact_url : (h ? 'https://ig.me/m/' + h : '');
+    var cl = { instagram: 'Message on Instagram', whatnot: 'Contact on Whatnot', website: 'Contact seller' }[s.contact_kind || 'instagram'] || 'Contact seller';
+    var url = 'https://jonin.cards/shop/' + slug + '/';
+    document.title = vn + '’s Naruto CCG slabs for sale | Jonin';
+    var pic = okImg(s.vendor_avatar) ? '<img src="' + esc(s.vendor_avatar) + '" alt="">' : esc(vn.charAt(0).toUpperCase());
+    shop.innerHTML = '<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/slabs/">For sale</a> › ' + esc(vn) + '</nav>' +
+      '<section class="fsh"><div class="fsh-av">' + pic + '</div><div><h1>' + esc(vn) + '</h1>' +
+        '<p class="fsh-m">' + vtitle(s) + sv(s) + (s.contact_label ? ' ' + handleLink(s, 'fs-hd', s.contact_label) : '') + '</p>' +
+        '<p class="fsh-m"><b>' + mine.length + '</b> for sale' + (done.length ? ' · <b>' + done.length + '</b> sold through Jonin' : '') +
+          (/^\/u\/[A-Za-z0-9_-]+\/$/.test(s.profile_url || '') ? ' · <a href="' + esc(s.profile_url) + '">Collection</a>' : '') + '</p></div>' +
+        '<div class="fsh-a">' + (cu ? '<a class="fsh-c" href="' + esc(cu) + '" target="_blank" rel="noopener" data-fsid="' + esc(s.id) + '" data-fsw="shop">' + esc(cl) + ' ↗</a>' : '') +
+        '<button type="button" class="fsh-s" data-fscopy>Copy shop link</button></div></section>' +
+      '<div class="fsl-b"></div>' +
+      (done.length ? '<h2 class="fsh2">Sold through Jonin</h2><div class="fsl-g">' + done.map(function (x) { return slide(x, 'shop', true, false); }).join('') + '</div>' : '') +
+      '<p class="fsl-f">' + esc(NOTE) + '</p>';
+    var b = shop.querySelector('.fsl-b');
+    if (mine.length) filtered(b, mine, 'shop', { noSeller: true });
+    else b.innerHTML = '<p class="mt">Nothing for sale right now. Check back soon.</p>';
+    shop.querySelector('[data-fscopy]').addEventListener('click', function () { copyLink(this, url); });
+    wire(shop.querySelector('.fsh'), mine.concat(done));
+    myShopSlug().then(function (my) { if (my && my === slug) yourShop(shop, slug); });
+    var q = /[?&]s=(\d+)/.exec(location.search), d = q && mine.filter(function (x) { return String(x.id) === q[1]; })[0];
+    if (d) preview(d, mine, 'alert-link');
+    if (window.jtrack) try { jtrack('shop-view', { shop: slug }); } catch (_) {}
   }
 
   function cardPage(rows) {
@@ -332,6 +565,13 @@
     cardBox.hidden = false; wire(cardBox, rows);
   }
 
+  if (shop) {
+    var rpc = function (n) { return fetch(SUPA + '/rest/v1/rpc/' + n, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: n === 'featured_slabs_sold' ? '{"p_limit":200}' : '{}' }).then(function (r) { return r.ok ? r.json() : []; }); };
+    Promise.all([rpc('featured_slabs_live'), rpc('featured_slabs_sold')])
+      .then(function (x) { shopPage(x[0] || [], x[1] || []); })
+      .catch(function () { shop.innerHTML = '<p class="mt">Could not load this shop. Refresh to try again.</p>'; });
+    return;
+  }
   var arg = cardBox && !car && !all ? { p_card_id: cardBox.getAttribute('data-fslab-card') } : {};
   fetch(SUPA + '/rest/v1/rpc/featured_slabs_live', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(arg) })
     .then(function (r) { return r.ok ? r.json() : []; })

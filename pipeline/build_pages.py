@@ -1416,6 +1416,20 @@ def slabs_page():
     return drop_canonical(page)
 
 
+def shop_page():
+    """/shop/<slug>/: one seller's shop (David, Dec 17 2026) — their slabs for sale with filters, their sales through
+    Jonin, a contact button and a copy-link button for their Instagram bio. One static shell for every seller
+    (_redirects sends /shop/* here); /featured-slabs.js reads the slug from the address and fills #fshop.
+    PLACEHOLDER: noindex like /slabs/ for now."""
+    title = 'Seller shop | Jonin'
+    desc = 'Graded Naruto CCG slabs for sale from one seller, checked by Jonin. Contact the seller directly.'
+    body = f'''<div id="fshop"><p class="mt">Loading shop…</p></div>
+<script src="/featured-slabs.js?v={file_version('featured-slabs.js')}" defer></script>
+'''
+    page = HEAD.format(title=e(title), desc=e(desc), url=SITE + '/shop/', img=e(SITE + '/og.png'), tw='summary', ld='<meta name="robots" content="noindex">') + body + FOOT
+    return drop_canonical(page)
+
+
 def alerts_page():
     """/alerts/: Jonin Club want-list alerts (David 2026-12-01). Static shell; /alerts.js loads the member's alerts, Wants
     and delivery settings from Supabase (db/067_want_alerts.sql). Members only, so noindex and not in a sitemap."""
@@ -3442,6 +3456,7 @@ def main():
     changed += write(os.path.join(ROOT, 'leaderboard', 'index.html'), leaderboard_page())
     changed += write(os.path.join(ROOT, 'alerts', 'index.html'), alerts_page())
     changed += write(os.path.join(ROOT, 'slabs', 'index.html'), slabs_page())
+    changed += write(os.path.join(ROOT, 'shop', 'index.html'), shop_page())
     changed += write(os.path.join(ROOT, 'discord', 'index.html'), discord_page())
     # What's new (David, Dec 6 2026): /updates/ page + the small feed public/whatsnew.js reads for the popup.
     ups = load_updates()
