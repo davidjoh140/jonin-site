@@ -89,8 +89,9 @@
         '<a class="jmi" role="menuitem" '+mine+'>'+lb('shelf','My collection<small>Haves, wants, slabs and profile</small>')+'</a>'+
         // Quick add (David, Dec 17 2026): paste cards, slabs or PSA certs into My collection, then list slabs for sale.
         (s.home?'<button type="button" class="jmi" role="menuitem" data-bulk="import">':'<a class="jmi" role="menuitem" href="/?quickadd=1#mine">')+lb('join','Quick add<small>Add cards and slabs fast, then list slabs for sale</small>')+(s.home?'</button>':'</a>')+
-        // Slab scanner (David, Dec 17 2026): its own access list, profiles.can_scan (db/129, set in Jonin Hub). Opens public/slab-scan.js.
-        (s.seller?(s.home?'<button type="button" class="jmi" role="menuitem" data-slabscan>':'<a class="jmi" role="menuitem" href="/?scan=1#mine">')+lb('join','Scan a slab<small>Point your phone at a PSA label to price it or add it</small>')+(s.home?'</button>':'</a>'):'')+
+        // Card scanner (David, Dec 17 2026): every signed-in member gets Raw card; Graded only for the scanner access list,
+        // profiles.can_scan (db/129, set in Jonin Hub). Opens public/slab-scan.js. PLACEHOLDER wording.
+        (s.home?'<button type="button" class="jmi" role="menuitem" data-slabscan>':'<a class="jmi" role="menuitem" href="/?scan=1#mine">')+lb('join','Scan a card<small>'+(s.seller?'Point your phone at a card or a PSA slab to price it':'Point your phone at a card to price it')+'</small>')+(s.home?'</button>':'</a>')+
         '<a class="jmi" role="menuitem" '+(s.home?'href="#lists" data-v="mine" data-lmine':'href="/#lists"')+'>'+lb('scrollOpen','My lists<small>Your own card lists</small>')+'</a>'+
         '<a class="jmi" role="menuitem" href="/alerts/">'+lb('bell','My alerts<small>Get pinged when a card you want is listed</small>')+'</a>'+
         // Discord in the account menu (David, 2026-12-01; one-click join for everyone 2026-12-02): "Connect Discord & join"
