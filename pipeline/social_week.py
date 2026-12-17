@@ -40,7 +40,14 @@ FONTS = HERE / 'fonts'
 SITE = 'https://jonin.cards'
 TZ_OFFSET = -5                 # New York, standard time (PLACEHOLDER: no DST handling; posts shift 1h in summer)
 POST_AT = '19:00'              # PLACEHOLDER: 7pm New York
-SLOTS = [('mon', 'report'), ('tue', 'new_sale'), ('thu', 'spotlight'), ('fri', 'sold_listed'), ('sun', 'rotating')]
+SLOTS = [('mon', 'report'), ('tue', 'new_sale'), ('thu', 'spotlight'), ('fri', 'new_sale'), ('sun', 'rotating')]
+# David, Dec 17: no automated price posts except significant sales. Sold vs listed is off (Post styles in the Hub).
+# A sale is significant if it is $5,000+, OR a new record for that card + grade, OR one of the week's top 2 sales.
+# Up to 2 new-sale posts a week (Tue + Fri): records and $5k+ sales first, then the biggest.
+BIG_SALE = 5000
+TOP_SALES = 2
+RECORD_MIN = 500             # PLACEHOLDER: a new record only counts at $500+ (skips $50 cards beating $40)
+# Only kinds whose style David approved in Jonin Hub -> Post styles (social_templates) are built; 'off' or 'review' are left out.
 SPOTLIGHTS = ['grail', 'rookie', 'art', 'character']        # Thursday, one per week in turn
 SUNDAYS = ['vote', 'guide', 'most_valuable']                # Sunday, one per week in turn
 REPEAT_WEEKS = 8               # PLACEHOLDER: a card or character isn't featured again within 8 weeks
@@ -524,21 +531,24 @@ def plan_week(week, sales, cards, sets, ph, seen_cards, seen_chars, seen_guides,
     posts['mon'] = {'kind': 'report', 'title': 'Weekly market report (posts once you approve the report)', 'caption': '',
                     'link': '', 'data': {'report_week': (mon - datetime.timedelta(days=7)).isoformat(), 'cards': []}}
 
-    # Tuesday: the biggest sale of the past 7 days, a card not featured lately; ones with a good photo first
-    wk = [x for x in recent if str(x['sold_at'])[:10] >= (today - datetime.timedelta(days=6)).isoformat() and x['card_id'] not in used]
-    wk.sort(key=lambda x: -float(x['price']))
-    top = wk[:3]
-    x = next((x for x in top if has_slab(x)), top[0] if top else None)
-    if x:
+    # Tuesday + Friday: significant sales of the past 7 days only (see BIG_SALE / TOP_SALES)
+    start = (today - datetime.timedelta(days=6)).isoformat()
+    wk = sorted([x for x in recent if start <= str(x['sold_at'])[:10] <= today.isoformat()], key=lambda x: -float(x['price']))
+    for x in significant_sales(wk, sales):
+        slot = next((sl for sl in ('tue', 'fri') if sl not in posts), None)
+        if not slot:
+            break
         used.add(x['card_id'])
         name, n = nm(x['card_id'])
-        posts['tue'] = {'kind': 'new_sale', 'title': f'New sale: {name} {money(x["price"])}', 'link': card_url(x['card_id']),
-                        'caption': f'{name} ({n}), {version(x)}, just sold for {money(x["price"])} 🔥\n\n'
-                                   'Every sale and price for this card: link in bio (jonin.cards)',
-                        'data': {'cards': [entry(x['card_id'], x)], 'price': float(x['price']), 'version': version(x),
-                                 'sold': str(x['sold_at'])[:10]}}
+        why = x['_why']
+        posts[slot] = {'kind': 'new_sale', 'title': f'New sale: {name} {money(x["price"])} ({why})', 'link': card_url(x['card_id']),
+                       'caption': f'{name} ({n}), {version(x)}, just sold for {money(x["price"])}'
+                                  + (' — a new record for this card and grade' if why.startswith('record') else '') + ' 🔥\n\n'
+                                  'Every sale and price for this card: link in bio (jonin.cards)',
+                       'data': {'cards': [entry(x['card_id'], x)], 'price': float(x['price']), 'version': version(x),
+                                'sold': str(x['sold_at'])[:10], 'why': why}}
 
-    # Friday: a graded sale (last 30 days) next to the cheapest Buy It Now of the same card + grade
+    # Friday (old): sold vs listed. Kept for reference; only built if David turns the style back on (Post styles).
     since = (today - datetime.timedelta(days=30)).isoformat()
     cheapest = {}
     for l in listings:
@@ -548,7 +558,7 @@ def plan_week(week, sales, cards, sets, ph, seen_cards, seen_chars, seen_guides,
     cands = [x for x in recent if grade_key(x) and str(x['sold_at'])[:10] >= since and float(x['price']) >= SOLD_LISTED_MIN
              and (x['card_id'], grade_key(x)) in cheapest and x['card_id'] not in used]
     cands.sort(key=lambda x: (not has_slab(x), -float(x['price'])))
-    if cands:
+    if cands and 'fri' not in posts:
         x = cands[0]
         l = cheapest[(x['card_id'], grade_key(x))]
         used.add(x['card_id'])
@@ -667,6 +677,38 @@ def plan_week(week, sales, cards, sets, ph, seen_cards, seen_chars, seen_guides,
     return posts
 
 
+def significant_sales(week_sales, all_sales):
+    """The week's sales that count as significant, best first: new records and $5k+ before the rest of the top 2.
+    One per card. Each gets x['_why']."""
+    prev = {}
+    for y in all_sales:
+        prev.setdefault((y['card_id'], grade_key(y)), []).append(y)
+    out, seen = [], set()
+    for i, x in enumerate(week_sales):
+        if x['card_id'] in seen:
+            continue
+        older = [float(y['price']) for y in prev.get((x['card_id'], grade_key(x)), [])
+                 if str(y['sold_at'])[:10] < str(x['sold_at'])[:10]]
+        why = ('record' if older and float(x['price']) > max(older) and float(x['price']) >= RECORD_MIN else
+               '$5k+' if float(x['price']) >= BIG_SALE else
+               'top sale' if i < TOP_SALES else None)
+        if why:
+            seen.add(x['card_id'])
+            out.append(dict(x, _why=why))
+    out.sort(key=lambda x: (x['_why'] == 'top sale', -float(x['price'])))
+    return out
+
+
+def approved_kinds():
+    """Kinds David approved in Jonin Hub -> Post styles. None if the table can't be read (then nothing is filtered)."""
+    import supa
+    try:
+        return {r['key'] for r in supa.select('social_templates', {'select': 'key,status', 'status': 'eq.approved'})}
+    except Exception as e:   # noqa: BLE001
+        print('post styles not readable, building every kind:', e)
+        return None
+
+
 def pack(posts):
     """Copy-paste posts for the Facebook groups and r/jonincards (PLACEHOLDER: up to 3 a week, no hard sell)."""
     out = []
@@ -704,6 +746,11 @@ def build(week, notify=False):
     keep = {r['slot'] for r in supa.select('social_posts', {'select': 'slot,status', 'week': f'eq.{week}'})
             if r['status'] in ('approved', 'posted')}
     posts = plan_week(week, sales, cards, sets, ph, seen_cards, seen_chars, seen_guides, votes, listings)
+    ok = approved_kinds()
+    if ok is not None:
+        for slot in [sl for sl, p in posts.items() if p['kind'] not in ok]:
+            print(f"{slot}: {posts[slot]['kind']} style not approved in Post styles, left out")
+            del posts[slot]
     mon = datetime.date.fromisoformat(week)
     offset = {'mon': 0, 'tue': 1, 'thu': 3, 'fri': 4, 'sun': 6}
     now = datetime.datetime.now(datetime.timezone.utc).isoformat()
