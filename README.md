@@ -262,3 +262,13 @@ label gives no card it compares the photo with `public/art-sigs.json` (tiny fing
 by `pipeline/art_sigs.py` / the **Card art fingerprints** workflow) and offers the closest cards. The photo goes to the public
 `sale-report-photos` bucket (member's own folder) and becomes the sale's `image_url` once approved (`db/103`). Tested on 57
 real PSA slab photos from eBay: card number read on 53, grade on 52.
+
+## Collection pages: jonin.cards/@handle (Dec 17 2026)
+- `functions/_middleware.js` (Cloudflare Pages Function, only for `/@*` via `public/_routes.json`) serves the homepage app
+  opened on a member's profile, with that member's title/description/share image in the page head. `/@handle/card.png` and
+  `/@handle/story.png` serve their share images from R2. Renamed members' old @ forwards for 30 days (`handle_history`).
+  Old `/u/<slug>/` and `/#u=<slug>` links still work.
+- Showcase (db/126): up to 8 cards/slabs at the top of a public profile. Member picks (`profile_showcase`, Share panel on
+  My collection) or, with no picks, automatic (`showcase_rank()`). PLACEHOLDER order and size for David.
+- Share images: `pipeline/profile_cards.py`, every 15 min in `.github/workflows/profile-cards.yml`; redraws only members
+  whose picture changed (`profile_card_jobs().state`). Local test: `python pipeline/profile_cards.py --local`.
