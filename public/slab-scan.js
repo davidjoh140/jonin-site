@@ -60,7 +60,7 @@
     '.ss-m{flex:1;min-height:38px;border:0;border-radius:9px;background:none;color:var(--mute,#BDB2A2);font:700 14px Inter,sans-serif;cursor:pointer}.ss-m.on{background:var(--red,#C9474B);color:#fff}.ss-m.lk{opacity:.55}' +
     '.rs-cam{position:relative;width:100%;aspect-ratio:3/4;max-height:56vh;margin:0 auto;border-radius:12px;overflow:hidden;background:#000}.rs-cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}' +
     '.rs-guide{position:absolute;left:50%;top:50%;height:84%;aspect-ratio:63/88;transform:translate(-50%,-50%);border:3px dashed rgba(255,255,255,.85);border-radius:14px;box-shadow:0 0 0 999px rgba(0,0,0,.38);transition:border-color .2s}' +
-    '.ss-bad a{color:inherit;text-decoration:underline}.rs-snap{width:100%;min-height:52px;font-size:17px;margin-top:4px}.rs-left{text-align:center;margin:6px 0 0}' +
+    '.rs-guide.steady{border-color:#8be38b;border-style:solid}.ss-bad a{color:inherit;text-decoration:underline}.rs-snap{width:100%;min-height:52px;font-size:17px;margin-top:4px}.rs-left{text-align:center;margin:6px 0 0}' +
     '.rs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.rs-g{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;border:1px solid var(--edge,#3A332B);border-radius:10px;background:var(--panel,#1E1A16);color:var(--ink,#F7F1E3);font:600 12px Inter,sans-serif;cursor:pointer}.rs-g img{width:100%;border-radius:5px}.rs-g span{display:flex;flex-direction:column;text-align:center}.rs-g small{font-weight:400;color:var(--mute,#BDB2A2)}' +
     '.rs-wrong{align-self:flex-start;background:none;border:0;padding:4px 0;color:var(--mute,#BDB2A2);text-decoration:underline;font:13px Inter,sans-serif;cursor:pointer}' +
     '.rs-alt{margin:8px 0;padding:10px;border:1px solid var(--edge,#3A332B);border-radius:12px;background:var(--panel,#1E1A16)}.rs-alts{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}' +
@@ -361,7 +361,13 @@
      Allowance (card-identify): free 100 snaps a day, paying members 5,000 a month, admins no limit. PLACEHOLDERS.
      PLACEHOLDERS here: photo size sent (SNAP_PX), wording, 1st Edition preselected when Gemini sees the stamp.
      - Sell to Jonin goes to /sell/ (no card prefilled yet). */
-  var SNAP_PX = 1280, AR = 63 / 88;
+  var SNAP_PX = 1024, AR = 63 / 88;
+  /* Auto-read (David, Dec 17 2026: "make it auto-read while we hover instead of clicking, it slows the workflow down").
+     About 3 times a second the outline is shrunk to a tiny grey picture. When it has held still for STILL_N looks in a
+     row (change under STILL), has something in it (contrast over FILLED), and differs from the card read last (over
+     NEW_CARD), it reads it once by itself, as if Snap was pressed. So each card costs one read, not one per second; the
+     Snap button stays for when it doesn't fire. PLACEHOLDERS: the three thresholds and STILL_N. */
+  var STILL = 6, STILL_N = 3, FILLED = 18, NEW_CARD = 14, AUTO_MS = 300;
   var CONDS = [['NM', 'Near Mint'], ['LP', 'Lightly Played'], ['MP', 'Moderately Played'], ['HP', 'Heavily Played'], ['DMG', 'Damaged']];
   var ek = function (x) { return x || 'Unlimited'; };
   var partP = null;
@@ -372,7 +378,7 @@
   function setName(c) { var D = J().data(); return ((D && D.byId && D.byId[c.s]) || {}).name || c.s; }
 
   /* ---------- raw camera + Snap ---------- */
-  var RW = { stream: null, run: 0, busy: false, left: null, period: '' };
+  var RW = { stream: null, run: 0, busy: false, left: null, period: '', prev: null, still: 0, lastRead: null, timer: 0 };
   function leftLine() {
     if (RW.left == null) return '';
     return RW.left + ' snap' + (RW.left === 1 ? '' : 's') + ' left ' + (RW.period === 'month' ? 'this month' : 'today');
@@ -381,8 +387,8 @@
     S.c = null; S.pr = null; S.raw = null; RW.busy = false;
     ov.querySelector('#ss-acts').hidden = true;
     ov.querySelector('#ss-in').innerHTML = '<div class="rs-cam" id="rs-cam"><video id="rs-v" playsinline muted autoplay></video><div class="rs-guide" id="rs-g"></div></div>' +
-      '<p class="ss-help" id="ss-camm">' + (msg || 'Fit the card in the outline, front up, then press Snap. Tilt it a little if there’s glare on the name or number.') + '</p>' +
-      '<button type="button" class="ss-btn go rs-snap" data-rssnap>📸 Snap</button>' +
+      '<p class="ss-help" id="ss-camm">' + (msg || 'Hold the card in the outline, front up, and keep it still: it reads by itself. Tilt it a little if there’s glare on the name or number.') + '</p>' +
+      '<button type="button" class="ss-btn go rs-snap" data-rssnap>📸 Snap now</button>' +
       '<p class="ss-help rs-left" id="rs-left">' + esc(leftLine()) + '</p>' +
       '<div class="ss-man"><button type="button" class="ss-btn" data-rsfind style="flex:1">Search by name instead</button></div>';
     startRaw();
@@ -395,6 +401,7 @@
       if (run !== RW.run || !ov || ov.hidden || !ov.querySelector('#rs-v')) { st.getTracks().forEach(function (t) { t.stop(); }); return; }
       RW.stream = st;
       var v = ov.querySelector('#rs-v'); v.srcObject = st; var p = v.play(); if (p && p.catch) p.catch(function () {});
+      RW.prev = null; RW.still = 0; autoTick(run);
     }).catch(function (e) {
       var why = String((e && (e.name || e.message)) || e || '');
       camMsg('<span class="ss-bad">' + (/NotAllowed|Permission/i.test(why) ? 'Camera access is off for jonin.cards. Allow the camera in your browser’s site settings, or search by name below.'
@@ -402,8 +409,37 @@
     });
   }
   function stopRaw() {
-    RW.run++;
+    RW.run++; clearTimeout(RW.timer);
     if (RW.stream) { RW.stream.getTracks().forEach(function (t) { t.stop(); }); RW.stream = null; }
+  }
+  // The outline as a tiny grey picture (16 x 22), for the auto-read's "held still / new card" checks.
+  var TINY = null;
+  function tiny() {
+    var v = ov && ov.querySelector('#rs-v'), gd = ov && ov.querySelector('#rs-g');
+    if (!v || !gd || v.readyState < 2 || !v.videoWidth) return null;
+    var bx = v.getBoundingClientRect(), gr = gd.getBoundingClientRect(), vw = v.videoWidth, vh = v.videoHeight;
+    var sc = Math.max(bx.width / vw, bx.height / vh), ox = (vw * sc - bx.width) / 2, oy = (vh * sc - bx.height) / 2;
+    var cv = TINY || (TINY = document.createElement('canvas')); cv.width = 16; cv.height = 22;
+    var cx = cv.getContext('2d', { willReadFrequently: true });
+    cx.drawImage(v, (gr.left - bx.left + ox) / sc, (gr.top - bx.top + oy) / sc, gr.width / sc, gr.height / sc, 0, 0, 16, 22);
+    var d = cx.getImageData(0, 0, 16, 22).data, g = new Float32Array(352);
+    for (var i = 0; i < 352; i++) g[i] = d[i * 4] * .299 + d[i * 4 + 1] * .587 + d[i * 4 + 2] * .114;
+    return g;
+  }
+  function diff(a, b) { var t = 0; for (var i = 0; i < a.length; i++) t += Math.abs(a[i] - b[i]); return t / a.length; }
+  function spread(a) { var m = 0, i, t = 0; for (i = 0; i < a.length; i++) m += a[i]; m /= a.length; for (i = 0; i < a.length; i++) t += Math.abs(a[i] - m); return t / a.length; }
+  function autoTick(run) {
+    if (run !== RW.run) return;
+    if (!RW.busy) {
+      var g = null; try { g = tiny(); } catch (_) {}
+      if (g) {
+        RW.still = RW.prev && diff(g, RW.prev) < STILL ? RW.still + 1 : 0; RW.prev = g;
+        var full = spread(g) > FILLED, fresh = !RW.lastRead || diff(g, RW.lastRead) > NEW_CARD;
+        var gd = ov.querySelector('#rs-g'); if (gd) gd.classList.toggle('steady', full && fresh && RW.still > 0);
+        if (full && fresh && RW.still >= STILL_N) { var b = ov.querySelector('[data-rssnap]'); if (b) { RW.lastRead = g; snap(b, true); } }
+      }
+    }
+    RW.timer = setTimeout(function () { autoTick(run); }, AUTO_MS);
   }
   // The outline's part of the video, with a margin, as a JPEG (base64, no prefix).
   function grab() {
@@ -416,15 +452,16 @@
     var k = Math.min(1, SNAP_PX / Math.max(x1 - x0, y1 - y0)), cv = document.createElement('canvas');
     cv.width = Math.round((x1 - x0) * k); cv.height = Math.round((y1 - y0) * k);
     cv.getContext('2d').drawImage(v, x0, y0, x1 - x0, y1 - y0, 0, 0, cv.width, cv.height);
-    return cv.toDataURL('image/jpeg', 0.88).split(',')[1];
+    return cv.toDataURL('image/jpeg', 0.85).split(',')[1];
   }
-  function snap(b) {
+  function snap(b, auto) {
     if (RW.busy) return;
+    if (!auto) { try { RW.lastRead = tiny(); } catch (_) {} }
     var img = grab(); if (!img) { camMsg('<span class="ss-bad">The camera isn’t ready yet. Try again in a second.</span>'); return; }
     RW.busy = true; b.disabled = true; b.textContent = 'Reading the card…';
     try { if (navigator.vibrate) navigator.vibrate(30); } catch (_) {}
     var v = ov.querySelector('#rs-v'); if (v) v.pause();
-    track('raw-snap');
+    track('raw-snap', { auto: !!auto });
     J().identify({ image: img }).then(function (r) {
       RW.busy = false; r = r || {};
       if (r.left != null) { RW.left = r.left; RW.period = r.period || RW.period; }

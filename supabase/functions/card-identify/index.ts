@@ -32,17 +32,26 @@ Read what is printed on it and answer with JSON only:
  "foil": true if the card is holographic / foil / shiny, else false,
  "sure": true only if you can clearly read both the name and the number}`;
 
+// Thinking off for speed (the first real snaps took ~7 s). Newer models take thinkingLevel, older ones thinkingBudget;
+// a model that refuses one setting gets the next. Which one worked is remembered per model for this server instance.
+const THINK = [{ thinkingLevel: "minimal" }, { thinkingBudget: 0 }, null];
+const thinkOk: Record<string, number> = {};
 async function ask(model: string, key: string, image: string) {
-  const call = (thinking: boolean) => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`, {
-    method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ contents: [{ parts: [{ inline_data: { mime_type: "image/jpeg", data: image } }, { text: PROMPT }] }],
-      generationConfig: { responseMimeType: "application/json", temperature: 0, ...(thinking ? {} : { thinkingConfig: { thinkingBudget: 0 } }) } }) });
-  let r = await call(false);
-  if (r.status === 400) r = await call(true);   // a model that doesn't take the "no thinking" setting
-  if (!r.ok) return { error: `gemini ${r.status}: ${(await r.text()).slice(0, 200)}` };
-  const j = await r.json();
-  const txt = j?.candidates?.[0]?.content?.parts?.map((p: any) => p.text || "").join("") || "";
-  try { return { read: JSON.parse(txt.replace(/^```(json)?|```$/g, "").trim()) }; } catch (_) { return { error: "bad reply: " + txt.slice(0, 120) }; }
+  const t0 = Date.now();
+  for (let i = thinkOk[model] ?? 0; i < THINK.length; i++) {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ contents: [{ parts: [{ inline_data: { mime_type: "image/jpeg", data: image } }, { text: PROMPT }] }],
+        generationConfig: { responseMimeType: "application/json", temperature: 0, ...(THINK[i] ? { thinkingConfig: THINK[i] } : {}) } }) });
+    if (r.status === 400 && i < THINK.length - 1) { await r.text(); continue; }
+    thinkOk[model] = i;
+    if (!r.ok) return { error: `gemini ${r.status}: ${(await r.text()).slice(0, 200)}`, ms: Date.now() - t0 };
+    const j = await r.json();
+    const txt = j?.candidates?.[0]?.content?.parts?.map((p: any) => p.text || "").join("") || "";
+    const meta = { ms: Date.now() - t0, think: i, tokens: j?.usageMetadata || null };
+    try { return { read: JSON.parse(txt.replace(/^```(json)?|```$/g, "").trim()), ...meta }; } catch (_) { return { error: "bad reply: " + txt.slice(0, 120), ...meta }; }
+  }
+  return { error: "no setting worked", ms: Date.now() - t0 };
 }
 
 const norm = (s: string) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -106,14 +115,15 @@ Deno.serve(async (req) => {
   const key = await geminiKey();
   if (!key) return json({ status: "error", reason: "no_key" });
 
-  const t0 = Date.now(); let models = "lite";
-  let a: any = await ask(LITE, key, image), res: any = a.read ? await findCard(a.read) : { status: a.error?.startsWith("bad") ? "bad_reply" : "gemini_error" };
+  const t0 = Date.now(); let models = "lite"; const steps: any = {};
+  let a: any = await ask(LITE, key, image); steps.lite = { ms: a.ms, think: a.think, tokens: a.tokens?.totalTokenCount ?? null };
+  let res: any = a.read ? await findCard(a.read) : { status: a.error?.startsWith("bad") ? "bad_reply" : "gemini_error" };
   if (res.status !== "ok") {   // not one card: read it again with the stronger model
-    const b: any = await ask(FLASH, key, image); models = "lite+flash";
+    const b: any = await ask(FLASH, key, image); models = "lite+flash"; steps.flash = { ms: b.ms, think: b.think, tokens: b.tokens?.totalTokenCount ?? null };
     if (b.read) { const r2 = await findCard(b.read); if (r2.status === "ok" || res.status !== "pick") { res = r2; a = b; } }   // keep Lite's pick list unless Flash does better
   }
   const read = a.read || null, ms = Date.now() - t0;
-  await sb.from("card_snaps").insert({ user_id: u.user.id, status: res.status, models, ms, read: read || { error: a.error || null }, card_id: res.card_id || null, how: res.how || null, candidates: (res.candidates || []).slice(0, 60) });
+  await sb.from("card_snaps").insert({ user_id: u.user.id, status: res.status, models, ms, read: { ...(read || { error: a.error || null }), _steps: steps, _kb: Math.round(image.length * 0.75 / 1024) }, card_id: res.card_id || null, how: res.how || null, candidates: (res.candidates || []).slice(0, 60) });
   if (res.status === "gemini_error" || res.status === "bad_reply") return json({ status: "error", reason: "read", left: left(0) });
   return json({ status: res.status, card_id: res.card_id || null, candidates: (res.candidates || []).slice(0, 60), read,
     edition: read?.edition ? "1st Edition" : null, foil: !!read?.foil, left: left(1), limit: al.limit, period: al.period, ms });
