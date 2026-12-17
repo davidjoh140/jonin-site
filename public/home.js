@@ -863,7 +863,7 @@ function slabCell(c,s,ro,i){const v=slabVal(s,ro),pr=(ME||ro)&&v&&v.value!=null?
   return `<div class="scell" role="button" tabindex="0" data-slabview="${i}" aria-label="${esc(c.name+' '+s.grader+' '+s.grade)}, show details"><div class="sart">${slabArt(c,s)}</div>${pr}</div>`}
 function slabModal(i){const s=MCTX&&MCTX.SL[+i];if(!s)return;const c=D.cards.find(x=>cid(x)===s.card_id);if(!c)return;slabModalClose();
   const m=document.createElement('div');m.className='slmod';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-label',c.name+' slab');
-  m.innerHTML=`<div class="slmodb"><button type="button" class="x" data-slabx aria-label="Close">×</button>${slabInfo(c,s,MCTX.ro)}${MCTX.ro?'':slabSellRow(s)}</div>`;
+  m.innerHTML=`<div class="slmodb"><button type="button" class="x" data-slabx aria-label="Close">×</button>${slabInfo(c,s,MCTX.ro)}${MCTX.ro?'':slabSellRow(s)+`<button type="button" class="slrm" data-slabrm="${esc(s.id)}">Remove from collection</button>`}</div>`;
   m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-slabx]'))slabModalClose()});document.body.appendChild(m);m.querySelector('[data-slabx]').focus()}
 // Sell from the slab itself (David, Dec 17 2026): your own slab's pop-up has List for sale (opens the same listing step as
 // Quick add) or, once listed, its status and Manage (the slab row form on My collection → Slabs).
@@ -873,6 +873,16 @@ function slabSellRow(s){if(!ME||String(s.id).startsWith('g'))return '';const f=V
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-slabsell],[data-slabmanage]');if(!t)return;const id=t.dataset.slabsell||t.dataset.slabmanage;slabModalClose();
   if(t.dataset.slabsell!=null){const s=SLABS.find(x=>String(x.id)===id);if(s&&window.JoninBulkUI)window.JoninBulkUI.sell([s])}
   else{MTAB='slab';VSELL=id;VSMSG='';if(VIEW!=='mine')location.hash='mine';else renderMine();setTimeout(()=>{const b=document.querySelector('[data-vsf="'+id+'"]');if(b)b.scrollIntoView({block:'center'})},60)}});
+// Remove a slab from its pop-up on My collection → Slabs (David, Dec 17 2026): no "are you sure", just Undo, like cards.
+// Undo adds it back as a new slab (same card, version, grade, cert); a listing that was taken down stays down.
+async function reAddSlab(c,o){const row={card_id:o.card_id,printing:o.printing,edition:o.edition||'',grader:o.grader,grade:o.grade,cert:o.cert||null,counted:!!o.counted};
+  if(ME){const r=await sb.from('collection_slabs').insert(row).select('id,card_id,printing,edition,grader,grade,cert,counted,psa_status,psa_front').single();if(r.error){toast('Could not add it back. Try again.');return}SLABS.push(r.data)}
+  else{SLABS.push(Object.assign({id:'g'+Date.now()},row));gSave();paintAcct()}
+  if(row.counted){const k=ck(row.card_id,row.printing,row.edition,'have');await setItem(c,row.printing,row.edition,'have',(COLL.get(k)||0)+1,null,true)}refreshMarks();mRefresh()}
+document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-slabrm]');if(!t)return;const id=t.dataset.slabrm;slabModalClose();
+  const o=SLABS.find(x=>String(x.id)===id);if(!o)return;const c=D.cards.find(x=>cid(x)===o.card_id);if(!c)return;const snap=Object.assign({},o);
+  await delSlab(c,id);if(SLABS.some(x=>String(x.id)===id)){toast('Could not remove it. Check your connection and try again.');return}mRefresh();
+  qaToast('Removed slab: '+esc(c.name)+' · '+esc(o.grader)+' '+esc(o.grade),()=>reAddSlab(c,snap))});
 function slabModalClose(){const m=document.querySelector('.slmod');if(m)m.remove()}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-slabview]');if(t)slabModal(t.dataset.slabview)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')slabModalClose();const t=e.target;if((e.key==='Enter'||e.key===' ')&&t&&t.dataset&&t.dataset.slabview!=null){e.preventDefault();slabModal(t.dataset.slabview)}});
