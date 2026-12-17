@@ -5,7 +5,7 @@
 //   2. If name + number don't point to exactly one card, the same photo is read again by Gemini Flash.
 //   3. Still not one card: the member gets that name's cards to pick from.
 // Allowance per member (David): free 100 snaps a day, paying members (active membership) 5,000 a month, admins no limit.
-//   Counted from card_snaps (db/130), one row per snap. Days and months are UTC. All PLACEHOLDERS.
+//   Counted from card_snaps (db/130): only reads that found a card (ok / pick). Days and months are UTC. All PLACEHOLDERS.
 // POST {image: <base64 jpeg>} with the member's Supabase JWT ->
 //   {status: 'ok'|'pick'|'no_match'|'limit'|'error', card_id?, candidates?, read?, edition?, left?, limit?, period?}
 // Gemini key: Edge Function secret GEMINI_API_KEY (or app_secrets 'gemini_api_key').
@@ -99,7 +99,7 @@ async function allowance(uid: string) {
   if (adm) return { limit: null, used: 0, period: "none" };
   const paid = !!(mem && mem.active && (!mem.until || new Date(mem.until) > new Date()));
   const now = new Date(), start = paid ? new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)) : new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-  const { count } = await sb.from("card_snaps").select("id", { count: "exact", head: true }).eq("user_id", uid).gte("at", start.toISOString()).not("status", "in", "(gemini_error,bad_reply)");
+  const { count } = await sb.from("card_snaps").select("id", { count: "exact", head: true }).eq("user_id", uid).gte("at", start.toISOString()).in("status", ["ok", "pick"]);   // only reads that found a card count (the scanner keeps reading until one does)
   return { limit: paid ? PAID_MONTH : FREE_DAY, used: count || 0, period: paid ? "month" : "day" };
 }
 
@@ -129,5 +129,5 @@ Deno.serve(async (req) => {
   await sb.from("card_snaps").insert({ user_id: u.user.id, status: res.status, models, ms, read: { ...(read || { error: a.error || null }), _steps: steps, _kb: Math.round(image.length * 0.75 / 1024) }, card_id: res.card_id || null, how: res.how || (a.error ? String(a.error).slice(0, 200) : null), candidates: (res.candidates || []).slice(0, 60) });
   if (res.status === "gemini_error" || res.status === "bad_reply") return json({ status: "error", reason: "read", left: left(0) });
   return json({ status: res.status, card_id: res.card_id || null, candidates: (res.candidates || []).slice(0, 60), read,
-    edition: read?.edition ? "1st Edition" : null, foil: !!read?.foil, left: left(1), limit: al.limit, period: al.period, ms });
+    edition: read?.edition ? "1st Edition" : null, foil: !!read?.foil, left: left(res.status === "ok" || res.status === "pick" ? 1 : 0), limit: al.limit, period: al.period, ms });
 });
