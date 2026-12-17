@@ -374,7 +374,10 @@
     if (t === ov || t.closest('[data-ssx]')) return close();
     if (t.closest('#ss-cam')) { rescan(); return; }
     if (t.closest('[data-rstorch]')) { torch(); return; }
-    if (t.closest('#rs-cam')) { RW.paused = false; RW.miss = 0; RW.lastRead = null; RW.lastAt = 0; stat(''); return; }   // tap: resume / read again
+    if (t.closest('#rs-cam')) {   // tap: go on to the next card if one is kept, else resume / read again
+      if (S.raw && S.raw.keep) { S.raw.keep = false; RW.lastAt = 0; stat(''); return; }
+      RW.paused = false; RW.miss = 0; RW.lastRead = null; RW.lastAt = 0; stat(''); return;
+    }
     var b = t.closest('button'); if (!b || b.disabled) return;
     if (b.matches('[data-ssmode]')) { setMode(b.dataset.ssmode); return; }
     if (b.matches('[data-qalert]')) return;   // quick-alert.js opens its own popup
@@ -436,7 +439,7 @@
     if (msg != null) RW.msg = msg ? (bad ? '<span class="ss-bad">' + msg + '</span>' : msg) : '';
     var el = ov && ov.querySelector('#rs-stat'); if (!el) return;
     var left = RW.left == null ? '' : RW.left + ' read' + (RW.left === 1 ? '' : 's') + ' left ' + (RW.period === 'month' ? 'this month' : 'today');
-    el.innerHTML = '<span class="rs-msg">' + (RW.busy ? '<i class="rs-spin"></i> Reading…' : RW.msg || (S.c ? 'Hold up the next card' : 'Point at a card · tilt if there’s glare')) + '</span>' + (left ? '<span class="rs-sub">' + esc(left) + '</span>' : '');
+    el.innerHTML = '<span class="rs-msg">' + (RW.busy ? '<i class="rs-spin"></i> Reading…' : RW.msg || (S.raw && S.raw.keep ? 'Card kept · + List, + Collection or tap here for the next one' : S.c ? 'Hold up the next card' : 'Point at a card · tilt if there’s glare')) + '</span>' + (left ? '<span class="rs-sub">' + esc(left) + '</span>' : '');
   }
   function startRaw() {
     var run = ++RW.run;
@@ -485,7 +488,10 @@
   function spread(a) { var m = 0, i, t = 0; for (i = 0; i < a.length; i++) m += a[i]; m /= a.length; for (i = 0; i < a.length; i++) t += Math.abs(a[i] - m); return t / a.length; }
   function autoTick(run) {
     if (run !== RW.run) return;
-    if (!RW.busy && !RW.paused && Date.now() - RW.lastAt >= READ_GAP) {
+    /* Keep the card (David, Dec 17 2026: "if we click away or change wavy or diamond, assume it's the right card and
+       don't change it"): once the member taps anything on the card (foil, edition, condition, More, Wrong?), reading
+       stops so nothing replaces it. + List / + Collection, or a tap on the camera, go on to the next card. */
+    if (!RW.busy && !RW.paused && !(S.raw && S.raw.keep) && Date.now() - RW.lastAt >= READ_GAP) {
       var g = null; try { g = tiny(); } catch (_) {}
       if (g && spread(g) > FILLED && (!RW.lastRead || diff(g, RW.lastRead) > NEW_CARD)) read(g);
     }
@@ -500,16 +506,18 @@
     var k = Math.min(1, SNAP_PX / Math.max(w, h)), cv = document.createElement('canvas');
     cv.width = Math.round(w * k); cv.height = Math.round(h * k);
     cv.getContext('2d').drawImage(v, x0, y0, w, h, 0, 0, cv.width, cv.height);
+    RW.px = cv.width * cv.height;
     return cv.toDataURL('image/jpeg', 0.85).split(',')[1];
   }
   /* Empty-view skip (Dec 17, speed): in David's reads, views with no card made small, plain photos (80-110 KB) and each
-     cost a 6-8 s read that blocked the next card; photos with a card were 150-490 KB. A photo under MIN_KB isn't sent.
-     PLACEHOLDER: MIN_KB (tuned on David's iPhone; a very far-away card could fall under it). */
-  var MIN_KB = 118;
+     cost a 6-8 s read that blocked the next card; photos with a card were 150-490 KB. Measured per pixel so it works at
+     any camera resolution: a photo under MIN_BPP bytes per pixel (about 118 KB on David's iPhone) isn't sent.
+     PLACEHOLDER: MIN_BPP (a very far-away card could fall under it). */
+  var MIN_BPP = 0.15;
   function read(g) {
     if (RW.busy) return;
     var img = grab(); if (!img) return;
-    if (img.length * 0.75 < MIN_KB * 1024) { RW.lastAt = Date.now() - READ_GAP / 2; return; }
+    if (RW.px && img.length * 0.75 / RW.px < MIN_BPP) { RW.lastAt = Date.now() - READ_GAP / 2; return; }
     RW.busy = true; RW.lastAt = Date.now(); stat();
     var run = RW.run, t0 = Date.now();
     track('raw-snap', { auto: true });
@@ -700,7 +708,7 @@
     var c = S.c, r = S.raw, a = listGet();
     var est = curEst(), at = Date.now(); while (a.some(function (y) { return y.at === at; })) at++;
     a.push({ id: J().cid(c), name: c.name, n: c.n, th: c.th || c.img || '', p: r.p, e: r.e, cond: r.cond, est: est, wait: est == null, at: at });
-    listSet(a); r.listed = true; track('raw-list-add', { n: a.length }); paintCard(); paintList(); if (est == null) priceItem(at);
+    listSet(a); r.listed = true; r.keep = false; RW.lastAt = 0; track('raw-list-add', { n: a.length }); paintCard(); paintList(); stat(); if (est == null) priceItem(at);   // listed: go on to the next card
   }
   // Prices for list rows (estimates only), cached per card for this visit.
   var EST = {};
@@ -825,7 +833,7 @@
     b.disabled = true; b.textContent = 'Adding…';
     J().add([{ c: S.c, p: r.p, e: r.e, q: 1, cond: r.cond }]).then(function (x) {
       if (!x || !x.ok) { b.disabled = false; b.textContent = 'Couldn’t add. Try again'; return; }
-      r.added = true; track('raw-scan-add'); paintCard();
+      r.added = true; r.keep = false; RW.lastAt = 0; track('raw-scan-add'); paintCard(); stat();   // added: go on to the next card
     }, function () { b.disabled = false; b.textContent = 'Couldn’t add. Try again'; });
   }
   function listAll(b) {
@@ -840,7 +848,7 @@
   function rawClick(b) {
     var r = S.raw, c = S.c;
     if (b.matches('[data-rsfind]')) { findHtml(); return true; }
-    if (b.matches('[data-rsalt]')) { track('raw-snap-pick', { from: r && r.pick ? 'list' : r && r.find ? 'search' : 'wrong-card' }); var al = r && r.pick ? r.pick.candidates : r && r.alts ? r.alts.concat(c ? [J().cid(c)] : []) : []; showCard(b.dataset.rsalt, al, r && r.pick ? r.pick.read : null); return true; }
+    if (b.matches('[data-rsalt]')) { track('raw-snap-pick', { from: r && r.pick ? 'list' : r && r.find ? 'search' : 'wrong-card' }); var al = r && r.pick ? r.pick.candidates : r && r.alts ? r.alts.concat(c ? [J().cid(c)] : []) : []; showCard(b.dataset.rsalt, al, r && r.pick ? r.pick.read : null); if (S.raw) { S.raw.keep = true; stat(); } return true; }
     if (b.matches('[data-rslopen]')) { RW.listOpen = !RW.listOpen; paintList(); return true; }
     if (b.matches('[data-rslrm]')) { var a = listGet(); a.splice(+b.dataset.rslrm, 1); listSet(a); paintList(); return true; }
     if (b.matches('[data-rslclear]')) { if (b.dataset.sure) { listSet([]); RW.listOpen = false; paintList(); } else { b.dataset.sure = 1; b.textContent = 'Tap again to clear'; } return true; }
@@ -848,11 +856,11 @@
     if (b.matches('[data-rslcsv]')) { listCsv(); return true; }
     if (b.matches('[data-rsqadd]')) { quickAdd(b.dataset.rsqadd, b); return true; }
     if (!r || !c) return false;
-    if (b.matches('[data-rswrong]')) { r.wrong = !r.wrong; paintCard(); return true; }
-    if (b.matches('[data-rsmore]')) { r.more = !r.more; track('raw-more', { open: r.more }); paintCard(); return true; }
-    if (b.matches('[data-rsp]')) { r.p = (c.v && c.v.length ? c.v : ['Normal'])[+b.dataset.rsp]; r.added = r.listed = false; paintCard(); return true; }
-    if (b.matches('[data-rse]')) { r.e = (c.ed || []).filter(Boolean)[+b.dataset.rse]; r.added = r.listed = false; paintCard(); return true; }
-    if (b.matches('[data-rsc]')) { r.cond = CONDS[+b.dataset.rsc][0]; r.added = r.listed = false; paintCard(); return true; }
+    if (b.matches('[data-rswrong]')) { r.wrong = !r.wrong; r.keep = true; paintCard(); stat(); return true; }
+    if (b.matches('[data-rsmore]')) { r.more = !r.more; track('raw-more', { open: r.more }); r.keep = true; paintCard(); stat(); return true; }
+    if (b.matches('[data-rsp]')) { r.p = (c.v && c.v.length ? c.v : ['Normal'])[+b.dataset.rsp]; r.added = r.listed = false; r.keep = true; paintCard(); stat(); return true; }
+    if (b.matches('[data-rse]')) { r.e = (c.ed || []).filter(Boolean)[+b.dataset.rse]; r.added = r.listed = false; r.keep = true; paintCard(); stat(); return true; }
+    if (b.matches('[data-rsc]')) { r.cond = CONDS[+b.dataset.rsc][0]; r.added = r.listed = false; r.keep = true; paintCard(); stat(); return true; }
     if (b.matches('[data-rslist]')) { listAdd(); return true; }
     if (b.matches('[data-rsadd]')) { rawAdd(b); return true; }
     return false;
