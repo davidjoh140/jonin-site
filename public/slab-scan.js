@@ -65,6 +65,9 @@
     '.rs-eds{display:flex;gap:4px;flex:0 0 auto}.rs-fixed{font-size:12px;color:var(--mute,#BDB2A2)}' +
     '.rs-conds{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:6px}.rs-conds .ss-v{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 2px;min-height:38px;line-height:1.1}.rs-conds small{font-size:10.5px;font-weight:500;color:var(--mute,#BDB2A2)}' +
     '.rs-mk{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:8px;padding-top:6px;border-top:1px solid var(--line2,#29231E);font-size:12.5px;color:var(--mute,#BDB2A2)}.rs-mk b{color:var(--ink,#F7F1E3)}' +
+    '.rs-mk2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;padding-top:6px;border-top:1px solid var(--line2,#29231E)}.rs-ch{font-size:11px;color:var(--mute,#BDB2A2);margin-bottom:2px}' +
+    '.rs-r{display:flex;justify-content:space-between;gap:6px;padding:3px 0;font-size:12.5px;color:var(--ink,#F7F1E3);text-decoration:none;border-bottom:1px solid var(--line2,#29231E)}.rs-r span{color:var(--mute,#BDB2A2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rs-none{font-size:12px;color:var(--mute,#BDB2A2)}' +
+    '.rs-foot2{display:flex;justify-content:space-between;gap:8px;margin-top:4px;font-size:10.5px;color:var(--mute,#BDB2A2)}.rs-foot2 a{color:var(--mute,#BDB2A2)}' +
     '.ss-acts.rs-foot{display:block;padding:8px 12px 10px}.rs-actrow{display:flex;gap:6px}.rs-actrow:empty{display:none}.rs-actrow .ss-btn{flex:1;min-height:42px;padding:0 8px}.rs-actrow .rs-ic{flex:0 0 auto}.rs-foot .rs-lbar{position:static;margin:6px 0 0;padding:4px 0 0;border-top:1px solid var(--line2,#29231E)}' +
     '.ss-m{flex:0 0 auto;min-height:38px;border:0;border-radius:9px;background:none;color:var(--mute,#BDB2A2);font:700 14px Inter,sans-serif;cursor:pointer}.ss-m.on{background:var(--red,#C9474B);color:#fff}.ss-m.lk{opacity:.55}' +
     '.rs-cam{position:relative;width:auto;height:31vh;min-height:150px;aspect-ratio:3/4;max-width:100%;margin:0 auto;border-radius:12px;overflow:hidden;background:#000}.rs-cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}' +
@@ -89,7 +92,8 @@
     '.rs-q{width:100%;box-sizing:border-box;background:var(--deep,#110E0C);border:1px solid var(--edge,#3A332B);border-radius:10px;color:var(--ink,#F7F1E3);font:16px Inter,sans-serif;padding:9px 12px;margin:4px 0 8px}' +
     '.rs-f{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;min-height:0}.rs-f img{width:58px;border-radius:5px}.rs-f span{font-size:12px}' +
     '.rs-tag{display:inline-block;background:#6b5a2a;color:#fff;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:700;margin-bottom:4px}' +
-    'a.ss-btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box}';
+    'a.ss-btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box}' +
+    '@media (max-height:720px){.rs-cam{height:20vh;min-height:120px}.rs-box{padding:8px}.rs-conds .ss-v{min-height:34px}}';
 
   var ov = null, scanner = null, S = { cert: '', d: null, c: null, p: '', e: '', pr: null, slab: null, busy: false, msg: '', raw: null };
   var MODE = 'raw';
@@ -374,7 +378,10 @@
     if (t === ov || t.closest('[data-ssx]')) return close();
     if (t.closest('#ss-cam')) { rescan(); return; }
     if (t.closest('[data-rstorch]')) { torch(); return; }
-    if (t.closest('#rs-cam')) { RW.paused = false; RW.miss = 0; RW.lastRead = null; RW.lastAt = 0; stat(''); return; }   // tap: resume / read again
+    if (t.closest('#rs-cam')) {   // tap: go on to the next card if one is kept, else resume / read again
+      if (S.raw && S.raw.keep) { S.raw.keep = false; RW.lastAt = 0; stat(''); return; }
+      RW.paused = false; RW.miss = 0; RW.lastRead = null; RW.lastAt = 0; stat(''); return;
+    }
     var b = t.closest('button'); if (!b || b.disabled) return;
     if (b.matches('[data-ssmode]')) { setMode(b.dataset.ssmode); return; }
     if (b.matches('[data-qalert]')) return;   // quick-alert.js opens its own popup
@@ -436,7 +443,7 @@
     if (msg != null) RW.msg = msg ? (bad ? '<span class="ss-bad">' + msg + '</span>' : msg) : '';
     var el = ov && ov.querySelector('#rs-stat'); if (!el) return;
     var left = RW.left == null ? '' : RW.left + ' read' + (RW.left === 1 ? '' : 's') + ' left ' + (RW.period === 'month' ? 'this month' : 'today');
-    el.innerHTML = '<span class="rs-msg">' + (RW.busy ? '<i class="rs-spin"></i> Reading…' : RW.msg || (S.c ? 'Hold up the next card' : 'Point at a card · tilt if there’s glare')) + '</span>' + (left ? '<span class="rs-sub">' + esc(left) + '</span>' : '');
+    el.innerHTML = '<span class="rs-msg">' + (RW.busy ? '<i class="rs-spin"></i> Reading…' : RW.msg || (S.raw && S.raw.keep ? 'Card kept · + List, + Collection or tap here for the next one' : S.c ? 'Hold up the next card' : 'Point at a card · tilt if there’s glare')) + '</span>' + (left ? '<span class="rs-sub">' + esc(left) + '</span>' : '');
   }
   function startRaw() {
     var run = ++RW.run;
@@ -485,7 +492,10 @@
   function spread(a) { var m = 0, i, t = 0; for (i = 0; i < a.length; i++) m += a[i]; m /= a.length; for (i = 0; i < a.length; i++) t += Math.abs(a[i] - m); return t / a.length; }
   function autoTick(run) {
     if (run !== RW.run) return;
-    if (!RW.busy && !RW.paused && Date.now() - RW.lastAt >= READ_GAP) {
+    /* Keep the card (David, Dec 17 2026: "if we click away or change wavy or diamond, assume it's the right card and
+       don't change it"): once the member taps anything on the card (foil, edition, condition, More, Wrong?), reading
+       stops so nothing replaces it. + List / + Collection, or a tap on the camera, go on to the next card. */
+    if (!RW.busy && !RW.paused && !(S.raw && S.raw.keep) && Date.now() - RW.lastAt >= READ_GAP) {
       var g = null; try { g = tiny(); } catch (_) {}
       if (g && spread(g) > FILLED && (!RW.lastRead || diff(g, RW.lastRead) > NEW_CARD)) read(g);
     }
@@ -500,11 +510,18 @@
     var k = Math.min(1, SNAP_PX / Math.max(w, h)), cv = document.createElement('canvas');
     cv.width = Math.round(w * k); cv.height = Math.round(h * k);
     cv.getContext('2d').drawImage(v, x0, y0, w, h, 0, 0, cv.width, cv.height);
+    RW.px = cv.width * cv.height;
     return cv.toDataURL('image/jpeg', 0.85).split(',')[1];
   }
+  /* Empty-view skip (Dec 17, speed): in David's reads, views with no card made small, plain photos (80-110 KB) and each
+     cost a 6-8 s read that blocked the next card; photos with a card were 150-490 KB. Measured per pixel so it works at
+     any camera resolution: a photo under MIN_BPP bytes per pixel (about 118 KB on David's iPhone) isn't sent.
+     PLACEHOLDER: MIN_BPP (a very far-away card could fall under it). */
+  var MIN_BPP = 0.15;
   function read(g) {
     if (RW.busy) return;
     var img = grab(); if (!img) return;
+    if (RW.px && img.length * 0.75 / RW.px < MIN_BPP) { RW.lastAt = Date.now() - READ_GAP / 2; return; }
     RW.busy = true; RW.lastAt = Date.now(); stat();
     var run = RW.run, t0 = Date.now();
     track('raw-snap', { auto: true });
@@ -604,6 +621,7 @@
     var sales = (pr.comps || []).filter(function (x) { return (x.grader || 'Raw') === 'Raw' && same(x); }).sort(function (a, b) { return new Date(b.sold_at) - new Date(a.sold_at); });
     return { ls: ls, sales: sales, unk: unk, cost: cost, vname: esc([r.p || 'Normal', r.e].filter(Boolean).join(', ')) };
   }
+  function shortDay(d) { try { return new Date(d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); } catch (_) { return ''; } }
   function priceTop() {
     var pr = S.pr, r = S.raw;
     if (!pr) return '<span class="rs-p"><span class="rs-ps">Loading…</span></span>';
@@ -632,23 +650,21 @@
     h += '<div class="rs-conds">' + CONDS.map(function (x, j) {
       var a = x[0] === r.cond; return '<button type="button" class="ss-v' + (a ? ' on' : '') + '" data-rsc="' + j + '" aria-pressed="' + a + '" title="' + x[1] + '">' + x[0] + (cp[x[0]] != null && !a ? '<small>' + money(cp[x[0]]) + '</small>' : '') + '</button>';
     }).join('') + '</div>';
-    // market line + More
+    /* Market, always shown (David, Dec 17 2026: "show only the few lowest listings, no need for high ones; the data
+       should be there without clicking More"): two columns for this exact version, the LOW_N cheapest listings and the
+       LOW_N latest sales, each row a link. The card page has everything else. PLACEHOLDER: LOW_N. */
     if (pr && pr.cond) {
-      var m = market(), id = J().cid(c);
-      h += '<div class="rs-mk"><span>Cheapest listed <b>' + (m.ls.length ? money(m.cost(m.ls[0])) : '—') + '</b></span><span>Last sold <b>' + (m.sales.length ? money(m.sales[0].price) : '—') + '</b></span>' +
-        '<button type="button" class="rs-link" data-rsmore aria-expanded="' + !!r.more + '">' + (r.more ? 'Less ▴' : 'More ▾') + '</button></div>';
-      if (r.more) {
-        h += '<div class="rs-more"><p class="ss-ad">#ad · As an eBay Partner, Jonin may be compensated if you make a purchase.</p><div class="ss-h">For sale now · ' + m.vname + '</div>' +
-          (m.ls.length ? '<div class="ss-sl">' + m.ls.slice(0, 6).map(function (x) {
-            return '<a class="ss-s" href="' + esc(J().ebay('https://www.ebay.com/itm/' + x.item_id, id, 'raw-scan')) + '" target="_blank" rel="sponsored noopener"><span>' + esc(x.condition || '·') + '</span><span class="t">' + esc(x.kind === 'AUCTION' ? 'Auction' : 'Buy It Now') + '</span><b>' + money(m.cost(x)) + '</b></a>';
-          }).join('') + '</div>' : '<p class="ss-help">None listed right now.</p>') +
-          (m.unk ? '<p class="ss-help"><a href="/card/' + encodeURIComponent((c.s + '-' + c.n).toLowerCase()) + '/#buy" target="_blank" rel="noopener">' + m.unk + (m.unk === 1 ? ' more listing doesn’t' : ' more listings don’t') + ' say which version</a></p>' : '') +
-          '<div class="ss-h">Recent sales · ' + m.vname + '</div>' +
-          (m.sales.length ? '<div class="ss-sl">' + m.sales.slice(0, 6).map(function (x) {
-            var ok = /^https:\/\//.test(x.url || ''), inner = '<span>' + esc(day(x.sold_at)) + '</span><span class="t">' + esc((x.condition || 'Raw') + ' · ' + (TYPE[x.sale_type] || 'Sale')) + '</span><b>' + money(x.price) + '</b>';
-            return ok ? '<a class="ss-s" href="' + esc(J().ebay(x.url, id, 'raw-scan')) + '" target="_blank" rel="sponsored noopener">' + inner + '</a>' : '<span class="ss-s">' + inner + '</span>';
-          }).join('') + '</div>' : '<p class="ss-help">No sales of this version logged yet.</p>') + '</div>';
-      }
+      var m = market(), id = J().cid(c), LOW_N = 3;
+      var col = function (title, rows, empty) { return '<div class="rs-col"><div class="rs-ch">' + title + '</div>' + (rows || '<span class="rs-none">' + empty + '</span>') + '</div>'; };
+      var lsRows = m.ls.slice(0, LOW_N).map(function (x) {
+        return '<a class="rs-r" href="' + esc(J().ebay('https://www.ebay.com/itm/' + x.item_id, id, 'raw-scan')) + '" target="_blank" rel="sponsored noopener"><span>' + esc(x.condition || '·') + (x.kind === 'AUCTION' ? ' · bid' : '') + '</span><b>' + money(m.cost(x)) + '</b></a>';
+      }).join('');
+      var slRows = m.sales.slice(0, LOW_N).map(function (x) {
+        var ok = /^https:\/\//.test(x.url || ''), inner = '<span>' + esc((x.condition || 'Raw') + ' · ' + shortDay(x.sold_at)) + '</span><b>' + money(x.price) + '</b>';
+        return ok ? '<a class="rs-r" href="' + esc(J().ebay(x.url, id, 'raw-scan')) + '" target="_blank" rel="sponsored noopener">' + inner + '</a>' : '<span class="rs-r">' + inner + '</span>';
+      }).join('');
+      h += '<div class="rs-mk2">' + col('Lowest listed', lsRows, 'None listed') + col('Recent sales', slRows, 'No sales yet') + '</div>';
+      h += '<div class="rs-foot2"><span>#ad · eBay Partner links</span>' + (m.unk ? '<a href="/card/' + encodeURIComponent((c.s + '-' + c.n).toLowerCase()) + '/#buy" target="_blank" rel="noopener">+' + m.unk + ' listing' + (m.unk === 1 ? '' : 's') + ' with no version</a>' : '') + '</div>';
     }
     panel(h + '</div>');
     paintActs();
@@ -695,7 +711,7 @@
     var c = S.c, r = S.raw, a = listGet();
     var est = curEst(), at = Date.now(); while (a.some(function (y) { return y.at === at; })) at++;
     a.push({ id: J().cid(c), name: c.name, n: c.n, th: c.th || c.img || '', p: r.p, e: r.e, cond: r.cond, est: est, wait: est == null, at: at });
-    listSet(a); r.listed = true; track('raw-list-add', { n: a.length }); paintCard(); paintList(); if (est == null) priceItem(at);
+    listSet(a); r.listed = true; r.keep = false; RW.lastAt = 0; track('raw-list-add', { n: a.length }); paintCard(); paintList(); stat(); if (est == null) priceItem(at);   // listed: go on to the next card
   }
   // Prices for list rows (estimates only), cached per card for this visit.
   var EST = {};
@@ -822,7 +838,7 @@
     b.disabled = true; b.textContent = 'Adding…';
     J().add([{ c: S.c, p: r.p, e: r.e, q: 1, cond: r.cond }]).then(function (x) {
       if (!x || !x.ok) { b.disabled = false; b.textContent = 'Couldn’t add. Try again'; return; }
-      r.added = true; track('raw-scan-add'); paintCard();
+      r.added = true; r.keep = false; RW.lastAt = 0; track('raw-scan-add'); paintCard(); stat();   // added: go on to the next card
     }, function () { b.disabled = false; b.textContent = 'Couldn’t add. Try again'; });
   }
   function listAll(b) {
@@ -837,7 +853,7 @@
   function rawClick(b) {
     var r = S.raw, c = S.c;
     if (b.matches('[data-rsfind]')) { findHtml(); return true; }
-    if (b.matches('[data-rsalt]')) { track('raw-snap-pick', { from: r && r.pick ? 'list' : r && r.find ? 'search' : 'wrong-card' }); var al = r && r.pick ? r.pick.candidates : r && r.alts ? r.alts.concat(c ? [J().cid(c)] : []) : []; showCard(b.dataset.rsalt, al, r && r.pick ? r.pick.read : null); return true; }
+    if (b.matches('[data-rsalt]')) { track('raw-snap-pick', { from: r && r.pick ? 'list' : r && r.find ? 'search' : 'wrong-card' }); var al = r && r.pick ? r.pick.candidates : r && r.alts ? r.alts.concat(c ? [J().cid(c)] : []) : []; showCard(b.dataset.rsalt, al, r && r.pick ? r.pick.read : null); if (S.raw) { S.raw.keep = true; stat(); } return true; }
     if (b.matches('[data-rslopen]')) { RW.listOpen = !RW.listOpen; paintList(); return true; }
     if (b.matches('[data-rslrm]')) { var a = listGet(); a.splice(+b.dataset.rslrm, 1); listSet(a); paintList(); return true; }
     if (b.matches('[data-rslclear]')) { if (b.dataset.sure) { listSet([]); RW.listOpen = false; paintList(); } else { b.dataset.sure = 1; b.textContent = 'Tap again to clear'; } return true; }
@@ -845,11 +861,11 @@
     if (b.matches('[data-rslcsv]')) { listCsv(); return true; }
     if (b.matches('[data-rsqadd]')) { quickAdd(b.dataset.rsqadd, b); return true; }
     if (!r || !c) return false;
-    if (b.matches('[data-rswrong]')) { r.wrong = !r.wrong; paintCard(); return true; }
-    if (b.matches('[data-rsmore]')) { r.more = !r.more; track('raw-more', { open: r.more }); paintCard(); return true; }
-    if (b.matches('[data-rsp]')) { r.p = (c.v && c.v.length ? c.v : ['Normal'])[+b.dataset.rsp]; r.added = r.listed = false; paintCard(); return true; }
-    if (b.matches('[data-rse]')) { r.e = (c.ed || []).filter(Boolean)[+b.dataset.rse]; r.added = r.listed = false; paintCard(); return true; }
-    if (b.matches('[data-rsc]')) { r.cond = CONDS[+b.dataset.rsc][0]; r.added = r.listed = false; paintCard(); return true; }
+    if (b.matches('[data-rswrong]')) { r.wrong = !r.wrong; r.keep = true; paintCard(); stat(); return true; }
+    if (b.matches('[data-rsmore]')) { r.more = !r.more; track('raw-more', { open: r.more }); r.keep = true; paintCard(); stat(); return true; }
+    if (b.matches('[data-rsp]')) { r.p = (c.v && c.v.length ? c.v : ['Normal'])[+b.dataset.rsp]; r.added = r.listed = false; r.keep = true; paintCard(); stat(); return true; }
+    if (b.matches('[data-rse]')) { r.e = (c.ed || []).filter(Boolean)[+b.dataset.rse]; r.added = r.listed = false; r.keep = true; paintCard(); stat(); return true; }
+    if (b.matches('[data-rsc]')) { r.cond = CONDS[+b.dataset.rsc][0]; r.added = r.listed = false; r.keep = true; paintCard(); stat(); return true; }
     if (b.matches('[data-rslist]')) { listAdd(); return true; }
     if (b.matches('[data-rsadd]')) { rawAdd(b); return true; }
     return false;

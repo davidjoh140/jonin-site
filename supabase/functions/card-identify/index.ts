@@ -38,11 +38,22 @@ Read what is printed on it and answer with JSON only:
 const THINK = [{ thinkingLevel: "minimal" }, { thinkingBudget: 0 }, null];
 const thinkOk: Record<string, number> = {};
 let lowOk = true;
+/* Hedged request (Dec 17, speed): Gemini's reply time swings 1-6 s on the same read (its queue, not the photo). If no
+   reply comes within HEDGE_MS, the same request is sent again and whichever answers first is used; the other is
+   cancelled. Costs a second read only on the slow ones. PLACEHOLDER: HEDGE_MS. */
+const HEDGE_MS = 2200;
+function hedged(url: string, init: RequestInit): Promise<Response> {
+  const a1 = new AbortController(), a2 = new AbortController();
+  let second: Promise<Response> | null = null, timer = 0;
+  const first = fetch(url, { ...init, signal: a1.signal });
+  const late = new Promise<Response>((ok, no) => { timer = setTimeout(() => { second = fetch(url, { ...init, signal: a2.signal }); second.then(ok, no); }, HEDGE_MS); });
+  return Promise.any([first.then((r) => { clearTimeout(timer); a2.abort(); return r; }), late.then((r) => { a1.abort(); return r; })]);
+}
 async function ask(model: string, key: string, image: string, low = false) {
   const t0 = Date.now();
   for (let i = thinkOk[model] ?? 0; i < THINK.length; i++) {
     const useLow = low && lowOk;
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`, {
+    const r = await hedged(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`, {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ contents: [{ parts: [{ inline_data: { mime_type: "image/jpeg", data: image } }, { text: PROMPT }] }],
         generationConfig: { responseMimeType: "application/json", temperature: 0, ...(useLow ? { mediaResolution: "MEDIA_RESOLUTION_LOW" } : {}),
@@ -136,7 +147,8 @@ Deno.serve(async (req) => {
   let a: any = await ask(LITE, key, image, true); step("lite_low", a);
   let res: any = a.read ? await findCard(a.read) : { status: a.error?.startsWith("bad") ? "bad_reply" : "gemini_error" };
   // low detail but Gemini says it isn't sure of the name or number: check at full detail before trusting it
-  if ((res.status !== "ok" && !res.final) || (res.status === "ok" && a.read?.sure === false)) {
+  const sawName = norm(a.read?.name || "").length >= 3;   // no name at all = no card in view: don't reread, answer now
+  if (sawName && ((res.status !== "ok" && !res.final) || (res.status === "ok" && a.read?.sure === false))) {
     const b: any = await ask(LITE, key, image, false); step("lite", b); models = "lite-low+lite";
     if (b.read) { const r2 = await findCard(b.read); if (better(res, r2)) { res = r2; a = b; } }
   }
