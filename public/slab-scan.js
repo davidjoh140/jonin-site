@@ -467,6 +467,7 @@
       for (var k = 0; k < nw; k++) { var v = wins[k], d = 0; for (var j = 0; j < n; j++) d += v[j] * f[o + j]; if (d > top) { top = d; tk = k; } }
       a.push([i, top, tk]);
     }
+    var byI = st && st.must ? a.slice() : null;
     a.sort(function (x, y) { return y[1] - x[1]; });
     a = a.slice(0, SHORT);
     // refine: nudges around the window where the leader was seen, for the shortlist only
@@ -483,8 +484,10 @@
     var t = a[0][0], n = S.n, sim = function (i) { var d = 0; for (var j = 0; j < n; j++) d += S.f[t * n + j] * S.f[i * n + j]; return d; };
     var tw = [], rest = [];
     a.slice(1).forEach(function (x) { (sim(x[0]) > TWIN ? tw : rest).push(x); });
-    var out = [a[0]].concat(tw, rest).slice(0, 6).map(function (x) { return { id: S.ids[x[0]], score: Math.round(x[1] * 1000) / 1000 }; });
+    var out = [a[0]].concat(tw, rest).slice(0, 10).map(function (x) { return { id: S.ids[x[0]], score: Math.round(x[1] * 1000) / 1000 }; });
     out[0].gap = Math.round((a[0][1] - (rest[0] ? rest[0][1] : 0)) * 1000) / 1000; out[0].rect = a[0][2];
+    // cards whose name was read on the card (see Name reading): their art scores, best first
+    if (byI) out.must = st.must.map(function (i) { return { id: S.ids[i], score: Math.round(byI[i][1] * 1000) / 1000 }; }).sort(function (x, y) { return y.score - x.score; });
     return out;
   }
 
@@ -499,9 +502,84 @@
       '<div class="ss-man"><button type="button" class="ss-btn" data-rsfind style="flex:1">Search by name instead</button></div>';
     startRaw();
   }
+  /* Name reading (David, Dec 17 2026: "if it's a Naruto Uzumaki card the name is large and visible, this would
+     narrow the search down"). About once a second, the part of the card where names sit (NAME_BAND: the name moves
+     between sets, from about a third of the way down to three quarters) is read with Tesseract.js (free, runs on the
+     phone, no AI; ~3 MB, loaded when the raw scanner opens). Every card whose name appears in the text (fuzzy,
+     NAME_FUZZ) is then compared by art, and the best of them becomes the guess (see named()). Rules text can name other
+     characters too, so the art still has to agree. Tested on card scans: the right name was found on about 3 in 4
+     cards. All PLACEHOLDERS. */
+  var TESS = window.JONIN_TESS || 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+  var NAME_BAND = [0.28, 0.8], NAME_FUZZ = 0.86, NAME_ART = 0.5, NAME_BEHIND = 0.15, NAME_LEAD = 0.04, OCR_EVERY = 900, OCR_FRESH = 3000;
+  var tessP = null;
+  function ocrWorker() {
+    if (!tessP) tessP = new Promise(function (ok, bad) {
+      if (window.Tesseract) return ok(window.Tesseract);
+      var sc = document.createElement('script'); sc.src = TESS; sc.onload = function () { ok(window.Tesseract); }; sc.onerror = function () { bad(new Error('tess')); };
+      document.head.appendChild(sc);
+    }).then(function (T) { return T.createWorker('eng', 1, window.JONIN_TESS_OPTS || {}); }).then(function (w) {
+      return w.setParameters({ tessedit_pageseg_mode: '11' }).then(function () { return w; });
+    }).catch(function () { tessP = null; return null; });
+    return tessP;
+  }
+  var normN = function (x) { return String(x || '').toLowerCase().replace(/[^a-z]/g, ''); };
+  function fuzzIn(n, t) {   // how well name n appears somewhere in text t (1 = exactly), by edit distance
+    if (n.length < 4 || !t) return 0;
+    var best = 99, L, i, b, p, c, d;
+    for (i = 0; i + n.length - 2 <= t.length; i++) for (L = n.length - 1; L <= n.length + 1; L++) {
+      b = t.substr(i, L); p = []; for (c = 0; c <= b.length; c++) p.push(c);
+      for (var x = 1; x <= n.length; x++) { var q = [x]; for (var y = 1; y <= b.length; y++) q[y] = Math.min(p[y] + 1, q[y - 1] + 1, p[y - 1] + (n[x - 1] === b[y - 1] ? 0 : 1)); p = q; }
+      d = p[b.length]; if (d < best) best = d; if (!best) return 1;
+    }
+    return 1 - best / n.length;
+  }
+  /* The name read on the card narrows the search (David's idea): every card with that name gets an art score (see
+     rawMatch, st.must) and the best of them is the named guess, if its art scores at least NAME_ART. It locks on its
+     own only if it leads the other cards with that name by NAME_LEAD (versions of one character can look alike);
+     otherwise it's shown as the guess and tapping the camera flips through the others. */
+  function named(m) {
+    var ms = m.must; if (!ms || !ms.length || ms[0].score < NAME_ART || ms[0].score < m[0].score - NAME_BEHIND) return null;   // art must roughly agree
+    var x = ms[0]; x.lead = ms[1] ? x.score - ms[1].score : 1; x.alts = ms.slice(1);
+    return x;
+  }
+  var NIDX = null;
+  function nameIndex(S) {   // normalized name -> card positions in the fingerprint list, plus each name's 3-letter pieces
+    if (NIDX && NIDX.S === S) return NIDX;
+    var by = {}; S.ids.forEach(function (id, i) { var c = J().card(id), n = c && normN(c.name); if (n && n.length >= 5) (by[n] = by[n] || []).push(i); });
+    NIDX = { S: S, names: Object.keys(by).map(function (n) { var g = []; for (var i = 0; i + 3 <= n.length; i++) g.push(n.substr(i, 3)); return { n: n, idx: by[n], g: g }; }) };
+    return NIDX;
+  }
+  // names that appear in the text: quick 3-letter-piece check, then the edit-distance check; longer names count more
+  function namesIn(text, S) {
+    if (!text || text.length < 4) return [];
+    var tg = {}; for (var i = 0; i + 3 <= text.length; i++) tg[text.substr(i, 3)] = 1;
+    var hits = [];
+    nameIndex(S).names.forEach(function (x) {
+      var have = 0; x.g.forEach(function (g) { if (tg[g]) have++; });
+      if (have < x.g.length * 0.6) return;
+      var r = fuzzIn(x.n, text); if (r >= NAME_FUZZ) hits.push(x);
+    });
+    var must = []; hits.forEach(function (x) { must = must.concat(x.idx); });
+    return must.slice(0, 400);
+  }
+  function ocrMaybe(r, score) {
+    var o = RW.ocr || (RW.ocr = { busy: false, at: 0, last: 0, text: '' });
+    if (o.busy || score < 0.45 || Date.now() - o.last < OCR_EVERY || !RW.map) return;
+    var M = RW.map, run = RW.run;
+    var vx = M.x0 + r[0] * M.sx, vy = M.y0 + (r[1] + r[3] * NAME_BAND[0]) * M.sy, vw = r[2] * M.sx, vh = r[3] * (NAME_BAND[1] - NAME_BAND[0]) * M.sy;
+    var cv = document.createElement('canvas'); cv.width = 480; cv.height = Math.max(40, Math.round(480 * vh / vw));
+    try { cv.getContext('2d').drawImage(M.v, vx, vy, vw, vh, 0, 0, cv.width, cv.height); } catch (_) { return; }
+    o.busy = true; o.last = Date.now();
+    ocrWorker().then(function (w) { return w ? w.recognize(cv) : null; }).then(function (res) {
+      o.busy = false; if (run !== RW.run || !res) return;
+      o.text = normN(res.data && res.data.text); o.at = Date.now();
+      sigs().then(function (S2) { if (S2 && run === RW.run) o.must = namesIn(o.text, S2); });
+    }, function () { o.busy = false; });
+  }
   function startRaw() {
+    ocrWorker();
     var run = ++RW.run;
-    RW.t0 = Date.now(); RW.top = []; RW.cand = null; RW.locked = false; RW.frames = 0; RW.manual = false; RW.alt = 0; RW.st = { n: 0, track: null, miss: 0 };
+    RW.t0 = Date.now(); RW.top = []; RW.cand = null; RW.locked = false; RW.frames = 0; RW.manual = false; RW.alt = 0; RW.st = { n: 0, track: null, miss: 0 }; RW.ocr = null; RW.map = null;
     Promise.all([sigs(), navigator.mediaDevices && navigator.mediaDevices.getUserMedia ? navigator.mediaDevices.getUserMedia({ audio: false,
       video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 960 } } }) : Promise.reject(new Error('nocam'))]).then(function (r) {
       var st = r[1];
@@ -532,7 +610,8 @@
     var cw = Math.max(20, Math.round(CH * (x1 - x0) / (y1 - y0)));
     var cv = RW.cv || (RW.cv = document.createElement('canvas')); cv.width = cw; cv.height = CH;
     var cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(v, x0, y0, x1 - x0, y1 - y0, 0, 0, cw, CH);
-    RW.st.n++;
+    RW.map = { v: v, x0: x0, y0: y0, sx: (x1 - x0) / cw, sy: (y1 - y0) / CH };
+    RW.st.n++; var o = RW.ocr; RW.st.must = o && o.must && o.must.length && Date.now() - o.at < OCR_FRESH ? o.must : null;
     return rawMatch(cx.getImageData(0, 0, cw, CH).data, cw, CH, S2, RW.st);
   }
   function tick(run, S2) {
@@ -541,15 +620,22 @@
     if (m && m.length) {
       RW.frames++;
       var a = m[0], k = RW.cand, now = Date.now();
+      // Name check: if one of the close art guesses has its name printed on the card, it wins and counts as named.
+      var nm = named(m);
+      if (nm) {
+        a = { id: nm.id, score: nm.score, gap: 0, lead: nm.lead, rect: m[0].rect, named: true };
+        m = [nm].concat(nm.alts, m.filter(function (x) { return x.id !== nm.id && !nm.alts.some(function (y) { return y.id === x.id; }); }));   // same-name cards first under flips
+      }
+      if (a.rect) ocrMaybe(a.rect, a.score);
       // follow the card: keep looking where it was seen while it scores well; forget the spot after a few weak frames
       if (a.score >= SEEN) { RW.st.track = a.rect; RW.st.miss = 0; } else if (++RW.st.miss > 4) RW.st.track = null;
-      if (a.score >= SEEN) {
-        if (k && a.id === k.id) { k.hits++; k.at = now; if (a.score > k.score) { k.score = a.score; k.top = m; } k.gap = Math.max(k.gap, a.gap); }
-        else if (!k || a.score > k.score + SWITCH || now - k.at > STALE) RW.cand = k = { id: a.id, score: a.score, gap: a.gap, hits: 1, at: now, top: m };
+      if (a.score >= SEEN || a.named) {
+        if (k && a.id === k.id) { k.hits++; k.at = now; if (a.score > k.score || a.named) { k.score = Math.max(k.score, a.score); k.top = m; } k.gap = Math.max(k.gap, a.gap); if (a.named) { k.named = true; k.lead = Math.max(k.lead || 0, a.lead); } }
+        else if (!k || (a.named && !k.named) || (!k.named && a.score > k.score + SWITCH) || now - k.at > STALE) RW.cand = k = { id: a.id, score: a.score, gap: a.gap, hits: 1, at: now, top: m, named: !!a.named, lead: a.lead || 0 };
       }
       ov.querySelector('#rs-g').classList.toggle('near', !!(k && k.score >= LOCK_MIN - 0.05));
-      if (!RW.manual && k && k.hits >= LOCK_FRAMES && k.score >= LOCK_MIN && k.gap >= (S2.v === 2 ? LOCK_GAP : 0.03)) { RW.top = k.top; lock(k.id, 'auto', k.score, k.gap); return; }
-      if (k && k.hits >= 2 && k.score >= GUESS_MIN) liveGuess(k);
+      if (!RW.manual && k && k.hits >= LOCK_FRAMES && (k.named ? k.lead >= NAME_LEAD : k.score >= LOCK_MIN && k.gap >= (S2.v === 2 ? LOCK_GAP : 0.03))) { RW.top = k.top; lock(k.id, k.named ? 'named' : 'auto', k.score, k.gap); return; }
+      if (k && k.hits >= 2 && (k.score >= GUESS_MIN || k.named)) liveGuess(k);
       else if (RW.manual && k) liveGuess(k);
     }
     RW.timer = setTimeout(function () { tick(run, S2); }, 220);
@@ -739,5 +825,5 @@
       else if (++tries > 100) clearInterval(wait);
     }, 150);
   }
-  window.JoninSlabScan = { open: open, close: close, certFrom: certFrom, _rawMatch: rawMatch };
+  window.JoninSlabScan = { open: open, close: close, certFrom: certFrom, _rawMatch: rawMatch, _fuzzIn: fuzzIn };
 })();
