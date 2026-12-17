@@ -349,6 +349,7 @@
     var t = e.target;
     if (t === ov || t.closest('[data-ssx]')) return close();
     if (t.closest('#ss-cam')) { rescan(); return; }
+    if (t.closest('#rs-cam')) { RW.paused = false; RW.miss = 0; RW.lastRead = null; RW.lastAt = 0; stat(''); return; }   // tap: resume / read again
     var b = t.closest('button'); if (!b || b.disabled) return;
     if (b.matches('[data-ssmode]')) { setMode(b.dataset.ssmode); return; }
     if (b.matches('[data-qalert]')) return;   // quick-alert.js opens its own popup
@@ -373,10 +374,15 @@
      first foil; edition: 1st Edition if Gemini saw the stamp, else Unlimited; condition: NM), the auto-read thresholds,
      the photo size, wording, how many listings / sales show. Sell to Jonin goes to /sell/ (no card prefilled yet). */
   var SNAP_PX = 1024, AR = 63 / 88;
-  /* Auto-read: about 3 times a second the outline is shrunk to a tiny grey picture. When it has held still for STILL_N
-     looks in a row (change under STILL), has something in it (contrast over FILLED), and differs from the card read last
-     (over NEW_CARD), it is read once. So each card costs one read. */
-  var STILL = 6, STILL_N = 3, FILLED = 18, NEW_CARD = 14, AUTO_MS = 300, SHOW_LIST = 3, SHOW_SALES = 3;
+  /* Continuous reading (David, Dec 17 2026: "it waits until it's perfectly in line, which is impossible; just start
+     reading like other card scanning apps"). No stillness check: while something is in the outline (contrast over
+     FILLED) and it isn't the card already shown (a tiny grey picture differing by more than NEW_CARD), a photo is read
+     every READ_GAP ms, one at a time, until a card is found. A read that finds the card already shown changes nothing
+     on screen, so a shaky hand on the same card never resets your foil / condition picks. Only reads that find a card
+     count toward the allowance (card-identify). PLACEHOLDERS: FILLED, NEW_CARD, READ_GAP. */
+  var FILLED = 14, NEW_CARD = 22, AUTO_MS = 250, READ_GAP = 1200, MAX_MISS = 10, SHOW_LIST = 3, SHOW_SALES = 3;
+  // MAX_MISS: after this many reads in a row find no card, reading pauses until the camera is tapped (so a phone left
+  // pointing at a table doesn't keep reading). PLACEHOLDER.
   var CONDS = [['NM', 'Near Mint'], ['LP', 'Lightly Played'], ['MP', 'Moderately Played'], ['HP', 'Heavily Played'], ['DMG', 'Damaged']];
   var ek = function (x) { return x || 'Unlimited'; };
   var partP = null;
@@ -386,7 +392,7 @@
   }
   function setName(c) { var D = J().data(); return ((D && D.byId && D.byId[c.s]) || {}).name || c.s; }
 
-  var RW = { stream: null, run: 0, busy: false, left: null, period: '', prev: null, still: 0, lastRead: null, timer: 0, msg: '', listOpen: false };
+  var RW = { stream: null, run: 0, busy: false, left: null, period: '', lastRead: null, lastAt: 0, miss: 0, paused: false, timer: 0, msg: '', listOpen: false };
   /* ---------- the scanned list (this device) ---------- */
   var LKEY = 'jss-list';
   function listGet() { try { var a = JSON.parse(localStorage.getItem(LKEY) || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; } }
@@ -404,7 +410,7 @@
     if (msg != null) RW.msg = msg ? (bad ? '<span class="ss-bad">' + msg + '</span>' : msg) : '';
     var el = ov && ov.querySelector('#rs-stat'); if (!el) return;
     var left = RW.left == null ? '' : RW.left + ' read' + (RW.left === 1 ? '' : 's') + ' left ' + (RW.period === 'month' ? 'this month' : 'today');
-    el.innerHTML = '<span class="rs-msg">' + (RW.busy ? '<i class="rs-spin"></i> Reading the card…' : RW.msg || 'Hold a card still in the outline, front up. Tilt it if there’s glare on the name or number.') + '</span>' +
+    el.innerHTML = '<span class="rs-msg">' + (RW.busy ? '<i class="rs-spin"></i> Reading…' : RW.msg || 'Point the camera at a card. It reads by itself; tilt it if there’s glare on the name.') + '</span>' +
       '<span class="rs-sub">' + esc(left) + (left ? ' · ' : '') + '<button type="button" class="rs-link" data-rsfind>Search by name</button></span>';
   }
   function startRaw() {
@@ -414,7 +420,7 @@
       if (run !== RW.run || !ov || ov.hidden || !ov.querySelector('#rs-v')) { st.getTracks().forEach(function (t) { t.stop(); }); return; }
       RW.stream = st;
       var v = ov.querySelector('#rs-v'); v.srcObject = st; var p = v.play(); if (p && p.catch) p.catch(function () {});
-      RW.prev = null; RW.still = 0; autoTick(run);
+      RW.lastAt = 0; RW.miss = 0; RW.paused = false; autoTick(run);
     }).catch(function (e) {
       var why = String((e && (e.name || e.message)) || e || '');
       stat(/NotAllowed|Permission/i.test(why) ? 'Camera access is off for jonin.cards. Allow the camera in your browser’s site settings, or search by name.' : 'Couldn’t start the camera. Search by name instead.', true);
@@ -442,50 +448,58 @@
   function spread(a) { var m = 0, i, t = 0; for (i = 0; i < a.length; i++) m += a[i]; m /= a.length; for (i = 0; i < a.length; i++) t += Math.abs(a[i] - m); return t / a.length; }
   function autoTick(run) {
     if (run !== RW.run) return;
-    if (!RW.busy) {
+    if (!RW.busy && !RW.paused && Date.now() - RW.lastAt >= READ_GAP) {
       var g = null; try { g = tiny(); } catch (_) {}
-      if (g) {
-        RW.still = RW.prev && diff(g, RW.prev) < STILL ? RW.still + 1 : 0; RW.prev = g;
-        var full = spread(g) > FILLED, fresh = !RW.lastRead || diff(g, RW.lastRead) > NEW_CARD;
-        var gd = ov.querySelector('#rs-g'); if (gd) gd.classList.toggle('steady', full && fresh && RW.still > 0);
-        if (full && fresh && RW.still >= STILL_N) { RW.lastRead = g; read(); }
-      }
+      if (g && spread(g) > FILLED && (!RW.lastRead || diff(g, RW.lastRead) > NEW_CARD)) read(g);
     }
     RW.timer = setTimeout(function () { autoTick(run); }, AUTO_MS);
   }
-  // The outline's part of the video, with a margin, as a JPEG (base64, no prefix).
+  // What the camera shows on screen (the outline is only a guide; Gemini doesn't need the card lined up), as a JPEG.
   function grab() {
-    var v = ov.querySelector('#rs-v'), gd = ov.querySelector('#rs-g');
-    if (!v || !gd || v.readyState < 2 || !v.videoWidth) return null;
-    var bx = v.getBoundingClientRect(), gr = gd.getBoundingClientRect(), vw = v.videoWidth, vh = v.videoHeight;
-    var sc = Math.max(bx.width / vw, bx.height / vh), ox = (vw * sc - bx.width) / 2, oy = (vh * sc - bx.height) / 2;
-    var gx = (gr.left - bx.left + ox) / sc, gy = (gr.top - bx.top + oy) / sc, gw = gr.width / sc, gh = gr.height / sc, m = 0.12;
-    var x0 = Math.max(0, gx - gw * m), y0 = Math.max(0, gy - gh * m), x1 = Math.min(vw, gx + gw * (1 + m)), y1 = Math.min(vh, gy + gh * (1 + m));
-    var k = Math.min(1, SNAP_PX / Math.max(x1 - x0, y1 - y0)), cv = document.createElement('canvas');
-    cv.width = Math.round((x1 - x0) * k); cv.height = Math.round((y1 - y0) * k);
-    cv.getContext('2d').drawImage(v, x0, y0, x1 - x0, y1 - y0, 0, 0, cv.width, cv.height);
+    var v = ov.querySelector('#rs-v');
+    if (!v || v.readyState < 2 || !v.videoWidth) return null;
+    var bx = v.getBoundingClientRect(), vw = v.videoWidth, vh = v.videoHeight;
+    var sc = Math.max(bx.width / vw, bx.height / vh), w = bx.width / sc, h = bx.height / sc, x0 = (vw - w) / 2, y0 = (vh - h) / 2;
+    var k = Math.min(1, SNAP_PX / Math.max(w, h)), cv = document.createElement('canvas');
+    cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+    cv.getContext('2d').drawImage(v, x0, y0, w, h, 0, 0, cv.width, cv.height);
     return cv.toDataURL('image/jpeg', 0.85).split(',')[1];
   }
-  function read() {
+  function read(g) {
     if (RW.busy) return;
     var img = grab(); if (!img) return;
-    RW.busy = true; stat();
+    RW.busy = true; RW.lastAt = Date.now(); stat();
     var run = RW.run, t0 = Date.now();
     track('raw-snap', { auto: true });
     J().identify({ image: img }).then(function (r) {
       RW.busy = false; if (run !== RW.run) return; r = r || {};
       if (r.left != null) { RW.left = r.left; RW.period = r.period || RW.period; }
       track('raw-snap-result', { status: r.status || 'error', ms: Date.now() - t0 });
-      if (r.status === 'ok' && J().card(r.card_id)) { try { if (navigator.vibrate) navigator.vibrate(40); } catch (_) {} stat(''); showCard(r.card_id, r.candidates, r.read); var bd = ov.querySelector('.ss-body'); if (bd) bd.scrollTop = 0; return; }
-      if (r.status === 'pick' && (r.candidates || []).length) { stat(''); pickHtml(r); return; }
-      RW.lastRead = null;   // let it try the same card again
+      RW.lastAt = Date.now();
+      if (r.status === 'ok' || r.status === 'pick') RW.miss = 0;
+      if (r.status === 'ok' && J().card(r.card_id)) {
+        RW.lastRead = g;
+        if (S.c && J().cid(S.c) === r.card_id) { stat(''); return; }   // same card as on screen: keep the member's picks
+        try { if (navigator.vibrate) navigator.vibrate(40); } catch (_) {}
+        stat(''); showCard(r.card_id, r.candidates, r.read); var bd = ov.querySelector('.ss-body'); if (bd) bd.scrollTop = 0; return;
+      }
+      if (r.status === 'pick' && (r.candidates || []).length) {
+        RW.lastRead = g;
+        if (S.raw && S.raw.pick && S.raw.pick.candidates.join() === r.candidates.join()) { stat(''); return; }
+        stat(''); pickHtml(r); return;
+      }
+      // not found yet: keep trying on the next look (no message flash while it's just getting a clear view)
+      if (r.status === 'no_match' || r.status === 'error' && r.reason === 'read') {
+        if (++RW.miss >= MAX_MISS) { RW.paused = true; stat('Paused: no card found for a while. Tap the camera to keep scanning.'); } else stat('');
+        return;
+      }
       stat(r.status === 'no_match' ? 'Couldn’t tell which card that is' + (r.read && r.read.name ? ' (read “' + esc(r.read.name) + '”)' : '') + '. Hold it straight, whole card in the outline, no glare on the name.'
         : r.status === 'limit' ? (r.period === 'month' ? 'You’ve used this month’s reads.' : 'You’ve used today’s ' + (r.limit || '') + ' free reads. They reset tomorrow, or <a href="/club/">join Jonin Club</a> for 5,000 a month.') + ' Search by name still works.'
         : r.status === 'signin' ? 'Sign in to use the scanner.'
         : r.reason === 'no_key' ? 'The scanner isn’t switched on yet. Search by name for now.'
         : 'Couldn’t read that one. Hold it still again.', true);
       if (r.status === 'limit') stopRaw();
-    }, function () { RW.busy = false; RW.lastRead = null; stat('Couldn’t reach Jonin. Check your connection.', true); });
+    }, function () { RW.busy = false; RW.lastAt = Date.now(); stat('Couldn’t reach Jonin. Check your connection.', true); });
   }
   function panel(html) { var p = ov.querySelector('#rs-panel'); if (p) p.innerHTML = html; }
   function cardBtn(c) { return '<button type="button" class="rs-g" data-rsalt="' + esc(J().cid(c)) + '"><img src="' + esc(c.th || c.img || '') + '" alt="" loading="lazy"><span>' + esc(setName(c)) + '<small>' + esc(c.n) + '</small></span></button>'; }
