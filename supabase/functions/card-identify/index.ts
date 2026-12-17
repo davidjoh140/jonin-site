@@ -81,8 +81,11 @@ async function findCard(read: any) {
   const num = String(read?.number || ""), d = digits(num), us = isUS(num);
   const exact = d ? same.filter((c: any) => digits(c.number) === d && isUS(c.number) === us) : [];
   if (exact.length === 1) return { status: "ok", card_id: exact[0].id, how: "name+number", candidates: same.map((c: any) => c.id) };
+  // same name + number in more than one set (e.g. a tin reprint): a clear read, the member picks the set; no reread
+  if (exact.length > 1) return { status: "pick", final: true, how: "name+number, several sets", candidates: exact.map((c: any) => c.id) };
   const loose = d ? same.filter((c: any) => digits(c.number) === d) : [];
   if (loose.length === 1) return { status: "ok", card_id: loose[0].id, how: "name+digits", candidates: same.map((c: any) => c.id) };
+  if (loose.length > 1) return { status: "pick", final: true, how: "name+digits, several sets", candidates: loose.map((c: any) => c.id) };
   if (same.length === 1) return { status: "ok", card_id: same[0].id, how: "name only (one card)", candidates: [same[0].id] };
   // not settled: that name's cards, the closest numbers first
   const ranked = same.map((c: any) => ({ id: c.id, d: d ? lev(digits(c.number), d) : 0 })).sort((a: any, b: any) => a.d - b.d);
@@ -116,14 +119,14 @@ Deno.serve(async (req) => {
   if (!key) return json({ status: "error", reason: "no_key" });
 
   const t0 = Date.now(); let models = "lite"; const steps: any = {};
-  let a: any = await ask(LITE, key, image); steps.lite = { ms: a.ms, think: a.think, tokens: a.tokens?.totalTokenCount ?? null };
+  let a: any = await ask(LITE, key, image); steps.lite = { ms: a.ms, think: a.think, tokens: a.tokens?.totalTokenCount ?? null, err: a.error || null };
   let res: any = a.read ? await findCard(a.read) : { status: a.error?.startsWith("bad") ? "bad_reply" : "gemini_error" };
-  if (res.status !== "ok") {   // not one card: read it again with the stronger model
-    const b: any = await ask(FLASH, key, image); models = "lite+flash"; steps.flash = { ms: b.ms, think: b.think, tokens: b.tokens?.totalTokenCount ?? null };
+  if (res.status !== "ok" && !res.final) {   // not one card: read it again with the stronger model
+    const b: any = await ask(FLASH, key, image); models = "lite+flash"; steps.flash = { ms: b.ms, think: b.think, tokens: b.tokens?.totalTokenCount ?? null, err: b.error || null };
     if (b.read) { const r2 = await findCard(b.read); if (r2.status === "ok" || res.status !== "pick") { res = r2; a = b; } }   // keep Lite's pick list unless Flash does better
   }
   const read = a.read || null, ms = Date.now() - t0;
-  await sb.from("card_snaps").insert({ user_id: u.user.id, status: res.status, models, ms, read: { ...(read || { error: a.error || null }), _steps: steps, _kb: Math.round(image.length * 0.75 / 1024) }, card_id: res.card_id || null, how: res.how || null, candidates: (res.candidates || []).slice(0, 60) });
+  await sb.from("card_snaps").insert({ user_id: u.user.id, status: res.status, models, ms, read: { ...(read || { error: a.error || null }), _steps: steps, _kb: Math.round(image.length * 0.75 / 1024) }, card_id: res.card_id || null, how: res.how || (a.error ? String(a.error).slice(0, 200) : null), candidates: (res.candidates || []).slice(0, 60) });
   if (res.status === "gemini_error" || res.status === "bad_reply") return json({ status: "error", reason: "read", left: left(0) });
   return json({ status: res.status, card_id: res.card_id || null, candidates: (res.candidates || []).slice(0, 60), read,
     edition: read?.edition ? "1st Edition" : null, foil: !!read?.foil, left: left(1), limit: al.limit, period: al.period, ms });
