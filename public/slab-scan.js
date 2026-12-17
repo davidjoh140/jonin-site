@@ -602,19 +602,28 @@
     if (oth.length) h += '<div class="ss-oth">' + oth.map(function (x) { return '<span>' + esc(x.condition) + ' <b>' + money(x.estimate) + '</b></span>'; }).join('') + '</div>';
     h += '</div>';
     var id = J().cid(S.c);
-    var ls = (pr.list || []).filter(function (x) {
-      return (x.grader || 'Raw') === 'Raw' && /^\d{9,13}$/.test(x.item_id || '') && (!x.printing || x.printing === '?' || x.printing === r.p) && (!x.edition || x.edition === '?' || ek(x.edition) === ek(r.e));
-    }).sort(function (a, b) { return (+(a.total != null && a.total !== '' ? a.total : a.price)) - (+(b.total != null && b.total !== '' ? b.total : b.price)); }).slice(0, SHOW_LIST);
+    /* Exact version only (David, Dec 17 2026: "I don't want normal listings when diamond is clicked"): a listing shows
+       only when its foil and edition both match what's picked. Listings that don't say which foil or edition ('?') are
+       left out here and counted in a line linking to the card page, which shows every listing. */
+    var raw = (pr.list || []).filter(function (x) { return (x.grader || 'Raw') === 'Raw' && /^\d{9,13}$/.test(x.item_id || ''); });
+    var unk = raw.filter(function (x) { return x.printing === '?' || x.edition === '?'; }).length;
+    var ls = raw.filter(function (x) { return x.printing === r.p && ek(x.edition) === ek(r.e); }).sort(function (a, b) { return (+(a.total != null && a.total !== '' ? a.total : a.price)) - (+(b.total != null && b.total !== '' ? b.total : b.price)); }).slice(0, SHOW_LIST);
     var sales = (pr.comps || []).filter(function (x) { return (x.grader || 'Raw') === 'Raw' && same(x); });
     var mine = sales.filter(function (x) { return x.condition === r.cond; }), list = mine.concat(sales.filter(function (x) { return mine.indexOf(x) < 0; })).slice(0, SHOW_SALES);
-    if (!ls.length && !list.length) return h + '<p class="ss-help">No raw listings or sales of this version logged yet.</p>';
+    var vname = esc([r.p && r.p !== 'Normal' ? r.p : 'Normal', r.e].filter(Boolean).join(', '));
+    var more = unk ? '<p class="ss-help rs-unk"><a href="/card/' + encodeURIComponent((S.c.s + '-' + S.c.n).toLowerCase()) + '/#buy" target="_blank" rel="noopener">' + unk + (unk === 1 ? ' more listing doesn’t' : ' more listings don’t') + ' say which version</a></p>' : '';
+    if (!ls.length && !list.length) return h + '<p class="ss-help">No raw listings or sales of ' + vname + ' logged yet.</p>' + more;
     h += '<p class="ss-ad">#ad · As an eBay Partner, Jonin may be compensated if you make a purchase.</p>';
-    if (ls.length) h += '<div class="ss-h">For sale now</div><div class="ss-sl">' + ls.map(function (x) {
+    h += '<div class="ss-h">For sale now · ' + vname + '</div>';
+    if (!ls.length) h += '<p class="ss-help">None listed right now.</p>';
+    if (ls.length) h += '<div class="ss-sl">' + ls.map(function (x) {
       var cost = x.total != null && x.total !== '' ? +x.total : +x.price;
       return '<a class="ss-s" href="' + esc(J().ebay('https://www.ebay.com/itm/' + x.item_id, id, 'raw-scan')) + '" target="_blank" rel="sponsored noopener"><span>' + esc(x.condition || '·') + '</span><span class="t">' +
         esc(x.kind === 'AUCTION' ? 'Auction' : 'Buy It Now') + '</span><b>' + money(cost) + '</b></a>';
     }).join('') + '</div>';
-    if (list.length) h += '<div class="ss-h">Recent sales</div><div class="ss-sl">' + list.map(function (x) {
+    h += more + '<div class="ss-h">Recent sales · ' + vname + '</div>';
+    if (!list.length) h += '<p class="ss-help">No sales of this version logged yet.</p>';
+    if (list.length) h += '<div class="ss-sl">' + list.map(function (x) {
       var ok = /^https:\/\//.test(x.url || ''), me = mine.indexOf(x) >= 0;
       var inner = '<span>' + esc(day(x.sold_at)) + '</span><span class="t">' + esc((x.condition || 'Raw') + ' · ' + (TYPE[x.sale_type] || 'Sale')) + '</span><b>' + money(x.price) + '</b>';
       return ok ? '<a class="ss-s' + (me ? ' me' : '') + '" href="' + esc(J().ebay(x.url, id, 'raw-scan')) + '" target="_blank" rel="sponsored noopener">' + inner + '</a>' : '<span class="ss-s' + (me ? ' me' : '') + '">' + inner + '</span>';
