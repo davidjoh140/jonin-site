@@ -358,14 +358,19 @@
      A photo can't tell foils or 1st Edition from Unlimited apart, so those are always picked by hand.
      PLACEHOLDERS to revisit with David (thresholds untested on real phone photos):
      - LOCK_MIN (best score needed), LOCK_GAP (lead over the next card), LOCK_FRAMES (same guess this many frames).
-     - GUESS_AFTER: after this many ms without a lock, the current best guess is offered with a "That's it" button.
      - Closest-data order when this version + condition has no sales: same version in the nearest condition (better
        condition first on a tie), then the other foil/edition in the same condition, then this version across all
        conditions. Always labeled.
      - Listings shown: up to 4 raw copies of this version, cheapest first. Sales shown: up to 8, this condition first.
      - Sell to Jonin goes to /sell/ (no card prefilled yet).
      - Locks are logged to site_events (kind 'raw-scan-lock') while we tune the thresholds; remove once it works. */
-  var LOCK_MIN = 0.8, LOCK_GAP = 0.03, TWIN = 0.97, LOCK_FRAMES = 3, GUESS_AFTER = 5000, AR = 63 / 88, PAD = 0.08, CH = 180, SHORT = 40;
+  /* Sticky guess (David, Dec 17 2026: "it's ripping through the second I pull it away, lock in once the card is
+     recognized"). The scanner holds on to the card it recognized: frames scoring under SEEN (moving away, blur, no
+     card) are ignored, and another card only takes over when it scores SWITCH higher or the held guess hasn't been
+     seen for STALE ms. It locks once the held card has been seen LOCK_FRAMES times at LOCK_MIN with a LOCK_GAP lead,
+     and shows the held card with a "That's it" button as soon as it's seen twice at GUESS_MIN. All PLACEHOLDERS.
+     Scans that end without a lock log the best guess to site_events (kind 'raw-scan-miss') so we can tune these. */
+  var LOCK_MIN = 0.75, LOCK_GAP = 0.03, TWIN = 0.97, LOCK_FRAMES = 2, SEEN = 0.6, SWITCH = 0.05, STALE = 3000, GUESS_MIN = 0.6, AR = 63 / 88, PAD = 0.08, CH = 180, SHORT = 40;
   var CONDS = [['NM', 'Near Mint'], ['LP', 'Lightly Played'], ['MP', 'Moderately Played'], ['HP', 'Heavily Played'], ['DMG', 'Damaged']];
   var ek = function (x) { return x || 'Unlimited'; };
 
@@ -436,7 +441,7 @@
   }
 
   /* ---------- raw camera ---------- */
-  var RW = { stream: null, timer: 0, run: 0, last: '', n: 0, t0: 0, top: [], cv: null };
+  var RW = { stream: null, timer: 0, run: 0, t0: 0, top: [], cv: null, cand: null, locked: false, frames: 0 };
   function rawView(msg) {
     S.c = null; S.pr = null; S.raw = null;
     ov.querySelector('#ss-acts').hidden = true;
@@ -448,7 +453,7 @@
   }
   function startRaw() {
     var run = ++RW.run;
-    RW.last = ''; RW.n = 0; RW.t0 = Date.now(); RW.top = [];
+    RW.t0 = Date.now(); RW.top = []; RW.cand = null; RW.locked = false; RW.frames = 0;
     Promise.all([sigs(), navigator.mediaDevices && navigator.mediaDevices.getUserMedia ? navigator.mediaDevices.getUserMedia({ audio: false,
       video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 960 } } }) : Promise.reject(new Error('nocam'))]).then(function (r) {
       var st = r[1];
@@ -464,7 +469,8 @@
     });
   }
   function stopRaw() {
-    RW.run++; clearTimeout(RW.timer);
+    if (RW.stream && !RW.locked && RW.cand) { var k = RW.cand; logEv('raw-scan-miss', k.id, 'hits:' + k.hits + ' s:' + k.score.toFixed(3) + ' g:' + k.gap.toFixed(3) + ' f:' + RW.frames); }
+    RW.cand = null; RW.run++; clearTimeout(RW.timer);
     if (RW.stream) { RW.stream.getTracks().forEach(function (t) { t.stop(); }); RW.stream = null; }
   }
   // One frame: the outline's part of the video (plus PAD) -> grey -> match. About 3-4 a second, one at a time.
@@ -486,12 +492,15 @@
     if (run !== RW.run) return;
     var m = null; try { m = frame(S2); } catch (_) {}
     if (m && m.length) {
-      RW.top = m;
-      var a = m[0], gap = a.gap;
-      if (a.score >= LOCK_MIN && gap >= LOCK_GAP) { if (RW.last === a.id) RW.n++; else { RW.last = a.id; RW.n = 1; } } else { RW.n = 0; RW.last = ''; }
-      ov.querySelector('#rs-g').classList.toggle('near', RW.n > 0);
-      if (RW.n >= LOCK_FRAMES) { lock(a.id, 'auto', a.score, gap); return; }
-      if (Date.now() - RW.t0 > GUESS_AFTER && a.score > 0.5) liveGuess(a);
+      RW.frames++;
+      var a = m[0], k = RW.cand, now = Date.now();
+      if (a.score >= SEEN) {
+        if (k && a.id === k.id) { k.hits++; k.at = now; if (a.score > k.score) { k.score = a.score; k.top = m; } k.gap = Math.max(k.gap, a.gap); }
+        else if (!k || a.score > k.score + SWITCH || now - k.at > STALE) RW.cand = k = { id: a.id, score: a.score, gap: a.gap, hits: 1, at: now, top: m };
+      }
+      ov.querySelector('#rs-g').classList.toggle('near', !!(k && k.score >= LOCK_MIN - 0.05));
+      if (k && k.hits >= LOCK_FRAMES && k.score >= LOCK_MIN && k.gap >= LOCK_GAP) { RW.top = k.top; lock(k.id, 'auto', k.score, k.gap); return; }
+      if (k && k.hits >= 2 && k.score >= GUESS_MIN) liveGuess(k);
     }
     RW.timer = setTimeout(function () { tick(run, S2); }, 220);
   }
@@ -499,14 +508,15 @@
     var el = ov.querySelector('#rs-live'), c = J().card(a.id); if (!el || !c) return;
     if (el.dataset.id === a.id && !el.hidden) return;
     el.dataset.id = a.id; el.hidden = false;
-    el.innerHTML = '<img src="' + esc(c.th || c.img || '') + '" alt=""><span>Best guess so far<b>' + esc(c.name) + '</b><small>' + esc(setName(c) + ' · ' + c.n) + '</small></span><button type="button" class="ss-btn go" data-rspick="' + esc(a.id) + '">That’s it</button>';
+    el.innerHTML = '<img src="' + esc(c.th || c.img || '') + '" alt=""><span>Recognized<b>' + esc(c.name) + '</b><small>' + esc(setName(c) + ' · ' + c.n) + '</small></span><button type="button" class="ss-btn go" data-rspick="' + esc(a.id) + '">That’s it</button>';
   }
   function setName(c) { var D = J().data(); return ((D && D.byId && D.byId[c.s]) || {}).name || c.s; }
-  function logLock(id, how, score, gap) {
+  function logLock(id, how, score, gap) { logEv('raw-scan-lock', id, how + ' s:' + (score != null ? score.toFixed(3) : '-') + ' g:' + (gap != null ? gap.toFixed(3) : '-')); }
+  function logEv(kind, id, ref) {
     try {
       fetch('https://cfzpayanhvvqtkuqfgof.supabase.co/rest/v1/site_events', { method: 'POST', keepalive: true,
         headers: { apikey: 'sb_publishable_ZR1zggWL9FxxwfwoIASwSg_YDV3Nvfe', 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-        body: JSON.stringify({ kind: 'raw-scan-lock', page: '/scan', term: String(id).slice(0, 80), ref: (how + ' s:' + (score != null ? score.toFixed(3) : '-') + ' g:' + (gap != null ? gap.toFixed(3) : '-')).slice(0, 80) }) }).catch(function () {});
+        body: JSON.stringify({ kind: kind, page: '/scan', term: String(id).slice(0, 80), ref: String(ref).slice(0, 80) }) }).catch(function () {});
     } catch (_) {}
   }
 
@@ -514,7 +524,7 @@
   function lock(id, how, score, gap) {
     var c = J().card(id); if (!c) return;
     var alts = (RW.top || []).filter(function (x) { return x.id !== id; }).map(function (x) { return x.id; });
-    stopRaw();
+    RW.locked = true; stopRaw();
     try { if (navigator.vibrate) navigator.vibrate(40); } catch (_) {}
     track('raw-scan-lock', { how: how }); if (how !== 'search') logLock(id, how, score, gap);
     var vs = c.v && c.v.length ? c.v : ['Normal'], eds = (c.ed || []).filter(Boolean);
@@ -640,7 +650,7 @@
   }
   function rawClick(b) {
     var r = S.raw, c = S.c;
-    if (b.matches('[data-rspick]')) { lock(b.dataset.rspick, 'guess', (RW.top[0] || {}).score, null); return true; }
+    if (b.matches('[data-rspick]')) { var k = RW.cand || {}; if (k.top) RW.top = k.top; lock(b.dataset.rspick, 'guess', k.score, k.gap); return true; }
     if (b.matches('[data-rsfind]')) { findView(); return true; }
     if (b.matches('[data-rsnext]')) { rawView(''); return true; }
     if (b.matches('[data-rsalt]')) { var was = r ? r.alts : []; lock(b.dataset.rsalt, 'search', null, null); if (S.raw) S.raw.alts = was.filter(function (x) { return x !== b.dataset.rsalt; }); return true; }
