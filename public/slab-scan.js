@@ -42,9 +42,9 @@
 
   var css = '.ss-ov[hidden]{display:none}.ss-ov{position:fixed;inset:0;z-index:29;display:flex;align-items:center;justify-content:center;padding:12px;background:color-mix(in srgb,var(--deeper,#0C0A08) 86%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}' +
     '.ss{position:relative;width:min(560px,100%);max-height:calc(100vh - 24px);display:flex;flex-direction:column;background:var(--deep,#110E0C);border:1px solid var(--edge2,#332C25);border-radius:18px;box-shadow:0 30px 80px -20px rgba(0,0,0,.8);color:var(--ink,#F7F1E3);font:14px Inter,sans-serif}' +
-    '.ss-hd{display:flex;align-items:center;gap:10px;padding:14px 16px 8px}.ss-hd h2{margin:0;font:800 21px "Baloo 2",sans-serif;flex:1}' +
+    '.ss-hd{display:flex;align-items:center;gap:8px;padding:8px 10px 6px 14px}.ss-hd h2{margin:0;font:800 18px "Baloo 2",sans-serif;flex:1;white-space:nowrap}.ss-hd .ss-m{min-height:30px;padding:0 10px;font-size:13px}.ss-hd .ss-x{padding:2px 6px}' +
     '.ss-x{background:none;border:0;color:var(--mute,#BDB2A2);font-size:26px;cursor:pointer;line-height:1;padding:4px 8px}' +
-    '.ss-body{overflow:auto;padding:0 16px 16px}.ss-cam{width:100%;min-height:240px;border-radius:12px;overflow:hidden;background:#000}.ss-cam video{width:100%!important;border-radius:12px}' +
+    '.ss-body{overflow:auto;padding:0 12px 6px;flex:1}.ss-cam{width:100%;min-height:240px;border-radius:12px;overflow:hidden;background:#000}.ss-cam video{width:100%!important;border-radius:12px}' +
     '.ss-help{color:var(--mute,#BDB2A2);font-size:13px;margin:8px 0}.ss-bad{color:#ff8b8b}.ss-ok{color:#8be38b}' +
     '.ss-man{display:flex;gap:8px;margin-top:10px}.ss-man input{flex:1;min-width:0;background:var(--panel,#1E1A16);border:1px solid var(--edge,#3A332B);border-radius:10px;color:var(--ink,#F7F1E3);font:16px Inter,sans-serif;padding:9px 12px}' +
     '.ss-btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--edge,#3A332B);background:var(--panel,#1E1A16);color:var(--ink,#F7F1E3);font:600 15px Inter,sans-serif;cursor:pointer}.ss-btn.go{background:var(--red,#C9474B);border-color:var(--red,#C9474B);color:#fff}.ss-btn:disabled{opacity:.5;cursor:default}' +
@@ -56,17 +56,26 @@
     '.ss-h{font-weight:700;margin:14px 0 4px}.ss-sl{display:flex;flex-direction:column}.ss-s{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--line2,#29231E);font-size:13.5px;color:inherit;text-decoration:none}.ss-s span:first-child{width:96px;color:var(--mute,#BDB2A2)}.ss-s span.t{flex:1}.ss-s b{min-width:64px;text-align:right}.ss-s.me{font-weight:600}' +
     '.ss-acts{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px 16px;border-top:1px solid var(--line2,#29231E)}.ss-acts .ss-btn{flex:1 1 140px}' +
     '.ss-ad{font-size:11.5px;color:var(--mute,#BDB2A2);margin:2px 0 4px}' +
-    '.ss-mode{display:flex;gap:4px;margin:0 16px 10px;padding:4px;border-radius:12px;background:var(--panel,#1E1A16);border:1px solid var(--edge,#3A332B)}' +
-    '.ss-m{flex:1;min-height:38px;border:0;border-radius:9px;background:none;color:var(--mute,#BDB2A2);font:700 14px Inter,sans-serif;cursor:pointer}.ss-m.on{background:var(--red,#C9474B);color:#fff}.ss-m.lk{opacity:.55}' +
-    '.rs-cam{position:relative;width:auto;height:38vh;aspect-ratio:3/4;max-width:100%;margin:0 auto;border-radius:12px;overflow:hidden;background:#000}.rs-cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}' +
+    '.ss-mode{display:flex;gap:3px;padding:3px;border-radius:10px;background:var(--panel,#1E1A16);border:1px solid var(--edge,#3A332B)}' +
+    '@media (max-width:600px){.ss-ov{padding:0}.ss{width:100%;height:100dvh;max-height:100dvh;border-radius:0;border:0}}' +
+    '.rs-srch{position:absolute;left:8px;top:8px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(0,0,0,.55);font-size:16px;cursor:pointer}' +
+    '.rs-cam .rs-stat{position:absolute;left:0;right:0;bottom:0;margin:0;padding:6px 8px;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#fff;font-size:12.5px}.rs-cam .rs-sub{color:#ddd;font-size:11px}' +
+    '.rs-top{display:flex;align-items:center;gap:10px}.rs-top img{width:40px;border-radius:4px;flex:0 0 auto}.rs-nm{flex:1;min-width:0;display:flex;flex-direction:column}.rs-nm b{font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rs-nm span{font-size:12px;color:var(--mute,#BDB2A2)}' +
+    '.rs-p{display:flex;flex-direction:column;align-items:flex-end;flex:0 0 auto}.rs-p b{font:800 22px "Baloo 2",sans-serif;line-height:1}.rs-ps{font-size:11px;color:var(--mute,#BDB2A2)}.rs-p.est b{color:#e7c56a}' +
+    '.rs-eds{display:flex;gap:4px;flex:0 0 auto}.rs-fixed{font-size:12px;color:var(--mute,#BDB2A2)}' +
+    '.rs-conds{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:6px}.rs-conds .ss-v{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 2px;min-height:38px;line-height:1.1}.rs-conds small{font-size:10.5px;font-weight:500;color:var(--mute,#BDB2A2)}' +
+    '.rs-mk{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:8px;padding-top:6px;border-top:1px solid var(--line2,#29231E);font-size:12.5px;color:var(--mute,#BDB2A2)}.rs-mk b{color:var(--ink,#F7F1E3)}' +
+    '.ss-acts.rs-foot{display:block;padding:8px 12px 10px}.rs-actrow{display:flex;gap:6px}.rs-actrow:empty{display:none}.rs-actrow .ss-btn{flex:1;min-height:42px;padding:0 8px}.rs-actrow .rs-ic{flex:0 0 auto}.rs-foot .rs-lbar{position:static;margin:6px 0 0;padding:4px 0 0;border-top:1px solid var(--line2,#29231E)}' +
+    '.ss-m{flex:0 0 auto;min-height:38px;border:0;border-radius:9px;background:none;color:var(--mute,#BDB2A2);font:700 14px Inter,sans-serif;cursor:pointer}.ss-m.on{background:var(--red,#C9474B);color:#fff}.ss-m.lk{opacity:.55}' +
+    '.rs-cam{position:relative;width:auto;height:31vh;min-height:150px;aspect-ratio:3/4;max-width:100%;margin:0 auto;border-radius:12px;overflow:hidden;background:#000}.rs-cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}' +
     '.rs-guide{position:absolute;left:50%;top:50%;height:84%;aspect-ratio:63/88;transform:translate(-50%,-50%);border:3px dashed rgba(255,255,255,.85);border-radius:14px;box-shadow:0 0 0 999px rgba(0,0,0,.38);transition:border-color .2s}' +
     '.rs-guide.steady{border-color:#8be38b;border-style:solid}.ss-bad a{color:inherit;text-decoration:underline}.rs-snap{width:100%;min-height:52px;font-size:17px;margin-top:4px}.rs-left{text-align:center;margin:6px 0 0}' +
     '.rs-torch{position:absolute;right:8px;top:8px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(0,0,0,.55);font-size:20px;cursor:pointer}.rs-torch.on{background:#f2d36b}' +
     '.rs-stat{display:flex;flex-direction:column;align-items:center;gap:2px;margin:8px 0;text-align:center;font-size:13.5px}.rs-msg{color:var(--ink,#F7F1E3)}.rs-sub{color:var(--mute,#BDB2A2);font-size:12px}' +
     '.rs-link{background:none;border:0;padding:0;color:var(--mute,#BDB2A2);text-decoration:underline;font:inherit;cursor:pointer}' +
     '.rs-spin{display:inline-block;width:12px;height:12px;border:2px solid var(--mute,#BDB2A2);border-top-color:transparent;border-radius:50%;animation:rsspin .8s linear infinite;vertical-align:-1px}@keyframes rsspin{to{transform:rotate(360deg)}}' +
-    '.rs-box{padding:12px;border:1px solid var(--edge,#3A332B);border-radius:14px;background:var(--panel,#1E1A16);margin-bottom:10px}.rs-box .ss-card img{width:72px}.rs-box .ss-est{background:var(--deep,#110E0C)}.rs-q1{margin:0 0 8px;font-weight:700}' +
-    '.rs-row{display:flex;align-items:center;gap:8px;margin-top:8px}.rs-l{flex:0 0 66px;font-size:12px;color:var(--mute,#BDB2A2)}.rs-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1}.rs-chips::-webkit-scrollbar{display:none}' +
+    '.rs-box{padding:10px;border:1px solid var(--edge,#3A332B);border-radius:14px;background:var(--panel,#1E1A16);margin:8px 0 4px}.rs-box .ss-card img{width:72px}.rs-box .ss-est{background:var(--deep,#110E0C)}.rs-q1{margin:0 0 8px;font-weight:700}' +
+    '.rs-row{display:flex;align-items:center;gap:6px;margin-top:8px}.rs-l{flex:0 0 66px;font-size:12px;color:var(--mute,#BDB2A2)}.rs-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1}.rs-chips::-webkit-scrollbar{display:none}' +
     '.rs-chips .ss-v{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px}.rs-chips .ss-v img{width:20px;border-radius:3px}' +
     '.rs-acts{display:flex;gap:6px;margin-top:10px}.rs-acts .ss-btn{flex:1;padding:0 10px}.rs-acts .rs-ic{flex:0 0 auto}' +
     '.rs-lbar{position:sticky;bottom:0;margin:0 -16px -16px;padding:8px 16px 12px;background:var(--deep,#110E0C);border-top:1px solid var(--line2,#29231E)}' +
@@ -102,7 +111,7 @@
     if (!ov) {
       var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
       ov = document.createElement('div'); ov.className = 'ss-ov'; ov.hidden = true;
-      ov.innerHTML = '<div class="ss" role="dialog" aria-modal="true" aria-labelledby="ss-h"><div class="ss-hd"><h2 id="ss-h">Scan a card</h2><button type="button" class="ss-x" data-ssx aria-label="Close">×</button></div><div class="ss-mode" id="ss-mode" role="group" aria-label="Scan mode"></div><div class="ss-body" id="ss-in"></div><div class="ss-acts" id="ss-acts" hidden></div></div>';
+      ov.innerHTML = '<div class="ss" role="dialog" aria-modal="true" aria-labelledby="ss-h"><div class="ss-hd"><h2 id="ss-h">Scan a card</h2><div class="ss-mode" id="ss-mode" role="group" aria-label="Scan mode"></div><button type="button" class="ss-x" data-ssx aria-label="Close">×</button></div><div class="ss-body" id="ss-in"></div><div class="ss-acts" id="ss-acts" hidden></div></div>';
       document.body.appendChild(ov);
       ov.addEventListener('click', onClick);
       ov.addEventListener('submit', function (e) { e.preventDefault(); var i = ov.querySelector('[data-ssman]'); if (i) gotCode(i.value, 'typed'); });
@@ -150,7 +159,7 @@
   function camView(msg) {
     S.d = null; S.c = null; S.pr = null; S.slab = null; S.msg = '';
     R = { last: '', n: 0, bad: 0, seen: {} };
-    ov.querySelector('#ss-acts').hidden = true;
+    ov.querySelector('#ss-acts').hidden = true; ov.querySelector('#ss-acts').classList.remove('rs-foot');
     ov.querySelector('#ss-in').innerHTML = '<div class="ss-cam" id="ss-cam"></div>' +
       '<p class="ss-help" id="ss-camm">' + (msg ? msg : 'Fill the box with the <b>barcode</b> or <b>QR code</b> on the PSA label (newer slabs have both on the back). Hold still a second.') + '</p>' +
       '<div class="ss-man"><button type="button" class="ss-btn" data-ssrescan style="flex:1">↻ Rescan</button></div>' +
@@ -402,10 +411,10 @@
 
   function rawView() {
     S.c = null; S.pr = null; S.raw = null; RW.busy = false; RW.msg = '';
-    ov.querySelector('#ss-acts').hidden = true;
+    acts('<div class="rs-actrow" id="rs-actrow"></div><div id="rs-list"></div>'); ov.querySelector('#ss-acts').classList.add('rs-foot');
     ov.querySelector('#ss-in').innerHTML = '<div class="rs-cam" id="rs-cam"><video id="rs-v" playsinline muted autoplay></video><div class="rs-guide" id="rs-g"></div>' +
-      '<button type="button" class="rs-torch" id="rs-torch" data-rstorch hidden aria-pressed="false" aria-label="Flashlight">🔦</button></div>' +
-      '<div class="rs-stat" id="rs-stat"></div><div id="rs-panel"></div><div id="rs-list"></div>';
+      '<button type="button" class="rs-torch" id="rs-torch" data-rstorch hidden aria-pressed="false" aria-label="Flashlight">🔦</button>' +
+      '<button type="button" class="rs-srch" data-rsfind aria-label="Search by name">🔍</button><div class="rs-stat" id="rs-stat"></div></div><div id="rs-panel"></div>';
     stat(); paintList(); startRaw();
     if (RW.left == null) J().identify({ check: true }).then(function (r) { if (r && r.status === 'allowance') { RW.left = r.left; RW.period = r.period; stat(); } }, function () {});
   }
@@ -413,8 +422,7 @@
     if (msg != null) RW.msg = msg ? (bad ? '<span class="ss-bad">' + msg + '</span>' : msg) : '';
     var el = ov && ov.querySelector('#rs-stat'); if (!el) return;
     var left = RW.left == null ? '' : RW.left + ' read' + (RW.left === 1 ? '' : 's') + ' left ' + (RW.period === 'month' ? 'this month' : 'today');
-    el.innerHTML = '<span class="rs-msg">' + (RW.busy ? '<i class="rs-spin"></i> Reading…' : RW.msg || 'Point the camera at a card. It reads by itself; tilt it if there’s glare on the name.') + '</span>' +
-      '<span class="rs-sub">' + esc(left) + (left ? ' · ' : '') + '<button type="button" class="rs-link" data-rsfind>Search by name</button></span>';
+    el.innerHTML = '<span class="rs-msg">' + (RW.busy ? '<i class="rs-spin"></i> Reading…' : RW.msg || (S.c ? 'Hold up the next card' : 'Point at a card · tilt if there’s glare')) + '</span>' + (left ? '<span class="rs-sub">' + esc(left) + '</span>' : '');
   }
   function startRaw() {
     var run = ++RW.run;
@@ -522,13 +530,13 @@
   function pickHtml(r) {
     var list = r.candidates.map(function (id) { return J().card(id); }).filter(Boolean).slice(0, 24);
     S.c = null; S.raw = { pick: r };
-    panel('<div class="rs-box"><p class="rs-q1">Which ' + esc(list[0].name) + ' is it?</p><div class="rs-grid">' + list.map(cardBtn).join('') + '</div></div>');
+    panel('<div class="rs-box"><p class="rs-q1">Which ' + esc(list[0].name) + ' is it?</p><div class="rs-grid">' + list.map(cardBtn).join('') + '</div></div>'); paintActs();
   }
   // Search by name or number, inside the panel.
   function findHtml() {
     S.c = null; S.raw = { find: true };
     panel('<div class="rs-box"><input class="rs-q" data-rsfq placeholder="Card name or number, e.g. Naruto or N-001" aria-label="Search cards" autocomplete="off"><div class="rs-grid" id="rs-fl"></div></div>');
-    var i = ov.querySelector('[data-rsfq]'); if (i) i.focus();
+    paintActs(); var i = ov.querySelector('[data-rsfq]'); if (i) i.focus();
   }
   function findList(q) {
     var D = J().data(), el = ov.querySelector('#rs-fl'); if (!el) return;
@@ -546,7 +554,7 @@
     S.c = c; S.pr = null;
     S.raw = { alts: (alts || []).filter(function (x) { return x !== id; }), wrong: false, p: p, e: e, cond: 'NM', added: false, listed: false, art: {} };
     printingArt().then(function (a) { if (S.c === c) { S.raw.art = a[J().cid(c)] || {}; paintCard(); } });
-    paintCard();
+    paintCard(); stat();
     J().rawPrices(J().cid(c)).then(function (pr) { if (S.c === c) { S.pr = pr; paintCard(); } }, function () { if (S.c === c) { S.pr = { cond: null }; paintCard(); } });
   }
   function chips(label, items, on, attr) {
@@ -555,20 +563,78 @@
     }).join('') + '</div></div>';
   }
   function curEst() { var hit = S.pr && S.pr.cond ? closest(S.pr.cond) : null; return hit ? +hit.row.estimate : null; }
+  /* Compact one-screen layout (David, Dec 17 2026: "remain in one screen without scrolling to choose the settings").
+     Card + price on one line; Foil and Edition share a row; the Condition row shows each condition's price; one market
+     line (cheapest listed and last sold for this exact version) with More for the full listings and sales; + List,
+     + Collection and the list bar are pinned at the bottom (#ss-acts). PLACEHOLDER layout and wording. */
+  function market() {
+    var pr = S.pr, r = S.raw, same = function (x) { return x.printing === r.p && ek(x.edition) === ek(r.e); };
+    var raw = (pr.list || []).filter(function (x) { return (x.grader || 'Raw') === 'Raw' && /^\d{9,13}$/.test(x.item_id || ''); });
+    var cost = function (x) { return x.total != null && x.total !== '' ? +x.total : +x.price; };
+    // exact version only: listings that don't say their foil or edition ('?') are counted, not shown
+    var ls = raw.filter(function (x) { return x.printing === r.p && ek(x.edition) === ek(r.e); }).sort(function (a, b) { return cost(a) - cost(b); });
+    var unk = raw.filter(function (x) { return x.printing === '?' || x.edition === '?'; }).length;
+    var sales = (pr.comps || []).filter(function (x) { return (x.grader || 'Raw') === 'Raw' && same(x); }).sort(function (a, b) { return new Date(b.sold_at) - new Date(a.sold_at); });
+    return { ls: ls, sales: sales, unk: unk, cost: cost, vname: esc([r.p || 'Normal', r.e].filter(Boolean).join(', ')) };
+  }
+  function priceTop() {
+    var pr = S.pr, r = S.raw;
+    if (!pr) return '<span class="rs-p"><span class="rs-ps">Loading…</span></span>';
+    if (!pr.cond) return '<span class="rs-p"><span class="rs-ps">No price</span></span>';
+    var hit = closest(pr.cond);
+    if (!hit) return '<span class="rs-p"><b>—</b><span class="rs-ps">No sales yet</span></span>';
+    var x = hit.row, sub = !hit.label ? esc(r.cond) + ' · ' + x.sales_count + ' sale' + (x.sales_count == 1 ? '' : 's')
+      : x.condition && x.printing === r.p && ek(x.edition) === ek(r.e) ? 'from ' + esc(x.condition) + ' sales'
+      : x.condition ? 'from ' + esc((x.printing || 'Normal').replace(/ foil$/, '')) + (x.edition && x.edition !== r.e ? ' ' + esc(x.edition === '1st Edition' ? '1st' : x.edition) : '') : 'all conditions';
+    return '<span class="rs-p' + (hit.label ? ' est' : '') + '" title="' + esc(hit.label || 'Jonin estimate for this version and condition') + '"><b>' + (hit.label ? '≈ ' : '') + money(x.estimate) + '</b><span class="rs-ps">' + sub + '</span></span>';
+  }
   function paintCard() {
-    var c = S.c, r = S.raw, vs = c.v && c.v.length ? c.v : ['Normal'], eds = (c.ed || []).filter(Boolean), id = J().cid(c);
-    var h = '<div class="rs-box"><div class="ss-card"><img src="' + esc(c.th || c.img || '') + '" alt=""><div><b>' + esc(c.name) + '</b><span class="ss-help" style="margin:0">' + esc(setName(c) + ' · ' + c.n) + '</span>' +
-      '<button type="button" class="rs-wrong" data-rswrong aria-expanded="' + r.wrong + '">Wrong card?</button></div></div>';
+    var c = S.c, r = S.raw, vs = c.v && c.v.length ? c.v : ['Normal'], eds = (c.ed || []).filter(Boolean), pr = S.pr;
+    var h = '<div class="rs-box"><div class="rs-top"><img src="' + esc(c.th || c.img || '') + '" alt=""><div class="rs-nm"><b>' + esc(c.name) + '</b><span>' + esc(setName(c) + ' · ' + c.n) +
+      ' · <button type="button" class="rs-link" data-rswrong aria-expanded="' + r.wrong + '">Wrong?</button></span></div>' + priceTop() + '</div>';
     if (r.wrong) h += '<div class="rs-grid rs-alts">' + r.alts.map(function (x) { return J().card(x); }).filter(Boolean).slice(0, 12).map(cardBtn).join('') + '</div><button type="button" class="rs-link" data-rsfind>Search by name instead</button>';
-    if (vs.length > 1) h += chips('Foil', vs.map(function (p) { return [p, p.replace(/ foil$/, ''), p === 'Normal' ? '' : ((r.art[p] || {}).t || '')]; }), r.p, 'data-rsp');
-    if (eds.length > 1) h += chips('Edition', eds.map(function (e) { return [e, e === '1st Edition' ? '1st' : e]; }), r.e, 'data-rse');
-    h += chips('Condition', CONDS.map(function (x) { return [x[0], x[0]]; }), r.cond, 'data-rsc');
-    h += rawPriceHtml();
-    h += '<div class="rs-acts"><button type="button" class="ss-btn go" data-rslist' + (r.listed ? ' disabled' : '') + '>' + (r.listed ? '✓ On the list' : '+ List') + '</button>' +
-      '<button type="button" class="ss-btn" data-rsadd' + (r.added ? ' disabled' : '') + '>' + (r.added ? '✓ In collection' : '+ Collection') + '</button>' +
-      '<button type="button" class="ss-btn rs-ic" data-qalert="' + esc(id) + '" title="Alert me when one is listed" aria-label="Alert me">🔔</button>' +
-      '<a class="ss-btn rs-ic" href="/sell/" target="_blank" rel="noopener" data-jt="sell-click" data-jt-placement="raw-scan" title="Sell to Jonin">Sell</a></div></div>';
-    panel(h);
+    // Foil + Edition on one row
+    var fo = vs.length > 1 ? vs.map(function (p, j) {
+      var a = p === r.p, t = p === 'Normal' ? '' : ((r.art[p] || {}).t || '');
+      return '<button type="button" class="ss-v' + (a ? ' on' : '') + '" data-rsp="' + j + '" aria-pressed="' + a + '">' + (t ? '<img src="' + esc(t) + '" alt="" loading="lazy">' : '') + esc(p.replace(/ foil$/, '')) + '</button>';
+    }).join('') : '<span class="rs-fixed">' + esc(vs[0]) + '</span>';
+    var ed = eds.length > 1 ? eds.map(function (e, j) { var a = e === r.e; return '<button type="button" class="ss-v' + (a ? ' on' : '') + '" data-rse="' + j + '" aria-pressed="' + a + '">' + esc(e === '1st Edition' ? '1st' : e === 'Unlimited' ? 'Unl' : e) + '</button>'; }).join('') : '';
+    h += '<div class="rs-row"><div class="rs-chips">' + fo + '</div>' + (ed ? '<div class="rs-eds">' + ed + '</div>' : '') + '</div>';
+    // Condition, each with its own price for this version when there is one
+    var cp = {}; if (pr && pr.cond) pr.cond.forEach(function (x) { if (x.printing === r.p && ek(x.edition) === ek(r.e) && x.estimate != null) cp[x.condition] = x.estimate; });
+    h += '<div class="rs-conds">' + CONDS.map(function (x, j) {
+      var a = x[0] === r.cond; return '<button type="button" class="ss-v' + (a ? ' on' : '') + '" data-rsc="' + j + '" aria-pressed="' + a + '" title="' + x[1] + '">' + x[0] + (cp[x[0]] != null && !a ? '<small>' + money(cp[x[0]]) + '</small>' : '') + '</button>';
+    }).join('') + '</div>';
+    // market line + More
+    if (pr && pr.cond) {
+      var m = market(), id = J().cid(c);
+      h += '<div class="rs-mk"><span>Cheapest listed <b>' + (m.ls.length ? money(m.cost(m.ls[0])) : '—') + '</b></span><span>Last sold <b>' + (m.sales.length ? money(m.sales[0].price) : '—') + '</b></span>' +
+        '<button type="button" class="rs-link" data-rsmore aria-expanded="' + !!r.more + '">' + (r.more ? 'Less ▴' : 'More ▾') + '</button></div>';
+      if (r.more) {
+        h += '<div class="rs-more"><p class="ss-ad">#ad · As an eBay Partner, Jonin may be compensated if you make a purchase.</p><div class="ss-h">For sale now · ' + m.vname + '</div>' +
+          (m.ls.length ? '<div class="ss-sl">' + m.ls.slice(0, 6).map(function (x) {
+            return '<a class="ss-s" href="' + esc(J().ebay('https://www.ebay.com/itm/' + x.item_id, id, 'raw-scan')) + '" target="_blank" rel="sponsored noopener"><span>' + esc(x.condition || '·') + '</span><span class="t">' + esc(x.kind === 'AUCTION' ? 'Auction' : 'Buy It Now') + '</span><b>' + money(m.cost(x)) + '</b></a>';
+          }).join('') + '</div>' : '<p class="ss-help">None listed right now.</p>') +
+          (m.unk ? '<p class="ss-help"><a href="/card/' + encodeURIComponent((c.s + '-' + c.n).toLowerCase()) + '/#buy" target="_blank" rel="noopener">' + m.unk + (m.unk === 1 ? ' more listing doesn’t' : ' more listings don’t') + ' say which version</a></p>' : '') +
+          '<div class="ss-h">Recent sales · ' + m.vname + '</div>' +
+          (m.sales.length ? '<div class="ss-sl">' + m.sales.slice(0, 6).map(function (x) {
+            var ok = /^https:\/\//.test(x.url || ''), inner = '<span>' + esc(day(x.sold_at)) + '</span><span class="t">' + esc((x.condition || 'Raw') + ' · ' + (TYPE[x.sale_type] || 'Sale')) + '</span><b>' + money(x.price) + '</b>';
+            return ok ? '<a class="ss-s" href="' + esc(J().ebay(x.url, id, 'raw-scan')) + '" target="_blank" rel="sponsored noopener">' + inner + '</a>' : '<span class="ss-s">' + inner + '</span>';
+          }).join('') + '</div>' : '<p class="ss-help">No sales of this version logged yet.</p>') + '</div>';
+      }
+    }
+    panel(h + '</div>');
+    paintActs();
+  }
+  // Pinned bottom: + List / + Collection / alert / sell (when a card is showing), then the list bar.
+  function paintActs() {
+    var el = ov && ov.querySelector('#rs-actrow'); if (!el) return;
+    var c = S.c, r = S.raw;
+    if (!c || !r || r.pick || r.find) { el.innerHTML = ''; return; }
+    el.innerHTML = '<button type="button" class="ss-btn go" data-rslist' + (r.listed ? ' disabled' : '') + '>' + (r.listed ? '✓ Listed' : '+ List') + '</button>' +
+      '<button type="button" class="ss-btn" data-rsadd' + (r.added ? ' disabled' : '') + '>' + (r.added ? '✓ Added' : '+ Collection') + '</button>' +
+      '<button type="button" class="ss-btn rs-ic" data-qalert="' + esc(J().cid(c)) + '" title="Alert me when one is listed" aria-label="Alert me">🔔</button>' +
+      '<a class="ss-btn rs-ic" href="/sell/" target="_blank" rel="noopener" data-jt="sell-click" data-jt-placement="raw-scan" title="Sell to Jonin">Sell</a>';
   }
   function closest(rows) {
     var r = S.raw, ci = CONDS.map(function (x) { return x[0]; }), k = ci.indexOf(r.cond);
@@ -584,51 +650,6 @@
     var all = (S.pr.est || []).find(function (x) { return same(x) && (x.grader || 'Raw') === 'Raw' && x.estimate != null; });
     if (all) return { row: all, label: 'No sales of this version in any one condition yet. Showing raw sales of this version across all conditions.' };
     return null;
-  }
-  function rawPriceHtml() {
-    var pr = S.pr, r = S.raw;
-    if (!pr) return '<div class="ss-est"><span class="sub">Loading prices…</span></div>';
-    if (!pr.cond) return '<div class="ss-est"><span class="sub">Couldn’t load prices.</span></div>';
-    var same = function (x) { return x.printing === r.p && ek(x.edition) === ek(r.e); };
-    var hit = closest(pr.cond), h = '<div class="ss-est">';
-    if (hit) {
-      var x = hit.row;
-      h += hit.label ? '<div class="rs-tag">Closest data</div><div class="sub">' + esc(hit.label) + '</div>' : '<div class="sub">Jonin estimate · ' + esc(r.cond) + ' · raw</div>';
-      h += '<div class="big">' + money(x.estimate) + '</div><div class="sub">From ' + x.sales_count + ' sale' + (x.sales_count == 1 ? '' : 's') +
-        (x.last_price != null ? ' · last sold ' + money(x.last_price) + (x.last_sold_at ? ' on ' + day(x.last_sold_at) : '') : '') + '</div>';
-    } else h += '<div class="sub">No raw sales of this card logged yet, so no estimate.</div>';
-    var oth = pr.cond.filter(function (x) { return same(x) && x.condition !== r.cond && x.estimate != null; })
-      .sort(function (a, b) { return CONDS.findIndex(function (c) { return c[0] === a.condition; }) - CONDS.findIndex(function (c) { return c[0] === b.condition; }); });
-    if (oth.length) h += '<div class="ss-oth">' + oth.map(function (x) { return '<span>' + esc(x.condition) + ' <b>' + money(x.estimate) + '</b></span>'; }).join('') + '</div>';
-    h += '</div>';
-    var id = J().cid(S.c);
-    /* Exact version only (David, Dec 17 2026: "I don't want normal listings when diamond is clicked"): a listing shows
-       only when its foil and edition both match what's picked. Listings that don't say which foil or edition ('?') are
-       left out here and counted in a line linking to the card page, which shows every listing. */
-    var raw = (pr.list || []).filter(function (x) { return (x.grader || 'Raw') === 'Raw' && /^\d{9,13}$/.test(x.item_id || ''); });
-    var unk = raw.filter(function (x) { return x.printing === '?' || x.edition === '?'; }).length;
-    var ls = raw.filter(function (x) { return x.printing === r.p && ek(x.edition) === ek(r.e); }).sort(function (a, b) { return (+(a.total != null && a.total !== '' ? a.total : a.price)) - (+(b.total != null && b.total !== '' ? b.total : b.price)); }).slice(0, SHOW_LIST);
-    var sales = (pr.comps || []).filter(function (x) { return (x.grader || 'Raw') === 'Raw' && same(x); });
-    var mine = sales.filter(function (x) { return x.condition === r.cond; }), list = mine.concat(sales.filter(function (x) { return mine.indexOf(x) < 0; })).slice(0, SHOW_SALES);
-    var vname = esc([r.p && r.p !== 'Normal' ? r.p : 'Normal', r.e].filter(Boolean).join(', '));
-    var more = unk ? '<p class="ss-help rs-unk"><a href="/card/' + encodeURIComponent((S.c.s + '-' + S.c.n).toLowerCase()) + '/#buy" target="_blank" rel="noopener">' + unk + (unk === 1 ? ' more listing doesn’t' : ' more listings don’t') + ' say which version</a></p>' : '';
-    if (!ls.length && !list.length) return h + '<p class="ss-help">No raw listings or sales of ' + vname + ' logged yet.</p>' + more;
-    h += '<p class="ss-ad">#ad · As an eBay Partner, Jonin may be compensated if you make a purchase.</p>';
-    h += '<div class="ss-h">For sale now · ' + vname + '</div>';
-    if (!ls.length) h += '<p class="ss-help">None listed right now.</p>';
-    if (ls.length) h += '<div class="ss-sl">' + ls.map(function (x) {
-      var cost = x.total != null && x.total !== '' ? +x.total : +x.price;
-      return '<a class="ss-s" href="' + esc(J().ebay('https://www.ebay.com/itm/' + x.item_id, id, 'raw-scan')) + '" target="_blank" rel="sponsored noopener"><span>' + esc(x.condition || '·') + '</span><span class="t">' +
-        esc(x.kind === 'AUCTION' ? 'Auction' : 'Buy It Now') + '</span><b>' + money(cost) + '</b></a>';
-    }).join('') + '</div>';
-    h += more + '<div class="ss-h">Recent sales · ' + vname + '</div>';
-    if (!list.length) h += '<p class="ss-help">No sales of this version logged yet.</p>';
-    if (list.length) h += '<div class="ss-sl">' + list.map(function (x) {
-      var ok = /^https:\/\//.test(x.url || ''), me = mine.indexOf(x) >= 0;
-      var inner = '<span>' + esc(day(x.sold_at)) + '</span><span class="t">' + esc((x.condition || 'Raw') + ' · ' + (TYPE[x.sale_type] || 'Sale')) + '</span><b>' + money(x.price) + '</b>';
-      return ok ? '<a class="ss-s' + (me ? ' me' : '') + '" href="' + esc(J().ebay(x.url, id, 'raw-scan')) + '" target="_blank" rel="sponsored noopener">' + inner + '</a>' : '<span class="ss-s' + (me ? ' me' : '') + '">' + inner + '</span>';
-    }).join('') + '</div>';
-    return h;
   }
   /* ---------- + List and the list bar ---------- */
   function listAdd() {
@@ -707,6 +728,7 @@
     if (b.matches('[data-rslcsv]')) { listCsv(); return true; }
     if (!r || !c) return false;
     if (b.matches('[data-rswrong]')) { r.wrong = !r.wrong; paintCard(); return true; }
+    if (b.matches('[data-rsmore]')) { r.more = !r.more; track('raw-more', { open: r.more }); paintCard(); return true; }
     if (b.matches('[data-rsp]')) { r.p = (c.v && c.v.length ? c.v : ['Normal'])[+b.dataset.rsp]; r.added = r.listed = false; paintCard(); return true; }
     if (b.matches('[data-rse]')) { r.e = (c.ed || []).filter(Boolean)[+b.dataset.rse]; r.added = r.listed = false; paintCard(); return true; }
     if (b.matches('[data-rsc]')) { r.cond = CONDS[+b.dataset.rsc][0]; r.added = r.listed = false; paintCard(); return true; }
