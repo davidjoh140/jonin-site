@@ -1,6 +1,6 @@
 {
 "https://jonin.cards/": [
-"d3d9b963ea9b13d9",
+"d450862bd823e6ec",
 "2026-12-17"
 ],
 "https://jonin.cards/about/": [
@@ -8,7 +8,19 @@
 "2026-12-16"
 ],
 "https://jonin.cards/articles/": [
-"d998cb38305088d3",
+"d642e8cc2fe59c5e",
+"2026-12-17"
+],
+"https://jonin.cards/articles/a-new-chronicle-most-expensive-cards/": [
+"d508e07b40cf1c53",
+"2026-12-17"
+],
+"https://jonin.cards/articles/approaching-wind-most-expensive-cards/": [
+"d9097f0ac91d27a7",
+"2026-12-17"
+],
+"https://jonin.cards/articles/avengers-wrath-most-expensive-cards/": [
+"d217c027fc2b616d",
 "2026-12-17"
 ],
 "https://jonin.cards/articles/bandai-naruto-ccg-vs-kayou-vs-mythos/": [
@@ -16,11 +28,15 @@
 "2026-12-14"
 ],
 "https://jonin.cards/articles/battle-of-destiny-most-expensive-cards/": [
-"d0d11db7530fdf75",
+"d225e68df4d214b0",
 "2026-12-17"
 ],
 "https://jonin.cards/articles/biggest-naruto-ccg-sales/": [
-"daffd2f067d3dc52",
+"d80ed73fdd89618f",
+"2026-12-17"
+],
+"https://jonin.cards/articles/broken-promises-most-expensive-cards/": [
+"da575afc6f8591dc",
 "2026-12-17"
 ],
 "https://jonin.cards/articles/coils-of-the-snake-most-expensive-cards/": [
@@ -35,8 +51,28 @@
 "d742bfc067db0a29",
 "2026-12-17"
 ],
+"https://jonin.cards/articles/emerging-alliance-most-expensive-cards/": [
+"d8fff7e7527ad344",
+"2026-12-17"
+],
 "https://jonin.cards/articles/eternal-rivalry-most-expensive-cards/": [
 "dc314b9796796d12",
+"2026-12-17"
+],
+"https://jonin.cards/articles/fangs-of-the-snake-most-expensive-cards/": [
+"d2c2d67dd70e7c94",
+"2026-12-17"
+],
+"https://jonin.cards/articles/fateful-reunion-most-expensive-cards/": [
+"d9cdfb0e3d9a30c6",
+"2026-12-17"
+],
+"https://jonin.cards/articles/foretold-prophecy-most-expensive-cards/": [
+"d1a8970393f42954",
+"2026-12-17"
+],
+"https://jonin.cards/articles/heros-ascension-most-expensive-cards/": [
+"d18de7949720aecd",
 "2026-12-17"
 ],
 "https://jonin.cards/articles/how-to-sell-naruto-cards/": [
@@ -47,6 +83,18 @@
 "d636895f2716cd5f",
 "2026-12-14"
 ],
+"https://jonin.cards/articles/invasion-most-expensive-cards/": [
+"df759df60fd77149",
+"2026-12-17"
+],
+"https://jonin.cards/articles/kages-summit-most-expensive-cards/": [
+"d34ab95b4f1243a0",
+"2026-12-17"
+],
+"https://jonin.cards/articles/lineage-of-the-legends-most-expensive-cards/": [
+"d8a712dfe0f2c2f8",
+"2026-12-17"
+],
 "https://jonin.cards/articles/naruto-ccg-1st-edition-vs-unlimited/": [
 "d7962d0111aacdbd",
 "2026-12-14"
@@ -56,8 +104,8 @@
 "2026-12-14"
 ],
 "https://jonin.cards/articles/naruto-ccg-first-cards/": [
-"ddc2ee91b6716c6e",
-"2026-12-14"
+"d1248765aedf700a",
+"2026-12-17"
 ],
 "https://jonin.cards/articles/naruto-ccg-foil-types/": [
 "ddea7cf97780b1d8",
@@ -83,6 +131,10 @@
 "d48ba7dedb2125b0",
 "2026-12-14"
 ],
+"https://jonin.cards/articles/path-of-pain-most-expensive-cards/": [
+"d39d19d1f7e09629",
+"2026-12-17"
+],
 "https://jonin.cards/articles/path-to-hokage-most-expensive-cards/": [
 "d541d3c6ba86f27b",
 "2026-12-14"
@@ -97,6 +149,42 @@
 ],
 "https://jonin.cards/articles/revenge-and-rebirth-most-expensive-cards/": [
 "d4d1065dbc211b72",
+"2026-12-17"
+],
+"https://jonin.cards/articles/sages-legacy-most-expensive-cards/": [
+"d2ff2a9ea2775cca",
+"2026-12-17"
+],
+"https://jonin.cards/articles/shattered-truths-most-expensive-cards/": [
+"d3924c2e5e700c92",
+"2026-12-17"
+],
+"https://jonin.cards/articles/tales-of-the-gallant-sage-most-expensive-cards/": [
+"db47e2339341e824",
+"2026-12-17"
+],
+"https://jonin.cards/articles/the-chosen-most-expensive-cards/": [
+"dc07b3dcade4400d",
+"2026-12-17"
+],
+"https://jonin.cards/articles/tournament-pack-3-most-expensive-cards/": [
+"db3190cdcc1d0205",
+"2026-12-17"
+],
+"https://jonin.cards/articles/tournament-pack-4-most-expensive-cards/": [
+"d5c72dabb08226b5",
+"2026-12-17"
+],
+"https://jonin.cards/articles/ultimate-ninja-storm-3-most-expensive-cards/": [
+"db298819258cb928",
+"2026-12-17"
+],
+"https://jonin.cards/articles/weapons-of-war-most-expensive-cards/": [
+"ddef3419739f7a41",
+"2026-12-17"
+],
+"https://jonin.cards/articles/will-of-fire-most-expensive-cards/": [
+"dc75be1cb1aebbba",
 "2026-12-17"
 ],
 "https://jonin.cards/articles/will-old-naruto-cards-go-up-in-value/": [
@@ -1260,8 +1348,8 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/10-n-353/": [
-"dc00558941c15eab",
-"2026-12-15"
+"d074636ed2ed4c6d",
+"2026-12-17"
 ],
 "https://jonin.cards/card/10-n-354/": [
 "d9f62232d532b73f",
@@ -1308,8 +1396,8 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/10-n-365/": [
-"dca78a056182d29c",
-"2026-12-11"
+"da80c3d30f8559b6",
+"2026-12-17"
 ],
 "https://jonin.cards/card/10-n-366/": [
 "d67ca095e632a7b3",
@@ -1336,8 +1424,8 @@
 "2026-12-13"
 ],
 "https://jonin.cards/card/10-n-372/": [
-"d15bf0cd3f69d434",
-"2026-12-12"
+"d09f7c180a97766d",
+"2026-12-17"
 ],
 "https://jonin.cards/card/10-n-373/": [
 "d79cda06c63ac0ea",
@@ -1520,12 +1608,12 @@
 "2026-12-13"
 ],
 "https://jonin.cards/card/10-n-us-122/": [
-"d9e35627b599a94e",
-"2026-12-13"
+"de9f1e96d0dc9d84",
+"2026-12-17"
 ],
 "https://jonin.cards/card/10-n-us-123/": [
-"da06f096c62292ca",
-"2026-12-16"
+"dbdb391d3bc4d299",
+"2026-12-17"
 ],
 "https://jonin.cards/card/10-n-us-124/": [
 "d56c3cdcfac1ac98",
@@ -1964,8 +2052,8 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/11-n-406/": [
-"def65ba3d785690c",
-"2026-12-13"
+"df46dc71b8d0640e",
+"2026-12-17"
 ],
 "https://jonin.cards/card/11-n-407/": [
 "d436e07896d49044",
@@ -2004,16 +2092,16 @@
 "2026-12-12"
 ],
 "https://jonin.cards/card/11-n-416/": [
-"df13f4531b6041f4",
-"2026-12-11"
+"d6425a8ae9a86a39",
+"2026-12-17"
 ],
 "https://jonin.cards/card/11-n-417/": [
 "dab158be02de1fc5",
 "2026-12-11"
 ],
 "https://jonin.cards/card/11-n-418/": [
-"dc52479af832c1f6",
-"2026-12-11"
+"d419864e886c123a",
+"2026-12-17"
 ],
 "https://jonin.cards/card/11-n-419/": [
 "ddf3fc038cae089b",
@@ -2064,8 +2152,8 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/11-n-431/": [
-"dbabf3a76f8986f8",
-"2026-12-11"
+"d64b0db2d9d64859",
+"2026-12-17"
 ],
 "https://jonin.cards/card/11-n-432/": [
 "ddfd4a85a0cfd41f",
@@ -2100,12 +2188,12 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/11-n-440/": [
-"da802993791e3ef2",
-"2026-12-12"
+"dec9c15b0734f154",
+"2026-12-17"
 ],
 "https://jonin.cards/card/11-n-441/": [
-"d56af19ecc185987",
-"2026-12-12"
+"dfa7bd3a58874d7f",
+"2026-12-17"
 ],
 "https://jonin.cards/card/11-n-442/": [
 "d745cad289051242",
@@ -2160,8 +2248,8 @@
 "2026-12-12"
 ],
 "https://jonin.cards/card/11-n-455/": [
-"dfb27fe0d9c08223",
-"2026-12-12"
+"df46cd4d362ac60d",
+"2026-12-17"
 ],
 "https://jonin.cards/card/11-n-456/": [
 "d4b1db2baf95c6b8",
@@ -2696,8 +2784,8 @@
 "2026-12-12"
 ],
 "https://jonin.cards/card/12-n-478/": [
-"de90a96f79df54b4",
-"2026-12-11"
+"d2f6e0561ddf2b43",
+"2026-12-17"
 ],
 "https://jonin.cards/card/12-n-479/": [
 "df03ca6da72d2ed2",
@@ -2712,8 +2800,8 @@
 "2026-12-12"
 ],
 "https://jonin.cards/card/12-n-482/": [
-"d6ce1cc96e0582fe",
-"2026-12-12"
+"db5ae5e62e5c8b4d",
+"2026-12-17"
 ],
 "https://jonin.cards/card/12-n-483/": [
 "d6b95b130ea8cc85",
@@ -2768,8 +2856,8 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/12-n-496/": [
-"da935de655a1ad08",
-"2026-12-12"
+"d607d7d5dd5877f4",
+"2026-12-17"
 ],
 "https://jonin.cards/card/12-n-497/": [
 "da1d0e1cad32c145",
@@ -2792,8 +2880,8 @@
 "2026-12-12"
 ],
 "https://jonin.cards/card/12-n-502/": [
-"d690a0a519706634",
-"2026-12-14"
+"d26b8a34ea6b7503",
+"2026-12-17"
 ],
 "https://jonin.cards/card/12-n-503/": [
 "d5d949f76706342a",
@@ -2868,8 +2956,8 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/12-n-521/": [
-"d7bec999bb27452b",
-"2026-12-12"
+"da13d0b9d600ca3b",
+"2026-12-17"
 ],
 "https://jonin.cards/card/13-c-047/": [
 "dd408d482de31cd7",
@@ -3236,8 +3324,8 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/13-n-522/": [
-"dc1318ac175562b6",
-"2026-12-12"
+"d32b3600e05f9632",
+"2026-12-17"
 ],
 "https://jonin.cards/card/13-n-523/": [
 "d7216bfbda598005",
@@ -3256,8 +3344,8 @@
 "2026-12-13"
 ],
 "https://jonin.cards/card/13-n-527/": [
-"dad61776094699ce",
-"2026-12-12"
+"d80eaf543ea68cf0",
+"2026-12-17"
 ],
 "https://jonin.cards/card/13-n-528/": [
 "df6841296c2a4330",
@@ -3316,8 +3404,8 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/13-n-542/": [
-"dfe05fb0bfb318d1",
-"2026-12-11"
+"de40b85a3acaef08",
+"2026-12-17"
 ],
 "https://jonin.cards/card/13-n-543/": [
 "d65c92950bc2e427",
@@ -3336,12 +3424,12 @@
 "2026-12-12"
 ],
 "https://jonin.cards/card/13-n-547/": [
-"df1cebcc83c45007",
-"2026-12-11"
+"d582ccb66cd92852",
+"2026-12-17"
 ],
 "https://jonin.cards/card/13-n-548/": [
-"db46d83ed9820452",
-"2026-12-11"
+"df6e9238d168d253",
+"2026-12-17"
 ],
 "https://jonin.cards/card/13-n-549/": [
 "dcd7763f828875ef",
@@ -3872,8 +3960,8 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/14-n-591/": [
-"d1a2cf963dc07c92",
-"2026-12-11"
+"de9996f8c23a8017",
+"2026-12-17"
 ],
 "https://jonin.cards/card/14-n-592/": [
 "db9161ed73a661eb",
@@ -3936,8 +4024,8 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/14-n-607/": [
-"d2441ef2dca38d9b",
-"2026-12-13"
+"d37870e44e1468dd",
+"2026-12-17"
 ],
 "https://jonin.cards/card/14-n-608/": [
 "dab9877a02ab0c1a",
@@ -4056,20 +4144,20 @@
 "2026-12-12"
 ],
 "https://jonin.cards/card/14-n-637/": [
-"dddcb5efe3bcba66",
-"2026-12-12"
+"db939f8e4620a58c",
+"2026-12-17"
 ],
 "https://jonin.cards/card/14-n-638/": [
-"dc68eb1cc3b810d0",
-"2026-12-13"
+"d3f35ab41308ca8b",
+"2026-12-17"
 ],
 "https://jonin.cards/card/14-n-639/": [
 "dd794d5c6f54a724",
 "2026-12-11"
 ],
 "https://jonin.cards/card/14-n-640/": [
-"d6c7794245d8c7a4",
-"2026-12-11"
+"d2cbf9dc38515089",
+"2026-12-17"
 ],
 "https://jonin.cards/card/14-n-641/": [
 "dc30bc8bb20876fe",
@@ -4568,8 +4656,8 @@
 "2026-12-12"
 ],
 "https://jonin.cards/card/15-n-651/": [
-"d2a1535de07e45ba",
-"2026-12-12"
+"d0e811879de74964",
+"2026-12-17"
 ],
 "https://jonin.cards/card/15-n-652/": [
 "d3155225f47a0e27",
@@ -4636,16 +4724,16 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/15-n-668/": [
-"dc703a5919a6495c",
-"2026-12-11"
+"d42dc1a454798aee",
+"2026-12-17"
 ],
 "https://jonin.cards/card/15-n-669/": [
 "da7f6b9b98e51271",
 "2026-12-11"
 ],
 "https://jonin.cards/card/15-n-670/": [
-"d6c3bbef0c837fa5",
-"2026-12-12"
+"d1fe4e159af3d6b6",
+"2026-12-17"
 ],
 "https://jonin.cards/card/15-n-671/": [
 "dde7dd5d648fc012",
@@ -4704,8 +4792,8 @@
 "2026-12-13"
 ],
 "https://jonin.cards/card/15-n-685/": [
-"d2eab114d13a422f",
-"2026-12-16"
+"db5e5d06fd11d01d",
+"2026-12-17"
 ],
 "https://jonin.cards/card/15-n-686/": [
 "d2f1169db637f92b",
@@ -4772,8 +4860,8 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/15-n-702/": [
-"d152dac030a19313",
-"2026-12-12"
+"d6a2f902f9df0bf2",
+"2026-12-17"
 ],
 "https://jonin.cards/card/15-n-703/": [
 "d7a0576d651e069c",
@@ -4824,8 +4912,8 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/16-j-604/": [
-"dd0854d0ec57f5ea",
-"2026-12-11"
+"d660f1585b896af7",
+"2026-12-17"
 ],
 "https://jonin.cards/card/16-j-605/": [
 "dee76568ff0b01c8",
@@ -5140,8 +5228,8 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/16-n-712/": [
-"d5739e458f7d372a",
-"2026-12-11"
+"daf0eb5641d6d7f8",
+"2026-12-17"
 ],
 "https://jonin.cards/card/16-n-713/": [
 "d460b02c24e9ebe8",
@@ -5212,8 +5300,8 @@
 "2026-12-14"
 ],
 "https://jonin.cards/card/16-n-730/": [
-"d2cb8c15a0944bd4",
-"2026-12-11"
+"dcfe5f10772b7e48",
+"2026-12-17"
 ],
 "https://jonin.cards/card/16-n-731/": [
 "d949534e5084db9f",
@@ -5228,8 +5316,8 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/16-n-734/": [
-"d52fdd3d8d7bc585",
-"2026-12-11"
+"d76dc9817badc08d",
+"2026-12-17"
 ],
 "https://jonin.cards/card/16-n-735/": [
 "da39a26e10127cfc",
@@ -5280,8 +5368,8 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/16-n-747/": [
-"d10cd57262684743",
-"2026-12-16"
+"d3affb77c41f7b96",
+"2026-12-17"
 ],
 "https://jonin.cards/card/16-n-748/": [
 "dfb63bd9d57d2fe5",
@@ -5824,8 +5912,8 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/17-n-786/": [
-"dc0d663ef308f7bb",
-"2026-12-11"
+"d605767c44d5e0bc",
+"2026-12-17"
 ],
 "https://jonin.cards/card/17-n-787/": [
 "d2982b1ae1250c79",
@@ -5868,8 +5956,8 @@
 "2026-12-12"
 ],
 "https://jonin.cards/card/17-n-797/": [
-"d1cdfcb2da1e2b62",
-"2026-12-15"
+"d606c51468d985ee",
+"2026-12-17"
 ],
 "https://jonin.cards/card/17-n-798/": [
 "ddaf96fdea371b63",
@@ -5944,8 +6032,8 @@
 "2026-12-13"
 ],
 "https://jonin.cards/card/17-n-816/": [
-"d9ef753697969af9",
-"2026-12-13"
+"d1b32723e696282b",
+"2026-12-17"
 ],
 "https://jonin.cards/card/17-n-817/": [
 "decdd7e0244d119b",
@@ -5968,8 +6056,8 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/17-n-822/": [
-"db7993dd482aff9d",
-"2026-12-12"
+"d146fe2bbb13276e",
+"2026-12-17"
 ],
 "https://jonin.cards/card/17-n-823/": [
 "d074bdf1a2fc00f4",
@@ -5980,8 +6068,8 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/17-n-825/": [
-"d0cac8924608e7b0",
-"2026-12-12"
+"dd4b515111b6eff9",
+"2026-12-17"
 ],
 "https://jonin.cards/card/17-n-826/": [
 "d0554db99375ac8f",
@@ -6432,8 +6520,8 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/18-n-891/": [
-"d6a2300233ad2fb1",
-"2026-12-13"
+"d2c27e1cfc552c6c",
+"2026-12-17"
 ],
 "https://jonin.cards/card/18-n-892/": [
 "da9198ea70bc43ea",
@@ -6496,8 +6584,8 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/18-n-907/": [
-"dd739132b8145a63",
-"2026-12-12"
+"d4757923fc3d87bd",
+"2026-12-17"
 ],
 "https://jonin.cards/card/18-n-908/": [
 "d363b460b44ed2d7",
@@ -6596,16 +6684,16 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/18-n-932/": [
-"deaed0cb6d238c37",
-"2026-12-12"
+"dd77b048add0d480",
+"2026-12-17"
 ],
 "https://jonin.cards/card/18-n-933/": [
 "d0acc32c2473ec20",
 "2026-12-11"
 ],
 "https://jonin.cards/card/18-n-934/": [
-"d99facb41cdfbdbc",
-"2026-12-11"
+"d4a1fffdb6b0936c",
+"2026-12-17"
 ],
 "https://jonin.cards/card/18-n-935/": [
 "d632959d481f632a",
@@ -6880,8 +6968,8 @@
 "2026-12-14"
 ],
 "https://jonin.cards/card/19-n-1000/": [
-"dc754cb08914e48b",
-"2026-12-11"
+"d7beffc983d88df0",
+"2026-12-17"
 ],
 "https://jonin.cards/card/19-n-1001/": [
 "de4b188ce8a0333c",
@@ -6900,12 +6988,12 @@
 "2026-12-17"
 ],
 "https://jonin.cards/card/19-n-1005/": [
-"d809666857ea334f",
-"2026-12-11"
+"d01bd6d3f16106aa",
+"2026-12-17"
 ],
 "https://jonin.cards/card/19-n-1006/": [
-"de21d2246db0e5c0",
-"2026-12-11"
+"d53cfbc84b43bf26",
+"2026-12-17"
 ],
 "https://jonin.cards/card/19-n-949/": [
 "d11ac598b33dd0bc",
@@ -7016,8 +7104,8 @@
 "2026-12-12"
 ],
 "https://jonin.cards/card/19-n-976/": [
-"d5a113919b599258",
-"2026-12-11"
+"d0c436456bb5e995",
+"2026-12-17"
 ],
 "https://jonin.cards/card/19-n-977/": [
 "d224c0970ebdf27a",
@@ -7068,8 +7156,8 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/19-n-989/": [
-"d012c4fd2a54c088",
-"2026-12-14"
+"de48edd137ef60d7",
+"2026-12-17"
 ],
 "https://jonin.cards/card/19-n-990/": [
 "d69bcf7fd2c19459",
@@ -7992,8 +8080,8 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/20-n-1060/": [
-"d67768acb6cd346a",
-"2026-12-16"
+"dc252ab5e5f99f09",
+"2026-12-17"
 ],
 "https://jonin.cards/card/20-n-1061/": [
 "de609228cb5f555a",
@@ -8028,8 +8116,8 @@
 "2026-12-13"
 ],
 "https://jonin.cards/card/20-n-1067/": [
-"d913bcacfc875140",
-"2026-12-11"
+"df06347fe24c339b",
+"2026-12-17"
 ],
 "https://jonin.cards/card/20-n-1068-alt/": [
 "d2853240159c0762",
@@ -8096,8 +8184,8 @@
 "2026-12-15"
 ],
 "https://jonin.cards/card/20-n-1081/": [
-"debb7f624d3376fb",
-"2026-12-16"
+"d3179560f3db49de",
+"2026-12-17"
 ],
 "https://jonin.cards/card/20-n-1082/": [
 "dd78cd26e09913ad",
@@ -8168,12 +8256,12 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/20-n-1096-alt/": [
-"da24b0b39e5353c7",
-"2026-12-13"
+"d1e797dbc1db9e55",
+"2026-12-17"
 ],
 "https://jonin.cards/card/20-n-1096/": [
-"d359e4e8ad88a8b9",
-"2026-12-16"
+"d8b3eeed29db43b4",
+"2026-12-17"
 ],
 "https://jonin.cards/card/20-n-1097/": [
 "d83a7dcc23dd6ec0",
@@ -8452,11 +8540,11 @@
 "2026-12-12"
 ],
 "https://jonin.cards/card/21-n-1114/": [
-"dca6ef94a1bd3fa6",
-"2026-12-14"
+"d565d081a0795d72",
+"2026-12-17"
 ],
 "https://jonin.cards/card/21-n-1115/": [
-"dab681f1d4782d4b",
+"ded752ce34c0c20a",
 "2026-12-17"
 ],
 "https://jonin.cards/card/21-n-1116/": [
@@ -8484,8 +8572,8 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/21-n-1122/": [
-"d0b2cdee157b4009",
-"2026-12-11"
+"da4495311bec43b0",
+"2026-12-17"
 ],
 "https://jonin.cards/card/21-n-1123/": [
 "d679050bd4a1e614",
@@ -8512,8 +8600,8 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/21-n-1129/": [
-"d6361a8dddd94d50",
-"2026-12-14"
+"d1f24fd9d3ba0633",
+"2026-12-17"
 ],
 "https://jonin.cards/card/21-n-1130/": [
 "ddeb65f14b226d48",
@@ -8568,8 +8656,8 @@
 "2026-12-12"
 ],
 "https://jonin.cards/card/21-n-1143/": [
-"d8b65087899ecc60",
-"2026-12-11"
+"d32f2606ff64cf0a",
+"2026-12-17"
 ],
 "https://jonin.cards/card/21-n-1144/": [
 "d6538022f736aaf2",
@@ -8904,8 +8992,8 @@
 "2026-12-12"
 ],
 "https://jonin.cards/card/22-n-1208/": [
-"d8a0a7e222201e75",
-"2026-12-13"
+"d04f8a181c8b2651",
+"2026-12-17"
 ],
 "https://jonin.cards/card/22-n-1209/": [
 "d4613da1909423d2",
@@ -8932,8 +9020,8 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/22-n-1216/": [
-"de4617c4d831b698",
-"2026-12-14"
+"d2c1d139eecd367d",
+"2026-12-17"
 ],
 "https://jonin.cards/card/22-n-1217/": [
 "d0a9fafba30212b6",
@@ -8980,8 +9068,8 @@
 "2026-12-12"
 ],
 "https://jonin.cards/card/22-n-1229/": [
-"d98e4c77b3af1f45",
-"2026-12-16"
+"dc07990ee2597b04",
+"2026-12-17"
 ],
 "https://jonin.cards/card/22-n-1230/": [
 "dc1217174b7da594",
@@ -9064,12 +9152,12 @@
 "2026-12-12"
 ],
 "https://jonin.cards/card/22-n-1250/": [
-"db310253c4bea938",
-"2026-12-13"
+"df5c0eef8a9c8aa6",
+"2026-12-17"
 ],
 "https://jonin.cards/card/22-n-1251/": [
-"dc9cbdfbfa3ef2e5",
-"2026-12-11"
+"dfbfbc4096d5f196",
+"2026-12-17"
 ],
 "https://jonin.cards/card/22-n-1252/": [
 "d4100c4e897fc9c2",
@@ -9392,8 +9480,8 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/23-n-1277/": [
-"d947b3ddabf47474",
-"2026-12-14"
+"d1d7089c375e9ed5",
+"2026-12-17"
 ],
 "https://jonin.cards/card/23-n-1280/": [
 "d55c6edfd93a3e9c",
@@ -9444,8 +9532,8 @@
 "2026-12-12"
 ],
 "https://jonin.cards/card/23-n-1292/": [
-"da81f2ac81386e92",
-"2026-12-12"
+"d97ab492f8d21844",
+"2026-12-17"
 ],
 "https://jonin.cards/card/23-n-1293/": [
 "d46fd1a385dfbe01",
@@ -9528,8 +9616,8 @@
 "2026-12-12"
 ],
 "https://jonin.cards/card/23-n-1313/": [
-"de93fa0302f551a2",
-"2026-12-11"
+"d1e00d180904c1c0",
+"2026-12-17"
 ],
 "https://jonin.cards/card/23-n-1314/": [
 "dc1ebaa56c493bbf",
@@ -9568,8 +9656,8 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/23-n-1323/": [
-"d6cffc10520b9a74",
-"2026-12-16"
+"d1e37d56c2a16d7e",
+"2026-12-17"
 ],
 "https://jonin.cards/card/23-n-1324/": [
 "dc455af00d21a6be",
@@ -9596,8 +9684,8 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/23-n-1330/": [
-"d1537905b98d475d",
-"2026-12-16"
+"d6e51a4dc1a4de16",
+"2026-12-17"
 ],
 "https://jonin.cards/card/23-n-1331/": [
 "d1527ac1f2def0a8",
@@ -9936,8 +10024,8 @@
 "2026-12-12"
 ],
 "https://jonin.cards/card/24-n-1383/": [
-"d3f109f268e413cf",
-"2026-12-11"
+"d67fc70cb1eb2587",
+"2026-12-17"
 ],
 "https://jonin.cards/card/24-n-1384/": [
 "d6282899c198edb6",
@@ -9980,12 +10068,12 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/24-n-1394/": [
-"d746ae4d67eb9e7b",
-"2026-12-11"
+"d2e8db79cf306f92",
+"2026-12-17"
 ],
 "https://jonin.cards/card/24-n-1395/": [
-"de953daf71d0d506",
-"2026-12-16"
+"d12abc63c0a4c9a4",
+"2026-12-17"
 ],
 "https://jonin.cards/card/24-n-1396/": [
 "dca8373ebfad7285",
@@ -10024,8 +10112,8 @@
 "2026-12-12"
 ],
 "https://jonin.cards/card/24-n-1405/": [
-"d21cd8003e269955",
-"2026-12-11"
+"d5dbd5d29dbb433e",
+"2026-12-17"
 ],
 "https://jonin.cards/card/24-n-1406/": [
 "d50d4ef77dd2574e",
@@ -10092,8 +10180,8 @@
 "2026-12-16"
 ],
 "https://jonin.cards/card/24-n-1422/": [
-"ddb26a754646a1a2",
-"2026-12-12"
+"df44b04340f05e56",
+"2026-12-17"
 ],
 "https://jonin.cards/card/25-j-921/": [
 "d16b4bfa59670a72",
@@ -10364,8 +10452,8 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/25-n-1435/": [
-"daba8a0bd67b9045",
-"2026-12-12"
+"d84e794732725c89",
+"2026-12-17"
 ],
 "https://jonin.cards/card/25-n-1436/": [
 "d1377c6dab7ed2a8",
@@ -10408,8 +10496,8 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/25-n-1446/": [
-"d3a0a04fb79f4e35",
-"2026-12-16"
+"d72a650a1aaa3669",
+"2026-12-17"
 ],
 "https://jonin.cards/card/25-n-1447/": [
 "d09dad2da32c8546",
@@ -10508,8 +10596,8 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/25-n-1471/": [
-"d7f0dac6ea387d9b",
-"2026-12-11"
+"d25319afb490d211",
+"2026-12-17"
 ],
 "https://jonin.cards/card/25-n-1472/": [
 "d1c327030ab6623f",
@@ -10564,16 +10652,16 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/25-n-1485/": [
-"d84d0515c83d1d7c",
-"2026-12-11"
+"d627b13a79aac256",
+"2026-12-17"
 ],
 "https://jonin.cards/card/25-n-1486/": [
 "de2d63f5867ae0c6",
 "2026-12-13"
 ],
 "https://jonin.cards/card/25-n-1487/": [
-"dd45332a6dad36b7",
-"2026-12-15"
+"d859d8c34c593291",
+"2026-12-17"
 ],
 "https://jonin.cards/card/26-j-946/": [
 "d810a28a1b8f8f8f",
@@ -10844,8 +10932,8 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/26-n-1500/": [
-"d968388a5710d3dd",
-"2026-12-11"
+"d9a3882129829e3b",
+"2026-12-17"
 ],
 "https://jonin.cards/card/26-n-1501/": [
 "d3e0caf38f06ac7d",
@@ -10888,12 +10976,12 @@
 "2026-12-16"
 ],
 "https://jonin.cards/card/26-n-1512/": [
-"dbc7f5cbb853460f",
-"2026-12-14"
+"d45d209f310e7dd4",
+"2026-12-17"
 ],
 "https://jonin.cards/card/26-n-1513/": [
-"dffa2aa4d066174a",
-"2026-12-11"
+"d5e940f4fa72a925",
+"2026-12-17"
 ],
 "https://jonin.cards/card/26-n-1514/": [
 "dae6334a60834ea2",
@@ -10940,8 +11028,8 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/26-n-1525/": [
-"df164cdd2c4144c0",
-"2026-12-14"
+"d7d8b97e661305f3",
+"2026-12-17"
 ],
 "https://jonin.cards/card/26-n-1526/": [
 "d3fbe2d29e2350bc",
@@ -10988,8 +11076,8 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/26-n-1537/": [
-"da202091eeed1f5d",
-"2026-12-13"
+"de46888f8bb82b4b",
+"2026-12-17"
 ],
 "https://jonin.cards/card/26-n-1538/": [
 "d435c4689ceb8350",
@@ -11352,8 +11440,8 @@
 "2026-12-12"
 ],
 "https://jonin.cards/card/27-n-1564/": [
-"dc2396c4f8c68d56",
-"2026-12-12"
+"d39663ad80752bca",
+"2026-12-17"
 ],
 "https://jonin.cards/card/27-n-1565/": [
 "dd5a640f4a4b3138",
@@ -11456,8 +11544,8 @@
 "2026-12-13"
 ],
 "https://jonin.cards/card/27-n-1590/": [
-"dd9e43ee756a9e65",
-"2026-12-13"
+"d2de783dec2003c1",
+"2026-12-17"
 ],
 "https://jonin.cards/card/27-n-1591/": [
 "d9e68f7e6bf0ad75",
@@ -11504,7 +11592,7 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/27-n-1602/": [
-"d741831276154d0d",
+"d213178906345beb",
 "2026-12-17"
 ],
 "https://jonin.cards/card/27-n-1603/": [
@@ -11560,8 +11648,8 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/27-n-1616/": [
-"d9c721e9d5583dee",
-"2026-12-16"
+"da8d4c55adea9546",
+"2026-12-17"
 ],
 "https://jonin.cards/card/27-n-1617/": [
 "d8d94f407dd06f14",
@@ -11572,8 +11660,8 @@
 "2026-12-16"
 ],
 "https://jonin.cards/card/27-n-1619/": [
-"d1de3dddc210898a",
-"2026-12-13"
+"ddb11f0d8086abe8",
+"2026-12-17"
 ],
 "https://jonin.cards/card/27-n-1620/": [
 "db37827f668dbe55",
@@ -11868,8 +11956,8 @@
 "2026-12-12"
 ],
 "https://jonin.cards/card/28-n-1638/": [
-"ddbedf996bde2864",
-"2026-12-16"
+"d6c97f3c78696fa4",
+"2026-12-17"
 ],
 "https://jonin.cards/card/28-n-1639/": [
 "d7ebef866b69a82c",
@@ -11900,8 +11988,8 @@
 "2026-12-12"
 ],
 "https://jonin.cards/card/28-n-1646/": [
-"d49634d4a4a0ff54",
-"2026-12-11"
+"d58189ae272484ed",
+"2026-12-17"
 ],
 "https://jonin.cards/card/28-n-1647/": [
 "df7cb654d02ac684",
@@ -11936,8 +12024,8 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/28-n-1655/": [
-"d5529ba054907b00",
-"2026-12-15"
+"dc0de85c9f20e67a",
+"2026-12-17"
 ],
 "https://jonin.cards/card/28-n-1656/": [
 "ddb0d1923635569e",
@@ -12048,16 +12136,16 @@
 "2026-12-16"
 ],
 "https://jonin.cards/card/28-n-1683/": [
-"d86b37193df0de9f",
-"2026-12-12"
+"d88b0a867eaea06b",
+"2026-12-17"
 ],
 "https://jonin.cards/card/28-n-1684/": [
 "d060874072af2efa",
 "2026-12-15"
 ],
 "https://jonin.cards/card/28-n-1685/": [
-"d4ef5b8afc2e7ee4",
-"2026-12-16"
+"d969a2e592835c42",
+"2026-12-17"
 ],
 "https://jonin.cards/card/3-c-008/": [
 "d5eedee160fca3eb",
@@ -15388,8 +15476,8 @@
 "2026-12-12"
 ],
 "https://jonin.cards/card/9-j-304/": [
-"d397abd98617fd07",
-"2026-12-12"
+"d3912b6fd33e7587",
+"2026-12-17"
 ],
 "https://jonin.cards/card/9-j-us-057/": [
 "d8543acde7d539d7",
@@ -15724,8 +15812,8 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/9-n-316/": [
-"de0b6ef0a02e1f90",
-"2026-12-12"
+"d619e2782f5a05bb",
+"2026-12-17"
 ],
 "https://jonin.cards/card/9-n-317/": [
 "d58ce4c67c6d5c2d",
@@ -15740,8 +15828,8 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/9-n-320/": [
-"d1577a8a3fef9ea5",
-"2026-12-15"
+"d9ae31441e98d6a9",
+"2026-12-17"
 ],
 "https://jonin.cards/card/9-n-321/": [
 "dd12da0ec07b8187",
@@ -15836,8 +15924,8 @@
 "2026-12-12"
 ],
 "https://jonin.cards/card/9-n-us-066/": [
-"dab53c2658759370",
-"2026-12-13"
+"d3908c0aa23e4645",
+"2026-12-17"
 ],
 "https://jonin.cards/card/9-n-us-067/": [
 "db3bdfaa86e2c29d",
@@ -15856,8 +15944,8 @@
 "2026-12-12"
 ],
 "https://jonin.cards/card/9-n-us-071/": [
-"d75d8cb31c69db74",
-"2026-12-12"
+"d9f87cdac3ae7104",
+"2026-12-17"
 ],
 "https://jonin.cards/card/9-n-us-072/": [
 "d2baf031b9bb3e17",
@@ -17136,8 +17224,8 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/tp3-n-1170/": [
-"dab5237919bb4f9e",
-"2026-12-16"
+"dd9ccf3a9d6a62a4",
+"2026-12-17"
 ],
 "https://jonin.cards/card/tp3-n-1171/": [
 "dfad9cba88c2798c",
@@ -17164,8 +17252,8 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/tp3-n-1177/": [
-"df5a0e1cdfaeb47c",
-"2026-12-14"
+"d9630d194a880918",
+"2026-12-17"
 ],
 "https://jonin.cards/card/tp3-n-1178/": [
 "d3ee6787e0476865",
@@ -17192,8 +17280,8 @@
 "2026-12-12"
 ],
 "https://jonin.cards/card/tp3-n-1184/": [
-"d90995f0cb9028d5",
-"2026-12-11"
+"d24127f35b6f2a9a",
+"2026-12-17"
 ],
 "https://jonin.cards/card/tp3-n-1185/": [
 "d7ce5b86eda5fdd8",
@@ -17232,8 +17320,8 @@
 "2026-12-16"
 ],
 "https://jonin.cards/card/tp3-n-1194/": [
-"dcc6f90bf84b4018",
-"2026-12-16"
+"da9e475d17ebc4bb",
+"2026-12-17"
 ],
 "https://jonin.cards/card/tp3-n-1195/": [
 "dce1b11ed6f4bf05",
@@ -17276,7 +17364,7 @@
 "2026-12-12"
 ],
 "https://jonin.cards/card/tp3-n-1205/": [
-"dae818511757fc41",
+"dd6f0b18c527f156",
 "2026-12-17"
 ],
 "https://jonin.cards/card/tp4-c-019/": [
@@ -17384,8 +17472,8 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/tp4-n-1337/": [
-"db77dc52af15b1dd",
-"2026-12-14"
+"d009af5f5e198ba8",
+"2026-12-17"
 ],
 "https://jonin.cards/card/tp4-n-1338/": [
 "de672dac75fee5ff",
@@ -17396,8 +17484,8 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/tp4-n-1340/": [
-"d11645d1b7453469",
-"2026-12-12"
+"dc489be1753187fd",
+"2026-12-17"
 ],
 "https://jonin.cards/card/tp4-n-1341/": [
 "d9501e5f5164c439",
@@ -17424,8 +17512,8 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/tp4-n-1347/": [
-"d49464e910f39254",
-"2026-12-12"
+"d3ea88ba4c3e6901",
+"2026-12-17"
 ],
 "https://jonin.cards/card/tp4-n-1349/": [
 "d57ffe7ef6542880",
@@ -17452,8 +17540,8 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/tp4-n-1355/": [
-"daf631505e8871f4",
-"2026-12-15"
+"dd37c29701f2ac75",
+"2026-12-17"
 ],
 "https://jonin.cards/card/tp4-n-1356/": [
 "dcb056624836297b",
@@ -17508,8 +17596,8 @@
 "2026-12-11"
 ],
 "https://jonin.cards/card/tp4-n-711/": [
-"d7c029ff2df40e34",
-"2026-12-12"
+"d1c54c55ba97de05",
+"2026-12-17"
 ],
 "https://jonin.cards/character/asuma/": [
 "d4458da2614088c9",
@@ -17648,7 +17736,7 @@
 "2026-12-13"
 ],
 "https://jonin.cards/character/kabuto/most-valuable/": [
-"d505f726f15c1d54",
+"d859ff1325d31710",
 "2026-12-17"
 ],
 "https://jonin.cards/character/kakashi/": [
@@ -17980,11 +18068,11 @@
 "2026-12-04"
 ],
 "https://jonin.cards/help/": [
-"df2bb775d0a74839",
+"d877aceb810113fb",
 "2026-12-17"
 ],
 "https://jonin.cards/lists/": [
-"d74ec06ff1da64ba",
+"d23bd7b4936566b5",
 "2026-12-17"
 ],
 "https://jonin.cards/missions/": [
@@ -17996,8 +18084,8 @@
 "2026-12-16"
 ],
 "https://jonin.cards/most-valuable/": [
-"d9edd1a4fef27583",
-"2026-12-16"
+"d5ba23aa4943d44e",
+"2026-12-17"
 ],
 "https://jonin.cards/news/": [
 "d0cdc80ce0ec2749",
@@ -18024,7 +18112,7 @@
 "2026-12-13"
 ],
 "https://jonin.cards/price-guide/": [
-"db5206de126dc441",
+"dfb2d40f700ae339",
 "2026-12-17"
 ],
 "https://jonin.cards/privacy/": [
@@ -18692,84 +18780,84 @@
 "2026-12-16"
 ],
 "https://jonin.cards/set/10/": [
-"d6321f4acf281a7b",
+"daf1c12002ecd918",
 "2026-12-17"
 ],
 "https://jonin.cards/set/11/": [
-"d348f8040278ba1b",
+"db9a6d645ac8896c",
 "2026-12-17"
 ],
 "https://jonin.cards/set/12/": [
-"d143e996d2e0f531",
-"2026-12-16"
+"da55e7ca81b33a2b",
+"2026-12-17"
 ],
 "https://jonin.cards/set/13/": [
-"d26911e08eab394c",
-"2026-12-16"
+"df15d802e5543784",
+"2026-12-17"
 ],
 "https://jonin.cards/set/14/": [
-"d2604bf767c50123",
-"2026-12-14"
+"d92743efabce617c",
+"2026-12-17"
 ],
 "https://jonin.cards/set/15/": [
-"d89f3b50476b1c89",
-"2026-12-16"
+"d2a0745f029a3155",
+"2026-12-17"
 ],
 "https://jonin.cards/set/16/": [
-"d61262849f5b1cec",
-"2026-12-16"
+"dfd7b857b51f6bad",
+"2026-12-17"
 ],
 "https://jonin.cards/set/17/": [
-"d811f2cca5fd3c91",
-"2026-12-15"
+"db99f18e0603b27f",
+"2026-12-17"
 ],
 "https://jonin.cards/set/18/": [
-"d9e46746bee78ed6",
-"2026-12-12"
+"d383bb1bd45bff91",
+"2026-12-17"
 ],
 "https://jonin.cards/set/19/": [
-"dfe9242e896e1632",
-"2026-12-16"
+"dc2e81c710ed3959",
+"2026-12-17"
 ],
 "https://jonin.cards/set/2/": [
 "df2b7c35d361996b",
 "2026-12-16"
 ],
 "https://jonin.cards/set/20/": [
-"dd07ce82bd0f91b6",
-"2026-12-16"
+"d6b83e189e7e17c7",
+"2026-12-17"
 ],
 "https://jonin.cards/set/21/": [
-"d4d58db1c3db0495",
-"2026-12-16"
+"dc0a3bb094af46c2",
+"2026-12-17"
 ],
 "https://jonin.cards/set/22/": [
-"d8e5692b1fc25a29",
-"2026-12-16"
+"d07f542675386cc8",
+"2026-12-17"
 ],
 "https://jonin.cards/set/23/": [
-"d242bdfeb932837d",
-"2026-12-16"
+"d250a1a609a70ff0",
+"2026-12-17"
 ],
 "https://jonin.cards/set/24/": [
-"d4ae328a478da5ad",
+"d38f138b894bf674",
 "2026-12-17"
 ],
 "https://jonin.cards/set/25/": [
-"d485c4bad6ff182d",
-"2026-12-16"
+"dd8d87294ffa7a68",
+"2026-12-17"
 ],
 "https://jonin.cards/set/26/": [
-"d46abcc029b73456",
-"2026-12-16"
+"dde318a670ffdf53",
+"2026-12-17"
 ],
 "https://jonin.cards/set/27/": [
-"d2b41c8a21014be3",
+"dcd9e69783b0044b",
 "2026-12-17"
 ],
 "https://jonin.cards/set/28/": [
-"dcb1767d86e85695",
-"2026-12-16"
+"d309ec0041e04ca3",
+"2026-12-17"
 ],
 "https://jonin.cards/set/3/": [
 "df3fcb8c77269c60",
@@ -18796,8 +18884,8 @@
 "2026-12-17"
 ],
 "https://jonin.cards/set/9/": [
-"dd22959a69b9f4ec",
-"2026-12-16"
+"d90167d8256a5082",
+"2026-12-17"
 ],
 "https://jonin.cards/set/p/": [
 "d9aaa4bc5618f053",
@@ -18844,12 +18932,12 @@
 "2026-12-16"
 ],
 "https://jonin.cards/set/tp3/": [
-"dda230eff111e7c7",
-"2026-12-16"
+"d904419a3eb79555",
+"2026-12-17"
 ],
 "https://jonin.cards/set/tp4/": [
-"df1a6836764d4a5c",
-"2026-12-16"
+"dfc3b9a2a1a13eac",
+"2026-12-17"
 ],
 "https://jonin.cards/sets/": [
 "d71aee7a0221488c",
@@ -18876,7 +18964,7 @@
 "2026-12-16"
 ],
 "https://jonin.cards/year/2008/": [
-"dac236607f86e67a",
+"d25b9cdf29c3def9",
 "2026-12-17"
 ],
 "https://jonin.cards/year/2009/": [
