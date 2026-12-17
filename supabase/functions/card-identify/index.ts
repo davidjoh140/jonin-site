@@ -1,0 +1,120 @@
+// card-identify (David, Dec 17 2026): the raw card Snap scanner on jonin.cards (public/slab-scan.js, Raw card mode).
+// A signed-in member sends one phone photo; Gemini reads the card's name and collector number; Jonin finds the card.
+//   1. Gemini Flash-Lite reads it (cheap). The card is looked up by name first, then the number picks among that name's
+//      cards (Flash-Lite read all 4 test names right but missed "US" and misread one number under glare).
+//   2. If name + number don't point to exactly one card, the same photo is read again by Gemini Flash.
+//   3. Still not one card: the member gets that name's cards to pick from.
+// Allowance per member (David): free 100 snaps a day, paying members (active membership) 5,000 a month, admins no limit.
+//   Counted from card_snaps (db/130), one row per snap. Days and months are UTC. All PLACEHOLDERS.
+// POST {image: <base64 jpeg>} with the member's Supabase JWT ->
+//   {status: 'ok'|'pick'|'no_match'|'limit'|'error', card_id?, candidates?, read?, edition?, left?, limit?, period?}
+// Gemini key: Edge Function secret GEMINI_API_KEY (or app_secrets 'gemini_api_key').
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
+const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, "Content-Type": "application/json" } });
+const LITE = "gemini-flash-lite-latest", FLASH = "gemini-flash-latest";   // PLACEHOLDER model choice
+const FREE_DAY = 100, PAID_MONTH = 5000;                                     // PLACEHOLDER allowances (David, Dec 17)
+
+async function geminiKey() {
+  const k = (Deno.env.get("GEMINI_API_KEY") || "").trim();
+  if (k) return k;
+  const { data } = await sb.from("app_secrets").select("value").eq("name", "gemini_api_key").maybeSingle();
+  return String(data?.value || "").trim();
+}
+
+const PROMPT = `This is a phone photo of one Bandai Naruto Collectible Card Game card (English, 2002-2010), possibly in a sleeve or toploader, possibly foil.
+Read what is printed on it and answer with JSON only:
+{"name": the card's title exactly as printed (the big name),
+ "number": the collector number printed at the bottom left next to the set symbol, exactly as printed including any letters (e.g. "525", "us032", "1165"), or null if you can't read it,
+ "edition": "1st Edition" if a "1st Edition" stamp is printed on the card, else null,
+ "foil": true if the card is holographic / foil / shiny, else false,
+ "sure": true only if you can clearly read both the name and the number}`;
+
+async function ask(model: string, key: string, image: string) {
+  const call = (thinking: boolean) => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ contents: [{ parts: [{ inline_data: { mime_type: "image/jpeg", data: image } }, { text: PROMPT }] }],
+      generationConfig: { responseMimeType: "application/json", temperature: 0, ...(thinking ? {} : { thinkingConfig: { thinkingBudget: 0 } }) } }) });
+  let r = await call(false);
+  if (r.status === 400) r = await call(true);   // a model that doesn't take the "no thinking" setting
+  if (!r.ok) return { error: `gemini ${r.status}: ${(await r.text()).slice(0, 200)}` };
+  const j = await r.json();
+  const txt = j?.candidates?.[0]?.content?.parts?.map((p: any) => p.text || "").join("") || "";
+  try { return { read: JSON.parse(txt.replace(/^```(json)?|```$/g, "").trim()) }; } catch (_) { return { error: "bad reply: " + txt.slice(0, 120) }; }
+}
+
+const norm = (s: string) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+const digits = (s: string) => (String(s || "").match(/\d+/g) || []).join("").replace(/^0+/, "");
+const isUS = (s: string) => /us/i.test(String(s || ""));
+function lev(a: string, b: string) {
+  const p = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) { let prev = p[0]; p[0] = i; for (let j = 1; j <= b.length; j++) { const t = p[j]; p[j] = Math.min(p[j] + 1, p[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = t; } }
+  return p[b.length];
+}
+
+// Name first, then the number picks among that name's cards.
+async function findCard(read: any) {
+  const name = String(read?.name || "").trim(), n = norm(name);
+  if (n.length < 3) return { status: "no_match", candidates: [] as string[] };
+  let { data: same } = await sb.from("cards").select("id,number,name").ilike("name", name).limit(300);
+  if (!same?.length) {   // a slightly misread name: closest names that share a word
+    const w = name.split(/\s+/).sort((a, b) => b.length - a.length)[0];
+    const { data } = await sb.from("cards").select("id,number,name").ilike("name", `%${w}%`).limit(1000);
+    let best = 99; const byName: Record<string, any[]> = {};
+    (data || []).forEach((c: any) => { (byName[c.name] = byName[c.name] || []).push(c); });
+    let pick: any[] = [];
+    Object.keys(byName).forEach((k) => { const d = lev(norm(k), n); if (d < best) { best = d; pick = byName[k]; } });
+    same = best <= Math.max(2, Math.round(n.length * 0.2)) ? pick : [];
+  }
+  if (!same?.length) return { status: "no_match", candidates: [] as string[] };
+  const num = String(read?.number || ""), d = digits(num), us = isUS(num);
+  const exact = d ? same.filter((c: any) => digits(c.number) === d && isUS(c.number) === us) : [];
+  if (exact.length === 1) return { status: "ok", card_id: exact[0].id, how: "name+number", candidates: same.map((c: any) => c.id) };
+  const loose = d ? same.filter((c: any) => digits(c.number) === d) : [];
+  if (loose.length === 1) return { status: "ok", card_id: loose[0].id, how: "name+digits", candidates: same.map((c: any) => c.id) };
+  if (same.length === 1) return { status: "ok", card_id: same[0].id, how: "name only (one card)", candidates: [same[0].id] };
+  // not settled: that name's cards, the closest numbers first
+  const ranked = same.map((c: any) => ({ id: c.id, d: d ? lev(digits(c.number), d) : 0 })).sort((a: any, b: any) => a.d - b.d);
+  return { status: "pick", candidates: ranked.map((x: any) => x.id) };
+}
+
+async function allowance(uid: string) {
+  const [{ data: adm }, { data: mem }] = await Promise.all([
+    sb.from("admins").select("user_id").eq("user_id", uid).maybeSingle(),
+    sb.from("memberships").select("active,until").eq("user_id", uid).maybeSingle()]);
+  if (adm) return { limit: null, used: 0, period: "none" };
+  const paid = !!(mem && mem.active && (!mem.until || new Date(mem.until) > new Date()));
+  const now = new Date(), start = paid ? new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)) : new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  const { count } = await sb.from("card_snaps").select("id", { count: "exact", head: true }).eq("user_id", uid).gte("at", start.toISOString()).not("status", "in", "(gemini_error,bad_reply)");
+  return { limit: paid ? PAID_MONTH : FREE_DAY, used: count || 0, period: paid ? "month" : "day" };
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  const jwt = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+  const { data: u } = await sb.auth.getUser(jwt);
+  if (!u?.user) return json({ status: "signin" }, 401);
+  const body = await req.json().catch(() => ({}));
+  const al = await allowance(u.user.id);
+  const left = (x: number) => al.limit == null ? null : Math.max(0, al.limit - al.used - x);
+  if (body.check) return json({ status: "allowance", left: left(0), limit: al.limit, period: al.period });
+  if (al.limit != null && al.used >= al.limit) return json({ status: "limit", left: 0, limit: al.limit, period: al.period });
+  const image = String(body.image || "");
+  if (image.length < 1000 || image.length > 4_000_000) return json({ status: "error", reason: "image" });
+  const key = await geminiKey();
+  if (!key) return json({ status: "error", reason: "no_key" });
+
+  const t0 = Date.now(); let models = "lite";
+  let a: any = await ask(LITE, key, image), res: any = a.read ? await findCard(a.read) : { status: a.error?.startsWith("bad") ? "bad_reply" : "gemini_error" };
+  if (res.status !== "ok") {   // not one card: read it again with the stronger model
+    const b: any = await ask(FLASH, key, image); models = "lite+flash";
+    if (b.read) { const r2 = await findCard(b.read); if (r2.status === "ok" || res.status !== "pick") { res = r2; a = b; } }   // keep Lite's pick list unless Flash does better
+  }
+  const read = a.read || null, ms = Date.now() - t0;
+  await sb.from("card_snaps").insert({ user_id: u.user.id, status: res.status, models, ms, read: read || { error: a.error || null }, card_id: res.card_id || null, how: res.how || null, candidates: (res.candidates || []).slice(0, 60) });
+  if (res.status === "gemini_error" || res.status === "bad_reply") return json({ status: "error", reason: "read", left: left(0) });
+  return json({ status: res.status, card_id: res.card_id || null, candidates: (res.candidates || []).slice(0, 60), read,
+    edition: read?.edition ? "1st Edition" : null, foil: !!read?.foil, left: left(1), limit: al.limit, period: al.period, ms });
+});
