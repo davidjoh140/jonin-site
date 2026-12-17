@@ -280,7 +280,7 @@
   var REVEALING=false;
   function titleReveal(p,tok){
     if(REVEALING)return;REVEALING=true;
-    var t=p.title,prof=p.sharing&&p.share_slug?'/u/'+encodeURIComponent(p.share_slug)+'/':'/#mine';
+    var t=p.title,prof=p.sharing&&p.handle?'/@'+encodeURIComponent(p.handle):p.sharing&&p.share_slug?'/u/'+encodeURIComponent(p.share_slug)+'/':'/#mine';
     var d=document.createElement('div');d.className='jmo jsi jtr';
     d.innerHTML='<div class="jtrw" role="dialog" aria-modal="true" aria-labelledby="jtrh"><button class="jmx" type="button" aria-label="Close">×</button>'+
       '<p class="jtrk" id="jtrh">A sealed scroll has arrived for you</p>'+

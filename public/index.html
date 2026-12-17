@@ -234,6 +234,43 @@ footer{border-top:1px solid var(--line2);color:var(--mute);font-size:12px;text-a
 .grid.slabgrid .scell{display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;border-radius:12px;padding:6px;outline:none;transition:transform .15s}
 .grid.slabgrid .scell:hover{transform:translateY(-3px)}.grid.slabgrid .scell:focus-visible{box-shadow:0 0 0 2px var(--acc)}
 .sprice{font:800 17px/1 "Baloo 2",Inter,sans-serif;color:var(--ink)}
+/* Collection showcase + Share panel (David, Dec 17 2026; db/127). */
+.showcase{margin:4px 0 18px;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.schead{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}.schead b{font:700 18px/1.2 "Baloo 2",sans-serif}.schead .clear{margin-left:auto}
+.scrow{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:12px;align-items:end}
+.sctile{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--ink)}.sctile:hover{color:var(--ink)}
+.scimg{position:relative;display:block;aspect-ratio:5/7;border-radius:8px;overflow:hidden;background:var(--art);box-shadow:0 6px 16px rgba(0,0,0,.45);transition:transform .15s}
+.sctile:hover .scimg,.scslab:hover .sbx{transform:translateY(-3px)}
+.scimg img{width:100%;height:100%;object-fit:cover;display:block}
+.scfoil{position:absolute;inset:0;pointer-events:none;mix-blend-mode:color-dodge;opacity:0;background-size:250% 250%;animation:scsh 6s linear infinite}
+@keyframes scsh{0%{background-position:0% 0%}100%{background-position:100% 100%}}
+@media(prefers-reduced-motion:reduce){.scfoil{animation:none}}
+.fd .scfoil{opacity:.45;background-image:linear-gradient(125deg,transparent 20%,rgba(160,220,255,.55) 32%,rgba(255,255,255,.7) 36%,rgba(255,170,240,.5) 40%,transparent 52%,rgba(170,255,210,.45) 66%,transparent 78%)}
+.fp .scfoil,.fa .scfoil{opacity:.5;background-image:linear-gradient(115deg,rgba(255,0,128,.35),rgba(255,200,0,.35),rgba(0,255,170,.35),rgba(0,140,255,.35),rgba(200,0,255,.35),rgba(255,0,128,.35))}
+.fw .scfoil{opacity:.4;background-image:repeating-linear-gradient(160deg,transparent 0 14px,rgba(140,200,255,.45) 18px,transparent 24px)}
+.fs .scfoil{opacity:.4;background-image:repeating-radial-gradient(circle at 50% 50%,transparent 0 10px,rgba(255,230,160,.45) 13px,transparent 17px)}
+.fsr .scfoil,.fpz .scfoil,.fbg .scfoil{opacity:.4;background-image:linear-gradient(125deg,transparent 30%,rgba(255,215,120,.6) 42%,rgba(255,255,255,.6) 46%,transparent 58%)}
+.ff .scfoil,.fpr .scfoil{opacity:.3;background-image:linear-gradient(125deg,transparent 35%,rgba(255,255,255,.5) 45%,transparent 55%)}
+.scn{font-weight:600;font-size:13px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scp{font-size:12px;color:var(--mute);line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scslab .sbx{transition:transform .15s}.scslab .sl-y,.scslab .sl-no{display:none}
+@media(max-width:1000px){.scrow{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:520px){.scrow{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.scn,.scp{font-size:11px}.showcase{padding:12px}}
+.mchip.shbtn{background:var(--red);border-color:var(--red);color:var(--ont);font-weight:700}.mchip.shbtn:hover{background:var(--red2);border-color:var(--red2)}
+.shmod .shbox{max-width:620px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 22px 18px}
+.shbox h2{font:800 24px/1.15 "Baloo 2",sans-serif;margin:0 30px 12px 0}
+.shlink{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--bg);border:1px solid var(--edge);border-radius:12px;padding:10px 12px;margin-bottom:14px}
+.shlink code{font:700 16px/1.2 Inter,system-ui,sans-serif;color:var(--ink);flex:1 1 auto;word-break:break-all}
+.shtip{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px}.shtip ol{margin:6px 0 0;padding-left:20px}.shtip li{margin:2px 0}
+.shsc{margin-bottom:14px}.shsc .scrow{grid-template-columns:repeat(4,minmax(0,1fr))}
+.shstory{display:flex;gap:16px;align-items:flex-start;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.shstory>div{flex:1}.shstory img{width:110px;border-radius:10px;flex:none;box-shadow:0 6px 16px rgba(0,0,0,.45)}.shstory .pill{display:inline-flex;text-decoration:none;margin-top:4px}
+.shq{all:unset;box-sizing:border-box;width:100%;background:var(--bg);border:1px solid var(--edge);border-radius:10px;padding:9px 12px;color:var(--ink);margin:4px 0 10px}.shq:focus{border-color:var(--acc)}
+.shpks{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;max-height:46vh;overflow:auto;padding:2px}
+.shpk{all:unset;box-sizing:border-box;position:relative;display:flex;gap:9px;align-items:center;cursor:pointer;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 8px}.shpk:hover{border-color:var(--hov)}.shpk.on{border-color:var(--acc);background:var(--buybg)}
+.shpk img{width:38px;height:53px;object-fit:cover;border-radius:4px;flex:none;background:var(--art)}.shpk span{display:flex;flex-direction:column;min-width:0}.shpk b{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.shpk small{font-size:11px;color:var(--mute)}
+.shn{position:absolute;top:-6px;left:-6px;width:20px;height:20px;border-radius:50%;background:var(--acc);color:var(--ont);font:700 11px/20px Inter,sans-serif;text-align:center;font-style:normal}
+.shfoot{margin-top:12px}
+@media(max-width:520px){.shmod .shbox{padding:18px 14px 14px}.shstory img{width:80px}}
 .slmod{position:fixed;inset:0;z-index:980;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}
 .slmodb{position:relative;max-width:480px;width:100%;max-height:90vh;overflow:auto}.slmodb>.x{all:unset;position:absolute;top:8px;right:10px;z-index:1;cursor:pointer;color:var(--mute);font-size:22px;line-height:1;padding:4px 6px}.slmodb>.x:hover{color:var(--ink)}
 .slmodb .scell{display:flex;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;padding-right:40px}
@@ -470,7 +507,7 @@ a.card{color:inherit;text-decoration:none}
 </style>
 <script>/* Static first tiles (SEO audit Dec 6) are the signed-out "Recently sold" view: hide them for members and #filter links until home.js draws. */try{if(location.hash.length>1||Object.keys(localStorage).some(function(k){return /^sb-.*-auth-token$/.test(k)}))document.documentElement.classList.add('nossr')}catch(e){}</script><link rel="stylesheet" href="/themes.css?v=3"><link rel="stylesheet" href="/prem.css?v=9cac65ac"><script>if(/[?&]embed=coll(&|$)/.test(location.search))document.documentElement.classList.add('embed');
 /* Old /#card=ID links (shared links, admin) now go straight to that card's page. */
-else{var jgo=function(){var jm=location.hash.match(/(?:^#|&)card=([^&]+)/);if(jm){var jid=decodeURIComponent(jm[1]);if(/^[^:]+:[^:]+$/.test(jid))location.replace('/card/'+encodeURIComponent(jid.replace(':','-').toLowerCase())+'/')}};jgo();addEventListener('hashchange',jgo)}</script><script src="/theme.js?v=11"></script><script src="/acct.js?v=657567e8"></script>
+else{var jgo=function(){var jm=location.hash.match(/(?:^#|&)card=([^&]+)/);if(jm){var jid=decodeURIComponent(jm[1]);if(/^[^:]+:[^:]+$/.test(jid))location.replace('/card/'+encodeURIComponent(jid.replace(':','-').toLowerCase())+'/')}};jgo();addEventListener('hashchange',jgo)}</script><script src="/theme.js?v=11"></script><script src="/acct.js?v=9557fb20"></script>
 </head>
 <body>
 <header><div class="hw">
@@ -549,7 +586,7 @@ b.innerHTML=ctaHTML(n);b.hidden=false}})();</script>
 </div>
 <footer class="c"><div class="igrow"><a class="igbtn" href="https://www.instagram.com/jonin.cards/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.3" fill="currentColor"/></svg><span>Follow <b class="h">@jonin.cards</b></span></a><a class="igbtn dcbtn" href="https://discord.gg/begadan33w" target="_blank" rel="noopener" data-jt="discord-click" data-jt-placement="home-footer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4.5 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm4 5.2a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm6 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"/></svg><span>Join the <b class="h">Discord</b></span></a><a class="igbtn fbbtn" href="https://www.facebook.com/profile.php?id=61597031673883" target="_blank" rel="noopener" data-jt="facebook-click" data-jt-placement="footer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.4 23.9v-8.3h2.8l.4-3.3h-3.2v-2.1c0-.9.3-1.6 1.6-1.6h1.7V5.7c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.4H7.2v3.3H10v8.2a12 12 0 0 0 3.4.1z"/></svg><span>Follow on <b class="h">Facebook</b></span></a><span>New finds and top sales on Instagram · free big-card alerts on Discord.</span></div>Jonin is an independent fan reference. Naruto © Masashi Kishimoto / Shueisha; the Naruto CCG was published by Bandai. Not affiliated with either. As an eBay Partner, Jonin may be compensated if you make a purchase (#ad). <span class="flinks"><a href="/sets/" style="color:var(--ink)">Sets</a> · <a href="/characters/" style="color:var(--ink)">Characters</a> · <a href="/price-guide/" style="color:var(--ink)">Prices</a> · <a href="/top-100/" style="color:var(--ink)">Top 100</a> · <a href="/lists/" style="color:var(--ink)">Rankings</a> · <a href="/sealed/" style="color:var(--ink)">Sealed</a> · <a href="/news/" style="color:var(--ink)">News</a> · <a href="/articles/" style="color:var(--ink)">Guides</a> · <a href="/club/" style="color:var(--ink)">Jonin Club</a> · <a href="/sell/" style="color:var(--ink)">Sell your cards</a> · <a href="/about/" style="color:var(--ink)">About</a> · <a href="/help/" style="color:var(--ink)">How Jonin works</a> · <a href="/updates/" style="color:var(--ink)">What’s new</a> · <a href="/privacy/" style="color:var(--ink)">Privacy</a> · <a href="/terms/" style="color:var(--ink)">Terms</a> · <a data-fb href="#feedback" style="color:var(--ink)">Send feedback</a></span></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
-<script src="/home.js?v=ae5a9550"></script>
+<script src="/home.js?v=a51e0526"></script>
 <button class="totop" id="totop" type="button" aria-label="Back to top"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 <script>(function(){var b=document.getElementById('totop');function u(){b.classList.toggle('on',window.scrollY>500)}addEventListener('scroll',u,{passive:true});u();b.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})})})();</script>
 <script src="/quick-alert.js?v=6329dfdc" defer></script>
