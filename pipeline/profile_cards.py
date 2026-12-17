@@ -1,4 +1,4 @@
-"""Share images for jonin.cards/@handle collection pages (David, Dec 17 2026; db/126).
+"""Share images for jonin.cards/@handle collection pages (David, Dec 17 2026; db/127).
 
 For every member with sharing on, draws two pictures from their showcase (picked or automatic) and stats:
   * 1200x630  link preview  -> R2 site/profiles/<slug>-og-<hash>.png     (og:image, functions/_middleware.js)

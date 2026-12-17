@@ -268,7 +268,7 @@ real PSA slab photos from eBay: card number read on 53, grade on 52.
   opened on a member's profile, with that member's title/description/share image in the page head. `/@handle/card.png` and
   `/@handle/story.png` serve their share images from R2. Renamed members' old @ forwards for 30 days (`handle_history`).
   Old `/u/<slug>/` and `/#u=<slug>` links still work.
-- Showcase (db/126): up to 8 cards/slabs at the top of a public profile. Member picks (`profile_showcase`, Share panel on
+- Showcase (db/127): up to 8 cards/slabs at the top of a public profile. Member picks (`profile_showcase`, Share panel on
   My collection) or, with no picks, automatic (`showcase_rank()`). PLACEHOLDER order and size for David.
 - Share images: `pipeline/profile_cards.py`, every 15 min in `.github/workflows/profile-cards.yml`; redraws only members
   whose picture changed (`profile_card_jobs().state`). Local test: `python pipeline/profile_cards.py --local`.

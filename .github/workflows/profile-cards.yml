@@ -1,4 +1,4 @@
-# Share images for jonin.cards/@handle collection pages (David, Dec 17 2026; db/126, pipeline/profile_cards.py).
+# Share images for jonin.cards/@handle collection pages (David, Dec 17 2026; db/127, pipeline/profile_cards.py).
 # Every 15 minutes: redraws the link preview + Story image for members whose showcase, title or stats changed.
 # Most runs draw nothing. No Claude usage.
 name: Profile share images

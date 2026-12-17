@@ -6,7 +6,7 @@
 //                          previews show "<handle>'s collection" instead of the Jonin homepage.
 //   /@handle/card.png   -> the member's 1200x630 link-preview image (drawn by pipeline/profile_cards.py into R2)
 //   /@handle/story.png  -> the member's 1080x1920 Story image (same job). Same-origin so the Share panel can download it.
-// Renamed members: the old @ keeps forwarding for 30 days (handle_history, db/126). Private or unknown profiles get the
+// Renamed members: the old @ keeps forwarding for 30 days (handle_history, db/127). Private or unknown profiles get the
 // normal page with a "private, or the link is wrong" message, and no member details.
 const SUPA = 'https://cfzpayanhvvqtkuqfgof.supabase.co';
 const KEY = 'sb_publishable_ZR1zggWL9FxxwfwoIASwSg_YDV3Nvfe';   // public key, same one the site's own scripts use
