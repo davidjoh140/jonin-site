@@ -1,16 +1,14 @@
 -- Seller shops + For Sale filters (David, Dec 17 2026).
 -- Every seller with slabs on Jonin gets a shop page at jonin.cards/shop/<slug>/ they can put in their Instagram bio.
--- PLACEHOLDER slug rule: the seller's Instagram handle when Instagram is how buyers reach them, otherwise their Jonin
--- username; hand-added vendor rows (no member account) use their vendor_ig. Lowercase, only a-z 0-9 . _ -
+-- Slug = the seller's Jonin username (David, Dec 17 2026); hand-added vendor rows (no member account) use vendor_name.
+-- Lowercase, only a-z 0-9 . _ -
 -- Additive only: featured_slab_json gains shop_slug, printing, edition (from the member's collection slab).
 -- The site works without this (featured-slabs.js works the slug out the same way and reads printing/edition from the
 -- slab's note); with it, slabs listed from a collection with no note still filter by foil type and edition.
 
 create or replace function public.seller_shop_slug(p profiles, f featured_slabs) returns text
 language sql stable set search_path to 'public' as $$
-  select nullif(lower(regexp_replace(coalesce(
-    case when p.id is not null and seller_contact_kind(p) = 'instagram' then seller_contact(p) end,
-    p.handle, f.vendor_ig, f.vendor_name), '[^A-Za-z0-9._-]', '', 'g')), '')
+  select nullif(lower(regexp_replace(coalesce(p.handle, f.vendor_name, f.vendor_ig), '[^A-Za-z0-9._-]', '', 'g')), '')
 $$;
 
 create or replace function public.featured_slab_json(f featured_slabs)

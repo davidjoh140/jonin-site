@@ -46,14 +46,10 @@
   function sv(s) { return s.seller_verified ? ' <span class="fs-sv" title="Verified seller: Jonin checked this seller">✓ Verified seller</span>' : ''; }
   // Special member title (profiles.title via featured_slab_json.vendor_title, db/117), e.g. "Diamond King".
   function vtitle(s) { return s.vendor_title ? '<span class="ptitle sm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11l4 5.2L12 20.8 2.5 8.7z M2.5 8.7h19 M9 3.5 7.6 8.7 12 20.8l4.4-12.1L15 3.5"/></svg> ' + esc(s.vendor_title) + '</span>' : ''; }
-  // Shop slug (db/126 sends shop_slug; worked out the same way here when it's missing). PLACEHOLDER rule: the seller's
-  // Instagram handle when buyers reach them on Instagram, otherwise their Jonin username.
+  // Shop slug (db/126 sends shop_slug; worked out the same way here when it's missing): the seller's Jonin username
+  // (David, Dec 17 2026); vendors David added by hand with no account use the name he gave them.
   function cleanSlug(x) { return String(x || '').replace(/^@/, '').replace(/[^A-Za-z0-9._-]/g, '').toLowerCase(); }
-  function slugOf(s) {
-    if (s.shop_slug) return s.shop_slug;
-    var l = String(s.contact_label || '');
-    return cleanSlug((s.contact_kind || 'instagram') === 'instagram' && l.length > 1 ? l : s.vendor_name);
-  }
+  function slugOf(s) { return s.shop_slug || cleanSlug(s.vendor_name); }
   function shopUrl(s) { var g = slugOf(s); return g ? '/shop/' + encodeURIComponent(g) + '/' : ''; }
   function vendorLink(s) { var n = esc(s.vendor_name || 'Seller'), u = shopUrl(s); return (u ? '<a class="fs-pf" href="' + esc(u) + '">' + n + '</a>' : '<b>' + n + '</b>') + vtitle(s); }
   // The slab's own printing and edition: from its collection record (db/126) or read from its note
@@ -468,12 +464,9 @@
   // The signed-in member's own shop slug, worked out from their profile the same way as slugOf().
   function myShopSlug() {
     var x = session(); if (!x) return Promise.resolve('');
-    return fetch(SUPA + '/rest/v1/profiles?id=eq.' + encodeURIComponent(x.user.id) + '&select=handle,instagram,sell_contact,sell_contact_kind', { headers: { apikey: KEY, Authorization: 'Bearer ' + x.access_token } })
-      .then(function (r) { return r.ok ? r.json() : []; }).then(function (a) {
-        var p = a && a[0]; if (!p) return '';
-        var kind = p.sell_contact ? p.sell_contact_kind : (p.instagram ? 'instagram' : ''), c = p.sell_contact || p.instagram || '';
-        return cleanSlug(kind === 'instagram' && c ? c : p.handle);
-      }).catch(function () { return ''; });
+    return fetch(SUPA + '/rest/v1/profiles?id=eq.' + encodeURIComponent(x.user.id) + '&select=handle', { headers: { apikey: KEY, Authorization: 'Bearer ' + x.access_token } })
+      .then(function (r) { return r.ok ? r.json() : []; }).then(function (a) { return a && a[0] ? cleanSlug(a[0].handle) : ''; })
+      .catch(function () { return ''; });
   }
   function copyLink(btn, url) {
     var done = function () { var t = btn.textContent; btn.textContent = 'Copied!'; setTimeout(function () { btn.textContent = t; }, 1600); };
