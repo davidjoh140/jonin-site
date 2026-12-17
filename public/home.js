@@ -1181,6 +1181,16 @@ async function shStartPick(){SHP.pick=SHP.sc&&SHP.sc.length&&SHP.sc[0].pinned?SH
 function shKey(r){return r.slab_id?'s'+r.slab_id:[r.card_id,r.printing||'',r.edition||''].join('|')}
 function shItem(k){if(k[0]==='s'&&/^s\d+$/.test(k)){const id=+k.slice(1);return (SHP.pool||[]).find(r=>r.slab_id===id)||(SHP.sc||[]).find(r=>r.slab_id===id)}
   return (SHP.pool||[]).find(r=>!r.slab_id&&shKey(r)===k)||(SHP.sc||[]).find(r=>!r.slab_id&&shKey(r)===k)}
+// Share image styles (David, Dec 17 2026; db/132): A New-sale look, B Sumi + shu (default), C Hero foil. The 15-minute
+// job draws all three, so picking one is instant; the Story download and the jonin.cards/@ link preview both use it.
+var SHSTY=[['A','New-sale'],['B','Sumi + shu'],['C','Hero foil']];
+function shStyles(){const c=SHP.card,k=c&&c.keys,cur=(c&&c.style)||(MYP&&MYP.share_style)||'B';
+  return `<div class="shsty"><b>Style</b><div class="shstyrow">${SHSTY.map(([s,n])=>{const t=k&&k[s]&&(k[s].thumb||k[s].story);
+    return `<button type="button" class="shst${s===cur?' on':''}" data-shsty="${s}" aria-pressed="${s===cur}">${t?`<img src="https://img.jonin.cards/${esc(t)}" alt="" loading="lazy">`:`<i>${s}</i>`}<span>${esc(n)}</span></button>`}).join('')}</div></div>`}
+async function shStyle(s){if(!MYP||!ME)return;const prev=(SHP.card&&SHP.card.style)||MYP.share_style||'B';if(s===prev)return;
+  const r=await sb.from('profiles').update({share_style:s}).eq('id',ME.id).select().maybeSingle();if(r.error){toast('Could not change your style. Try again.');return}
+  if(r.data)MYP=r.data;if(SHP.card){SHP.card.style=s;const k=SHP.card.keys&&SHP.card.keys[s];if(k){SHP.card.story_key=k.story;SHP.card.og_key=k.og}}
+  shPaint();toast('Style changed. Your Story image and link preview use it now.')}
 function shPaint(keepFocus){const m=document.querySelector('.shmod');if(!m)return;const at=atLink(),short=at.replace(/^https?:\/\//,''),max=8;
   const story=SHP.card&&SHP.card.story_key?'/@'+encodeURIComponent(MYP.handle)+'/story.png?v='+encodeURIComponent((SHP.card.story_key.match(/-([0-9a-f]{8})\.png$/)||[])[1]||''):'';
   let body;
@@ -1195,6 +1205,7 @@ function shPaint(keepFocus){const m=document.querySelector('.shmod');if(!m)retur
     <div class="shlink"><code>${esc(short)}</code><button type="button" class="pill" data-copy="${esc(at)}">Copy link</button><a class="clear" href="/@${esc(encodeURIComponent(MYP.handle))}">Open</a></div>
     <div class="shtip"><b>Put it in your Instagram bio</b><ol><li>Copy your link above.</li><li>In Instagram, go to your profile and tap <b>Edit profile</b>.</li><li>Tap <b>Links</b> → <b>Add external link</b>, paste it, and give it a title like “My collection”.</li></ol></div>
     <div class="shsc"><div class="schead"><b>Your showcase</b><span class="mt">${!sc?'':sc.length&&sc[0].pinned?'Your picks':'Picked automatically from your best cards'}</span><button type="button" class="clear" data-shpick>${sc&&sc.length&&sc[0].pinned?'Change picks':'Pick my cards'}</button></div>${!sc?'<p class="mt">Loading…</p>':sc.length?`<div class="scrow">${sc.map(scTile).join('')}</div>`:'<p class="mt">Add cards to your collection and your best ones show here.</p>'}</div>
+    ${shStyles()}
     <div class="shstory"><div><b>Story image</b><p class="mt">${story?(SHP.card.current?'Post it to your Instagram Story with a link sticker to your page.':'Your latest changes show on this image within about 15 minutes.'):'Your image is being made. It shows here within about 15 minutes.'}</p>${story?`<a class="pill" href="${esc(story)}" download="${esc(MYP.handle)}-jonin-collection.png">⤓ Download Story image</a>`:''}</div>${story?`<img src="${esc(story)}" alt="Your Jonin collection Story image">`:''}</div>`}
   m.innerHTML=`<div class="slmodb shbox"><button type="button" class="x" data-shx aria-label="Close">×</button>${body}</div>`;
   if(keepFocus){const q=m.querySelector('[data-shq]');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}}
@@ -1203,6 +1214,7 @@ async function shSave(items){if(SHP.busy)return;SHP.busy=true;shPaint();const r=
   const a=await sb.rpc('my_showcase');SHP.sc=(a&&!a.error&&a.data)||[];SHP.pick=null;SHP.q='';toast(items.length?'Showcase saved.':'Showcase is back to automatic.');shPaint()}
 function shClick(e){const t=e.target,m=e.currentTarget;
   if(t===m||t.closest('[data-shx]')){shClose();return}
+  {const st=t.closest('[data-shsty]');if(st){shStyle(st.dataset.shsty);return}}
   if(t.closest('[data-shpick]')){shStartPick();return}
   if(t.closest('[data-shback]')){SHP.pick=null;SHP.q='';shPaint();return}
   if(t.closest('[data-shauto]')){shSave([]);return}
