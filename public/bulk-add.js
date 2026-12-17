@@ -64,7 +64,17 @@
     '.jb-go{min-height:42px;padding:0 18px;border-radius:10px;background:var(--red,#C9474B);border:0;color:#fff;font-weight:600;font-size:15px;cursor:pointer}.jb-go:disabled{opacity:.45;cursor:not-allowed}' +
     '.jb-note{color:var(--mute,#BDB2A2);font-size:12px}.jb-bad{color:#ff8b8b}.jb-ok{color:#8be38b}' +
     '.jb-miss{margin:10px 0;padding:10px 12px;border:1px solid var(--buyline,#5E2627);background:var(--buybg,#2B1512);border-radius:10px;font-size:13px}.jb-miss li{margin:2px 0}' +
-    '.jb-help{color:var(--mute,#BDB2A2);font-size:13px;margin:0 0 8px}.jb-help code{background:var(--panel,#1E1A16);padding:1px 5px;border-radius:5px}';
+    '.jb-help{color:var(--mute,#BDB2A2);font-size:13px;margin:0 0 8px}.jb-help code{background:var(--panel,#1E1A16);padding:1px 5px;border-radius:5px}' +
+    '.qa-in{background:var(--panel,#1E1A16);border:1px solid var(--edge,#3A332B);border-radius:10px;color:var(--ink,#F7F1E3);font:16px Inter,sans-serif;padding:9px 12px;box-sizing:border-box}.qa-q{width:100%}' +
+    '.qa-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;padding:2px 0 12px}' +
+    '.qa-card{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:3px;padding:6px;border-radius:12px;border:1px solid var(--line2,#29231E);background:var(--panel,#1E1A16)}.qa-card:hover,.qa-card:focus-visible{border-color:var(--acc,#E0603F)}' +
+    '.qa-card img{width:100%;aspect-ratio:5/7;object-fit:cover;border-radius:7px;background:var(--deep,#110E0C)}.qa-card b{font-size:12.5px;line-height:1.25}.qa-card span{font-size:11.5px;color:var(--mute,#BDB2A2)}' +
+    '.qa-ed{border:1px solid var(--edge,#3A332B);border-radius:14px;padding:12px 14px;margin:2px 0 12px;background:var(--panel,#1E1A16)}.qa-edh{display:flex;gap:12px;align-items:center;margin-bottom:6px}.qa-edh img{width:64px;border-radius:6px}.qa-edh div{flex:1;display:flex;flex-direction:column;gap:2px}.qa-edh b{font-size:16px}' +
+    '.qa-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 0}.qa-l{width:84px;color:var(--mute,#BDB2A2);font-size:13px}' +
+    '.qa-b{min-height:36px;min-width:40px;padding:0 12px;border-radius:9px;border:1px solid var(--edge,#3A332B);background:var(--deep,#110E0C);color:var(--ink,#F7F1E3);font:600 14px Inter,sans-serif;cursor:pointer}.qa-b.on{background:var(--red,#C9474B);border-color:var(--red,#C9474B);color:#fff}' +
+    '.qa-step{display:flex;gap:8px;align-items:center}.qa-step b{min-width:22px;text-align:center}' +
+    '.qa-list{border-top:1px solid var(--line2,#29231E);padding-top:8px}.qa-lh{padding:4px 0}.qa-li{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line2,#29231E);font-size:13.5px}.qa-li img{width:34px;border-radius:4px}.qa-li span{flex:1}' +
+    '@media(max-width:600px){.qa-l{width:100%}.qa-grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}}';
   var ov = null, st = { tab: 'set', set: '', ticks: new Set(), imp: null };
 
   function open(tab, set) {
@@ -80,16 +90,18 @@
     }
     st.tab = tab || st.tab;
     if (set && J.data().byId[set]) { st.set = set; st.ticks = null; }
-    ov.hidden = false; document.body.style.overflow = 'hidden'; ov.querySelector('#jb-h').textContent = 'Add cards fast'; paint();
+    ov.hidden = false; document.body.style.overflow = 'hidden'; paint();
   }
   function close() {
     if (ov) ov.hidden = true; document.body.style.overflow = '';
     if (st.list) { st.list = null; API().done(); if (location.hash !== '#mine') location.hash = 'mine'; }   // closed the "List any for sale?" step
   }
   function paint() {
-    [].forEach.call(ov.querySelectorAll('[data-jbtab]'), function (b) { b.hidden = false; b.setAttribute('aria-pressed', b.dataset.jbtab === st.tab); });
+    // Quick add and Add a whole set are separate buttons now (David, Dec 17 2026), so no tabs and each has its own title.
+    [].forEach.call(ov.querySelectorAll('[data-jbtab]'), function (b) { b.hidden = true; });
+    ov.querySelector('#jb-h').textContent = st.tab === 'set' ? 'Add a whole set' : 'Quick add';
     var box = ov.querySelector('#jb-in');
-    if (st.tab === 'set') paintSet(box); else paintImport(box);
+    if (st.tab === 'set') paintSet(box); else if (st.paste) paintImport(box); else paintPicker(box);
   }
   function who() { return API().signed() ? 'your collection' : 'this device (sign up to keep it)'; }
   function condSel(name) { return '<select data-jb="' + name + '" aria-label="Condition">' + CONDS.map(function (c) { return '<option value="' + c[0] + '">' + c[1] + '</option>'; }).join('') + '</select>'; }
@@ -165,7 +177,7 @@
       '<div class="jb-bar" style="padding:10px 0"><label class="pill" style="cursor:pointer">Upload CSV<input type="file" accept=".csv,.txt,text/csv,text/plain" data-jb="file" hidden></label>' +
       '<button type="button" class="pill" data-jbcheck' + (st.busy ? ' disabled' : '') + '>' + (st.busy ? esc(st.busy) : 'Check list') + '</button><label>Condition if not given ' + condSel('icond') + '</label></div>' +
       (imp ? impResult(imp) : '') + '</div>' +
-      '<div class="jb-ft"><span class="jb-s" id="jb-sum">' + (imp ? '' : 'Paste or upload, then Check list.') + '</span><button type="button" class="jb-go" data-jbgo="import" disabled>Add</button></div>';
+      '<div class="jb-ft"><button type="button" class="pill" data-qapick-mode>Pick cards instead</button><span class="jb-s" id="jb-sum">' + (imp ? '' : 'Paste or upload, then Check list.') + '</span><button type="button" class="jb-go" data-jbgo="import" disabled>Add</button></div>';
     var c = ov.querySelector('[data-jb=icond]'); if (c && st.icond) c.value = st.icond;
     if (imp) syncImport();
   }
@@ -232,6 +244,97 @@
         else k.why = 'PSA can’t look this up right now. Type the card number and grade.';
       }).then(next, next);
     })();
+  }
+
+  /* ---------- Quick add picker (David, Dec 17 2026: "let people add cards with options") ----------
+     Search -> tap a card -> pick Raw or Slab, version, condition / grader + grade (buttons) -> Add to list. The list
+     builds up below; Add all saves it, then slabs get the "List any for sale?" step. Pasting a list stays behind a link.
+     PLACEHOLDER: grade buttons 10 to 1 in half steps down to 8.5, then whole numbers; "Other" lets them type one. */
+  var QA = { q: '', cur: null, list: [] };
+  var GRADE_BTNS = ['10', '9.5', '9', '8.5', '8', '7', '6', '5', '4', '3', '2', '1'];
+  var thumb = function (c) { return c.th || c.img || ''; };
+  function qaSearch(q) {
+    var D = API().data(), t = q.trim().toLowerCase(); if (!t) return [];
+    var nk = numKey(t), words = t.split(/\s+/);
+    var out = [];
+    D.cards.forEach(function (c) {
+      var num = numKey(c.n), hay = (c.name + ' ' + c.n + ' ' + setName(c) + ' ' + ((D.byId[c.s] || {}).code || '')).toLowerCase(), sc = 0;
+      if (num === nk) sc = 100; else if (nk.length > 1 && num.indexOf(nk) === 0 && /\d/.test(nk)) sc = 60;
+      else if (words.every(function (w) { return hay.indexOf(w) >= 0; })) sc = c.name.toLowerCase().indexOf(t) === 0 ? 40 : 20;
+      if (sc) out.push([sc, c]);
+    });
+    out.sort(function (a, b) { return b[0] - a[0] || (+a[1].s || 99) - (+b[1].s || 99); });
+    return out.slice(0, 30).map(function (x) { return x[1]; });
+  }
+  function qaNewCur(c) { var d = defVer(c); return { c: c, kind: 'raw', p: d[0], e: d[1], cond: 'NM', q: 1, grader: 'PSA', grade: '', cert: '' }; }
+  var btn = function (on, attr, val, label) { return '<button type="button" class="qa-b' + (on ? ' on' : '') + '" ' + attr + '="' + esc(val) + '" aria-pressed="' + !!on + '">' + esc(label) + '</button>'; };
+  function qaEditor(k) {
+    var c = k.c, cs = API().combos(c);
+    var vers = cs.length > 1 ? '<div class="qa-row"><span class="qa-l">Version</span>' + cs.map(function (x, j) { return btn(x[0] === k.p && x[1] === k.e, 'data-qav', j, short(x[0], x[1])); }).join('') + '</div>' : '';
+    var kind = '<div class="qa-row"><span class="qa-l">Type</span>' + btn(k.kind === 'raw', 'data-qak', 'raw', 'Raw') + btn(k.kind === 'slab', 'data-qak', 'slab', 'Slab') + '</div>';
+    var rest = k.kind === 'raw'
+      ? '<div class="qa-row"><span class="qa-l">Condition</span>' + CONDS.map(function (x) { return btn(k.cond === x[0], 'data-qac', x[0], x[0]); }).join('') + '</div>' +
+        '<div class="qa-row"><span class="qa-l">Copies</span><span class="qa-step"><button type="button" class="qa-b" data-qaq="-1" aria-label="One less">−</button><b>' + k.q + '</b><button type="button" class="qa-b" data-qaq="1" aria-label="One more">+</button></span></div>'
+      : '<div class="qa-row"><span class="qa-l">Grader</span>' + GRADERS.map(function (g) { return btn(k.grader === g, 'data-qag', g, g); }).join('') + '</div>' +
+        '<div class="qa-row"><span class="qa-l">Grade</span>' + GRADE_BTNS.map(function (g) { return btn(k.grade === g, 'data-qagr', g, g); }).join('') +
+        '<input class="qa-in" data-qagx maxlength="12" placeholder="Other (Pristine 10…)" value="' + esc(GRADE_BTNS.indexOf(k.grade) < 0 ? k.grade : '') + '" style="width:150px"></div>' +
+        '<div class="qa-row"><span class="qa-l">Cert</span><input class="qa-in" data-qacert maxlength="30" inputmode="numeric" placeholder="Optional, from the label" value="' + esc(k.cert) + '" style="width:200px"></div>';
+    var ready = k.kind === 'raw' || k.grade;
+    return '<div class="qa-ed"><div class="qa-edh"><img src="' + esc(thumb(c)) + '" alt="" loading="lazy"><div><b>' + esc(c.name) + '</b><span class="jb-note">' + esc(setName(c) + ' · ' + c.n) + '</span></div><button type="button" class="jb-x" data-qacancel aria-label="Back to search">×</button></div>' +
+      kind + vers + rest + '<div class="qa-row"><button type="button" class="jb-go" data-qaadd' + (ready ? '' : ' disabled') + '>' + (ready ? 'Add to list' : 'Pick a grade') + '</button></div></div>';
+  }
+  function qaItemLine(k) {
+    return k.kind === 'slab' ? k.grader + ' ' + k.grade + (k.cert ? ' · cert ' + k.cert : '') : 'Raw ' + k.cond + (k.q > 1 ? ' × ' + k.q : '');
+  }
+  function paintPicker(box) {
+    var res = QA.cur ? '' : qaSearch(QA.q);
+    var grid = QA.cur ? qaEditor(QA.cur) : QA.q.trim()
+      ? (res.length ? '<div class="qa-grid">' + res.map(function (c, i) { return '<button type="button" class="qa-card" data-qapick="' + i + '"><img src="' + esc(thumb(c)) + '" alt="" loading="lazy"><b>' + esc(c.name) + '</b><span>' + esc(setName(c) + ' · ' + c.n) + '</span></button>'; }).join('') + '</div>'
+        : '<p class="jb-help">No cards match “' + esc(QA.q) + '”.</p>')
+      : '<p class="jb-help">Search for a card by name or number, tap it, pick the options, and add it to your list.</p>';
+    var list = QA.list.length ? '<div class="qa-list"><div class="qa-lh"><b>Your list · ' + QA.list.length + '</b></div>' + QA.list.map(function (k, i) {
+      return '<div class="qa-li"><img src="' + esc(thumb(k.c)) + '" alt="" loading="lazy"><span><b>' + esc(k.c.name) + '</b> <span class="jb-note">' + esc(k.c.n + ' · ' + short(k.p, k.e)) + '</span><br>' + esc(qaItemLine(k)) + '</span><button type="button" class="jb-x" data-qadel="' + i + '" aria-label="Remove">×</button></div>';
+    }).join('') + '</div>' : '';
+    box.innerHTML = (QA.cur ? '' : '<div class="jb-bar"><input class="qa-in qa-q" data-qaq-in type="search" placeholder="Search cards: Itachi, N-001, Path to Hokage…" value="' + esc(QA.q) + '" autocomplete="off" aria-label="Search cards"></div>') +
+      '<div class="jb-body">' + grid + list + '</div>' +
+      '<div class="jb-ft"><button type="button" class="pill" data-qapaste>Paste a list instead</button><span class="jb-s" id="jb-sum">' + qaSum() + '</span><button type="button" class="jb-go" data-qago' + (QA.list.length ? '' : ' disabled') + '>' + (QA.list.length ? 'Add all ' + QA.list.length : 'Add all') + '</button></div>';
+    box._res = res;
+    var qi = box.querySelector('[data-qaq-in]'); if (qi && !st.noFocus) { qi.focus(); qi.setSelectionRange(qi.value.length, qi.value.length); }
+  }
+  function qaSum() {
+    var r = 0, s = 0; QA.list.forEach(function (k) { if (k.kind === 'slab') s++; else r += k.q; });
+    return QA.list.length ? [r ? r + ' raw cop' + (r === 1 ? 'y' : 'ies') : '', s ? s + ' slab' + (s === 1 ? '' : 's') : ''].filter(Boolean).join(' + ') + ' ready to add to ' + esc(who()) : '';
+  }
+  function qaClick(t) {
+    var b, box = ov.querySelector('#jb-in'), k = QA.cur;
+    if ((b = t.closest('[data-qapick]'))) { QA.cur = qaNewCur(box._res[+b.dataset.qapick]); return paintPicker(box), true; }
+    if (t.closest('[data-qacancel]')) { QA.cur = null; return paintPicker(box), true; }
+    if (k && (b = t.closest('[data-qak]'))) { k.kind = b.dataset.qak; return paintPicker(box), true; }
+    if (k && (b = t.closest('[data-qav]'))) { var x = API().combos(k.c)[+b.dataset.qav]; k.p = x[0]; k.e = x[1]; return paintPicker(box), true; }
+    if (k && (b = t.closest('[data-qac]'))) { k.cond = b.dataset.qac; return paintPicker(box), true; }
+    if (k && (b = t.closest('[data-qaq]'))) { k.q = Math.max(1, Math.min(99, k.q + +b.dataset.qaq)); return paintPicker(box), true; }
+    if (k && (b = t.closest('[data-qag]'))) { k.grader = b.dataset.qag; return paintPicker(box), true; }
+    if (k && (b = t.closest('[data-qagr]'))) { k.grade = b.dataset.qagr; return paintPicker(box), true; }
+    if (k && t.closest('[data-qaadd]')) {
+      if (k.kind === 'slab' && !k.grade) return true;
+      QA.list.push(k); QA.cur = null; QA.q = ''; return paintPicker(box), true;
+    }
+    if ((b = t.closest('[data-qadel]'))) { QA.list.splice(+b.dataset.qadel, 1); return paintPicker(box), true; }
+    if (t.closest('[data-qapaste]')) { st.paste = true; return paint(), true; }
+    if (t.closest('[data-qapick-mode]')) { st.paste = false; return paint(), true; }
+    if ((b = t.closest('[data-qago]'))) {
+      var raw = QA.list.filter(function (k) { return k.kind === 'raw'; }), slab = QA.list.filter(function (k) { return k.kind === 'slab'; });
+      saveQuick(b, raw, slab, function () { QA.list = []; QA.cur = null; QA.q = ''; });
+      return true;
+    }
+    return false;
+  }
+  function qaInput(t) {
+    var box = ov.querySelector('#jb-in');
+    if (t.matches('[data-qaq-in]')) { QA.q = t.value; clearTimeout(qaInput.t); qaInput.t = setTimeout(function () { paintPicker(box); }, 120); return true; }
+    if (QA.cur && t.matches('[data-qagx]')) { QA.cur.grade = t.value.trim(); var a = box.querySelector('[data-qaadd]'); if (a) { a.disabled = !QA.cur.grade; a.textContent = QA.cur.grade ? 'Add to list' : 'Pick a grade'; } [].forEach.call(box.querySelectorAll('[data-qagr]'), function (x) { x.classList.toggle('on', x.dataset.qagr === QA.cur.grade); }); return true; }
+    if (QA.cur && t.matches('[data-qacert]')) { QA.cur.cert = t.value.replace(/\s/g, ''); return true; }
+    return false;
   }
 
   /* ---------- parsing ---------- */
@@ -395,6 +498,7 @@
     if (t === ov || t.closest('[data-jbx]')) return close();
     var b;
     if ((b = t.closest('[data-jbtab]'))) { st.tab = b.dataset.jbtab; return paint(); }
+    if (st.tab === 'import' && !st.list && qaClick(t)) return;
     if ((b = t.closest('[data-jbq]'))) {
       var cards = ov.querySelector('#jb-in')._cards, how = b.dataset.jbq;
       if (how === 'base') tickBase(); else { st.ticks = new Set(); if (how === 'all') cards.forEach(function (c) { API().combos(c).forEach(function (x) { st.ticks.add(key(c, x[0], x[1])); }); }); }
@@ -440,6 +544,7 @@
   }
   function onInput(e) {
     var t = e.target, im = st.imp;
+    if (st.tab === 'import' && !st.paste && qaInput(t)) return;
     if (t.matches('[data-jb=qty]')) syncSet(); if (t.matches('[data-jb=txt]')) st.txt = t.value;
     if (im && t.matches('[data-jbigr]')) { im.ok[+t.dataset.jbigr].grade = t.value.trim(); return syncImport(); }
     if (im && t.matches('[data-jbpgr]')) { im.pick[+t.dataset.jbpgr].grade = t.value.trim(); return syncImport(); }
@@ -475,8 +580,9 @@
     }).catch(function () { b.disabled = false; b.textContent = 'Try again'; });
   }
   /* Quick add: raw copies through add(), slabs through addSlabs(), then offer the new slabs for sale. */
-  function goQuick(b) {
-    var ch = chosen(), J = API();
+  function goQuick(b) { var ch = chosen(); saveQuick(b, ch.raw, ch.slab, function () { st.imp = null; st.txt = ''; }); }
+  function saveQuick(b, chRaw, chSlab, onOk) {
+    var ch = { raw: chRaw, slab: chSlab }, J = API();
     if (!ch.raw.length && !ch.slab.length) return;
     b.disabled = true; b.textContent = 'Adding…';
     var raws = ch.raw.map(function (o) { return { c: o.c, p: o.p, e: o.e, q: o.q, cond: o.cond }; });
@@ -486,7 +592,7 @@
       if (!r1.ok) return fail();
       return (slabs.length ? J.addSlabs(slabs) : Promise.resolve({ ok: true, slabs: [] })).then(function (r2) {
         if (!r2.ok) return fail();
-        st.imp = null; st.txt = '';
+        onOk();
         var msg = 'Added ' + [r1.n ? r1.n + ' raw cop' + (r1.n === 1 ? 'y' : 'ies') : '', r2.slabs.length ? r2.slabs.length + ' slab' + (r2.slabs.length === 1 ? '' : 's') : ''].filter(Boolean).join(' and ') + ' to your collection.';
         if (r2.slabs.length && J.signed()) return listStep(r2.slabs, msg);
         close(); toast(msg + (r2.slabs.length ? ' Make a free account to list slabs for sale.' : ''));
