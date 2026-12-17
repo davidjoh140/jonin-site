@@ -570,7 +570,7 @@ async function setUser(u){if((u&&u.id)===(ME&&ME.id))return;if(u)sentClear();con
   paintAcct();favFirst();refreshMarks();if(sel>=0&&list[sel])renderMyColl(list[sel]);if(VIEW==='mine'){if(ME||gCount())renderMine();else{history.replaceState(null,'',location.pathname);view('cards')}}}
 let AUTHREADY=false;
 function hasSession(){if(ME)return true;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k)&&(!AUTHREADY||!sb))return true}}catch(_){}return false}
-function paintAcct(){const n=ME?0:gCount(),el=$('#acct');if(el&&window.JoninAcct){const st={home:1,user:!!ME,uid:ME&&ME.id,handle:(MYP&&MYP.handle)||'',fav:MYP&&MYP.fav_character&&favName(MYP.fav_character)?MYP.fav_character:null,avatar:MYP&&MYP.avatar,badge:MYBADGE,pts:FBPTS,guest:n,seller:!!(MYP&&MYP.seller_verified)};const cc=JoninAcct.cached();const c=cc&&(ME?(!MYP&&cc.uid===ME.id):(!AUTHREADY&&hasSession()))?cc:null;if(c)Object.assign(st,c,{user:true,pts:FBPTS||c.pts,badge:MYBADGE||c.badge,seller:MYP?st.seller:!!c.seller});el.innerHTML=JoninAcct.html(st);if(AUTHREADY&&(!ME||MYP))JoninAcct.cache(ME?st:null);}
+function paintAcct(){const n=ME?0:gCount(),el=$('#acct');if(el&&window.JoninAcct){const st={home:1,user:!!ME,uid:ME&&ME.id,handle:(MYP&&MYP.handle)||'',fav:MYP&&MYP.fav_character&&favName(MYP.fav_character)?MYP.fav_character:null,avatar:MYP&&MYP.avatar,badge:MYBADGE,pts:FBPTS,guest:n,seller:!!(MYP&&MYP.can_scan)};const cc=JoninAcct.cached();const c=cc&&(ME?(!MYP&&cc.uid===ME.id):(!AUTHREADY&&hasSession()))?cc:null;if(c)Object.assign(st,c,{user:true,pts:FBPTS||c.pts,badge:MYBADGE||c.badge,seller:MYP?st.seller:!!c.seller});el.innerHTML=JoninAcct.html(st);if(AUTHREADY&&(!ME||MYP))JoninAcct.cache(ME?st:null);}
   const b=$('#ctaband');if(!b)return;let off=false;try{off=Date.now()-(+localStorage.getItem('jcta')||0)<864e5}catch(_){} // closed banner comes back after a day
   // wait until we know whether they're signed in, so signed-in people never see a sign-up banner flash
   b.hidden=!!ME||off||hasSession();if(b.hidden)return;
@@ -1466,8 +1466,8 @@ window.JoninBulk={data:()=>D,signed:()=>!!ME,combos,cid,
   async saveContact(kind,contact){const r=await sb.rpc('set_sell_contact',{p_kind:kind,p_contact:contact});if(r.error)throw r.error;if(VENDOR){VENDOR.contact_kind=r.data.kind;VENDOR.contact=r.data.contact;VENDOR.contact_url=r.data.url}},
   async listSlab(id,o){const s=SLABS.find(x=>String(x.id)===String(id));if(!s)throw new Error('That slab isn’t in your collection.');return vList(s,o)},
   async done(){await loadVendor();vRefresh()},
-  // Slab scanner (public/slab-scan.js, David Dec 17 2026): approved vendors only for now (profiles.seller_verified).
-  seller:()=>!!(ME&&((MYP&&MYP.seller_verified)||(VENDOR&&VENDOR.verified))),
+  // Slab scanner (public/slab-scan.js, David Dec 17 2026): its own access list, profiles.can_scan (db/129), set in Jonin Hub.
+  seller:()=>!!(ME&&MYP&&MYP.can_scan),
   ebay:(url,id)=>url+(url.indexOf('?')>-1?'&':'?')+epnTag('slab-scan',id).replace(/&amp;/g,'&'),
   slabByCert:cert=>SLABS.find(x=>String(x.cert||'')===String(cert))||null,
   async prices(id){if(!ME||!sb)return {est:[],sales:[]};const [e,s]=await Promise.all([
