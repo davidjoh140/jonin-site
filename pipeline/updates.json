@@ -1,6 +1,9 @@
 {
   "_about": "What's new on Jonin (/updates/ and the popup in public/whatsnew.js). Newest first. Claude adds one entry per change users should know or see, in the same PR as the change, so it goes live with it. n must be unique and go up by one for each new entry: the popup shows returning visitors every entry with an n higher than the last one they saw. Plain text only; put links in links as [text, url].",
   "updates": [
+    {"n": 26, "date": "2026-12-17", "title": "Quick add: cards and slabs in one go",
+     "body": "Paste card numbers, slabs (like \"N-001 PSA 10\") or PSA certs into Quick add on My collection, check the matches, and add them all at once. Right after, you can list any of the new slabs for sale.",
+     "links": [["Open My collection", "/#mine"]]},
     {"n": 25, "date": "2026-12-06", "title": "Report a sale from the Prices menu",
      "body": "Sold or bought a slab privately? Hover Prices at the top of any page and pick Report a sale, or go straight to jonin.cards/report.",
      "links": [["Report a sale", "/report-sale/"]]},
