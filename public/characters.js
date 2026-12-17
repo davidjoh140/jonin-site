@@ -187,10 +187,15 @@
     sb.auth.getSession().then(function (r) {
       if (!r.data.session) { if (guest.size) paint(guest, false); else { PROG = {}; paintMine(false); } return; }
       // One query for the whole collection (owner-only by RLS), then counted per character in the browser: no per-character requests.
-      sb.from('collection_items').select('card_id').eq('kind', 'have').gt('qty', 0).limit(20000).then(function (res) {
-        if (res.error) return;
-        paint(new Set((res.data || []).map(function (x) { return x.card_id; })), true);
-      });
+      // Paged: Supabase returns at most 1,000 rows per request (Dec 17 2026).
+      var ids = new Set();
+      (function page(i) {
+        sb.from('collection_items').select('card_id').eq('kind', 'have').gt('qty', 0).order('card_id').range(i, i + 999).then(function (res) {
+          if (res.error) { if (i) paint(ids, true); return; }
+          (res.data || []).forEach(function (x) { ids.add(x.card_id); });
+          if ((res.data || []).length === 1000 && i < 60000) page(i + 1000); else paint(ids, true);
+        });
+      })(0);
     });
   }
   if (window.supabase) start();

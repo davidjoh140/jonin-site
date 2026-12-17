@@ -51,7 +51,10 @@
         if (!r.data.session) return guest();
         var q = sb.from('collection_items').select('card_id,printing,edition,kind,qty').gt('qty', 0);
         if (opts.set) q = q.like('card_id', opts.set + ':%');
-        var jobs = [q.limit(20000)];
+        // Paged: Supabase returns at most 1,000 rows per request (Dec 17 2026).
+        var mk = function () { var x = sb.from('collection_items').select('card_id,printing,edition,kind,qty').gt('qty', 0); if (opts.set) x = x.like('card_id', opts.set + ':%'); return x.order('card_id').order('printing').order('edition').order('kind'); };
+        var all = function (i, acc) { return mk().range(i, i + 999).then(function (r) { if (r.error) return i ? { data: acc, error: null } : r; var d = r.data || []; acc = acc.concat(d); return d.length === 1000 && i < 60000 ? all(i + 1000, acc) : { data: acc, error: null }; }); };
+        var jobs = [all(0, [])];
         if (opts.sealed && opts.sealed.length) jobs.push(sb.from('collection_sealed').select('product_id,kind,qty').in('product_id', opts.sealed).gt('qty', 0));
         return Promise.all(jobs).then(function (res) {
           if (res[0].error) throw res[0].error;
