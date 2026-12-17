@@ -14,8 +14,9 @@
    - When PSA lookups run out (site-wide 100/day, or a member's own daily cap, psa_member_cap() = 10 now), the
      scanner just says so and offers Quick add by hand. What it should do instead is still open (David: "we'll figure
      that out").
-   - Barcode types read: QR, Code 128, Code 39, ITF. Not yet checked against a real PSA label of every era.
-   - Cert from a barcode: leading zeros dropped, must then be 6-10 digits (same rule as psa-lookup).
+   - Barcode types read: QR, Code 128, Code 39 (ITF off: false reads). Not yet checked against every era of PSA label.
+   - Cert from a read: see certFrom(); a barcode must read the same cert twice in a row, a QR once.
+   - Raw reads are logged to site_events (kind 'slab-scan-read') while we tune this; remove once it works.
    - Version (printing/edition) starts from PSA's variety text (foil / 1st Edition words), else the card's default
      version, same as Quick add; the member can change it on the price screen.
    - Recent sales shown: up to 8, this version only, this PSA grade first, then other grades.
@@ -78,27 +79,64 @@
   function close() { stopCam(); if (ov) ov.hidden = true; document.documentElement.style.overflow = ''; }
 
   /* ---------- camera ---------- */
+  /* Scan mechanics v2 (David, Dec 17 2026: first try said "not the right number"):
+     - Only the codes a PSA label carries: QR (newer labels) and Code 128 / Code 39 barcodes. ITF is off: it "found"
+       numbers in label text and card art.
+     - A barcode only counts once the same cert is read twice in a row (a QR once), so a half-read doesn't go to PSA.
+     - Reads that aren't a cert are ignored quietly; after a few, the hint says what it keeps reading.
+     - Every distinct read is logged to site_events (kind 'slab-scan-read', term = what was read, ref = code type +
+       valid/invalid) so we can see what real labels hold. PLACEHOLDER: take this logging out once scans work. */
+  var R = { last: '', n: 0, bad: 0, seen: {} };
   function camView(msg) {
     S.d = null; S.c = null; S.pr = null; S.slab = null; S.msg = '';
+    R = { last: '', n: 0, bad: 0, seen: {} };
     ov.querySelector('#ss-acts').hidden = true;
     ov.querySelector('#ss-in').innerHTML = '<div class="ss-cam" id="ss-cam"></div>' +
-      '<p class="ss-help" id="ss-camm">' + (msg ? msg : 'Point your camera at the barcode or QR code on the PSA label.') + '</p>' +
+      '<p class="ss-help" id="ss-camm">' + (msg ? msg : 'Fill the box with the <b>barcode</b> or <b>QR code</b> on the PSA label (newer slabs have both on the back). Hold still a second.') + '</p>' +
+      '<div class="ss-man"><button type="button" class="ss-btn" data-ssrescan style="flex:1">↻ Rescan</button></div>' +
       '<form class="ss-man"><input data-ssman inputmode="numeric" autocomplete="off" placeholder="Or type the cert number" aria-label="PSA cert number"><button class="ss-btn" type="submit">Look up</button></form>';
     startCam();
+  }
+  /* Rescan (David, Dec 17 2026): the ↻ Rescan button, or tapping the camera picture, restarts the camera from scratch
+     and forgets what it had read so far. */
+  var restarting = false;
+  function rescan() {
+    if (restarting || S.busy) return;
+    restarting = true; R = { last: '', n: 0, bad: 0, seen: R.seen || {} };
+    camMsg('Restarting the camera…');
+    stopCam().then(function () {
+      restarting = false;
+      if (!ov || ov.hidden || !ov.querySelector('#ss-cam')) return;
+      ov.querySelector('#ss-cam').innerHTML = '';
+      camMsg('Fill the box with the <b>barcode</b> or <b>QR code</b> on the PSA label. Hold still a second.');
+      startCam();
+    });
   }
   function camMsg(html) { var m = ov && ov.querySelector('#ss-camm'); if (m) m.innerHTML = html; }
   function startCam() {
     loadLib().then(function () {
-      if (!ov || ov.hidden || !ov.querySelector('#ss-cam')) return;
+      if (!ov || ov.hidden || !ov.querySelector('#ss-cam') || scanner) return;
       var F = window.Html5QrcodeSupportedFormats;
-      scanner = new window.Html5Qrcode('ss-cam', { verbose: false, formatsToSupport: [F.QR_CODE, F.CODE_128, F.CODE_39, F.ITF],
+      scanner = new window.Html5Qrcode('ss-cam', { verbose: false, formatsToSupport: [F.QR_CODE, F.CODE_128, F.CODE_39],
         experimentalFeatures: { useBarCodeDetectorIfSupported: true } });
-      var box = function (w, h) { return { width: Math.max(160, Math.floor(w * 0.86)), height: Math.max(100, Math.floor(Math.min(h * 0.55, w * 0.55))) }; };
-      return scanner.start({ facingMode: 'environment' }, { fps: 12, qrbox: box }, function (txt) { gotCode(txt, 'camera'); }, function () {});
+      // A wide, short box: a slab barcode is long and thin, and a smaller box keeps the label's text out of it.
+      var box = function (w, h) { var bw = Math.max(200, Math.floor(w * 0.9)); return { width: bw, height: Math.max(110, Math.floor(Math.min(h * 0.45, bw * 0.42))) }; };
+      var cfg = { fps: 15, qrbox: box, disableFlip: true,
+        videoConstraints: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 }, advanced: [{ focusMode: 'continuous' }] } };
+      var hit = function (txt, res) {
+        var f = res && res.result && res.result.format ? String(res.result.format.formatName || res.result.format) : '';
+        gotCode(txt, 'camera', f);
+      };
+      // Sharp, high-resolution video first; phones that refuse those settings get the plain back camera.
+      var sc = scanner;
+      return sc.start({ facingMode: 'environment' }, cfg, hit, function () {}).catch(function () {
+        if (scanner !== sc) return;
+        return sc.start({ facingMode: 'environment' }, { fps: 15, qrbox: box, disableFlip: true }, hit, function () {});
+      });
     }).catch(function (e) {
       var why = String((e && (e.name || e.message)) || e || '');
       camMsg('<span class="ss-bad">' + (/NotAllowed|Permission/i.test(why) ? 'Camera access is off for jonin.cards. Allow the camera in your browser’s site settings, or type the cert number below.'
-        : why === 'Error: lib' || /lib/.test(why) ? 'The scanner didn’t load. Check your connection, or type the cert number below.'
+        : /lib/.test(why) ? 'The scanner didn’t load. Check your connection, or type the cert number below.'
         : 'Couldn’t start the camera. Type the cert number below instead.') + '</span>');
       scanner = null;
     });
@@ -109,25 +147,49 @@
     try { return s.stop().then(function () { try { s.clear(); } catch (_) {} }, function () {}); } catch (_) { return Promise.resolve(); }
   }
 
-  /* A PSA cert from what the camera read: psacard.com/cert/<n> links (QR) or a plain number (barcode). */
+  function logRead(raw, fmt, ok) {
+    var k = fmt + '|' + raw; if (R.seen[k]) return; R.seen[k] = 1;
+    try {
+      fetch('https://cfzpayanhvvqtkuqfgof.supabase.co/rest/v1/site_events', { method: 'POST', keepalive: true,
+        headers: { apikey: 'sb_publishable_ZR1zggWL9FxxwfwoIASwSg_YDV3Nvfe', 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({ kind: 'slab-scan-read', page: '/scan', term: String(raw).slice(0, 80), ref: ((fmt || '?') + (ok ? ' ok:' + ok : ' no')).slice(0, 80) }) }).catch(function () {});
+    } catch (_) {}
+  }
+
+  /* A PSA cert from what was read.
+     - A link (newer labels' QR): the number after /cert/ (or a cert= / certNo= setting), else the only 7-10 digit run.
+     - A barcode or typed number: digits only once spaces and dashes are gone; leading zeros dropped (some labels pad).
+     PSA certs are 6-10 digits today (psa-lookup's rule). */
   function certFrom(txt) {
-    var t = String(txt || '').trim(), m = t.match(/cert\/(\d{6,12})/i);
-    if (m) t = m[1];
-    t = t.replace(/[\s-]/g, '');
-    if (!/^\d+$/.test(t)) return '';
-    t = t.replace(/^0+/, '');
+    var t = String(txt || '').trim(), m;
+    if (/^https?:\/\/|www\.|\.com|\.cards/i.test(t)) {
+      m = t.match(/\/cert\/0*(\d{6,10})(?!\d)/i) || t.match(/[?&](?:cert|certno|certnumber|c)=0*(\d{6,10})(?!\d)/i);
+      if (m) return m[1];
+      var runs = t.match(/\d{7,10}/g) || [];
+      return runs.length === 1 ? runs[0].replace(/^0+/, '') : '';
+    }
+    t = t.replace(/[\s-]/g, '').replace(/^0+/, '');
     return /^\d{6,10}$/.test(t) ? t : '';
   }
 
-  function gotCode(txt, how) {
+  function gotCode(txt, how, fmt) {
     if (S.busy) return;
     var cert = certFrom(txt);
-    if (!cert) {
-      if (how === 'typed') camMsg('<span class="ss-bad">That isn’t a PSA cert number (6 to 10 digits).</span>');
-      else camMsg('<span class="ss-bad">That code isn’t a PSA cert. Try the other code on the label.</span>');
-      return;
-    }
-    S.busy = true; S.cert = cert;
+    if (how === 'camera') {
+      logRead(txt, fmt, cert);
+      if (!cert) {
+        R.bad++; R.last = ''; R.n = 0;
+        if (R.bad >= 4) camMsg('Still looking for the cert barcode. It keeps reading <code>' + esc(String(txt).slice(0, 40)) + '</code>, which isn’t a PSA cert. Aim at the barcode under the cert number, or the QR code on the back.');
+        return;
+      }
+      var qr = /QR/i.test(fmt || '');
+      if (!qr) {
+        if (R.last === cert) R.n++; else { R.last = cert; R.n = 1; }
+        if (R.n < 2) return;   // a barcode has to read the same twice in a row
+      }
+    } else if (!cert) { camMsg('<span class="ss-bad">That isn’t a PSA cert number (6 to 10 digits).</span>'); return; }
+    S.busy = true; S.cert = cert; S.how = how;
+    try { if (navigator.vibrate) navigator.vibrate(40); } catch (_) {}
     stopCam().then(function () { lookup(cert, how); });
   }
 
@@ -151,7 +213,7 @@
     var cert = esc(S.cert), msg;
     if (d.status === 'ok') msg = 'PSA says this is <b>' + esc([d.subject, d.card_number ? '#' + d.card_number : '', d.grade_label].filter(Boolean).join(' · ')) + '</b>, but Jonin couldn’t match it to a card in the index.' +
       ' You can still add it with Quick add by typing the card number.';
-    else if (d.status === 'not_found') msg = 'PSA has no record of cert ' + cert + '. Check the number and try again.';
+    else if (d.status === 'not_found') msg = 'PSA has no record of cert ' + cert + '.' + (S.how === 'camera' ? ' The camera may have misread it: check it against the number on the label, or type it below the camera.' : ' Check the number and try again.');
     else if (d.status === 'bad_cert') msg = 'That isn’t a PSA cert number.';
     else if (d.status === 'signin') msg = 'Sign in to look up certs.';
     // PLACEHOLDER (David: "we'll figure that out"): what to do once PSA lookups run out for the day.
@@ -159,7 +221,7 @@
     else if (d.reason === 'psa_limit') msg = 'Jonin has used today’s PSA lookups. Slabs someone already looked up still work. For this one, add it by hand with Quick add, or scan it again tomorrow.';
     else msg = 'PSA can’t look this up right now. Try again in a bit, or add it by hand with Quick add.';
     ov.querySelector('#ss-in').innerHTML = '<p class="ss-help" style="font-size:14px;color:var(--ink,#F7F1E3)">' + msg + '</p><p class="ss-help">Cert ' + cert + '</p>';
-    acts('<button type="button" class="ss-btn" data-ssquick>Quick add</button><button type="button" class="ss-btn go" data-ssnext>Scan next</button>');
+    acts('<button type="button" class="ss-btn" data-ssquick>Quick add</button><button type="button" class="ss-btn go" data-ssnext>↻ Scan again</button>');
   }
 
   function acts(html) { var a = ov.querySelector('#ss-acts'); a.innerHTML = html; a.hidden = false; }
@@ -227,7 +289,9 @@
   function onClick(e) {
     var t = e.target;
     if (t === ov || t.closest('[data-ssx]')) return close();
+    if (t.closest('#ss-cam')) { rescan(); return; }
     var b = t.closest('button'); if (!b || b.disabled) return;
+    if (b.matches('[data-ssrescan]')) { rescan(); return; }
     if (b.matches('[data-ssnext]')) { camView(''); return; }
     if (b.matches('[data-ssquick]')) { if (UI()) UI().open('import'); return; }
     if (b.matches('[data-ssadd]')) { add(b.dataset.ssadd === 'sell', b); return; }
