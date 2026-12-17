@@ -274,7 +274,6 @@ def slab(item, cards, w):
     # right column: grade word + number
     rx0 = lw - S(6) - right_w
     if g in ("bgs", "cgc"):
-        rb = (36, 28, 0) if g == "bgs" else (234, 242, 255)
         ld.rounded_rectangle((rx0, S(4), lw - S(6), lab_h - S(3)), S(3), fill=(27, 28, 32) if g == "bgs" else (234, 242, 255))
         rfg = (233, 215, 154) if g == "bgs" else (15, 35, 71)
     else:
