@@ -1130,16 +1130,16 @@ async function renderUser(slug){const el=$('#v-user');el.innerHTML='<p class="em
 // prize cards, then Prism > Diamond > Wavy > Spiral > Super Rare > other foils, slabs first, ties by value, one spot per
 // card. Members pick theirs in the Share panel on My collection. Share link = jonin.cards/@handle (functions/_middleware.js),
 // whose link preview and Story image are drawn every 15 min by pipeline/profile_cards.py.
-const uSlug=()=>location.hash.startsWith('#u=')?decodeURIComponent(location.hash.slice(3)):(window.JONIN_PROFILE&&JONIN_PROFILE.slug)||'';
-const atLink=()=>MYP&&MYP.handle?location.origin+'/@'+encodeURIComponent(MYP.handle):'';
-const FOILCLS={'Diamond foil':'fd','Prism foil':'fp','Wavy foil':'fw','Spiral foil':'fs','Super Rare':'fsr','Alt Art /20':'fa','1st Place prize':'fpz','Shonen Jump Championship prize':'fpz','Black & Gold foil':'fbg','Black & Gold':'fbg','Flat foil':'ff','Promo':'fpr'};
+function uSlug(){return location.hash.startsWith('#u=')?decodeURIComponent(location.hash.slice(3)):(window.JONIN_PROFILE&&JONIN_PROFILE.slug)||''}
+function atLink(){return MYP&&MYP.handle?location.origin+'/@'+encodeURIComponent(MYP.handle):''}
+var FOILCLS={'Diamond foil':'fd','Prism foil':'fp','Wavy foil':'fw','Spiral foil':'fs','Super Rare':'fsr','Alt Art /20':'fa','1st Place prize':'fpz','Shonen Jump Championship prize':'fpz','Black & Gold foil':'fbg','Black & Gold':'fbg','Flat foil':'ff','Promo':'fpr'};
 function scTile(r){const c=D&&D.cards.find(x=>cid(x)===r.card_id);if(!c)return '';
   if(r.grader){const s={grader:r.grader,grade:r.grade,printing:r.printing,edition:r.edition};return `<a class="sctile scslab" href="${cardUrl(c)}" title="${esc(c.name+' · '+r.grader+' '+r.grade)}">${slabArt(c,s)}</a>`}
   const img=c.img||c.th,ed=/1st/.test(r.edition||'')?'1st Ed':'';
   return `<a class="sctile ${FOILCLS[r.printing]||''}" href="${cardUrl(c)}" title="${esc(c.name)}"><span class="scimg">${/^https:\/\//.test(img||'')?`<img src="${esc(img)}" alt="${esc(c.name)} ${esc(c.n)}" loading="lazy" decoding="async">`:''}<i class="scfoil" aria-hidden="true"></i></span><span class="scn">${esc(c.name)}</span><span class="scp">${esc([r.printing&&r.printing!=='Normal'?r.printing:'',ed].filter(Boolean).join(' · ')||c.n)}</span></a>`}
 function scRow(rows,own){if(!rows||!rows.length)return '';const t=rows.map(scTile).join('');if(!t)return '';
   return `<section class="showcase" aria-label="Showcase"><div class="schead"><b>Showcase</b>${own?`<button type="button" class="clear" data-sharepanel="pick">${rows[0].pinned?'Change my picks':'Pick my cards'}</button>`:''}</div><div class="scrow">${t}</div></section>`}
-let SHP={card:null,sc:null,pool:null,pick:null,q:'',busy:false};
+var SHP={card:null,sc:null,pool:null,pick:null,q:'',busy:false};
 async function sharePanel(mode){if(!ME||!MYP){toast('Sign in to share your collection.');return}SHP={card:null,sc:null,pool:null,pick:null,q:'',busy:false};
   let m=document.querySelector('.shmod');if(!m){m=document.createElement('div');m.className='slmod shmod';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-label','Share your collection');document.body.appendChild(m);
     m.addEventListener('click',shClick);m.addEventListener('input',e=>{if(e.target.matches('[data-shq]')){SHP.q=e.target.value.trim().toLowerCase();shPaint(true)}})}
@@ -1148,7 +1148,7 @@ async function sharePanel(mode){if(!ME||!MYP){toast('Sign in to share your colle
 function shClose(){const m=document.querySelector('.shmod');if(m)m.remove();if(VIEW==='user')renderUser(uSlug())}
 async function shStartPick(){SHP.pick=SHP.sc&&SHP.sc.length&&SHP.sc[0].pinned?SHP.sc.map(r=>shKey(r)):[];shPaint();
   if(!SHP.pool){const r=await sb.rpc('my_showcase_pool');SHP.pool=(r&&!r.error&&r.data)||[]}shPaint()}
-const shKey=r=>r.slab_id?'s'+r.slab_id:[r.card_id,r.printing||'',r.edition||''].join('|');
+function shKey(r){return r.slab_id?'s'+r.slab_id:[r.card_id,r.printing||'',r.edition||''].join('|')}
 function shItem(k){if(k[0]==='s'&&/^s\d+$/.test(k)){const id=+k.slice(1);return (SHP.pool||[]).find(r=>r.slab_id===id)||(SHP.sc||[]).find(r=>r.slab_id===id)}
   return (SHP.pool||[]).find(r=>!r.slab_id&&shKey(r)===k)||(SHP.sc||[]).find(r=>!r.slab_id&&shKey(r)===k)}
 function shPaint(keepFocus){const m=document.querySelector('.shmod');if(!m)return;const at=atLink(),short=at.replace(/^https?:\/\//,''),max=8;
