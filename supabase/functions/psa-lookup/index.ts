@@ -4,6 +4,10 @@
 //   50 calls/day (psa_take with no reserve); over the limit the cert is queued and looked up later.
 // Queue call: POST {drain:true} with x-drain-token (pg_cron job 'psa-queue', hourly) works through pending slabs.
 // PSA token: Edge Function secret PSA_TOKEN (Supabase dashboard → Edge Functions → Secrets), same value as the GitHub secret.
+// New PSA API (Dec 17 2026): PSA moved Jonin to developer.collectors.com ("PSA Cert API 1.0.0", app "jonin", 100 calls/day).
+//   GET https://api.collectors.com/v1/developer/certificate/{cert}?sections=imaging with header x-api-key: <key>. One call
+//   per cert (images come in the same call). Key: Edge Function secret PSA_API_KEY (or app_secrets 'psa_api_key').
+//   When a key is set the new API is used; otherwise the old psacard.com token (which PSA now refuses with 403).
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
@@ -18,15 +22,57 @@ const digits = (n: string) => (String(n || "").match(/\d+/g) || []).join("").rep
 // Tolerate a pasted "bearer " prefix, quotes or whitespace around the token.
 const clean = (t: string) => String(t || "").trim().replace(/^["']|["']$/g, "").replace(/^bearer\s+/i, "").trim();
 let TOK = clean(Deno.env.get("PSA_TOKEN") || "");
+let KEY = clean(Deno.env.get("PSA_API_KEY") || "");
+async function psaKey() {
+  if (!KEY) {
+    const { data } = await sb.from("app_secrets").select("value").eq("name", "psa_api_key").maybeSingle();
+    KEY = clean(data?.value || "");
+  }
+  return KEY;
+}
 async function psaToken() {
+  if (await psaKey()) return KEY;
   if (!TOK) {
     const { data } = await sb.from("app_secrets").select("value").eq("name", "psa_token").maybeSingle();
     TOK = clean(data?.value || "");
   }
   return TOK;
 }
+const CALLS = async () => (await psaKey()) ? 1 : 2;   // PSA calls per cert: new API 1, old API 2 (cert + images)
+
+// Every https image URL in the new API's response, front first (the imaging section's exact shape isn't documented).
+function images(o: any) {
+  const found: { url: string; path: string }[] = [];
+  const walk = (v: any, path: string) => {
+    if (typeof v === "string") { if (/^https:\/\/\S+\.(jpe?g|png|webp)(\?|$)/i.test(v)) found.push({ url: v, path }); }
+    else if (Array.isArray(v)) v.forEach((x, i) => walk(x, path + "." + i));
+    else if (v && typeof v === "object") Object.keys(v).forEach((k) => walk(v[k], path + "." + k + (typeof v.side === "string" ? ":" + v.side : "") + (v.isFront === true || v.IsFrontImage === true ? ":front" : v.isFront === false || v.IsFrontImage === false ? ":back" : "")));
+  };
+  walk(o, "");
+  const front = found.find((f) => /front/i.test(f.path) || /front/i.test(f.url)) || found.find((f) => !/back|reverse/i.test(f.path + f.url)) || null;
+  const back = found.find((f) => f !== front && (/back|reverse/i.test(f.path) || /back|reverse/i.test(f.url))) || null;
+  return { front: front?.url || null, back: back?.url || null };
+}
+
+async function fetchCertNew(cert: string, key: string) {
+  const r = await fetch(`https://api.collectors.com/v1/developer/certificate/${cert}?sections=imaging`, { headers: { "x-api-key": key, Accept: "application/json" } });
+  if (r.status === 404) return { status: "not_found" };
+  if (!r.ok) throw new Error(`PSA (new API) ${r.status}: ${(await r.text()).slice(0, 200)}`);
+  const j = await r.json();
+  if (!j || !j.number) return { status: "not_found" };
+  const sp = j.specDetails || {}, cat = sp.categoryDetails || {}, subj = (sp.subjectDetails || []).map((x: any) => x.name).filter(Boolean).join(" ");
+  const g = j.gradeValue != null ? String(j.gradeValue) : "";
+  // Same field names as the old API, so matchCard and the rest keep working.
+  const info = { CertNumber: j.number, CardNumber: sp.itemNumber || "", Subject: subj || sp.description || "",
+    CardGrade: [j.gradeShortDescription, g].filter(Boolean).join(" "), Year: cat.yearIssued || "", Brand: cat.setName || cat.baseSet || "",
+    Variety: sp.variety || sp.varietyPedigree || "", Description: sp.description || "", api: "collectors", raw: j };
+  const im = images(j);
+  return { status: "ok", info, front: im.front, back: im.back };
+}
 
 async function fetchCert(cert: string) {
+  const key = await psaKey();
+  if (key) return fetchCertNew(cert, key);
   const tok = await psaToken();
   if (!tok) throw new Error("PSA token not set");
   const h = { Authorization: `bearer ${tok}` };
@@ -46,7 +92,7 @@ async function fetchCert(cert: string) {
 async function matchCard(info: any, prefer?: string) {
   const d = digits(info.CardNumber);
   if (!d) return null;
-  const { data } = await sb.from("cards").select("id,number,name").ilike("number", `%${d}%`).limit(200);
+  const { data } = await sb.from("cards").select("id,number,name").ilike("number", `%${d}%`).limit(5000);   // short numbers like N-US-004 ("4") match thousands; 200 cut real hits off
   const subj = new Set(words(info.Subject));
   const pnum = String(info.CardNumber || "");
   const hits = (data || []).filter((c: any) => {
@@ -92,7 +138,7 @@ Deno.serve(async (req) => {
     const { data: certs } = await sb.rpc("psa_pending_certs", { p_limit: 20 });
     let done = 0;
     for (const cert of (certs || []) as string[]) {
-      const { data: ok } = await sb.rpc("psa_take", { p_calls: 2, p_reserve: 0 });
+      const { data: ok } = await sb.rpc("psa_take", { p_calls: await CALLS(), p_reserve: 0 });
       if (!ok) break;
       await lookup(cert); done++;
     }
