@@ -1490,6 +1490,10 @@ window.JoninBulk={data:()=>D,signed:()=>!!ME,combos,cid,
   // Raw card scanner (slab-scan.js raw mode, David Dec 17 2026): raw estimates by condition (price_estimates_cond), the
   // version's overall estimates (price_estimates, for the all-conditions fallback), raw comps with condition, and
   // the card's live eBay listings (card_listings, the same list as the card page's Available to buy).
+  // Raw card Snap scanner (slab-scan.js, David Dec 17 2026): one photo -> card-identify Edge Function (Gemini reads name +
+  // number, Jonin finds the card). {check:true} only returns the member's snaps left.
+  async identify(body){if(!ME||!sb)return {status:'signin'};try{const r=await sb.functions.invoke('card-identify',{body});
+    if(r.error){try{return await r.error.context.json()}catch(_){return {status:'error'}}}return r.data||{status:'error'}}catch(_){return {status:'error'}}},
   async rawPrices(id){if(!ME||!sb)return {cond:null};const [c,e,s,l]=await Promise.all([
       sb.from('price_estimates_cond').select('printing,edition,condition,estimate,sales_count,last_sold_at,last_price').eq('card_id',id),
       sb.from('price_estimates').select('printing,edition,grader,grade,estimate,sales_count,last_sold_at,last_price').eq('card_id',id).eq('grader','Raw'),
