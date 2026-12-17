@@ -576,17 +576,64 @@
     el.innerHTML = list.map(cardBtn).join('') || (q.length >= 2 ? '<p class="ss-help">No cards match that.</p>' : '');
   }
 
-  // Name contains q, or number matches (spaces/dashes ignored; digits alone match the end, so 525 finds N-525).
-  function searchCards(q, max) {
-    var D = J().data(); q = String(q || '').trim().toLowerCase(); if (q.length < 2) return [];
-    var nk = function (v) { return String(v || '').toLowerCase().replace(/[\s-]+/g, ''); }, qn = nk(q), dig = /^\d+$/.test(qn), qd = qn.replace(/^0+/, '');
-    var hit = [], num = [];
-    (D && D.cards || []).forEach(function (c) {
-      var n = nk(c.n);
-      if (n === qn || (dig && n.replace(/^[a-z]+/, '').replace(/^0+/, '') === qd)) num.push(c);
-      else if (String(c.name || '').toLowerCase().indexOf(q) > -1) hit.push(c);
+  /* Relaxed search (David, Dec 17 2026: "neji 18 doesn't bring up Neji N-US-018; all variations should filter down to
+     the right card"). The query is split into pieces at spaces, dashes and letter/number boundaries ("n-us-018",
+     "us18", "neji 18", "hyuga us 018", "neij 18" all work). Every piece has to match something on the card:
+       - a number piece matches the card number's digits (leading zeros ignored; 18 = 018), best when equal;
+       - a word piece matches the start of a word in the name (1 typo allowed from 4 letters), else the letters of the
+         card number (n, us, j, m...) or the set name.
+     Words about the version (1st, unlimited, foil, diamond, wavy, nm...) are ignored: the version is picked after.
+     Best matches first. PLACEHOLDER: scores. */
+  var SKIP = /^(1st|first|ed|edition|unl|unlimited|foil|holo|diamond|wavy|super|rare|normal|nm|lp|mp|hp|dmg|raw|card|ccg)$/;
+  function pieces(v, skip) {   // words first (so "1st" is dropped whole), then letters and numbers apart ("us018" -> us 018)
+    var out = [];
+    String(v || '').toLowerCase().split(/[^a-z0-9]+/).forEach(function (w) {
+      if (!w || (skip && SKIP.test(w))) return;
+      w.replace(/([a-z])(\d)/g, '$1 $2').replace(/(\d)([a-z])/g, '$1 $2').split(' ').forEach(function (x) { if (x) out.push(x); });
     });
-    return num.concat(hit).slice(0, max);
+    return out;
+  }
+  function lev1(a, b) {   // one typo at most: a letter added, missing, wrong, or two letters swapped ("neij")
+    if (a.length === b.length) { var d = []; for (var q = 0; q < a.length; q++) if (a[q] !== b[q]) d.push(q); if (d.length === 2 && d[1] === d[0] + 1 && a[d[0]] === b[d[1]] && a[d[1]] === b[d[0]]) return true; }
+    if (Math.abs(a.length - b.length) > 1) return false;
+    var i = 0, j = 0, e = 0;
+    while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++e > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } }
+    return e + (a.length - i) + (b.length - j) <= 1;
+  }
+  var SIDX = null;
+  function searchIdx() {
+    var D = J().data(); if (SIDX && SIDX.D === D) return SIDX.list;
+    var list = (D && D.cards || []).map(function (c) {
+      var np = pieces(c.n);
+      return { c: c, words: pieces(c.name), nl: np.filter(function (x) { return /^[a-z]+$/.test(x); }), nd: np.filter(function (x) { return /^\d+$/.test(x); }).map(function (x) { return x.replace(/^0+/, '') || '0'; }), set: pieces(setName(c)) };
+    });
+    SIDX = { D: D, list: list }; return list;
+  }
+  function searchCards(q, max) {
+    var t = pieces(q, true);
+    if (!t.length || String(q || '').trim().length < 2) return [];
+    var out = [];
+    searchIdx().forEach(function (e) {
+      var score = 0;
+      for (var k = 0; k < t.length; k++) {
+        var w = t[k], s = 0;
+        if (/^\d+$/.test(w)) {
+          var d = w.replace(/^0+/, '') || '0';
+          if (e.nd.indexOf(d) > -1) s = 6; else if (e.nd.some(function (x) { return x.indexOf(d) === 0; })) s = 2;
+        } else {
+          if (e.words.indexOf(w) > -1) s = 5;
+          else if (e.words.some(function (x) { return x.indexOf(w) === 0; })) s = 4;
+          else if (w.length >= 4 && e.words.some(function (x) { return lev1(w, x) || (x.length > w.length && lev1(w, x.slice(0, w.length))); })) s = 3;
+          else if (e.nl.indexOf(w) > -1) s = 2;
+          else if (e.set.some(function (x) { return x.indexOf(w) === 0; })) s = 1;
+        }
+        if (!s) return;
+        score += s;
+      }
+      out.push([score, e.c]);
+    });
+    out.sort(function (a, b) { return b[0] - a[0] || a[1].name.length - b[1].name.length; });
+    return out.slice(0, max).map(function (x) { return x[1]; });
   }
 
   /* ---------- the card found: versions, condition, price, + List / + Collection ---------- */
@@ -881,5 +928,5 @@
       else if (++tries > 100) clearInterval(wait);
     }, 150);
   }
-  window.JoninSlabScan = { open: open, close: close, certFrom: certFrom };
+  window.JoninSlabScan = { open: open, close: close, certFrom: certFrom, _search: searchCards };
 })();
