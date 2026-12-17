@@ -1509,6 +1509,11 @@ window.JoninBulk={data:()=>D,signed:()=>!!ME,combos,cid,
   // number, Jonin finds the card). {check:true} only returns the member's snaps left.
   async identify(body){if(!ME||!sb)return {status:'signin'};try{const r=await sb.functions.invoke('card-identify',{body});
     if(r.error){try{return await r.error.context.json()}catch(_){return {status:'error'}}}return r.data||{status:'error'}}catch(_){return {status:'error'}}},
+  // Lot list (slab-scan.js, David Dec 17 2026): only the raw estimates, for pricing cards on the scan list.
+  async rawEst(id){if(!ME||!sb)return {cond:null,est:[]};const [c,e]=await Promise.all([
+      sb.from('price_estimates_cond').select('printing,edition,condition,estimate,sales_count').eq('card_id',id),
+      sb.from('price_estimates').select('printing,edition,grader,grade,estimate,sales_count').eq('card_id',id).eq('grader','Raw')]);
+    return {cond:c.error?null:(c.data||[]),est:e.error?[]:(e.data||[])}},
   async rawPrices(id){if(!ME||!sb)return {cond:null};const [c,e,s,l]=await Promise.all([
       sb.from('price_estimates_cond').select('printing,edition,condition,estimate,sales_count,last_sold_at,last_price').eq('card_id',id),
       sb.from('price_estimates').select('printing,edition,grader,grade,estimate,sales_count,last_sold_at,last_price').eq('card_id',id).eq('grader','Raw'),
