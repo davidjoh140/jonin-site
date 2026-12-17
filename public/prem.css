@@ -317,3 +317,11 @@ header nav a.fsn{color:#EC7A5C}
 .ptitle.ptop svg{fill:#FFC531;stroke:#7A4E00}
 .ptitle.ptop.sm{box-shadow:none}
 .jat small.jtop{color:#D99A12}
+
+/* Profile menu fits the screen (David, Dec 17 2026): long menu scrolls inside itself so Sign out etc. are reachable on phones. */
+.jam{max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+/* Quick add button beside Sell (David, Dec 17 2026). PLACEHOLDER look: outline pill; just a + on narrow phones. */
+.jqa{display:inline-flex;align-items:center;gap:6px;box-sizing:border-box;height:36px;padding:0 14px;margin-right:8px;border-radius:999px;border:1px solid var(--edge,var(--line));background:transparent;color:var(--ink)!important;font:600 14px Inter,sans-serif;text-decoration:none!important;cursor:pointer;white-space:nowrap;flex:none}
+.jqa span{font-size:20px;line-height:1;font-weight:500;margin-top:-2px}.jqa i{font-style:normal}
+.jqa:hover{border-color:var(--acc);color:var(--acc)!important}
+@media (max-width:520px){.jqa{width:36px;padding:0;justify-content:center;margin-right:4px}.jqa i{display:none}}

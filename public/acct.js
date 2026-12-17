@@ -77,7 +77,9 @@
     var p=s.pts,rank=p&&p.rank?p.rank:'',pts=p?(p.xp!=null?p.xp:(p.points||0)):0,lo=p&&p.prev_at||0;
     var pct=p&&p.next_at?Math.min(100,Math.round((pts-lo)/(p.next_at-lo)*100)):100;
     var name=s.handle||'',ld=!name; // no name yet: profile still loading, show a quiet placeholder
-    return '<a class="jbell" href="/alerts/#inbox" title="Your alerts"'+(ALERTN==null?' hidden':'')+' aria-label="Your alerts">'+MI.bell+'<b class="jbn"'+(ALERTN?'':' hidden')+'>'+(ALERTN||'')+'</b></a>'+'<div class="jac'+(OPEN?' open':'')+'">'+
+    // Quick add next to Sell (David, Dec 17 2026): signed-in members only. PLACEHOLDER label/look.
+    var qa=(s.home?'<button type="button" class="jqa" data-bulk="import"':'<a class="jqa" href="/?quickadd=1#mine"')+' title="Quick add cards and slabs" aria-label="Quick add"><span aria-hidden="true">+</span><i>Quick add</i>'+(s.home?'</button>':'</a>');
+    return qa+'<a class="jbell" href="/alerts/#inbox" title="Your alerts"'+(ALERTN==null?' hidden':'')+' aria-label="Your alerts">'+MI.bell+'<b class="jbn"'+(ALERTN?'':' hidden')+'>'+(ALERTN||'')+'</b></a>'+'<div class="jac'+(OPEN?' open':'')+'">'+
       '<a class="jab jpf st-'+st+'" '+mine+' aria-haspopup="menu" title="'+esc((name||'Profile')+' · '+LABEL[st]+(rank?' · '+rank:''))+'">'+
         '<span class="jav">'+avatar(s,30)+(st==='premium'?band(st):st==='free'?'<i class="jbg">'+ICON[st]+'</i>':'')+'<i class="jdot"'+(UNREAD?'':' hidden')+' title="New message"></i></span>'+
         '<span class="jat">'+(ld?'<i class="jld"></i>':'<b>'+esc(name)+'</b>')+(p&&p.top?'<small class="jtop" title="#1 on the scroll leaderboard">#1 Shinobi</small>':rank?'<small>'+esc(rank)+'</small>':'')+'</span>'+CARET+'</a>'+
@@ -98,7 +100,7 @@
         // links Discord and adds them to the Jonin Club server (/discord/). PLACEHOLDER wording for David.
         (dcLinked()&&dcJoined()?'<a class="jmi" role="menuitem" href="/alerts/#prefs">'+lb('chat','Discord connected<small>Alert DMs come from the Jonin bot</small>')+'</a>'
           :'<a class="jmi" role="menuitem" href="/discord/?go=1&amp;next='+encodeURIComponent(location.pathname)+'">'+lb('chat','Connect Discord &amp; join<small>Join the Jonin Club Discord in one click</small>')+'</a>')+
-        '<button type="button" class="jmi" role="menuitem" data-jmsg>'+lb('mail','Messages<b class="jmn"'+(UNREAD?'':' hidden')+'>'+UNREAD+'</b><small>Questions from Jonin about your notes</small>')+'</button>'+
+        // Messages hidden from the menu for now (David, Dec 17 2026); the code below still works if it comes back.
         '<a class="jmi" role="menuitem" href="/missions/">'+lb('scrollClosed','Missions<small>Earn scrolls and rank up</small>')+'</a>'+
         '<a class="jmi" role="menuitem" href="/leaderboard/">'+lb('scrollClosed','Leaderboard<small>Top members by scrolls</small>')+'</a>'+
         '<a class="jmi" role="menuitem" href="/missions/#m-inv">'+lb('join','Invite friends<small>Earn scrolls for each friend who joins</small>')+'</a>'+
