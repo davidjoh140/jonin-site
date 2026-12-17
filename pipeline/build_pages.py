@@ -470,6 +470,7 @@ def rar_word(c):
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from settings import MOST_VALUABLE_CHARACTERS, MOST_VALUABLE_TOP, MOST_VALUABLE_OVERALL_TOP, MOST_VALUABLE_MIN_CARDS, CHARACTER_EXTRA_NAMES, FEATURED_CHARACTERS
 from settings import STRIP_FOIL_CHARACTERS, STRIP_HOME_N, STRIP_PAGE_N, STRIP_HOME_MIN
+from settings import PRICE_BAND_CUTOFFS
 import articles_build as AB
 import lists_build as LB
 import top100 as T100
@@ -1027,15 +1028,52 @@ def faq_block(qas, heading='Questions'):
     return html, ld
 
 
+PODIUM_BIG = 11   # PLACEHOLDER (Dec 17): price guide #4 to this rank show as large tiles under the podium (8 = two full rows of 4)
 PRICE_GUIDE_TILES = 24   # PLACEHOLDER (Dec 5): picture tiles per price band; the rest of the band is a light text list
 
 
-def guide_row(c):
-    """Text row for the rest of a price band: card link, set, free price. No image, so the page stays light."""
-    rt = range_text(c)
+def guide_raw_value(c):
+    """Raw view sort value (Dec 17 2026, David: switch between raw and graded): the middle of the card's free raw range,
+    i.e. what a typical raw copy sells for. None when the card has no raw range. PLACEHOLDER: middle of the range."""
+    pr = c.get('pr')
+    return (pr[0] + pr[1]) / 2 if pr else None
+
+
+def guide_raw_band(c):
+    """Price band of guide_raw_value (same cut-offs as the free bands), or None. The guide's Raw view and the
+    /lists/ "Naruto cards worth ..." links both use this, so their counts match."""
+    v = guide_raw_value(c)
+    return None if v is None else sum(1 for x in PRICE_BAND_CUTOFFS if v >= x)
+
+
+def guide_graded(c):
+    """Graded view headline for a card with a graded sale (c['tg']): (label, value, when).
+    The exact top graded sale where the site already shows it (c['top'][4], same sale), else the free graded range
+    for that grade (c['gh']), else the band. PLACEHOLDER fallback order for David to revisit."""
+    tg = c['tg']
+    t = c.get('top') or []
+    parts = [x for x in (tg[2] or '').split(' · ') if x]
+    grade = parts[-1] if parts and re.search(r'\b(PSA|BGS|CGC|SGC|TAG)\b', parts[-1]) else 'Graded'
+    when = sale_month(tg[3])
+    if len(t) > 4 and t[4] and t[2] == tg[2] and t[3] == tg[3]:
+        return grade, money(t[4]), when
+    gh = c.get('gh')
+    if gh and c.get('ghg') and grade == c['ghg']:
+        val = f'~{money(gh[0])}' if graded_one(c) else (money(gh[0]) if gh[0] == gh[1] else f'{money(gh[0])}–{money(gh[1])}')
+        return grade, val, when
+    return grade, BANDS[tg[1]] if 0 <= tg[1] < len(BANDS) else '', when
+
+
+def guide_row(c, mode='raw'):
+    """Text row for the rest of a price band: card link, set, the view's one price. No image, so the page stays light."""
+    if mode == 'graded':
+        g, v, _ = guide_graded(c)
+        px = f'{g}: {v}'
+    else:
+        px = 'Raw: ' + range_text(c)
     return (f'<li><a href="/card/{slug(c)}/">{e(c["name"])} <span class="h2n">{e(c["n"])}</span></a>'
             f'<span class="mt">{e(SETS_BY_ID[c["s"]]["name"])} · {e(c["r"])}</span>'
-            f'<span class="tpx">{"Raw: " + e(rt) if rt else e(graded_tile_price(c))}</span></li>')
+            f'<span class="tpx">{e(px)}</span></li>')
 
 
 def weekly_report_btn():
@@ -1054,7 +1092,6 @@ def price_guide(cards, sets, sets_by_id, mv_chars):
     priced = [c for c in cards if c.get('pb') is not None and 0 <= c['pb'] < len(BANDS)]
     order = lambda c: (c['top'][0] if c.get('top') else 10 ** 6, RANK.get(c['r'], 9))
     n = len(priced)
-    nb = [sum(1 for c in priced if c['pb'] == b) for b in range(len(BANDS))]
     upd = latest_sale(priced)
     rec = record_card(priced)
     # Dec 7 2026 (David, Search Console review): this page owns the "Naruto card value / prices" searches, so the title
@@ -1063,28 +1100,65 @@ def price_guide(cards, sets, sets_by_id, mv_chars):
     desc = (f'What are Naruto cards worth? Real sold prices for all {n:,} original Bandai Naruto CCG cards, grouped by value'
             + (f', from the {money(rec["top"][4])} record to cards under $10.' if rec and len(rec['top']) > 4 and rec['top'][4] else '.'))
     hi = len(BANDS) - 1
-    counts = (f'{nb[hi]:,} have sold for {e(BANDS[hi])} at least once (usually a graded or foil copy), '
-              + ', '.join(f'{nb[b]:,} top out at {e(BANDS[b])}' for b in range(hi - 1, 0, -1))
-              + f' and {nb[0]:,} have never sold for more than {e(BANDS[0]).lower().replace("under ", "")}')
-    answer = (f'Of the {n:,} original Bandai Naruto CCG cards with a recorded sale, {counts}.'
-              + (f' The most expensive sale so far: {record_text(rec, sets_by_id)}.' if rec else ''))
-    blocks = []
-    for b in range(len(BANDS) - 1, -1, -1):
-        cs = sorted([c for c in priced if c['pb'] == b], key=order)
-        if not cs:
-            continue
-        shown, rest = cs[:PRICE_GUIDE_TILES], cs[PRICE_GUIDE_TILES:]
-        more = (f'<details class="pgmore"><summary>See the other {len(rest):,} cards in {e(BANDS[b])}</summary>'
-                f'<ul class="pglist">{"".join(guide_row(c) for c in rest)}</ul></details>') if rest else ''
-        blocks.append(f'<section class="cgroup" id="band-{b}">{sec_head(e(BANDS[b]), f"{len(cs)} card{"s" if len(cs) != 1 else ""}")}'
-                      f'<div class="grid pgg">{"".join(pg_tile(c, i + 1) for i, c in enumerate(shown))}</div>{more}</section>')
+    # Dec 17 2026 (David): the page switches between two views, each ranked and grouped by the one number it shows.
+    # Raw value: what a raw copy usually sells for (guide_raw_value). Graded records: each card's highest graded sale.
+    # The old "Where the cards land" bar and its boxes are gone (David: made no sense).
+    raw_cs = [c for c in priced if guide_raw_band(c) is not None]
+    grd_cs = [c for c in cards if c.get('tg') and 0 <= c['tg'][1] < len(BANDS)]
+    views = (
+        ('raw', 'Raw value', 'band-', raw_cs, guide_raw_band, lambda c: (-guide_raw_value(c), RANK.get(c['r'], 9)),
+         'What an ungraded copy of each card usually sells for, from real sales. Highest first.'),
+        ('graded', 'Graded records', 'gband-', grd_cs, lambda c: c['tg'][1], lambda c: c['tg'][0],
+         'The highest sale of a graded copy (PSA, BGS, CGC) of each card. Highest first.'),
+    )
+    nr = [sum(1 for c in raw_cs if guide_raw_band(c) == b) for b in range(len(BANDS))]
+    ng = [sum(1 for c in grd_cs if c['tg'][1] == b) for b in range(len(BANDS))]
+
+    def view_html(key, cs, band_of, sort_key, idp):
+        """One view: its top band open with picture tiles, the lower bands folded, each band's first
+        PRICE_GUIDE_TILES as pictures and the rest as text rows."""
+        out_open, out_fold = '', ''
+        first = True
+        for b in range(len(BANDS) - 1, -1, -1):
+            bc = sorted([c for c in cs if band_of(c) == b], key=sort_key)
+            if not bc:
+                continue
+            shown, rest = bc[:PRICE_GUIDE_TILES], bc[PRICE_GUIDE_TILES:]
+            more = (f'<details class="pgmore"><summary>See the other {len(rest):,} cards in {e(BANDS[b])}</summary>'
+                    f'<ul class="pglist">{"".join(guide_row(c, key) for c in rest)}</ul></details>') if rest else ''
+            cnt = f'{len(bc):,} card{"s" if len(bc) != 1 else ""}'
+            tiles = ''.join(pg_tile(c, i + 1, key) for i, c in enumerate(shown))
+            if first:
+                # Dec 17 2026 (David): the biggest sales lead. #1-3 on a gold/silver/bronze podium, #4-10 large tiles,
+                # #11+ the normal grid. PLACEHOLDER tier sizes.
+                pod = ''.join(pg_tile(c, i + 1, key, f' pod p{i + 1}') for i, c in enumerate(shown[:3]))
+                big = ''.join(pg_tile(c, i + 4, key, ' big') for i, c in enumerate(shown[3:PODIUM_BIG]))
+                small = ''.join(pg_tile(c, i + PODIUM_BIG + 1, key) for i, c in enumerate(shown[PODIUM_BIG:]))
+                out_open = (f'<section class="cgroup" id="{idp}{b}">{sec_head(e(BANDS[b]), cnt)}'
+                            f'<div class="pgpod">{pod}</div>'
+                            + (f'<div class="grid pgg pgbig">{big}</div>' if big else '')
+                            + (f'<div class="grid pgg">{small}</div>' if small else '') + f'{more}</section>')
+                first = False
+            else:
+                tiles = tiles.replace(' r1"', '"', 1)   # only the open band's #1 carries the accent
+                out_fold += (f'<details class="pgband" id="{idp}{b}"><summary><span><b>{e(BANDS[b])}</b>'
+                             f'<small>{cnt}</small></span><span class="pgopen">Open</span></summary>'
+                             f'<div class="pgband-in"><div class="grid pgg">{tiles}</div>{more}</div></details>')
+        return out_open + f'<div class="pgfold">{out_fold}</div>'
+
+    tabs = ''.join(f'<button type="button" role="tab" id="pgt-{k}" aria-controls="pgv-{k}" aria-selected="{"true" if i == 0 else "false"}" data-v="{k}">{lab}</button>'
+                   for i, (k, lab, *_r) in enumerate(views))
+    panels = ''.join(f'<div class="pgv" id="pgv-{k}" role="tabpanel" aria-labelledby="pgt-{k}"{" hidden" if i else ""}>'
+                     f'<p class="pgvi">{intro}</p>{view_html(k, cs, bo, sk, idp)}</div>'
+                     for i, (k, lab, idp, cs, bo, sk, intro) in enumerate(views))
+    switch = f'<div class="pgsw" role="tablist" aria-label="Price view">{tabs}</div>'
     mv = ''.join(f'<a class="chip" href="/character/{o["slug"]}/most-valuable/"><img src="/chars/{o["slug"]}.webp" alt="" width="24" height="24" loading="lazy">{e(o["label"])}</a>'
                  for o in mv_chars)
     setchips = ''.join(f'<a class="chip" href="/set/{set_slug(x)}/">{sym_img(x)}{e(x["name"])}</a>' for x in sets)
     qas = [
         ('How much are Naruto cards worth?',
          f'Most sell for a few dollars, but it depends on the exact card. Of the {n:,} cards with a recorded sale on Jonin, '
-         f'{nb[hi]:,} have sold for {e(BANDS[hi])} at least once, usually as a graded or foil copy. To price your own cards, '
+         f'{nr[hi]:,} usually sell for {e(BANDS[hi])} as a raw copy, and {ng[hi]:,} have had a graded copy sell for {e(BANDS[hi])}. To price your own cards, '
          f'see <a href="{WORTH_GUIDE}">what are my Naruto cards worth</a>.'),
         ('What is the most expensive Naruto card?',
          (f'The highest sale on record is {record_text(rec, sets_by_id)}. ' if rec else '')
@@ -1101,16 +1175,9 @@ def price_guide(cards, sets, sets_by_id, mv_chars):
         KAYOU_QA,
     ]
     faq, faq_ld_ = faq_block(qas, 'Naruto card price questions')
-    # Dec 7 2026 page structure (David picked the before/after mockup): 1 hook (title, one line, the record sale as the
-    # one big fact), 2 the answer (price bands as a bar + four jump boxes, then the top band's cards), 3 the lower bands
-    # folded into rows, 4 reference (how sales count, guides, one sign-up box) at the bottom.
-    top_b = max((b for b in range(len(BANDS)) if nb[b]), default=hi)
-    dist_bar = ''.join(f'<i class="pgd-{b}" style="flex:{nb[b]}"></i>' for b in range(len(BANDS) - 1, -1, -1) if nb[b])
-    band_note = {hi: 'Mostly graded or foil copies', 0: f'Never sold above {e(BANDS[0]).lower().replace("under ", "")}'}
-    dist_boxes = ''.join(
-        f'<a class="pgdb{" on" if b == top_b else ""}" href="#band-{b}"><b>{nb[b]:,}</b><span>{e(BANDS[b])}</span>'
-        f'<small>{band_note.get(b, "Top out in this range")}</small></a>'
-        for b in range(len(BANDS) - 1, -1, -1) if nb[b])
+    # Page structure: 1 hook (title, one line, the record sale as the one big fact), 2 the Raw value / Graded records
+    # switch, each view's top band open and the lower bands folded (Dec 17 2026), 3 reference (how sales count, guides,
+    # one sign-up box) at the bottom.
     rec_html = ''
     if rec:
         rt_ = rec['top']
@@ -1129,18 +1196,6 @@ def price_guide(cards, sets, sets_by_id, mv_chars):
                     f'<span class="pgrec-m">{f'<span class="hlg{" g10" if grade.endswith(" 10") else ""}">{e(grade)}</span>' if grade else ''}'
                     f'{("Sold " + e(when)) if when else ""}</span></span></a>')
     upd_txt = f' · Updated <time datetime="{e(upd)}">{e(sale_day(upd))}</time>' if upd else ''
-    open_blocks, folded = [], []
-    for blk in blocks:
-        b = int(re.search(r'id="band-(\d+)"', blk).group(1))
-        if b == top_b:
-            open_blocks.append(blk)
-        else:
-            inner = blk.split('</div>', 1)[1].rsplit('</section>', 1)[0] if '</div>' in blk else blk   # drop the section header
-            inner = inner.replace(' r1"', '"', 1)   # only the open band's #1 carries the accent
-            folded.append(f'<details class="pgband" id="band-{b}"><summary><span><b>{e(BANDS[b])}</b>'
-                          f'<small>{nb[b]:,} card{"s" if nb[b] != 1 else ""}</small></span><span class="pgopen">Open</span></summary>'
-                          f'<div class="pgband-in">{inner}</div></details>')
-    open_html = ''.join(open_blocks)
     body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › Price guide</nav>
 <div class="pgx">
 <section class="pghero"><div class="pghero-t">
@@ -1150,16 +1205,13 @@ def price_guide(cards, sets, sets_by_id, mv_chars):
 {not_kayou()}
 <p class="pgsub"><a href="/top-100/">See the 100 most expensive Naruto cards →</a></p>
 </div>{rec_html}</section>
-<section class="pgdist" aria-labelledby="pgd-h"><div class="pgsh"><h2 id="pgd-h">Where the {n:,} cards land</h2><span>Grouped by each card’s highest sale, any version</span></div>
-<div class="pgbar" aria-hidden="true">{dist_bar}</div>
-<div class="pgdbs">{dist_boxes}</div>
-<p class="pgans">{answer}</p></section>
-{open_html}
-<div class="pgfold">{"".join(folded)}</div>
+<section class="pgviews" aria-label="Prices">
+{switch}
+{panels}</section>
 <section class="pgref"><div><p class="pgey">How sales are counted</p><p>{SALES_RULE} The guide updates on its own as new sales come in.</p><p><a href="/help/#which-sales">Read the method</a></p></div>
 <div><p class="pgey">Guides</p><ul><li><a href="{WORTH_GUIDE}">How to tell what your cards are worth</a></li>{(f"<li>{x}</li>") if (x := AB.guide_link('will-old-naruto-cards-go-up-in-value', 'Will old Naruto cards go up in value?')) else ''}<li><a href="/sealed/">Sealed prices</a></li><li><a href="/report-sale/">Sold a slab privately? Report the sale</a></li></ul></div>
 <div class="pgjoin"><b>Exact prices by version</b><p>See every edition, foil and grade separately, and track your collection. Free with an account.</p><a class="pgbtn" href="/club/">See what’s free</a></div></section>
-<script>(function(){{function o(){{var t=location.hash&&document.getElementById(location.hash.slice(1));if(t&&t.tagName==='DETAILS')t.open=true}}addEventListener('hashchange',o);o()}})()</script>
+<script>(function(){{var bs=document.querySelectorAll('.pgsw button');function show(v,push){{bs.forEach(function(b){{var on=b.dataset.v===v;b.setAttribute('aria-selected',on);document.getElementById('pgv-'+b.dataset.v).hidden=!on}});if(push)history.replaceState(null,'',v==='graded'?'#graded':location.pathname+location.search)}}bs.forEach(function(b){{b.addEventListener('click',function(){{show(b.dataset.v,true)}})}});function o(){{var h=location.hash.slice(1);if(h==='graded'||h.indexOf('gband-')===0)show('graded');else if(h.indexOf('band-')===0)show('raw');var t=h&&document.getElementById(h);if(t&&t.tagName==='DETAILS'){{t.open=true;t.scrollIntoView()}}}}addEventListener('hashchange',o);o()}})()</script>
 '''
     body += f'''<section class="mvlistcard"><h2>What makes a Naruto CCG card valuable</h2>
 <p><b>Rarity.</b> Look for the dots after the copyright line: none is Common, one Uncommon, two Rare and three Super Rare. Super Rares and promos are the cards most collectors chase.{guide_more('naruto-ccg-rarity-symbols', 'Rarity symbols guide')}</p>
@@ -2320,44 +2372,29 @@ def guide_tile(c):
     return t.replace('</a>', extra + '</a>', 1) if extra else t
 
 
-def pg_tile(c, rank=None):
-    """Price guide tile (Dec 7 2026, David: prices got lost, nothing led). One reading order: the card, the price it
-    usually sells for (big, with a small label saying raw or which grade), the name, set and number (muted), then the
-    top sale as a proof line with a grade chip. The band is already the section heading, so the top sale shows the
-    exact figure only where the site already reveals it (top[4]), else the band. #1 in the band gets the only accent."""
+def pg_tile(c, rank=None, mode='raw', cls=''):
+    """Price guide tile. Dec 17 2026 (David: the page didn't make sense, raw range shown but cards ranked by their
+    best graded sale): each view shows ONE price, the same number the view ranks and groups by.
+    Raw view: what a raw copy usually sells for. Graded view: the highest graded sale (see guide_graded).
+    Reading order: the card, a small label, the big price, the name, then set and number (muted)."""
     s = SETS_BY_ID[c['s']]
     src = c.get('th') or c.get('img') or ''
     img = (f'<img loading="lazy" decoding="async" src="{e(src)}" alt="{e(card_alt(c, s))}" width="750" height="1050">'
            if re.match(r'^https://', c.get('img') or '') else f'<span class="noimg sm"><b>{e(c["n"])}</b></span>')
-    if c.get('pr'):
-        lab, val = 'Raw', tile_price(c).replace('Last sold ~', '~')
-    elif c.get('gh'):
-        gh = c['gh']
-        lab = c.get('ghg') or 'Graded'
-        val = f'~{money(gh[0])}' if graded_one(c) else (money(gh[0]) if gh[0] == gh[1] else f'{money(gh[0])}–{money(gh[1])}')
+    if mode == 'graded':
+        grade, val, when = guide_graded(c)
+        chip = f'<span class="pgt-g{" g10" if grade.endswith(" 10") else ""}">{e(grade)}</span>'
+        lab = '<span class="pgt-l">Top graded sale</span>'
+        foot = f'<span class="pgt-top">{chip}{f"<span class=pgt-w>Sold {e(when)}</span>" if when else ""}</span>'
     else:
-        lab, val = '', ''
-    one = (c.get('pr') and one_sale(c)) or (not c.get('pr') and graded_one(c))
-    t = c.get('top') or []
-    top = ''
-    if len(t) > 3:
-        tv = money(t[4]) if len(t) > 4 and t[4] else (BANDS[t[1]] if 0 <= t[1] < len(BANDS) else '')
-        grade = (t[2] or '').split(' · ')[-1] if t[2] else ''
-        grade = grade if re.search(r'\b(PSA|BGS|CGC|SGC|TAG)\b', grade) else ''
-        when = ''
-        try:
-            when = datetime.date.fromisoformat(t[3][:10]).strftime('%b %Y')
-        except Exception:
-            pass
-        chip = f'<span class="pgt-g{" g10" if grade.endswith(" 10") else ""}">{e(grade)}</span>' if grade else ''
-        top = (f'<span class="pgt-top">{chip}<span class="nw">Top sale <b>{e(tv)}</b></span>'
-               f'{f"<span class=pgt-w>{e(when)}</span>" if when else ""}</span>')
+        val = tile_price(c).replace('Last sold ~', '~')
+        lab = f'<span class="pgt-l">Raw copies sell for{" · 1 sale" if one_sale(c) else ""}</span>'
+        foot = ''
     rk = f'<span class="pgt-rk">#{rank}</span>' if rank else ''
-    price = (f'<span class="pgt-l">{e(lab)}{" · 1 sale" if one else ""}</span><b class="pgt-p">{e(val)}</b>' if val else
-             '<span class="pgt-l">No raw sales yet</span>')
-    return (f'<a class="pgt{" r1" if rank == 1 else ""}" href="/card/{slug(c)}/" data-card="{e(c["s"] + ":" + c["n"])}">'
-            f'<span class="pgt-art">{img}{rk}</span><span class="pgt-tx">{price}'
-            f'<span class="pgt-n">{e(c["name"])}</span><span class="pgt-s">{e(s["name"])} · <span class="nw">{e(c["n"])}</span></span>{top}</span></a>')
+    cl = cls or (' r1' if rank == 1 else '')
+    return (f'<a class="pgt{cl}" href="/card/{slug(c)}/" data-card="{e(c["s"] + ":" + c["n"])}">'
+            f'<span class="pgt-art">{img}{rk}</span><span class="pgt-tx">{lab}<b class="pgt-p">{e(val)}</b>'
+            f'<span class="pgt-n">{e(c["name"])}</span><span class="pgt-s">{e(s["name"])} · <span class="nw">{e(c["n"])}</span></span>{foot}</span></a>')
 
 
 def card_has_value(c):
