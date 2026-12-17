@@ -46,7 +46,7 @@ SLOTS = [('mon', 'report'), ('tue', 'new_sale'), ('thu', 'spotlight'), ('fri', '
 # Up to 2 new-sale posts a week (Tue + Fri): records and $5k+ sales first, then the biggest.
 BIG_SALE = 5000
 TOP_SALES = 2
-RECORD_MIN = 500             # PLACEHOLDER: a new record only counts at $500+ (skips $50 cards beating $40)
+RECORD_MIN = 3000            # David, Dec 17: a new record only counts at $3,000+
 # Only kinds whose style David approved in Jonin Hub -> Post styles (social_templates) are built; 'off' or 'review' are left out.
 SPOTLIGHTS = ['grail', 'rookie', 'art', 'character']        # Thursday, one per week in turn
 SUNDAYS = ['vote', 'guide', 'most_valuable']                # Sunday, one per week in turn
