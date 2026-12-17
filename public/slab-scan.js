@@ -405,14 +405,17 @@
      PLACEHOLDERS: defaults picked before the member changes them (foil: Normal unless Gemini says it's foil, then the
      first foil; edition: 1st Edition if Gemini saw the stamp, else Unlimited; condition: NM), the auto-read thresholds,
      the photo size, wording, how many listings / sales show. Sell to Jonin goes to /sell/ (no card prefilled yet). */
-  var SNAP_PX = 1024, AR = 63 / 88;
+  var SNAP_PX = 640, AR = 63 / 88;   // long side of the photo sent (the outline area only; see grab). PLACEHOLDER
   /* Continuous reading (David, Dec 17 2026: "it waits until it's perfectly in line, which is impossible; just start
      reading like other card scanning apps"). No stillness check: while something is in the outline (contrast over
      FILLED) and it isn't the card already shown (a tiny grey picture differing by more than NEW_CARD), a photo is read
      every READ_GAP ms, one at a time, until a card is found. A read that finds the card already shown changes nothing
      on screen, so a shaky hand on the same card never resets your foil / condition picks. Only reads that find a card
      count toward the allowance (card-identify). PLACEHOLDERS: FILLED, NEW_CARD, READ_GAP. */
-  var FILLED = 14, NEW_CARD = 22, AUTO_MS = 250, READ_GAP = 1200, MAX_MISS = 10, SHOW_LIST = 3, SHOW_SALES = 3;
+  /* Speed (David, Dec 17: "still taking like 10 secs"): READ_GAP was 1200 ms; now the next photo goes as soon as the
+     last answer is back. QUICK_TRIES: the first tries per card are quick (low detail, no rereads, see card-identify);
+     after that a try gets the full rereads. */
+  var FILLED = 14, NEW_CARD = 22, AUTO_MS = 100, READ_GAP = 150, MAX_MISS = 15, QUICK_TRIES = 2, SHOW_LIST = 3, SHOW_SALES = 3;
   // MAX_MISS: after this many reads in a row find no card, reading pauses until the camera is tapped (so a phone left
   // pointing at a table doesn't keep reading). PLACEHOLDER.
   var CONDS = [['NM', 'Near Mint'], ['LP', 'Lightly Played'], ['MP', 'Moderately Played'], ['HP', 'Heavily Played'], ['DMG', 'Damaged']];
@@ -501,12 +504,20 @@
     }
     RW.timer = setTimeout(function () { autoTick(run); }, AUTO_MS);
   }
-  // What the camera shows on screen (the outline is only a guide; Gemini doesn't need the card lined up), as a JPEG.
+  /* The photo sent (Dec 17, speed): the outline area plus GRAB_PAD on each side (so a card not quite lined up is still
+     whole), at most SNAP_PX on the long side, JPEG 0.85. Was the whole camera view at 1024 px (300-430 KB, about 3 s to
+     upload from a phone); this is about a third of that, and the card fills more of it, so the number is just as sharp.
+     PLACEHOLDER: GRAB_PAD. */
+  var GRAB_PAD = 0.2;
   function grab() {
-    var v = ov.querySelector('#rs-v');
-    if (!v || v.readyState < 2 || !v.videoWidth) return null;
-    var bx = v.getBoundingClientRect(), vw = v.videoWidth, vh = v.videoHeight;
-    var sc = Math.max(bx.width / vw, bx.height / vh), w = bx.width / sc, h = bx.height / sc, x0 = (vw - w) / 2, y0 = (vh - h) / 2;
+    var v = ov.querySelector('#rs-v'), gd = ov.querySelector('#rs-g');
+    if (!v || !gd || v.readyState < 2 || !v.videoWidth) return null;
+    var bx = v.getBoundingClientRect(), gr = gd.getBoundingClientRect(), vw = v.videoWidth, vh = v.videoHeight;
+    var sc = Math.max(bx.width / vw, bx.height / vh), ox = (vw * sc - bx.width) / 2, oy = (vh * sc - bx.height) / 2;
+    var gx = (gr.left - bx.left + ox) / sc, gy = (gr.top - bx.top + oy) / sc, gw = gr.width / sc, gh = gr.height / sc;
+    var x0 = Math.max(0, gx - gw * GRAB_PAD), y0 = Math.max(0, gy - gh * GRAB_PAD);
+    var w = Math.min(vw, gx + gw * (1 + GRAB_PAD)) - x0, h = Math.min(vh, gy + gh * (1 + GRAB_PAD)) - y0;
+    if (!(w > 50 && h > 50)) { x0 = 0; y0 = 0; w = vw; h = vh; }
     var k = Math.min(1, SNAP_PX / Math.max(w, h)), cv = document.createElement('canvas');
     cv.width = Math.round(w * k); cv.height = Math.round(h * k);
     cv.getContext('2d').drawImage(v, x0, y0, w, h, 0, 0, cv.width, cv.height);
@@ -525,11 +536,16 @@
     RW.busy = true; RW.lastAt = Date.now(); stat();
     var run = RW.run, t0 = Date.now();
     track('raw-snap', { auto: true });
-    J().identify({ image: img }).then(function (r) {
+    if (RW.hintG && diff(g, RW.hintG) > NEW_CARD) { RW.tries = 0; RW.hint = null; }   // a different card: start over
+    var body = { image: img }; if ((RW.tries || 0) < QUICK_TRIES) body.quick = true; if (RW.hint) body.hint = RW.hint;
+    J().identify(body).then(function (r) {
       RW.busy = false; if (run !== RW.run) return; r = r || {};
       if (r.left != null) { RW.left = r.left; RW.period = r.period || RW.period; }
       track('raw-snap-result', { status: r.status || 'error', ms: Date.now() - t0 });
       RW.lastAt = Date.now();
+      // quick try read the name but not a clear number: try the next photo right away, the third try rereads fully
+      if (r.status === 'retry') { RW.tries = (RW.tries || 0) + 1; RW.miss = 0; if (r.read && r.read.name) RW.hint = r.read.name; RW.hintG = g; stat(''); return; }
+      RW.tries = 0; RW.hint = null;
       if (r.status === 'ok' || r.status === 'pick') RW.miss = 0;
       if (r.status === 'ok' && J().card(r.card_id)) {
         RW.lastRead = g;

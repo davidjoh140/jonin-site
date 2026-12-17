@@ -147,18 +147,31 @@ Deno.serve(async (req) => {
   let a: any = await ask(LITE, key, image, true); step("lite_low", a);
   let res: any = a.read ? await findCard(a.read) : { status: a.error?.startsWith("bad") ? "bad_reply" : "gemini_error" };
   // low detail but Gemini says it isn't sure of the name or number: check at full detail before trusting it
-  const sawName = norm(a.read?.name || "").length >= 3;   // no name at all = no card in view: don't reread, answer now
+  /* Quick tries (David, Dec 17: "still taking like 10 secs"). The camera sends a new photo as soon as an answer comes
+     back, so its first two tries per card are quick: Flash-Lite at low detail only, no rereads. A quick try that reads
+     the name but can't settle the number answers "retry" (not counted toward the allowance) and the phone tries the next
+     photo; the third try gets the full rereads below. hint = the name read on the try before, used when this photo shows
+     the number but not the name. */
+  const quick = !!body.quick, hint = String(body.hint || "").slice(0, 80);
+  if (hint && a.read && norm(a.read.name || "").length < 3 && a.read.number) {
+    const rh = await findCard({ ...a.read, name: hint });
+    if (rh.status === "ok") { res = { ...rh, how: rh.how + " (name from the try before)" }; a.read = { ...a.read, name: hint }; }
+  }
+  if (quick) {
+    if (res.status === "pick" && !res.final) res = { ...res, status: "retry" };
+  }
+  const sawName = !quick && norm(a.read?.name || "").length >= 3;   // no name at all = no card in view: don't reread, answer now
   if (sawName && ((res.status !== "ok" && !res.final) || (res.status === "ok" && a.read?.sure === false))) {
     const b: any = await ask(LITE, key, image, false); step("lite", b); models = "lite-low+lite";
     if (b.read) { const r2 = await findCard(b.read); if (better(res, r2)) { res = r2; a = b; } }
   }
-  if (res.status !== "ok" && !res.final && a.read?.number) {
+  if (!quick && res.status !== "ok" && !res.final && a.read?.number) {
     const c: any = await ask(FLASH, key, image, false); step("flash", c); models += "+flash";
     if (c.read) { const r3 = await findCard(c.read); if (better(res, r3)) { res = r3; a = c; } }
   }
   const read = a.read || null, ms = Date.now() - t0;
   await sb.from("card_snaps").insert({ user_id: u.user.id, status: res.status, models, ms, read: { ...(read || { error: a.error || null }), _steps: steps, _kb: Math.round(image.length * 0.75 / 1024) }, card_id: res.card_id || null, how: res.how || (a.error ? String(a.error).slice(0, 200) : null), candidates: (res.candidates || []).slice(0, 60) });
   if (res.status === "gemini_error" || res.status === "bad_reply") return json({ status: "error", reason: "read", left: left(0) });
-  return json({ status: res.status, card_id: res.card_id || null, candidates: (res.candidates || []).slice(0, 60), read,
+  return json({ status: res.status, final: !!res.final, card_id: res.card_id || null, candidates: (res.candidates || []).slice(0, 60), read,
     edition: read?.edition ? "1st Edition" : null, foil: !!read?.foil, left: left(res.status === "ok" || res.status === "pick" ? 1 : 0), limit: al.limit, period: al.period, ms });
 });
