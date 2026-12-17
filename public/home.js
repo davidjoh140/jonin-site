@@ -1468,12 +1468,21 @@ window.JoninBulk={data:()=>D,signed:()=>!!ME,combos,cid,
   async done(){await loadVendor();vRefresh()},
   // Slab scanner (public/slab-scan.js, David Dec 17 2026): its own access list, profiles.can_scan (db/129), set in Jonin Hub.
   seller:()=>!!(ME&&MYP&&MYP.can_scan),
-  ebay:(url,id)=>url+(url.indexOf('?')>-1?'&':'?')+epnTag('slab-scan',id).replace(/&amp;/g,'&'),
+  ebay:(url,id,spot)=>url+(url.indexOf('?')>-1?'&':'?')+epnTag(spot||'slab-scan',id).replace(/&amp;/g,'&'),
   slabByCert:cert=>SLABS.find(x=>String(x.cert||'')===String(cert))||null,
   async prices(id){if(!ME||!sb)return {est:[],sales:[]};const [e,s]=await Promise.all([
       sb.from('price_estimates').select('printing,edition,grader,grade,estimate,sales_count,last_sold_at,last_price').eq('card_id',id),
       sb.rpc('member_card_sales',{p_card_id:id})]);
-    return {est:e.error?null:(e.data||[]),sales:s.error?[]:(s.data||[])}}};
+    return {est:e.error?null:(e.data||[]),sales:s.error?[]:(s.data||[])}},
+  // Raw card scanner (slab-scan.js raw mode, David Dec 17 2026): raw estimates by condition (price_estimates_cond), the
+  // version's overall estimates (price_estimates, for the all-conditions fallback), raw comps with condition, and
+  // the card's live eBay listings (card_listings, the same list as the card page's Available to buy).
+  async rawPrices(id){if(!ME||!sb)return {cond:null};const [c,e,s,l]=await Promise.all([
+      sb.from('price_estimates_cond').select('printing,edition,condition,estimate,sales_count,last_sold_at,last_price').eq('card_id',id),
+      sb.from('price_estimates').select('printing,edition,grader,grade,estimate,sales_count,last_sold_at,last_price').eq('card_id',id).eq('grader','Raw'),
+      cardComps(id),
+      sb.rpc('card_listings',{p_card_id:id})]);
+    return {cond:c.error?null:(c.data||[]),est:e.error?[]:(e.data||[]),comps:s||[],list:l.error?[]:(l.data||[])}}};
 const bulkBtns=()=>'<button type="button" class="pill" data-bulk="set" title="Tick the cards you have from a set checklist and add them all at once">＋ Add a whole set</button><button type="button" class="pill" data-bulk="import" title="Paste card numbers, slabs or PSA certs, or upload a CSV">⚡ Quick add</button>';
 }
 
