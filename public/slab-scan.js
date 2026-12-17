@@ -1,6 +1,7 @@
 /* jonin.cards slab scanner (David, Dec 17 2026): point a phone at a PSA slab's label to price it or add it.
-   Who: approved vendors only for now (profiles.seller_verified, via JoninBulk.seller()). "Scan a slab" in the profile
-   menu (acct.js) only shows for them; on other pages it links to /?scan=1#mine.
+   Who: its own access list, profiles.can_scan (db/129), separate from verified sellers. David turns it on per member in
+   Jonin Hub (Members → member page → Slab scanner). "Scan a slab" in the profile menu (acct.js) only shows for them;
+   on other pages it links to /?scan=1#mine. JoninBulk.seller() is the check.
    Flow: camera reads the label's barcode or QR code -> PSA cert number -> psa-lookup (cached per cert in psa_certs,
    so a slab anyone already looked up costs no PSA call) -> the card in the index -> price screen:
      - Jonin's estimate for that version + PSA grade (price_estimates), plus the other PSA grades of that version
