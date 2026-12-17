@@ -84,13 +84,40 @@ function lev(a: string, b: string) {
 }
 
 // Name first, then the number picks among that name's cards.
+/* Card list kept in memory (David, Dec 17: scans slow while the database is busy). The ~4,350 cards (id, number, name)
+   are loaded once per server instance and matched here, so a scan doesn't wait on the database to find its card.
+   Reloaded in the background after CARDS_TTL_MS, so new cards show up within that time. PLACEHOLDER: CARDS_TTL_MS. */
+const CARDS_TTL_MS = 30 * 60_000;
+let cardsList: { id: string; number: string; name: string; lname: string }[] | null = null, cardsAt = 0;
+let cardsLoading: Promise<void> | null = null;
+function loadCards() {
+  cardsLoading = cardsLoading || (async () => {
+    const out: any[] = [];
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await sb.from("cards").select("id,number,name").order("id").range(from, from + 999);
+      if (error) { console.error("cards load", error.message); return; }
+      out.push(...(data || []).map((c: any) => ({ ...c, lname: String(c.name || "").toLowerCase() })));
+      if (!data || data.length < 1000) break;
+    }
+    if (out.length) { cardsList = out; cardsAt = Date.now(); }
+  })().finally(() => { cardsLoading = null; });
+  return cardsLoading;
+}
+async function allCards() {
+  if (!cardsList) await loadCards();                                     // first scan on a fresh instance waits once
+  else if (Date.now() - cardsAt > CARDS_TTL_MS) loadCards();            // stale: answer now, refresh behind it
+  return cardsList || [];
+}
+loadCards();   // start loading as soon as the instance boots
+
 async function findCard(read: any) {
   const name = String(read?.name || "").trim(), n = norm(name);
   if (n.length < 3) return { status: "no_match", candidates: [] as string[] };
-  let { data: same } = await sb.from("cards").select("id,number,name").ilike("name", name).limit(300);
-  if (!same?.length) {   // a slightly misread name: closest names that share a word
-    const w = name.split(/\s+/).sort((a, b) => b.length - a.length)[0];
-    const { data } = await sb.from("cards").select("id,number,name").ilike("name", `%${w}%`).limit(1000);
+  const cards = await allCards(), lname = name.toLowerCase();
+  let same: any[] = cards.filter((c) => c.lname === lname);
+  if (!same.length) {   // a slightly misread name: closest names that share a word
+    const w = name.split(/\s+/).sort((a, b) => b.length - a.length)[0].toLowerCase();
+    const data = cards.filter((c) => c.lname.includes(w));
     let best = 99; const byName: Record<string, any[]> = {};
     (data || []).forEach((c: any) => { (byName[c.name] = byName[c.name] || []).push(c); });
     let pick: any[] = [];
@@ -145,20 +172,36 @@ Deno.serve(async (req) => {
   const step = (k: string, x: any) => { steps[k] = { ms: x.ms, think: x.think, low: x.low, tokens: x.tokens?.totalTokenCount ?? null, err: x.error || null }; };
   const better = (r1: any, r2: any) => r2.status === "ok" || (r1.status !== "ok" && r1.status !== "pick");   // a full-detail ok replaces a low-detail ok
   let a: any = await ask(LITE, key, image, true); step("lite_low", a);
+  const tl = Date.now();
   let res: any = a.read ? await findCard(a.read) : { status: a.error?.startsWith("bad") ? "bad_reply" : "gemini_error" };
+  steps.lookup_ms = Date.now() - tl;   // card lookup time (in memory, should be a few ms)
   // low detail but Gemini says it isn't sure of the name or number: check at full detail before trusting it
-  const sawName = norm(a.read?.name || "").length >= 3;   // no name at all = no card in view: don't reread, answer now
+  /* Quick tries (David, Dec 17: "still taking like 10 secs"). The camera sends a new photo as soon as an answer comes
+     back, so its first two tries per card are quick: Flash-Lite at low detail only, no rereads. A quick try that reads
+     the name but can't settle the number answers "retry" (not counted toward the allowance) and the phone tries the next
+     photo; the third try gets the full rereads below. hint = the name read on the try before, used when this photo shows
+     the number but not the name. */
+  const quick = !!body.quick, hint = String(body.hint || "").slice(0, 80);
+  if (hint && a.read && norm(a.read.name || "").length < 3 && a.read.number) {
+    const rh = await findCard({ ...a.read, name: hint });
+    if (rh.status === "ok") { res = { ...rh, how: rh.how + " (name from the try before)" }; a.read = { ...a.read, name: hint }; }
+  }
+  if (quick) {
+    if (res.status === "pick" && !res.final) res = { ...res, status: "retry" };
+  }
+  const sawName = !quick && norm(a.read?.name || "").length >= 3;   // no name at all = no card in view: don't reread, answer now
   if (sawName && ((res.status !== "ok" && !res.final) || (res.status === "ok" && a.read?.sure === false))) {
     const b: any = await ask(LITE, key, image, false); step("lite", b); models = "lite-low+lite";
     if (b.read) { const r2 = await findCard(b.read); if (better(res, r2)) { res = r2; a = b; } }
   }
-  if (res.status !== "ok" && !res.final && a.read?.number) {
+  if (!quick && res.status !== "ok" && !res.final && a.read?.number) {
     const c: any = await ask(FLASH, key, image, false); step("flash", c); models += "+flash";
     if (c.read) { const r3 = await findCard(c.read); if (better(res, r3)) { res = r3; a = c; } }
   }
   const read = a.read || null, ms = Date.now() - t0;
   await sb.from("card_snaps").insert({ user_id: u.user.id, status: res.status, models, ms, read: { ...(read || { error: a.error || null }), _steps: steps, _kb: Math.round(image.length * 0.75 / 1024) }, card_id: res.card_id || null, how: res.how || (a.error ? String(a.error).slice(0, 200) : null), candidates: (res.candidates || []).slice(0, 60) });
   if (res.status === "gemini_error" || res.status === "bad_reply") return json({ status: "error", reason: "read", left: left(0) });
-  return json({ status: res.status, card_id: res.card_id || null, candidates: (res.candidates || []).slice(0, 60), read,
+  return json({ status: res.status, final: !!res.final, card_id: res.card_id || null, candidates: (res.candidates || []).slice(0, 60), read,
     edition: read?.edition ? "1st Edition" : null, foil: !!read?.foil, left: left(res.status === "ok" || res.status === "pick" ? 1 : 0), limit: al.limit, period: al.period, ms });
 });
+
