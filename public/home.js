@@ -1058,7 +1058,7 @@ async function vList(s,o){let photo=/^https:\/\//.test(s.psa_front||'')?s.psa_fr
   const r=await sb.rpc('list_my_slab',{p_slab:s.id,p_price:o.price,p_note:o.note||null,p_photo_url:photo,p_pop:o.pop??null,p_pop_higher:o.popHigher??null});if(r.error)throw r.error;
   if(o.back&&r.data)await vSetBack(r.data,s.card_id,o.back);
   if(window.jtrack)try{jtrack('slab-list',{card:s.card_id})}catch(_){}return r.data}
-// Back photo of a listed slab (db/132, David Dec 17 2026): optional; PSA-verified slabs use PSA's photo of the back.
+// Back photo of a listed slab (db/133, David Dec 17 2026): optional; PSA-verified slabs use PSA's photo of the back.
 function vBackRow(f){const own=/^https:\/\//.test(f.back_url||''),psa=!own&&/^https:\/\//.test(f.psa_back||'');
   if(psa)return '<span class="mt wide">Uses PSA’s photo of the back.</span>';
   return own?'<span class="mt wide">Back photo added. <button type="button" class="clear" data-vact="noback">Remove it</button></span>':'<label class="wide">Photo of the slab back (optional)<input name="vb" type="file" accept="image/*"></label>'}
@@ -1196,7 +1196,7 @@ async function shStartPick(){SHP.pick=SHP.sc&&SHP.sc.length&&SHP.sc[0].pinned?SH
 function shKey(r){return r.slab_id?'s'+r.slab_id:[r.card_id,r.printing||'',r.edition||''].join('|')}
 function shItem(k){if(k[0]==='s'&&/^s\d+$/.test(k)){const id=+k.slice(1);return (SHP.pool||[]).find(r=>r.slab_id===id)||(SHP.sc||[]).find(r=>r.slab_id===id)}
   return (SHP.pool||[]).find(r=>!r.slab_id&&shKey(r)===k)||(SHP.sc||[]).find(r=>!r.slab_id&&shKey(r)===k)}
-// Share image styles (David, Dec 17 2026; db/132): A New-sale look, B Sumi + shu (default), C Hero foil. The 15-minute
+// Share image styles (David, Dec 17 2026; db/133): A New-sale look, B Sumi + shu (default), C Hero foil. The 15-minute
 // job draws all three, so picking one is instant; the Story download and the jonin.cards/@ link preview both use it.
 var SHSTY=[['A','New-sale'],['B','Sumi + shu'],['C','Hero foil']];
 function shStyles(){const c=SHP.card,k=c&&c.keys,cur=(c&&c.style)||(MYP&&MYP.share_style)||'B';

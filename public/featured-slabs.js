@@ -175,7 +175,7 @@
     var who = s.contact_label || (h ? '@' + h : '');
     var alt = esc((s.grader || '') + ' ' + (s.grade || '') + ' ' + (s.name || ''));
     var img = okImg(s.photo_url) ? '<img src="' + esc(sz(s.photo_url, 'medium')) + '" alt="' + alt + '" loading="lazy" decoding="async">' : '';
-    // Back of the slab (db/132): a Back button on the photo flips it; the pop-up shows both.
+    // Back of the slab (db/133): a Back button on the photo flips it; the pop-up shows both.
     var back = okImg(s.photo_url) && okImg(s.back_url);
     return '<article class="fsc' + (want(s) ? ' fs-w' : '') + '">' +
       '<div class="fs-phw"><a class="fs-ph" href="' + cardUrl(s.card_id) + '" tabindex="-1" aria-hidden="true"' + (pv ? ' data-fsprev="' + esc(s.id) + '"' : '') + '>' + img + '</a>' +
@@ -299,7 +299,7 @@
     var vn = esc(s.vendor_name || 'Seller'), pf = shopUrl(s);
     var via = { instagram: 'Opens an Instagram DM with the seller', whatnot: 'Opens the seller on Whatnot', website: "Opens the seller's website" }[s.contact_kind || 'instagram'] || 'Contact the seller directly';
     var buy = cu ? '<a class="fsd-cta" href="' + esc(cu) + '" target="_blank" rel="noopener" data-fsid="' + esc(s.id) + '" data-fsw="' + where + '">Message to buy<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>' : '';
-    // Front, or front and back side by side (db/132). Each opens the original full size in a new tab.
+    // Front, or front and back side by side (db/133). Each opens the original full size in a new tab.
     var alt = g + ' ' + esc(s.name || '') + ' ' + esc(s.number || ''), two = okImg(s.photo_url) && okImg(s.back_url);
     var pic = function (u, a) { return '<a href="' + esc(u) + '" target="_blank" rel="noopener" title="Open full size"><img src="' + esc(sz(u, 'large')) + '" alt="' + a + '"></a>'; };
     var photos = !okImg(s.photo_url) ? '' : two
