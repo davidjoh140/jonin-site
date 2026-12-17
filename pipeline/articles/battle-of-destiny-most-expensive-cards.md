@@ -48,6 +48,6 @@ A 1st Edition diamond foil PSA 10, sold on an accepted Best Offer in November. A
 
 ## See more
 
-For every set's biggest sales together, see the [Top 100 most expensive Naruto cards](/top-100/). The set before has its own list too: [Quest for Power](/articles/quest-for-power-most-expensive-cards/).
+For every set's biggest sales together, see the [Top 100 most expensive Naruto cards](/top-100/). The sets before and after have their own lists: [Quest for Power](/articles/quest-for-power-most-expensive-cards/) and [The Chosen](/articles/the-chosen-most-expensive-cards/).
 
 Prices are final sales (accepted offers for Best Offers). Sales we can't confirm are left out.
