@@ -502,9 +502,14 @@
     cv.getContext('2d').drawImage(v, x0, y0, w, h, 0, 0, cv.width, cv.height);
     return cv.toDataURL('image/jpeg', 0.85).split(',')[1];
   }
+  /* Empty-view skip (Dec 17, speed): in David's reads, views with no card made small, plain photos (80-110 KB) and each
+     cost a 6-8 s read that blocked the next card; photos with a card were 150-490 KB. A photo under MIN_KB isn't sent.
+     PLACEHOLDER: MIN_KB (tuned on David's iPhone; a very far-away card could fall under it). */
+  var MIN_KB = 118;
   function read(g) {
     if (RW.busy) return;
     var img = grab(); if (!img) return;
+    if (img.length * 0.75 < MIN_KB * 1024) { RW.lastAt = Date.now() - READ_GAP / 2; return; }
     RW.busy = true; RW.lastAt = Date.now(); stat();
     var run = RW.run, t0 = Date.now();
     track('raw-snap', { auto: true });
