@@ -157,8 +157,8 @@ def main():
     for k, name in [("correct", "Right card"), ("wrong", "Wrong card"), ("pick_has", "Pick list, right card in it"),
                     ("pick_miss", "Pick list, right card missing"), ("no_match", "No card found"), ("errors", "Errors")]:
         lines.append(f"| {name} | {summary[k]} ({pct(k)}) | {f'{prev[0][k]} ({pct(k, prev[0])})' if prev else '-'} |")
-    for k, n, name in [("ed_right", "ed_n", "Edition right"), ("first_right", "first_n", "1st Edition stamp seen"), ("foil_right", "foil_n", "Foil / not foil right")]:
-        lines.append(f"| {name} | {summary[k]} of {summary[n]} | {f'{prev[0].get(k)} of {prev[0].get(n)}' if prev and prev[0].get(n) else '-'} |")
+    for k, nk, name in [("ed_right", "ed_n", "Edition right"), ("first_right", "first_n", "1st Edition stamp seen"), ("foil_right", "foil_n", "Foil / not foil right")]:
+        lines.append(f"| {name} | {summary[k]} of {summary[nk]} | {f'{prev[0].get(k)} of {prev[0].get(nk)}' if prev and prev[0].get(nk) else '-'} |")
     lines.append(f"| Median time | {summary['med_ms']} ms | {prev[0]['med_ms'] if prev else '-'} ms |")
     lines.append(f"| Slowest 10% from | {summary['p90_ms']} ms | {prev[0]['p90_ms'] if prev else '-'} ms |")
     text = "\n".join(lines)
