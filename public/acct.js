@@ -94,6 +94,9 @@
         // Card scanner (David, Dec 17 2026): every signed-in member gets Raw card; Graded only for the scanner access list,
         // profiles.can_scan (db/129, set in Jonin Hub). Opens public/slab-scan.js. PLACEHOLDER wording.
         (s.home?'<button type="button" class="jmi" role="menuitem" data-slabscan>':'<a class="jmi" role="menuitem" href="/?scan=1#mine">')+lb('join','Scan a card<small>'+(s.seller?'Point your phone at a card or a PSA slab to price it':'Point your phone at a card to price it')+'</small>')+(s.home?'</button>':'</a>')+
+        // My leads (David OK 2026-12-18): only for vendors David has passed a lot (my_header_counts.leads is null for everyone else).
+        // Opens /my-leads/ (public/my-leads.js, db/141). Red count = live lots.
+        '<a class="jmi jlm" role="menuitem" href="/my-leads/"'+(LEADN==null?' hidden':'')+'>'+lb('shelf','My leads<b class="jln"'+(LEADN?'':' hidden')+'>'+(LEADN||'')+'</b><small>Comp and buy collections</small>')+'</a>'+
         // Discord in the account menu (David, 2026-12-01; one-click join for everyone 2026-12-02): "Connect Discord & join"
         // links Discord and adds them to the Jonin Club server (/discord/). PLACEHOLDER wording for David.
         (dcLinked()&&dcJoined()?'<a class="jmi" role="menuitem" href="/alerts/#prefs">'+lb('chat','Discord connected<small>Alert DMs come from the Jonin bot</small>')+'</a>'
@@ -501,6 +504,7 @@
   // David can message members from /admin/ (mostly follow-up questions about their feedback notes). Members see a red dot
   // on their profile button, a count on Messages in the menu, and can reply here. Supabase: my_unread_messages, my_messages,
   // send_message (replies only once David has written; one message per 10 seconds). jonin.cards/#messages opens it.
+  var LEADN=(function(){try{var v=localStorage.getItem('jonin-leadn');return v===null||v==='x'?null:+v}catch(_){return null}})();
   var UNREAD=0,ALERTN=(function(){try{var v=localStorage.getItem('jonin-alertn');return v===null||v==='x'?null:+v}catch(_){return null}})();
   // Alerts bell (David, Dec 1): shows for members with alerts; red count = new listings in their /alerts/ inbox.
   function setAlerts(n){ALERTN=n==null?null:(n||0);try{localStorage.setItem('jonin-alertn',ALERTN==null?'x':String(ALERTN))}catch(_){}
@@ -520,15 +524,19 @@
     '.jmbox textarea{background:var(--panel,#1E1A16);border:1px solid var(--edge,#3A332B);border-radius:10px;padding:10px 12px;color:var(--ink,#F7F1E3);font:15px/1.45 Inter,system-ui,sans-serif;outline:none;width:100%;box-sizing:border-box;resize:vertical;min-height:70px}'+
     '.jmbox textarea:focus{border-color:var(--red,#C9474B)}.jmgo{min-height:42px;border-radius:10px;background:var(--red,#C9474B);border:0;color:var(--ont,#fff);font:600 15px Inter,system-ui,sans-serif;cursor:pointer}.jmgo:disabled{opacity:.6}'+
     '.jme{font-size:13px;min-height:18px}.jme.err{color:#ff8b8b}'+
+    '.jmi.jlm[hidden],.jln[hidden]{display:none!important}.jln{display:inline-block;margin-left:6px;min-width:17px;padding:0 5px;border-radius:99px;background:#E5322D;color:#fff;font:700 11px/17px Inter,system-ui,sans-serif;text-align:center;vertical-align:1px}'+
     '.jmi.jdel{font-size:12px;color:var(--mute,#BDB2A2)!important;opacity:.7;padding-top:4px;padding-bottom:6px}.jmi.jdel:hover{color:#ff8b8b!important;opacity:1}';
     document.head.appendChild(c)})();
+  // My leads count (db/141): null = not a vendor, so the menu item stays hidden.
+  function setLeads(n){LEADN=n==null?null:(n||0);try{localStorage.setItem('jonin-leadn',LEADN==null?'x':String(LEADN))}catch(_){}
+    each('.jlm',function(a){a.hidden=LEADN==null});each('.jln',function(b){b.hidden=!LEADN;b.textContent=LEADN>99?'99+':LEADN||''})}
   function setUnread(n){UNREAD=n||0;each('.jdot',function(d){d.hidden=!UNREAD});each('.jmn',function(b){b.hidden=!UNREAD;b.textContent=UNREAD})}
   var lastPoll=0;
   function pollUnread(force){if(document.documentElement.classList.contains('embed'))return;   // card-page collection frame has no header
-    var s=session();if(!s){setUnread(0);setAlerts(null);return}if(s.expires_at&&s.expires_at*1000<Date.now()+5000)return;
+    var s=session();if(!s){setUnread(0);setAlerts(null);setLeads(null);return}if(s.expires_at&&s.expires_at*1000<Date.now()+5000)return;
     if(!force&&Date.now()-lastPoll<55e3){setUnread(UNREAD);return}lastPoll=Date.now();
     // one call for the message dot and the alerts bell (db/070 my_header_counts)
-    rest('/rest/v1/rpc/my_header_counts',s.access_token,{}).then(function(c){c=c||{};setUnread(typeof c.messages==='number'?c.messages:0);setAlerts(typeof c.alerts==='number'?c.alerts:null)}).catch(function(){})}
+    rest('/rest/v1/rpc/my_header_counts',s.access_token,{}).then(function(c){c=c||{};setUnread(typeof c.messages==='number'?c.messages:0);setAlerts(typeof c.alerts==='number'?c.alerts:null);setLeads(typeof c.leads==='number'?c.leads:null)}).catch(function(){})}
   // One-tap alerts (David, Dec 1): for signed-in members, "Get alerts for this card" (and the want toast's link) turns the
   // alert on right there (my_alert_quick, no filters) and becomes "Alert on · Edit filters". Not in Club, or signed out:
   // the link opens /alerts/, which shows the Jonin Club pitch.

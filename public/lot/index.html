@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="/pages.css?v=f2fa14aa"><link rel="stylesheet" href="/themes.css?v=3"><script src="/theme.js?v=11"></script>
 <!-- Vendor lot link (David OK 2026-12-07; direct-to-vendor since 2026-12-18). A private page per lead + vendor, made in
      Jonin Hub > Leads > Pass to vendors. Data comes from the lot-view Edge Function using the ?t= token.
-     First vendor to Claim gets the seller's contact (no time limit); they then mark Reached / Bought / Pass.
+     No claiming since 2026-12-18 (David): every vendor sees the lot, its comp, and the seller's contact once the seller OKs it.
      Since 2026-12-18 the page carries the lot's comp: the same lead_comp lines as Jonin Hub, editable by anyone holding the link. -->
 <style>
 .lotw{max-width:1120px;margin:0 auto}
@@ -85,7 +85,9 @@
 <body>
 <header><div class="hw"><a class="logo" href="/" aria-label="Jonin home"><span class="jc" aria-hidden="true"><i></i><i><b>J</b></i></span><span aria-hidden="true">JONIN</span></a></div></header>
 <main>
-<div class="lotw"><div class="lotcard" id="lot"><p class="fine">Loading…</p></div></div>
+<script>/* "All my leads" link for vendors (David OK 2026-12-18): shown once acct.js has seen this member is a vendor. */
+try{var v=localStorage.getItem("jonin-leadn");if(v!==null&&v!=="x")addEventListener("DOMContentLoaded",function(){document.getElementById("mylb").hidden=false})}catch(e){}</script>
+<div class="lotw"><p id="mylb" hidden style="margin:0 0 10px"><a class="lnk2" style="font-size:14px" href="/my-leads/">← All my leads</a></p><div class="lotcard" id="lot"><p class="fine">Loading…</p></div></div>
 </main>
 <div class="big" id="big" hidden><img alt=""></div>
 <script>
@@ -229,22 +231,7 @@ function draw(){
 topInfo()+(L.value&&!(L.info&&L.info.value)?'<span class="chip">Seller\'s rough value: '+esc(L.value)+'</span>':'')+'<span class="chip">'+L.photos.length+' photo'+(L.photos.length===1?'':'s')+'</span>'+
   '<div style="height:12px"></div><div class="grid">'+L.photos.map(function(n){return '<button type="button" data-n="'+n+'" aria-label="Open photo '+n+'"><img loading="lazy" alt="Photo '+n+'" src="'+FN+'?t='+encodeURIComponent(t)+'&n='+n+'"></button>'}).join('')+'</div>'+
   (L.note?'<div class="note">'+esc(L.note)+'</div>':'')+'<div id="comp">'+compHtml()+'</div><div class="box">';
- if(c.mine){
-  h+='<h2>It\'s yours. Reach out to the seller</h2>'+seller()+
-   '<p class="fine" style="margin:-6px 0 16px">Deal directly with them. They know a trusted Jonin buyer will be in touch. Let Dave know how it goes below.</p>'+
-   (c.outcome&&c.outcome!=='passed'?'<div class="ans">'+OUT[c.outcome]+(c.outcome==='bought'&&c.amount?' Paid '+money(c.amount)+'.':'')+(c.note?'<div class="note" style="margin:8px 0 0">'+esc(c.note)+'</div>':'')+'</div>':'')+
-   '<form class="f" id="f" novalidate><div class="opts" role="radiogroup" aria-label="How it went">'+
-   '<label><input type="radio" name="k" value="contacted"'+(c.outcome!=='bought'?' checked':'')+'><span>I reached them</span></label>'+
-   '<label><input type="radio" name="k" value="bought"'+(c.outcome==='bought'?' checked':'')+'><span>I bought it</span></label>'+
-   '<label><input type="radio" name="k" value="passed"><span>Pass, give it to someone else</span></label></div>'+
-   '<div id="amt" hidden><label for="a">What you paid <span class="fine">(optional, just for Dave)</span></label><div class="money"><b>$</b><input id="a" type="text" inputmode="decimal" autocomplete="off"></div></div>'+
-   '<div><label for="n">Note <span class="fine">(optional)</span></label><textarea id="n" maxlength="1500"></textarea></div>'+
-   '<p class="err" id="err" role="alert"></p><div><button class="sbtn" id="go" type="submit">Update Dave</button></div></form>'}
- else if(c.passed){h+='<h2>You passed on this lot</h2><p>Thanks for letting Dave know.</p>'}
- else if(c.taken){h+='<h2>Another vendor claimed this lot</h2><p>If they pass, it opens up again on this same link.</p>'}
- else if(!c.can){h+='<h2>Almost ready</h2><p>Dave is checking with the seller first. Check back on this link soon.</p>'}
- else{h+='<h2>Want it?</h2><p>Claim it to get the seller\'s contact and deal with them directly. The first vendor to claim gets it, so only claim if you\'ll reach out.</p>'+
-  '<p class="err" id="err" role="alert"></p><div class="row"><button class="sbtn" id="claim" type="button">Claim this lot</button><button class="gbtn" id="nope" type="button">Not for me</button></div>'}
+ /* Claiming removed (David, Dec 18 2026): no Claim / Reached / Bought / Pass. Seller contact shows at the top for every vendor once the seller is OK with it. */
  h+='<p class="fine" style="margin-top:16px">This link is just for you, please don\'t share it. Questions: <a href="mailto:buy@jonin.cards">buy@jonin.cards</a></p></div>';
  box.innerHTML=h;bindComp();
  box.querySelectorAll('.grid button').forEach(function(b){b.onclick=function(){var g=document.getElementById('big');g.querySelector('img').src=b.querySelector('img').src;g.hidden=false}});
