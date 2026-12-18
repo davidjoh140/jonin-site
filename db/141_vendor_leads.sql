@@ -54,3 +54,6 @@ $$;
 
 -- 140c (same day, David): claiming removed everywhere. Header count = all live lots (jsonb_array_length(my_vendor_leads())).
 -- Applied as migration vendor_leads_140c_no_claims. lot-view: every vendor on a link can edit the comp.
+
+-- 141d (same day, David): admins (public.admins, i.e. davytcg) see every live lead under My leads, for checking it.
+-- Applied as migration vendor_leads_141d_admin_sees_all. Status is always 'open' now (claiming removed).
