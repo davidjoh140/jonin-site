@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sell Your Naruto Cards for Cash | Jonin</title>
-<meta name="description" content="Get a cash offer for your Bandai Naruto CCG cards. Send photos, get an offer from Jonin or a trusted buyer, and get paid locally or by shipping.">
+<title>Sell Your Naruto Card Collection for Cash | Jonin</title>
+<meta name="description" content="We buy Naruto card collections of any size. Send photos, get a cash offer from Jonin or a trusted buyer, and get paid locally, by shipping, or in person for big collections.">
 <link rel="canonical" href="https://jonin.cards/sell/">
 <link rel="icon" href="/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#15120F">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Jonin">
-<meta property="og:title" content="Sell Your Naruto Cards for Cash | Jonin"><meta property="og:description" content="Get a cash offer for your Bandai Naruto CCG cards. Send photos, get an offer from Jonin or a trusted buyer, and get paid locally or by shipping.">
+<meta property="og:title" content="Sell Your Naruto Card Collection for Cash | Jonin"><meta property="og:description" content="We buy Naruto card collections of any size. Send photos, get a cash offer from Jonin or a trusted buyer, and get paid locally, by shipping, or in person for big collections.">
 <meta property="og:image" content="https://jonin.cards/og.png"><meta property="og:url" content="https://jonin.cards/sell/">
 <meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -69,9 +69,11 @@
 <div class="sellw">
 <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › Sell your cards</nav>
 <div class="sellcard">
-<h1>Cash for your Naruto cards and collections</h1>
+<h1>We buy Naruto card collections. Any size.</h1>
+<p class="pay">Binders, boxes, bulk, slabs, sealed. Big collections especially.</p>
+<ol class="steps"><li>Send photos of your cards.</li><li>Get a cash offer from Jonin or a trusted buyer.</li><li>Get paid: meet up, ship, or we come to you.</li></ol>
+<p class="pay"><b>Big collection? We'll fly out.</b> We'll look it over in person and make you an offer. No shipping, no back-and-forth over condition.</p>
 <p class="pay">Cash, Zelle, Venmo or PayPal.</p>
-<ol class="steps"><li>Send photos of your cards.</li><li>Get a cash offer from Jonin or a trusted buyer.</li><li>Get paid: meet up locally or ship.</li></ol>
 <div id="sellbox">
 <form class="sf" id="sf" novalidate>
 <div><label for="f-name">Your name</label><input id="f-name" name="name" type="text" autocomplete="name" required maxlength="120"></div>
@@ -94,6 +96,7 @@
 <div class="thumbs" id="thumbs"></div></div>
 <div class="row2"><div><label for="f-asking">Asking price <span class="opt">(optional)</span></label><input id="f-asking" name="asking" type="text" inputmode="decimal" maxlength="60" placeholder="Blank = make me an offer"></div>
 <div><label>Selling it all together?</label><div class="chips"><label><input type="radio" name="whole_lot" value="Whole lot only"><span>Whole lot only</span></label><label><input type="radio" name="whole_lot" value="Open to splitting"><span>Open to splitting</span></label></div></div></div>
+<div><label>Big collection?</label><div class="chips"><label><input type="checkbox" name="visit_ok" value="yes"><span>Open to an in-person visit</span></label></div></div>
 <div><label for="f-about">Anything else? <span class="opt">(optional)</span></label><textarea id="f-about" name="about" maxlength="4000" placeholder="List your best cards here (card, plus grader and grade for slabs)."></textarea></div>
 <div id="handoff-box"><label>Local pickup or ship?</label><div class="chips"><label><input type="radio" name="handoff" value="Local pickup (NJ/NY/PA)"><span>Local pickup (NJ/NY/PA)</span></label><label><input type="radio" name="handoff" value="Ship"><span>Ship</span></label></div></div>
 <p class="fine" id="ship-note" hidden>You'll ship your cards. We'll sort out shipping before anything is agreed.</p>
@@ -139,7 +142,7 @@ f.onsubmit=async function(e){e.preventDefault();err.textContent='';
  var p={name:val('name'),email:val('email'),phone:val('phone'),country:country(),state:us?sSel.value:'',postal:us?val('postal'):'',city:us?'':val('city'),
   selling:[].map.call(f.querySelectorAll('[name=selling]:checked'),function(x){return x.value}),language:val('language'),
   card_count:val('card_count'),value_range:val('value_range'),about:val('about'),handoff:local()?val('handoff'):'Ship',page:location.pathname+location.search,
-  contact_pref:val('contact_pref'),instagram:val('contact_pref')==='Instagram'?val('instagram'):'',asking:val('asking'),whole_lot:val('whole_lot'),direct:true};
+  contact_pref:val('contact_pref'),instagram:val('contact_pref')==='Instagram'?val('instagram'):'',asking:val('asking'),whole_lot:val('whole_lot'),visit_ok:!!f.querySelector('[name=visit_ok]:checked'),direct:true};
  if(!p.name){err.textContent='Please add your name.';return}
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.email)){err.textContent='Please add a valid email.';return}
  if(!p.contact_pref){err.textContent='Please pick the best way to reach you.';return}
