@@ -78,7 +78,14 @@ async function ask(model: string, key: string, image: string, low = false) {
     const j = await r.json();
     const txt = j?.candidates?.[0]?.content?.parts?.map((p: any) => p.text || "").join("") || "";
     const meta = { ms: Date.now() - t0, think: i, low: useLow, tokens: j?.usageMetadata || null };
-    try { return { read: JSON.parse(txt.replace(/^```(json)?|```$/g, "").trim()), ...meta }; } catch (_) { return { error: "bad reply: " + txt.slice(0, 120), ...meta }; }
+    /* Gemini sometimes answers [ {...} ] instead of {...} (found by the scan bench, Dec 18: ~6 of 8 bench misses and 10
+       real snaps read the card right but came back "no card"). Take the first object in the list. */
+    try {
+      let rd = JSON.parse(txt.replace(/^```(json)?|```$/g, "").trim());
+      if (Array.isArray(rd)) rd = rd.find((x: any) => x && typeof x === "object" && !Array.isArray(x)) || null;
+      if (!rd || typeof rd !== "object") return { error: "bad reply: " + txt.slice(0, 120), ...meta };
+      return { read: rd, ...meta };
+    } catch (_) { return { error: "bad reply: " + txt.slice(0, 120), ...meta }; }
   }
   return { error: "no setting worked", ms: Date.now() - t0 };
 }
