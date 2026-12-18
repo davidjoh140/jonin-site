@@ -306,6 +306,9 @@ footer{border-top:1px solid var(--line2);color:var(--mute);font-size:12px;text-a
 .sv.none b{font-size:14px;color:var(--mute)}
 .sls{font-size:12.5px;border-top:1px solid var(--line);padding-top:7px;margin-top:auto}.sls a{color:var(--acc);font-weight:600}.sls.near{color:var(--mute)}.sls.near b{color:var(--ink)}
 @media(max-width:600px){.sart{width:132px}.slmodb .scell{padding:12px;padding-right:36px;gap:12px}.sv b{font-size:20px}}
+/* Bigger slab in the pop-up on desktop (David, Dec 18 2026). Height-gated so it fits the screen; Back button counter-zoomed to stay normal size */
+@media(min-width:1000px) and (min-height:640px){.slmodb{max-width:720px}.slmodb .scell{gap:28px}.slmodb .scell .sart{zoom:1.7}.slmodb .sart .sph-bk{zoom:.59}}
+@media(min-width:1000px) and (min-height:820px){.slmodb .scell .sart{zoom:2.2}.slmodb .sart .sph-bk{zoom:.45}}
 .pchip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid var(--edge);color:var(--ink);font-size:13px;font-weight:600;background:var(--bg)}
 .sellbox{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:color-mix(in srgb,#E53935 10%,var(--panel));border:1px solid color-mix(in srgb,#E53935 45%,transparent);border-radius:10px;padding:10px 12px;font-size:13px;margin:10px 0}.sellbox span{flex:1 1 220px}.sellbox .pill,.sellask .pill{text-decoration:none}
 .sellask{border-color:#E53935}.slabask{border-color:#F2C14E}.slabask .st{flex:1 1 100%}.slabask .mt{display:block;font-size:12px;margin-top:2px}.mile{border-color:#F2C14E;flex-direction:column;align-items:stretch;text-align:center;gap:6px;padding:18px 18px 16px}.mile .mi{font-size:34px;line-height:1}.mile b{font:800 22px 'Baloo 2',sans-serif;color:#F2C14E}.mile p{margin:0}.mile .mbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px}.mile .pill{text-decoration:none}.mile .x{position:absolute;top:6px;right:8px}.sellask .st{flex:1 1 220px}
