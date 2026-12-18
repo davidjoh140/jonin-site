@@ -9,7 +9,8 @@
 //     kind = contacted | bought | passed -> only the claiming vendor; passed releases the lot to the other vendors
 //     kind = comp, id, set {...}        -> edit one line of the lot's comp (Dec 18: one shared comp per lot, same rows as Jonin Hub)
 //   Every claim/outcome emails david@jonin.cards. (Direct-to-vendor leads, David OK 2026-12-18; replaced offers + finder's fee.)
-// Seller contact is returned ONLY to the link that holds the live claim, and only if the seller agreed (sell_leads.direct_ok).
+// Seller basics (location, cards, value, asking, whole lot) go to every vendor on the link. Contact details too since Dec 18
+// (David), but only if the seller agreed to direct contact (sell_leads.direct_ok). The claim still marks who's taking the lot.
 // Table public.lot_shares is service-key only. Deployed with verify_jwt off: the token is the auth.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -127,16 +128,24 @@ async function compEdit(hubLeadId: string, id: number, set: any): Promise<string
 async function claimState(r: any) {
   const mine = holds(r);
   const { data: others } = await sb.from("lot_shares").select("id").eq("hub_lead_id", r.hub_lead_id).neq("id", r.id).is("revoked_at", null).not("claimed_at", "is", null).or("outcome.is.null,outcome.neq.passed").limit(1);
-  let seller = null, ok = true;
+  let seller = null, ok = true, info: any = null;
   if (r.sell_lead_id) {
-    const { data: L } = await sb.from("sell_leads").select("name,email,phone,contact_pref,instagram,town,asking,whole_lot,handoff,language,card_count,direct_ok").eq("id", r.sell_lead_id).maybeSingle();
+    const { data: L } = await sb.from("sell_leads").select("name,email,phone,contact_pref,instagram,town,city,state,country,asking,whole_lot,handoff,language,card_count,value_range,direct_ok").eq("id", r.sell_lead_id).maybeSingle();
     ok = !!L?.direct_ok;
+    if (L) {
+      // Top of the lot page (David, Dec 18): basics for every vendor; contact too, but only if the seller agreed to direct contact.
+      const where = [L.city, L.state].filter(Boolean).join(", ") || L.town || "";
+      info = { where: where + (L.country && !/^(US|USA|United States)$/i.test(L.country) ? (where ? ", " : "") + L.country : ""), cards: L.card_count || "", value: L.value_range || "",
+        asking: L.asking || "", whole_lot: L.whole_lot || "",
+        contact: ok ? { name: L.name || "", email: L.email || "", phone: L.phone || "", instagram: L.instagram || "", pref: L.contact_pref || "" } : null };
+    }
     if (mine && L) seller = { name: L.name, email: L.email, phone: L.phone || "", pref: L.contact_pref || "", instagram: L.instagram || "", where: L.town || "", asking: L.asking || "", whole_lot: L.whole_lot || "", handoff: L.handoff || "", language: L.language || "", cards: L.card_count || "" };
   } else if (mine && r.seller_contact) {
     const c = r.seller_contact;
     seller = { name: c.name || "", email: "", phone: "", pref: "", instagram: "", other: c.contact || "", where: c.town || "", asking: c.asking ? String(c.asking) : "", whole_lot: "", handoff: "", language: "", cards: "" };
   }
-  return { claim: { mine, taken: !mine && !!others?.length, passed: r.outcome === "passed", outcome: r.outcome || null, note: r.response_note || "", amount: r.offer_amount, at: r.claimed_at, can: ok }, seller };
+  if (!r.sell_lead_id && r.seller_contact) { const c = r.seller_contact; info = { where: c.town || "", cards: "", value: "", asking: c.asking ? String(c.asking) : "", whole_lot: "", contact: null }; }
+  return { claim: { mine, taken: !mine && !!others?.length, passed: r.outcome === "passed", outcome: r.outcome || null, note: r.response_note || "", amount: r.offer_amount, at: r.claimed_at, can: ok }, seller, info };
 }
 
 function unb64(s: string) { const b = atob(s); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
