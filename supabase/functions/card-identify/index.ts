@@ -58,13 +58,13 @@ function hedged(url: string, init: RequestInit): Promise<Response> {
   const late = new Promise<Response>((ok, no) => { timer = setTimeout(() => { second = fetch(url, { ...init, signal: a2.signal }); second.then(ok, no); }, HEDGE_MS); });
   return Promise.any([first.then((r) => { clearTimeout(timer); a2.abort(); return r; }), late.then((r) => { a1.abort(); return r; })]);
 }
-async function ask(model: string, key: string, image: string, low = false) {
+async function ask(model: string, key: string, image: string, low = false, prompt = PROMPT, extra: any[] = []) {
   const t0 = Date.now();
   for (let i = thinkOk[model] ?? 0; i < THINK.length; i++) {
     const useLow = low && lowOk;
     const r = await hedged(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`, {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ contents: [{ parts: [{ inline_data: { mime_type: "image/jpeg", data: image } }, { text: PROMPT }] }],
+      body: JSON.stringify({ contents: [{ parts: [{ inline_data: { mime_type: "image/jpeg", data: image } }, ...extra, { text: prompt }] }],
         generationConfig: { responseMimeType: "application/json", temperature: 0, ...(useLow ? { mediaResolution: "MEDIA_RESOLUTION_LOW" } : {}),
           ...(THINK[i] ? { thinkingConfig: THINK[i] } : {}) } }) });
     if (r.status === 400) {
@@ -158,6 +158,45 @@ async function findCard(read: any) {
   return { status: "pick", candidates: ranked.map((x: any) => x.id) };
 }
 
+/* Set check (David, Dec 18: "it's always a set symbol"). When the name and number are read clearly but that card is in
+   more than one set (reprints: Tournament Packs, tins), one more Flash-Lite read looks at the mark next to the number:
+   Tournament Pack cards print a "TP1".."TP4" badge there; main sets print their set symbol (jonin.cards/symbols/<set>.png
+   is sent along to compare); tin versions are alternate art (art over the whole card, name across the top). Found
+   -> that card; not sure -> the pick list as before. Scan bench, Dec 18: 25 of 299 photos ended on such a pick list.
+   Promos ("P") have no symbol on file and are described loosely; two loose options -> no check (PRUS010 / PRUS010b). */
+const SYM: Record<string, string | null> = {};
+function b64(u: Uint8Array) { let t = ""; for (let i = 0; i < u.length; i += 0x8000) t += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(t); }
+async function symbolImg(set: string) {
+  if (set in SYM) return SYM[set];
+  let v: string | null = null;
+  if (/^\d+$/.test(set)) {
+    try { const r = await fetch(`https://jonin.cards/symbols/${set}.png`); if (r.ok) v = b64(new Uint8Array(await r.arrayBuffer())); } catch (_) { /* no symbol */ }
+  }
+  SYM[set] = v; return v;
+}
+async function pickSet(key: string, image: string, ids: string[]) {
+  const L = "ABCD", extra: any[] = [], lines: string[] = []; let loose = 0;
+  for (let i = 0; i < ids.length; i++) {
+    const set = ids[i].split(":")[0], x = L[i];
+    if (/^TP\d$/i.test(set)) lines.push(`${x}: a small badge with the text "${set.toUpperCase()}" printed right next to the collector number.`);
+    else if (/^T\d$/i.test(set)) lines.push(`${x}: the tin alternate-art version: the art covers the whole card and the card name is printed across the top; no large white text box.`);
+    else if (/^\d+$/.test(set)) {
+      const im = await symbolImg(set);
+      if (im) { extra.push({ text: `Set symbol for option ${x} (shown as a light silhouette):` }, { inline_data: { mime_type: "image/png", data: im } });
+        lines.push(`${x}: the regular printing: next to the collector number is the set symbol shown for option ${x}; no "TP" badge; normal layout with a white text box.`); }
+      else { loose++; lines.push(`${x}: the regular printing: a set symbol (not a "TP" badge) next to the collector number; normal layout.`); }
+    } else { loose++; lines.push(`${x}: a promo printing of the same card.`); }
+  }
+  if (loose > 1) return { error: "no way to tell these apart", ms: 0 };
+  const prompt = `The first image is a phone photo of one Naruto CCG card. It is one of these printings of the same card, which differ in the small mark next to the collector number at the bottom left (or, for tin versions, in the whole layout):
+${lines.join("\n")}
+Look closely at the bottom left next to the collector number, and at the layout. Answer with JSON only:
+{"option": the letter of the matching printing, or null if you can't tell, "sure": true only if the mark or layout clearly matches that option}`;
+  const r: any = await ask(LITE, key, image, false, prompt, extra);
+  const i = r.read ? L.indexOf(String(r.read.option || "").trim().toUpperCase().slice(0, 1)) : -1;
+  return { ...r, card_id: i >= 0 && i < ids.length && r.read?.sure !== false ? ids[i] : null, option: r.read?.option ?? null };
+}
+
 async function allowance(uid: string) {
   const [{ data: adm }, { data: mem }] = await Promise.all([
     sb.from("admins").select("user_id").eq("user_id", uid).maybeSingle(),
@@ -217,6 +256,10 @@ Deno.serve(async (req) => {
   if (!quick && res.status !== "ok" && !res.final && a.read?.number) {
     const c: any = await ask(FLASH, key, image, false); step("flash", c); models += "+flash";
     if (c.read) { const r3 = await findCard(c.read); if (better(res, r3)) { res = r3; a = c; } }
+  }
+  if (res.status === "pick" && res.final && (res.candidates || []).length >= 2 && res.candidates.length <= 4) {
+    const sc: any = await pickSet(key, image, res.candidates); step("set", sc); steps.set.option = sc.option; models += "+set";
+    if (sc.card_id) res = { ...res, status: "ok", card_id: sc.card_id, how: res.how + " + set mark" };
   }
   const read = a.read || null, ms = Date.now() - t0;
   if (bench) return json({ status: res.status, final: !!res.final, card_id: res.card_id || null, candidates: (res.candidates || []).slice(0, 60),
