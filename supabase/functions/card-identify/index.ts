@@ -4,18 +4,27 @@
 //      cards (Flash-Lite read all 4 test names right but missed "US" and misread one number under glare).
 //   2. If name + number don't point to exactly one card, the same photo is read again by Gemini Flash.
 //   3. Still not one card: the member gets that name's cards to pick from.
-// Allowance per member (David): free 100 snaps a day, paying members (active membership) 5,000 a month, admins no limit.
+// Allowance per member (David): free 20 snaps a day, paying members (active membership) 5,000 a month, admins no limit.
 //   Counted from card_snaps (db/130): only reads that found a card (ok / pick). Days and months are UTC. All PLACEHOLDERS.
 // POST {image: <base64 jpeg>} with the member's Supabase JWT ->
 //   {status: 'ok'|'pick'|'no_match'|'limit'|'error', card_id?, candidates?, read?, edition?, left?, limit?, period?}
 // Gemini key: Edge Function secret GEMINI_API_KEY (or app_secrets 'gemini_api_key').
+// Bench mode (Dec 18, db/134): header x-bench-key = app_secrets 'scan_bench_key' -> no sign-in, no allowance, nothing
+//   written to card_snaps; the answer adds steps/models/how so pipeline/scan_bench.py can score it.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 const LITE = "gemini-flash-lite-latest", FLASH = "gemini-flash-latest";   // PLACEHOLDER model choice
-const FREE_DAY = 100, PAID_MONTH = 5000;                                     // PLACEHOLDER allowances (David, Dec 17)
+const FREE_DAY = 20, PAID_MONTH = 5000;                                      // PLACEHOLDER allowances (David, Dec 17; free cut to 20/day Dec 18)
+
+let benchKey = "";
+async function isBench(k: string) {
+  if (!k || k.length < 20) return false;
+  if (!benchKey) { const { data } = await sb.from("app_secrets").select("value").eq("name", "scan_bench_key").maybeSingle(); benchKey = String(data?.value || ""); }
+  return !!benchKey && k === benchKey;
+}
 
 async function geminiKey() {
   const k = (Deno.env.get("GEMINI_API_KEY") || "").trim();
@@ -155,9 +164,10 @@ Deno.serve(async (req) => {
   /* Fewer waits on the database (David, Dec 17): sign-in check and reading the photo run together, then the allowance
      and the Gemini key together; the scan log is saved after the answer is sent. */
   const jwt = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
-  const [{ data: u }, body] = await Promise.all([sb.auth.getUser(jwt), req.json().catch(() => ({}))]);
+  const bench = await isBench(req.headers.get("x-bench-key") || "");
+  const [{ data: u }, body] = await Promise.all([bench ? Promise.resolve({ data: { user: { id: "bench" } } } as any) : sb.auth.getUser(jwt), req.json().catch(() => ({}))]);
   if (!u?.user) return json({ status: "signin" }, 401);
-  const [al, key] = await Promise.all([allowance(u.user.id), body.check ? Promise.resolve("") : geminiKey()]);
+  const [al, key] = await Promise.all([bench ? Promise.resolve({ limit: null, used: 0, period: "none" }) : allowance(u.user.id), body.check ? Promise.resolve("") : geminiKey()]);
   const left = (x: number) => al.limit == null ? null : Math.max(0, al.limit - al.used - x);
   if (body.check) return json({ status: "allowance", left: left(0), limit: al.limit, period: al.period });
   if (al.limit != null && al.used >= al.limit) return json({ status: "limit", left: 0, limit: al.limit, period: al.period });
@@ -199,6 +209,8 @@ Deno.serve(async (req) => {
     if (c.read) { const r3 = await findCard(c.read); if (better(res, r3)) { res = r3; a = c; } }
   }
   const read = a.read || null, ms = Date.now() - t0;
+  if (bench) return json({ status: res.status, final: !!res.final, card_id: res.card_id || null, candidates: (res.candidates || []).slice(0, 60),
+    read, how: res.how || (a.error ? String(a.error).slice(0, 200) : null), models, steps, ms });
   const saved = sb.from("card_snaps").insert({ user_id: u.user.id, status: res.status, models, ms, read: { ...(read || { error: a.error || null }), _steps: steps, _kb: Math.round(image.length * 0.75 / 1024) }, card_id: res.card_id || null, how: res.how || (a.error ? String(a.error).slice(0, 200) : null), candidates: (res.candidates || []).slice(0, 60) });
   const bg = Promise.resolve(saved).then(({ error }: any) => { if (error) console.error("card_snaps insert", error.message); });
   try { (globalThis as any).EdgeRuntime?.waitUntil(bg); } catch (_) { /* older runtime: the insert still runs */ }
