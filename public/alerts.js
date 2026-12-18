@@ -356,7 +356,21 @@
       fetch(SUPA + '/rest/v1/site_events', { method: 'POST', keepalive: true, headers: { apikey: KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
         body: JSON.stringify({ kind: 'featured-slab-click', term: a.getAttribute('data-fsid'), card_id: String(a.getAttribute('data-fscard') || '').slice(0, 24), page: 'alerts', visitor: vid }) }).catch(function () {}); } catch (_) {}
   });
+  // New collection passed to a vendor (db/142, David OK 2026-12-18): opens its /lot/ page (photos + full comp).
+  function leadRow(h) {
+    var live = available(h), fn = SUPA + '/functions/v1/lot-view?t=' + encodeURIComponent(h.token || '');
+    var img = h.photo ? fn + '&n=' + (+h.photo) : '/og.png', url = '/lot/?t=' + encodeURIComponent(h.token || '');
+    var bits = [h.where, h.cards && h.cards + ' cards', h.value && 'Value ' + h.value, h.asking && 'Asking ' + h.asking].filter(Boolean);
+    return '<article class="lr' + (h.new && live ? ' new' : '') + (live ? '' : ' off') + '">' +
+      '<a class="lr-img" href="' + url + '" tabindex="-1" aria-hidden="true"><img src="' + esc(img) + '" alt="" loading="lazy" decoding="async" width="60" height="84" style="object-fit:cover"></a>' +
+      '<div class="lr-body"><h3 class="lr-name"><a href="' + url + '">' + esc(h.title || 'New collection') + '</a><span class="lr-no">New collection</span></h3>' +
+        (h.note ? '<p>' + esc(h.note) + '</p>' : '') + (bits.length ? '<p class="lr-var">' + esc(bits.join(' · ')) + '</p>' : '') +
+        '<p>' + (live ? '' : '<span class="st">Closed</span>') + esc('From Dave · ' + ago(h.sent_at)) + '</p></div>' +
+      '<div class="lr-buy"><div class="lr-px"><b>' + (h.photos ? h.photos + ' photo' + (h.photos > 1 ? 's' : '') : '') + '</b><small>In My leads</small></div>' +
+        '<div class="lr-act">' + (live ? '<a class="al-btn pri" href="' + url + '">See the comp</a>' : '') + '</div></div></article>';
+  }
   function row(h) {
+    if (h.lead) return leadRow(h);
     if (h.sealed) return sealedRow(h);
     if (h.featured) return featuredRow(h);
     var c = card(h.card_id), st = SETS[c.s], live = available(h), url = okUrl(h.url) ? h.url : '';
@@ -580,6 +594,7 @@
 
   /* ---------- data ---------- */
   function norm(h, i) {
+    if (h.lead) { h._k = ['new collection', h.title, h.note, h.where, h.value].join(' ').toLowerCase(); h.mv = null; return h; }
     var c = card(h.card_id), st = SETS[h.sealed ? h.set_id : c.s];
     h._k = (h.sealed ? [h.product_name, 'sealed', st && st.name, h.title] : [c.name, c.n, st && st.name, h.title, c.r]).join(' ').toLowerCase();
     // every inbox / history link carries the affiliate tag: jonin_card-alert_<card> or jonin_sealed-alert_<product>
@@ -590,11 +605,14 @@
     return h;
   }
   function reload() {
-    return Promise.all([rpc('my_alerts'), PREFS.site_on ? rpc('my_alert_inbox', { p_limit: INBOX_LIMIT }) : rpc('my_alert_history', { p_limit: INBOX_LIMIT })]).then(function (r) {
+    // Lead alerts for vendors (db/142) always show here, whatever the site-inbox setting (David, Dec 18).
+    return Promise.all([rpc('my_alerts'), PREFS.site_on ? rpc('my_alert_inbox', { p_limit: INBOX_LIMIT }) : rpc('my_alert_history', { p_limit: INBOX_LIMIT }),
+      rpc('my_lead_notices').catch(function () { return []; })]).then(function (r) {
       DATA = r[0] || { alerts: [], wants: [] }; DATA.sealed = DATA.sealed || [];
       FROM_HISTORY = !PREFS.site_on;
-      var raw = r[1] || [];
-      var firstCard = raw.filter(function (x) { return !x.sealed; })[0];
+      var leads = r[2] || [];
+      var raw = (r[1] || []).concat(leads).sort(function (a, b) { return String(b.sent_at || '').localeCompare(String(a.sent_at || '')); });
+      var firstCard = raw.filter(function (x) { return !x.sealed && !x.lead; })[0];
       CAN_ARCHIVE = !FROM_HISTORY && !!firstCard && Object.prototype.hasOwnProperty.call(firstCard, 'dismissed');
       return loadMarket(raw.map(function (x) { return x.card_id; })).then(function () {
         ITEMS = raw.map(norm);
