@@ -128,9 +128,12 @@ loadCards();   // start loading as soon as the instance boots
 
 async function findCard(read: any) {
   const name = String(read?.name || "").trim(), n = norm(name);
-  if (n.length < 3) return { status: "no_match", candidates: [] as string[] };
+  if (!n.length) return { status: "no_match", candidates: [] as string[] };
   const cards = await allCards(), lname = name.toLowerCase();
   let same: any[] = cards.filter((c) => c.lname === lname);
+  /* Short names (Dec 18, scan bench: "Ao" read right every time but came back "no card"). Cards named "A", "Ao", "Io"
+     exist, so a 1-2 letter name is kept when it matches a card name exactly; too short to guess a misread from. */
+  if (n.length < 3) { if (!same.length) same = cards.filter((c) => norm(c.name) === n); if (!same.length) return { status: "no_match", candidates: [] as string[] }; }
   if (!same.length) {   // a slightly misread name: closest names that share a word
     const w = name.split(/\s+/).sort((a, b) => b.length - a.length)[0].toLowerCase();
     const data = cards.filter((c) => c.lname.includes(w));
@@ -199,14 +202,14 @@ Deno.serve(async (req) => {
      photo; the third try gets the full rereads below. hint = the name read on the try before, used when this photo shows
      the number but not the name. */
   const quick = !!body.quick, hint = String(body.hint || "").slice(0, 80);
-  if (hint && a.read && norm(a.read.name || "").length < 3 && a.read.number) {
+  if (hint && a.read && res.status !== "ok" && norm(a.read.name || "").length < 3 && a.read.number) {
     const rh = await findCard({ ...a.read, name: hint });
     if (rh.status === "ok") { res = { ...rh, how: rh.how + " (name from the try before)" }; a.read = { ...a.read, name: hint }; }
   }
   if (quick) {
     if (res.status === "pick" && !res.final) res = { ...res, status: "retry" };
   }
-  const sawName = !quick && norm(a.read?.name || "").length >= 3;   // no name at all = no card in view: don't reread, answer now
+  const sawName = !quick && norm(a.read?.name || "").length >= 2;   // no name at all = no card in view: don't reread, answer now
   if (sawName && ((res.status !== "ok" && !res.final) || (res.status === "ok" && a.read?.sure === false))) {
     const b: any = await ask(LITE, key, image, false); step("lite", b); models = "lite-low+lite";
     if (b.read) { const r2 = await findCard(b.read); if (better(res, r2)) { res = r2; a = b; } }
