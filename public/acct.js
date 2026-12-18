@@ -1,6 +1,6 @@
 /* jonin.cards header profile button (every page).
    Signed in: avatar + status symbol (founding = gold ring around the picture, premium = headband worn on the picture, free = leaf) + username + rank (from scrolls),
-   with a hover menu (rank/scrolls, My collection, Missions, Jonin Club, Send feedback, Theme, Sign out).
+   with a hover menu (rank/scrolls → leaderboard, Missions box with the daily battle, My collection, Scan a card, Discord, Invite, Theme, Sign out).
    Signed out: one "Sign up" button whose hover menu holds Sign in, the guest collection and Theme.
    The homepage renders it through JoninAcct.html(state); other pages mark <span id="acct" data-auto> and this file fills it in,
    reading the signed-in session the homepage's Supabase client saved in localStorage (no Supabase library needed here). */
@@ -85,26 +85,22 @@
         '<span class="jat">'+(ld?'<i class="jld"></i>':'<b>'+esc(name)+'</b>')+(p&&p.top?'<small class="jtop" title="#1 on the scroll leaderboard">#1 Shinobi</small>':rank?'<small>'+esc(rank)+'</small>':'')+'</span>'+CARET+'</a>'+
       '<div class="jam" role="menu">'+
         '<div class="jah st-'+st+'"><span class="jav big">'+avatar(s,48)+band(st)+'</span><div><b>'+esc(name||'Loading…')+'</b>'+(p&&p.top?'<span class="ptitle ptop sm" style="margin:2px 0 3px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18.5h18l1-11-5.5 4.5L12 4.5 7.5 12 2 7.5z"/></svg> #1 Shinobi</span>':'')+'<span class="jst st-'+st+'">'+ICON[st]+LABEL[st]+'</span></div></div>'+
-        (p?'<a class="jrk" href="/missions/" role="menuitem" style="display:block;text-decoration:none" title="See your missions"><div><span>Rank</span> <b>'+esc(rank)+'</b><span class="jpt">📜 '+pts+(pts===1?' scroll':' scrolls')+'</span></div><span class="jbar"><i style="width:'+pct+'%"></i></span>'+
+        (p?'<a class="jrk" href="/leaderboard/" role="menuitem" style="display:block;text-decoration:none" title="See the leaderboard"><div><span>Rank</span> <b>'+esc(rank)+'</b><span class="jpt">📜 '+pts+(pts===1?' scroll':' scrolls')+'</span></div><span class="jbar"><i style="width:'+pct+'%"></i></span>'+
           (p.next?'<small>'+(p.next_at-pts)+((p.next_at-pts)===1?' scroll':' scrolls')+' to '+esc(p.next)+'</small>':'<small>Top rank</small>')+'</a>':'')+
         nextRow(s)+
         '<a class="jmi" role="menuitem" '+mine+'>'+lb('shelf','My collection<small>Haves, wants, slabs and profile</small>')+'</a>'+
-        // Quick add (David, Dec 17 2026): paste cards, slabs or PSA certs into My collection, then list slabs for sale.
-        (s.home?'<button type="button" class="jmi" role="menuitem" data-bulk="import">':'<a class="jmi" role="menuitem" href="/?quickadd=1#mine">')+lb('join','Quick add<small>Add cards and slabs fast, then list slabs for sale</small>')+(s.home?'</button>':'</a>')+
+        // Removed from the menu (David, Dec 18 2026): Quick add (+ button in the header), My lists (Lists tab in My collection),
+        // My alerts (bell in the header), Missions (Missions box at the top), Leaderboard (rank box), Send feedback (floating button).
         // Card scanner (David, Dec 17 2026): every signed-in member gets Raw card; Graded only for the scanner access list,
         // profiles.can_scan (db/129, set in Jonin Hub). Opens public/slab-scan.js. PLACEHOLDER wording.
         (s.home?'<button type="button" class="jmi" role="menuitem" data-slabscan>':'<a class="jmi" role="menuitem" href="/?scan=1#mine">')+lb('join','Scan a card<small>'+(s.seller?'Point your phone at a card or a PSA slab to price it':'Point your phone at a card to price it')+'</small>')+(s.home?'</button>':'</a>')+
-        '<a class="jmi" role="menuitem" '+(s.home?'href="#lists" data-v="mine" data-lmine':'href="/#lists"')+'>'+lb('scrollOpen','My lists<small>Your own card lists</small>')+'</a>'+
-        '<a class="jmi" role="menuitem" href="/alerts/">'+lb('bell','My alerts<small>Get pinged when a card you want is listed</small>')+'</a>'+
         // Discord in the account menu (David, 2026-12-01; one-click join for everyone 2026-12-02): "Connect Discord & join"
         // links Discord and adds them to the Jonin Club server (/discord/). PLACEHOLDER wording for David.
         (dcLinked()&&dcJoined()?'<a class="jmi" role="menuitem" href="/alerts/#prefs">'+lb('chat','Discord connected<small>Alert DMs come from the Jonin bot</small>')+'</a>'
           :'<a class="jmi" role="menuitem" href="/discord/?go=1&amp;next='+encodeURIComponent(location.pathname)+'">'+lb('chat','Connect Discord &amp; join<small>Join the Jonin Club Discord in one click</small>')+'</a>')+
         // Messages hidden from the menu for now (David, Dec 17 2026); the code below still works if it comes back.
-        '<a class="jmi" role="menuitem" href="/missions/">'+lb('scrollClosed','Missions<small>Earn scrolls and rank up</small>')+'</a>'+
-        '<a class="jmi" role="menuitem" href="/leaderboard/">'+lb('scrollClosed','Leaderboard<small>Top members by scrolls</small>')+'</a>'+
         '<a class="jmi" role="menuitem" href="/missions/#m-inv">'+lb('join','Invite friends<small>Earn scrolls for each friend who joins</small>')+'</a>'+
-        fb+themeRow()+
+        themeRow()+
         '<button type="button" class="jmi jout" role="menuitem" '+(s.home?'data-signout':'data-jsignout')+'>'+lb('door','Sign out')+'</button>'+
         // Delete account moved out of the menu to My collection → Profile settings (David, Dec 17 2026); [data-jdel] still opens it anywhere.
       '</div></div>';
@@ -427,11 +423,30 @@
     if(!p.cards_100&&R.cards_100)return {href:'/#mine',t:'Log 100 cards ('+Math.min(100,p.cards||0)+'/100)',n:R.cards_100};
     if(R.invite_signup)return {href:'/missions/#m-inv',t:'Invite a friend',n:R.invite_signup};
     return null}
-  function nextRow(s){var m=nextMission(s);if(!m)return '';
-    return '<a class="jnx" role="menuitem" href="'+esc(m.href)+'"><span>🎯 Next mission</span><b>'+esc(m.t)+'</b><i>'+scr(m.n)+'</i></a>'}
+  // Missions box (David, Dec 18 2026): heading links to /missions/, then today's battle (until you've voted) and the next mission.
+  // The battle opens in a popup (battle.js). battle.js saves the New York day you voted in jonin_battle_done.
+  function nyDay(){try{return new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'})}catch(_){return ''}}
+  function battleDone(){try{return localStorage.getItem('jonin_battle_done')===nyDay()}catch(_){return false}}
+  function nextRow(s){var m=nextMission(s),R=(s.pts&&s.pts.rules)||{},bt=!battleDone();
+    return '<div class="jnx"><a class="jnh" role="menuitem" href="/missions/">🎯 Missions<em>See all →</em></a>'+
+      (bt?'<button type="button" class="jnr" role="menuitem" data-jbattle><b>⚔️ Daily battle: who wins?</b>'+(R.daily_battle?'<i>'+scr(R.daily_battle)+'</i>':'')+'</button>':'')+
+      (m?'<a class="jnr" role="menuitem" href="'+esc(m.href)+'"><b>'+esc(m.t)+'</b><i>'+scr(m.n)+'</i></a>':'')+'</div>'}
+  function battlePop(){if(document.querySelector('.jbtp'))return;closeAll();
+    var d=document.createElement('div');d.className='jmo jbtp';
+    d.innerHTML='<div class="jmbox" role="dialog" aria-modal="true" aria-label="Daily battle"><button class="jmx" type="button" aria-label="Close">×</button><div data-battle data-big data-pop></div></div>';
+    document.body.appendChild(d);var el=d.querySelector('[data-battle]');
+    var mount=function(){if(window.JoninBattle)window.JoninBattle.mount(el)};
+    if(window.JoninBattle)mount();else{var sc=document.createElement('script');sc.src='/battle.js?v='+nyDay();sc.onload=mount;document.head.appendChild(sc)}
+    var close=function(){d.remove();document.removeEventListener('keydown',k)},k=function(e){if(e.key==='Escape')close()};
+    d.addEventListener('click',function(e){if(e.target===d||e.target.closest('.jmx'))close()});document.addEventListener('keydown',k);
+    if(window.jtrack)jtrack('battle-menu',{})}
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-jbattle]');if(b){e.preventDefault();battlePop()}});
   (function(){var c=document.createElement('style');c.textContent=
-    '.jnx{display:grid;grid-template-columns:1fr auto;gap:0 8px;margin:-2px 8px 6px;padding:8px 10px;border-radius:10px;border:1px dashed #F2C14E;background:rgba(242,193,78,.08);text-decoration:none;color:var(--ink,#F7F1E3)}'+
-    '.jnx:hover{background:rgba(242,193,78,.16)}.jnx span{grid-column:1/-1;font-size:11px;letter-spacing:.5px;color:#F2C14E;font-weight:700}.jnx b{font-size:13.5px;font-weight:600}.jnx i{font-style:normal;font:800 13px "Baloo 2",sans-serif;color:#F2C14E;align-self:center}'+
+    '.jnx{display:grid;gap:2px;margin:-2px 8px 6px;padding:6px;border-radius:10px;border:1px dashed #F2C14E;background:rgba(242,193,78,.08)}'+
+    '.jnh{display:flex;justify-content:space-between;align-items:baseline;padding:2px 4px;font-size:11px;letter-spacing:.5px;color:#F2C14E!important;font-weight:700;text-decoration:none!important}.jnh em{font-style:normal;font-weight:600;opacity:.85}.jnh:hover em{text-decoration:underline}'+
+    '.jnr{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:0 8px;align-items:center;width:100%;padding:6px 4px;border-radius:7px;color:var(--ink,#F7F1E3)!important;text-decoration:none!important}'+
+    '.jnr:hover,.jnr:focus-visible{background:rgba(242,193,78,.14)}.jnr b{font:600 13.5px Inter,sans-serif}.jnr i{font-style:normal;font:800 13px "Baloo 2",sans-serif;color:#F2C14E}'+
+    '.jam{overflow-x:hidden}.jmi .jtx{min-width:0;overflow-wrap:anywhere}.jbtp .jmbox{width:min(560px,100%);overflow-y:auto}.jbtp .jbt{border:0;padding:4px 0 0;background:none}'+
     '.jsi .jmbox{width:min(460px,100%)}.jsi ul{list-style:none;margin:2px 0 4px;padding:0;display:grid;gap:6px}.jsi li{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:10px;background:var(--panel,#1E1A16);border:1px solid var(--edge,#3A332B)}'+
     '.jsi li b{font:800 14px "Baloo 2",sans-serif;color:#F2C14E;white-space:nowrap}.jsi li small{display:block;color:var(--mute,#BDB2A2);font-size:12px}.jsi .jsr{font-size:15px}.jsi .jsr b{color:#F2C14E}'+
     '.jsi .jsb{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.jsi .jsb a{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;padding:0 16px}.jsi .jsl{background:none;border:0;color:var(--mute,#BDB2A2);font:14px Inter,system-ui,sans-serif;cursor:pointer;margin-left:auto}';

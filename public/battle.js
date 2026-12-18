@@ -6,7 +6,9 @@
   var SUPA='https://cfzpayanhvvqtkuqfgof.supabase.co',KEY='sb_publishable_ZR1zggWL9FxxwfwoIASwSg_YDV3Nvfe',TK='sb-cfzpayanhvvqtkuqfgof-auth-token';
   // Card pages embed the homepage for their collection box: no battle there (saves a call per card page view).
   if(document.documentElement.classList.contains('embed'))return;
-  var els=[].slice.call(document.querySelectorAll('[data-battle]'));if(!els.length)return;
+  // Also mounts on demand: the profile menu's "Daily battle" opens a popup and calls JoninBattle.mount (David, Dec 18 2026).
+  if(window.JoninBattle)return;
+  var els=[].slice.call(document.querySelectorAll('[data-battle]'));
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function session(){try{var s=JSON.parse(localStorage.getItem(TK)||'null');if(s&&s.currentSession)s=s.currentSession;return s&&s.access_token&&s.user&&(!s.expires_at||s.expires_at*1000>Date.now())?s:null}catch(_){return null}}
   function rpc(fn,body){var s=session(),h={apikey:KEY,'Content-Type':'application/json'};if(s)h.Authorization='Bearer '+s.access_token;
@@ -41,7 +43,11 @@
   if(els.some(function(el){return !el.hasAttribute('data-big')})){fab=document.createElement('a');fab.className='jbt-fab';fab.href='/battle/';fab.hidden=true;
     fab.setAttribute('aria-label','Daily battle: vote who wins');fab.title='Daily battle';fab.innerHTML='<span aria-hidden="true">⚔️</span><i aria-hidden="true"></i>';
     fab.addEventListener('click',function(){if(window.jtrack)jtrack('battle-fab',{})});document.body.appendChild(fab)}
-  function render(){if(fab)fab.hidden=!D||!!D.mine;els.forEach(function(el){
+  function nyDay(){try{return new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'})}catch(_){return ''}}
+  function render(){if(fab)fab.hidden=!D||!!D.mine;
+    // Remember you voted today, so the profile menu hides its battle line until the next battle.
+    try{if(D&&D.mine)localStorage.setItem('jonin_battle_done',nyDay())}catch(_){}
+    els.forEach(function(el){
     var big=el.hasAttribute('data-big');el.className=(el.className.replace(/\bjbt\b|\bbig\b/g,'')+' jbt'+(big?' big':'')).trim();
     if(!D){el.innerHTML='<div class="bh">⚔️ Daily battle</div><p class="q">Loading today’s battle…</p>';return}
     var voted=!!D.mine,t=D.votes?D.votes.a+D.votes.b:0,s=D.scrolls||0;
@@ -69,7 +75,9 @@
   function alertless(b){var p=b.closest('.jbt').querySelector('.q');if(p)p.textContent='That vote didn’t go through. Refresh and try again.'}
   // Sign-in or sign-out in this tab or another: reload so the battle shows your vote state.
   var WHO=(session()||{user:{}}).user.id||'';
-  setInterval(function(){var w=(session()||{user:{}}).user.id||'';if(w!==WHO){WHO=w;load()}},4000);
-  window.addEventListener('storage',function(e){if(e.key===TK)load()});
-  load();
+  setInterval(function(){var w=(session()||{user:{}}).user.id||'';if(w!==WHO){WHO=w;if(started)load()}},4000);
+  window.addEventListener('storage',function(e){if(e.key===TK&&started)load()});
+  var started=false;function start(){if(started)return;started=true;load()}
+  window.JoninBattle={mount:function(el){if(els.indexOf(el)<0)els.push(el);if(D)render();else{render();start()}}};
+  if(els.length)start();
 })();
