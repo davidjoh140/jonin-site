@@ -13,9 +13,32 @@
 <link rel="stylesheet" href="/pages.css?v=f2fa14aa"><link rel="stylesheet" href="/themes.css?v=3"><script src="/theme.js?v=11"></script>
 <!-- Vendor lot link (David OK 2026-12-07; direct-to-vendor since 2026-12-18). A private page per lead + vendor, made in
      Jonin Hub > Leads > Pass to vendors. Data comes from the lot-view Edge Function using the ?t= token.
-     First vendor to Claim gets the seller's contact (no time limit); they then mark Reached / Bought / Pass. -->
+     First vendor to Claim gets the seller's contact (no time limit); they then mark Reached / Bought / Pass.
+     Since 2026-12-18 the page carries the lot's comp: the same lead_comp lines as Jonin Hub, editable by anyone holding the link. -->
 <style>
-.lotw{max-width:760px;margin:0 auto}
+.lotw{max-width:1120px;margin:0 auto}
+.cpw{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start;margin:0 0 22px}
+@media (max-width:900px){.cpw{grid-template-columns:1fr}.cpw>div:last-child{order:-1}.cpo{position:static}}
+.cpw h2{font-size:20px;margin:0 0 6px}
+.cpf{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.cpf button{font:inherit;font-size:13px;padding:6px 11px;border-radius:999px;border:1px solid var(--line2);background:none;color:var(--ink);cursor:pointer}
+.cpf button.on{background:var(--acc,#E8743B);border-color:var(--acc,#E8743B);color:var(--onacc,#1A0F02);font-weight:600}
+.cpt{width:100%;border-collapse:collapse;font-size:14px}.cpt th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600;padding:0 8px 6px 0;border-bottom:1px solid var(--line2)}
+.cpt td{padding:9px 8px 9px 0;border-bottom:1px solid var(--line2);vertical-align:top}.cpt td.n{text-align:right}
+.cpt select,.cpt input,.cpo input{font:inherit;font-size:13px;padding:5px 6px;border-radius:8px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);max-width:150px;margin:0 4px 4px 0}
+.cpt a{color:inherit}.cpt .s{font-size:12px;color:var(--mute)}.cpt .w{font-size:12px;color:var(--gold,#E0B341)}
+.cpp{display:flex;gap:4px}.cpp img,.cpp .ph{width:54px;height:76px;object-fit:cover;border-radius:5px;background:var(--line2);display:block;cursor:zoom-in}
+.cpp .ph{display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--mute);cursor:default;text-align:center}
+.lnk2{font:inherit;font-size:12px;background:none;border:0;color:var(--acc,#E8743B);text-decoration:underline;cursor:pointer;padding:0}
+.pill{display:inline-block;font-size:11px;font-weight:600;border-radius:6px;padding:1px 6px;border:1px solid var(--line2);margin-top:2px}.pill.good{color:var(--ok,#3fb950)}.pill.warn{color:var(--gold,#E0B341)}
+.cpo{background:var(--bg);border:1px solid var(--line2);border-radius:14px;padding:16px;position:sticky;top:12px}
+.cpo .big{position:static;background:none;display:block;font-size:26px;font-weight:800;margin:8px 0 4px;cursor:default}
+.cpo .res{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.cpo .res span{display:block;font-size:12px;color:var(--mute)}.cpo .res b{font-size:16px}
+.cpo input[type=range]{width:100%;max-width:none}
+.prog{height:6px;border-radius:9px;background:var(--line2);overflow:hidden}.prog div{height:100%;background:var(--acc,#E8743B)}
+.cpbg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.cpbt{border:1px solid var(--line2);border-radius:10px;padding:8px;font-size:12px;display:grid;gap:6px}
+.cpres{margin:6px 0;max-height:220px;overflow:auto}.cpres button{display:block;width:100%;text-align:left;font:inherit;font-size:13px;padding:6px 8px;margin:0 0 4px;border-radius:8px;border:1px solid var(--line2);background:none;color:var(--ink);cursor:pointer}
+.cpmsg{font-size:13px;min-height:1em;margin:6px 0}
+@media (max-width:640px){.cpt thead{display:none}.cpt tr{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;border-bottom:1px solid var(--line2);padding:10px 0}.cpt td{border:0;padding:0}.cpt td:first-child{grid-row:span 4}.cpt td.n{text-align:left}}
 .lotcard{background:var(--panel);color:var(--ink);border:1px solid var(--line2);border-radius:18px;padding:26px 26px 22px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
 .tag{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
 .lotw h1{margin:0 0 8px}
@@ -70,13 +93,109 @@ var t=new URLSearchParams(location.search).get('t')||'',box=document.getElementB
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function money(n){return '$'+Number(n).toLocaleString('en-US',{maximumFractionDigits:2})}
 function gone(k){box.innerHTML='<h1>'+(k==='expired'?'This lot link has expired':k==='closed'?'This lot link is closed':'Lot not found')+'</h1><p>Message Dave if you still want to see it: <a href="mailto:buy@jonin.cards">buy@jonin.cards</a></p>'}
-function cardTable(){var c=L.cards||[];if(!c.length)return '';
- var unc=c.some(function(x){return x.unconfirmed});
- return '<h2 style="font-size:20px;margin:0 0 10px">Cards in this lot</h2><table class="cl"><thead><tr><th>Card</th><th>Printing</th><th class="n">Jonin range</th></tr></thead><tbody>'+c.map(function(x){
-  var name=(x.qty>1?x.qty+'× ':'')+esc(x.label)+(x.unconfirmed?' <span class="q" title="Not confirmed from the photos">?</span>':'');
-  var pr=[x.edition,x.printing,x.grader&&x.grader!=='Raw'?x.grader+' '+x.grade:'Raw'].filter(Boolean).join(' · ');
-  return '<tr><td>'+(x.url?'<a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+name+'</a>':name)+(x.note?'<div class="fine">'+esc(x.note)+'</div>':'')+'<div class="fine" style="display:none" data-m>'+esc(pr)+'</div></td><td>'+esc(pr)+'</td><td class="n">'+(x.price?(x.price.low===x.price.high?money(x.price.low):money(x.price.low)+'–'+money(x.price.high))+'<div class="fine">'+x.price.n+' sale'+(x.price.n===1?'':'s')+'</div>':'<span class="fine">no sales yet</span>')+'</td></tr>'}).join('')+'</tbody></table>'+
-  '<p class="fine" style="margin:-10px 0 20px">Read from the seller\'s photos.'+(unc?' "?" = not confirmed from the photos.':'')+' Ranges are recent sales on jonin.cards.</p>'}
+/* ---- Shared lot comp (David, Dec 18): the same comp table as Jonin Hub's lead page, one per lot.
+   Anyone with the link (Dave and the vendors he passed it to) edits the same lines. Prices: Jonin sales estimate,
+   else the lowest active NM eBay Buy It Now. Offer = comp x condition factor x buy %. Bulk is counted, not priced. ---- */
+var C=null,cpF='all',cpMatch=null,cpMq='',ALL=null,SETS={},cpBuyPct=null,cpBusy=false;
+var FOILS=['Diamond foil','Wavy foil','Prism foil','Spiral foil','Black & Gold foil','Black & Gold','Platinum'],CONDS=['NM','LP','MP','HP','DMG'];
+function num(x){var n=parseFloat(x);return isFinite(n)?n:null}
+function money2(n){return '$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function card(id){if(!id)return null;for(var i=0;i<C.cards.length;i++)if(C.cards[i].id===id)return C.cards[i];return null}
+function est(r){if(!r.card_id)return null;
+ if(!r.printing&&!(r.grader&&r.grader!=='Raw')){var c=card(r.card_id);if(c&&c.printings.indexOf('Normal')>=0)r=Object.assign({},r,{printing:'Normal'})}
+ var E=C.est.filter(function(x){return x.card_id===r.card_id&&(!r.printing||x.printing===r.printing)});
+ function ed(x){return !r.edition||x.edition===r.edition}function edL(x){return !r.edition||x.edition===r.edition||x.edition===''}
+ function pick(a){return a.sort(function(x,y){return (y.sales_count||0)-(x.sales_count||0)})[0]}
+ function out(x,how,src){return x?{v:num(x.estimate),n:x.sales_count||0,how:how,src:src,url:x.url||null}:null}
+ if(r.grader&&r.grader!=='Raw')return out(pick(E.filter(function(x){return x.k==='g'&&x.g1===r.grader&&String(x.g2)===String(r.grade||'')&&ed(x)})),r.grader+' '+(r.grade||'')+' estimate','jonin');
+ var g=pick(E.filter(function(x){return x.k==='g'&&x.g1==='Raw'&&ed(x)}));if(g)return out(g,'Jonin · '+(g.sales_count||0)+' sale'+(g.sales_count===1?'':'s'),'jonin');
+ var l=E.filter(function(x){return x.k==='l'&&edL(x)}).sort(function(a,z){return num(a.estimate)-num(z.estimate)})[0];
+ return l?out(l,'lowest listing ('+l.sales_count+' up)','listing'):null}
+function val(r){if(r.comp_source==='manual')return num(r.comp);var e=est(r);return e?e.v:null}
+function foilVal(r){if(!r.maybe_foil)return null;var e=est(Object.assign({},r,{printing:r.maybe_foil,grader:null}));return e?e.v:null}
+function state(r){if(r.bucket==='skip')return 'skip';if(r.bucket==='bulk')return 'bulk';if(r.bucket==='check')return 'check';if(!r.card_id)return 'unmatched';return val(r)==null?'needs':'comped'}
+var ST={comped:['Comped','good'],needs:['No comp','warn'],unmatched:['Not matched','warn'],check:['Check','warn'],bulk:['Bulk',''],skip:['Left out','']};
+function buy(){return cpBuyPct!=null?cpBuyPct:C.buyPct}
+function fac(c){var f=C.condF;return num(c==='NM'?f.NM:c==='LP'?f.LP:f.MPHP)/100}
+function line(r){var v=val(r);if(v==null)return null;var fv=foilVal(r),hi=Math.max(v,fv||0),b=buy()/100;
+ if(r.grader&&r.grader!=='Raw')return {v:v,vHi:v,lo:v*b,hi:v*b};
+ if(r.condition){var k=fac(r.condition);return {v:v,vHi:hi,lo:v*k*b,hi:hi*k*b}}
+ return {v:v,vHi:hi,lo:v*fac('MP')*b,hi:hi*fac('NM')*b}}
+function totals(){var T={item:0,check:0,comped:0,nocomp:0,unm:0,bulk:0,vLo:0,vHi:0,oLo:0,oHi:0,foil:0};
+ C.rows.forEach(function(r){var q=+r.qty||1,k=state(r);if(k==='skip')return;if(k==='bulk'){T.bulk+=q;return}
+  T.item+=q;if(r.bucket==='check')T.check+=q;if(r.maybe_foil)T.foil+=q;if(!r.card_id){T.unm+=q;return}
+  var Ln=line(r);if(!Ln){T.nocomp+=q;return}T.comped+=q;T.vLo+=Ln.v*q;T.vHi+=Ln.vHi*q;T.oLo+=Ln.lo*q;T.oHi+=Ln.hi*q});return T}
+function rng(a,b){return Math.round(a)===Math.round(b)?money(Math.round(a)):money(Math.round(a))+'–'+money(Math.round(b))}
+function cropUrl(id){return FN+'?t='+encodeURIComponent(t)+'&crop='+id}
+function pics(r){var c=card(r.card_id);
+ return '<div class="cpp">'+(r.crop?'<img loading="lazy" src="'+cropUrl(r.id)+'" alt="Seller\'s card" title="From the seller\'s photo" data-z onerror="this.outerHTML=\'<div class=ph>No photo</div>\'">':'<div class="ph">No photo</div>')+
+  (c&&c.th?'<img loading="lazy" src="'+esc(c.th)+'" alt="Jonin picture" title="Jonin\'s picture" data-z>':'<div class="ph">—</div>')+'</div>'}
+function ebay(r,c){return 'https://www.ebay.com/sch/i.html?_nkw='+encodeURIComponent(['naruto',c.number,c.name,r.printing&&r.printing!=='Normal'?r.printing.replace(/ foil$/,''):'',r.edition==='1st Edition'?'1st':'',r.grader?r.grader+' '+(r.grade||''):''].filter(Boolean).join(' '))+'&LH_Sold=1&LH_Complete=1&_sop=13'}
+function opt(list,cur){return list.map(function(o){var v=o[0],l=o[1];return '<option value="'+esc(v)+'"'+(v===cur?' selected':'')+'>'+esc(l)+'</option>'}).join('')}
+function row(r){var c=card(r.card_id),e=est(r),k=state(r),s=ST[k],fv=foilVal(r),Ln=line(r),q=+r.qty||1,ro=!L.canEdit?' disabled':'';
+ var gcur=r.grader&&r.grader!=='Raw'?'g:'+r.grader:'c:'+(r.condition||'');
+ return '<tr data-cp="'+r.id+'"><td>'+pics(r)+'</td>'+
+  '<td>'+(c?'<a href="'+esc(c.url)+'" target="_blank" rel="noopener"><b>'+esc(c.number)+' '+esc(c.name)+'</b></a><div class="s">'+esc(c.set_name)+' · '+esc(c.rarity)+'</div>':'<span class="w">"'+esc(String(r.raw||'').slice(0,80))+'"</span>')+
+   (r.check_reason?'<div class="w">Check: '+esc(r.check_reason)+'</div>':'')+
+   '<div style="margin-top:4px">Qty <input type="number" min="1" max="999" value="'+q+'" data-f="qty" aria-label="Quantity" style="width:56px"'+ro+'> '+(L.canEdit?'<button type="button" class="lnk2" data-match="'+r.id+'">'+(c?'Change card':'Match card')+'</button>':'')+'</div>'+
+   (cpMatch===r.id?'<div class="cpres"><input type="search" id="cpMq" placeholder="Number or name" value="'+esc(cpMq)+'" aria-label="Find the card" style="max-width:none;width:100%"><div id="cpHits">'+hits()+'</div></div>':'')+'</td>'+
+  '<td>'+(c?'<select data-f="printing" aria-label="Printing"'+ro+'>'+opt([['','Printing?']].concat(c.printings.map(function(p){return [p,p]})),r.printing||'')+'</select>'+
+   '<select data-f="edition" aria-label="Edition"'+ro+'>'+opt([['','Edition?']].concat(c.editions.map(function(p){return [p,p]})),r.edition||'')+'</select>':'')+
+   '<select data-f="gc" aria-label="Condition or grade"'+ro+'>'+opt([['c:','Condition not set']].concat(CONDS.map(function(x){return ['c:'+x,x]}),[['g:PSA','PSA'],['g:BGS','BGS'],['g:CGC','CGC']]),gcur)+'</select>'+
+   (r.grader&&r.grader!=='Raw'?'<input data-f="grade" value="'+esc(r.grade||'')+'" placeholder="Grade" aria-label="Grade" style="width:64px"'+ro+'>':'')+
+   (r.maybe_foil?'<div class="w">Could be '+esc(r.maybe_foil)+'</div>':'')+'</td>'+
+  '<td class="n">'+(e&&e.v!=null?'<b>'+money2(e.v)+'</b><div class="s">'+esc(e.how)+'</div>'+(e.url?'<div><a class="s" href="'+esc(e.url)+'" target="_blank" rel="noopener">listing ↗</a></div>':''):'<span class="s">No sales or listings</span>')+
+   (r.maybe_foil?'<div class="s">'+esc(r.maybe_foil)+': '+(fv!=null?money2(fv):'no comp')+'</div>':'')+
+   (c?'<div><a class="s" href="'+esc(ebay(r,c))+'" target="_blank" rel="noopener">eBay sold ↗</a></div>':'')+
+   '<input type="text" inputmode="decimal" data-f="comp" value="'+(r.comp_source==='manual'&&r.comp!=null?esc(r.comp):'')+'" placeholder="'+(e&&e.v!=null?'override':'$ each')+'" aria-label="Comp each" style="width:92px;margin-top:4px"'+ro+'>'+
+   (r.comp_source==='manual'&&e&&e.v!=null?'<div class="s">typed in (auto '+money2(e.v)+')</div>':'')+'</td>'+
+  '<td><select data-f="bucket" aria-label="Itemized or bulk"'+ro+'>'+opt([['main','Itemized'],['check','Check'],['bulk','Bulk'],['skip','Leave out']],r.bucket)+'</select>'+
+   '<div><span class="pill '+s[1]+'">'+s[0]+'</span></div>'+(r.bucket==='check'&&L.canEdit?'<button type="button" class="lnk2" data-ok="'+r.id+'">Looks right</button>':'')+
+   '<div class="s" style="margin-top:6px">Offer <b data-o="'+r.id+'">'+(Ln&&r.bucket!=='bulk'?rng(Ln.lo*q,Ln.hi*q):'—')+'</b></div></td></tr>'}
+function hits(){if(!cpMq)return '';if(!ALL)return '<p class="s">Loading cards…</p>';var w=cpMq.toLowerCase().split(/\s+/).filter(Boolean);
+ var h=ALL.filter(function(c){var x=(c.name+' '+c.n+' '+c.n.replace(/[^A-Za-z0-9]/g,'')+' '+c.r+' '+(SETS[c.s]||'')).toLowerCase();return w.every(function(q){return x.indexOf(q)>=0})}).slice(0,12);
+ return h.length?h.map(function(c){return '<button type="button" data-pick="'+esc(c.s+':'+c.n)+'"><b>'+esc(c.n)+' '+esc(c.name)+'</b> <span class="s">· '+esc(c.r||'')+'</span></button>'}).join(''):'<p class="s">No card matches.</p>'}
+function offerBox(){var T=totals(),b=buy(),f=C.condF,pct=T.item?Math.round(T.comped/T.item*100):0;
+ return '<h2>Offer</h2><div class="prog"><div style="width:'+pct+'%"></div></div>'+
+  '<p class="fine" style="margin:6px 0 0">'+T.comped+' of '+T.item+' itemized card'+(T.item===1?'':'s')+' comped · '+T.bulk+' bulk</p>'+
+  '<div class="res"><div><span>Market value (NM)</span><b>'+(T.comped?rng(T.vLo,T.vHi):'—')+'</b></div><div><span>Bulk</span><b>'+T.bulk+' card'+(T.bulk===1?'':'s')+'</b></div></div>'+
+  '<label for="cpBuy" style="font-weight:600;font-size:14px">Buy % <b id="cpBuyV">'+b+'%</b></label><input type="range" id="cpBuy" min="10" max="100" step="1" value="'+b+'" aria-label="Buy percent">'+
+  '<div class="big" id="cpOff">'+(T.comped?rng(T.oLo,T.oHi):'—')+'</div>'+
+  '<p class="fine" style="margin:0">Itemized cards: comp × condition (NM '+f.NM+'% · LP '+f.LP+'% · MP–HP '+f.MPHP+'%) × '+b+'%. Low end = played, high end = NM'+(T.foil?' and possible foils':'')+'. Bulk not included.</p>'+
+  (T.check+T.nocomp+T.unm+C.unsure?'<div class="w" style="margin-top:10px;font-size:13px"><b>Not final:</b><ul style="margin:4px 0 0;padding-left:18px">'+
+   (T.check?'<li>'+T.check+' card'+(T.check===1?'':'s')+' to check</li>':'')+(C.unsure?'<li>'+C.unsure+' card'+(C.unsure===1?'':'s')+' in the photos not identified yet</li>':'')+
+   (T.unm?'<li>'+T.unm+' not matched to a card</li>':'')+(T.nocomp?'<li>'+T.nocomp+' with no comp (type one in)</li>':'')+'</ul></div>':'')}
+function compHtml(){if(!C||!C.rows.length)return '<p class="fine" style="margin:0 0 20px">The card list for this lot isn\'t ready yet. The photos above show everything.</p>';
+ var F={all:['All',function(){return true}],main:['Itemized',function(r){return r.bucket==='main'}],check:['Check',function(r){return r.bucket==='check'}],todo:['No comp',function(r){return ['needs','unmatched'].indexOf(state(r))>=0}],bulk:['Bulk',function(r){return r.bucket==='bulk'}],skip:['Left out',function(r){return r.bucket==='skip'}]};
+ var ord={check:0,main:1,bulk:2,skip:3};
+ var rows=C.rows.filter(F[cpF][1]).slice().sort(function(a,b){return (ord[a.bucket]-ord[b.bucket])||((val(b)||0)-(val(a)||0))||(a.sort-b.sort)});
+ var body;
+ if(cpF==='bulk'&&rows.length)body='<p class="fine" style="margin:0 0 8px">Seller\'s photo on the left, Jonin\'s picture on the right.'+(L.canEdit?' Tap Itemize on any card that should be priced.':'')+'</p><div class="cpbg">'+rows.map(function(r){var c=card(r.card_id);
+  return '<div class="cpbt">'+pics(r)+(L.canEdit?'<button type="button" class="lnk2" data-item="'+r.id+'">Itemize</button>':'')+'<span>'+esc(c?c.name:String(r.raw||'').slice(0,30))+((+r.qty||1)>1?' ×'+r.qty:'')+(r.printing&&r.printing!=='Normal'?' · '+esc(r.printing):'')+'</span></div>'}).join('')+'</div>';
+ else body=rows.length?'<div style="overflow-x:auto"><table class="cpt"><thead><tr><th>Lot · Jonin</th><th>Card</th><th>Printing · edition · condition</th><th class="n">Comp (NM) each</th><th>Sorted as · offer</th></tr></thead><tbody>'+rows.map(row).join('')+'</tbody></table></div>':'<p class="fine">Nothing in this filter.</p>';
+ return '<div class="cpw"><div><h2>Comp this lot</h2><p class="fine" style="margin:0 0 10px">'+(L.canEdit?'Fix anything that\'s off: card, printing, condition, comp. Dave works off this same list.':'This lot is with another vendor now, so the list is read-only.')+'</p>'+
+  '<div class="cpf">'+Object.keys(F).map(function(k){var n=C.rows.filter(F[k][1]).reduce(function(a,r){return a+(+r.qty||1)},0);return '<button type="button" data-ff="'+k+'"'+(cpF===k?' class="on"':'')+'>'+F[k][0]+' '+n+'</button>'}).join('')+'</div>'+
+  '<p class="cpmsg" id="cpMsg" role="status"></p>'+body+'</div><div><div class="cpo" id="cpOfferBox">'+offerBox()+'</div></div></div>'}
+function drawComp(){var el=document.getElementById('comp');if(el)el.innerHTML=compHtml()}
+function paintOffer(){var b=document.getElementById('cpOfferBox');if(!b)return;b.innerHTML=offerBox();var k=document.getElementById('cpBuy');if(k)k.focus();
+ document.querySelectorAll('[data-o]').forEach(function(el){var r=C.rows.filter(function(x){return x.id===+el.dataset.o})[0],Ln=r&&line(r);el.textContent=Ln&&r.bucket!=='bulk'?rng(Ln.lo*(+r.qty||1),Ln.hi*(+r.qty||1)):'—'})}
+function edit(id,set){if(cpBusy)return;cpBusy=true;var m=document.getElementById('cpMsg');if(m)m.textContent='Saving…';
+ post({kind:'comp',id:id,set:set}).then(function(j){cpBusy=false;if(j.gone)return gone(j.gone);if(j.comp)C=j.comp;cpMatch=null;cpMq='';drawComp();
+  var m2=document.getElementById('cpMsg');if(m2)m2.textContent=j._ok?'Saved.':(j.error||'Couldn\'t save. Try again.')})
+ .catch(function(){cpBusy=false;var m2=document.getElementById('cpMsg');if(m2)m2.textContent='Couldn\'t save. Try again.'})}
+function loadAll(){if(ALL)return;fetch('/cards.json').then(function(r){return r.json()}).then(function(j){ALL=j.cards||[];(j.sets||[]).forEach(function(x){SETS[x.id]=x.name});var h=document.getElementById('cpHits');if(h)h.innerHTML=hits()}).catch(function(){})}
+function bindComp(){var el=document.getElementById('comp');if(!el||el.dataset.b)return;el.dataset.b='1';
+ el.addEventListener('change',function(e){var x=e.target,f=x.dataset.f,tr=x.closest('tr[data-cp]');if(!f||!tr)return;var o={};o[f]=x.value;edit(+tr.dataset.cp,o)});
+ el.addEventListener('input',function(e){var x=e.target;
+  if(x.id==='cpBuy'){cpBuyPct=+x.value;try{localStorage.setItem('jnBuy',x.value)}catch(err){}paintOffer();return}
+  if(x.id==='cpMq'){cpMq=x.value;var h=document.getElementById('cpHits');if(h)h.innerHTML=hits()}});
+ el.addEventListener('click',function(e){var b=e.target.closest('button,img[data-z]');if(!b)return;
+  if(b.tagName==='IMG'){var g=document.getElementById('big');g.querySelector('img').src=b.src;g.hidden=false;return}
+  if(b.dataset.ff){cpF=b.dataset.ff;drawComp();return}
+  if(b.dataset.match){var id=+b.dataset.match;cpMatch=cpMatch===id?null:id;cpMq='';loadAll();drawComp();var q=document.getElementById('cpMq');if(q)q.focus();return}
+  if(b.dataset.pick){edit(cpMatch,{card_id:b.dataset.pick});return}
+  if(b.dataset.ok){edit(+b.dataset.ok,{ok:true});return}
+  if(b.dataset.item){edit(+b.dataset.item,{itemize:true});return}})}
 function post(body){return fetch(FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({t:t},body))}).then(function(r){return r.json().then(function(j){j._ok=r.ok;return j})})}
 var OUT={contacted:'You reached the seller.',bought:'You bought it.',passed:'You passed on this lot.'};
 function seller(){var x=L.seller||{},rows=[],pref=x.pref;
@@ -95,7 +214,7 @@ function draw(){
  var h='<span class="tag">Private lot from Jonin</span><h1>'+esc(L.title||('Lot #'+L.lot))+'</h1>'+
   (L.value?'<span class="chip">Seller\'s rough value: '+esc(L.value)+'</span>':'')+'<span class="chip">'+L.photos.length+' photo'+(L.photos.length===1?'':'s')+'</span>'+
   '<div style="height:12px"></div><div class="grid">'+L.photos.map(function(n){return '<button type="button" data-n="'+n+'" aria-label="Open photo '+n+'"><img loading="lazy" alt="Photo '+n+'" src="'+FN+'?t='+encodeURIComponent(t)+'&n='+n+'"></button>'}).join('')+'</div>'+
-  (L.note?'<div class="note">'+esc(L.note)+'</div>':'')+cardTable()+'<div class="box">';
+  (L.note?'<div class="note">'+esc(L.note)+'</div>':'')+'<div id="comp">'+compHtml()+'</div><div class="box">';
  if(c.mine){
   h+='<h2>It\'s yours. Reach out to the seller</h2>'+seller()+
    '<p class="fine" style="margin:-6px 0 16px">Deal directly with them. They know a trusted Jonin buyer will be in touch. Let Dave know how it goes below.</p>'+
@@ -113,7 +232,7 @@ function draw(){
  else{h+='<h2>Want it?</h2><p>Claim it to get the seller\'s contact and deal with them directly. The first vendor to claim gets it, so only claim if you\'ll reach out.</p>'+
   '<p class="err" id="err" role="alert"></p><div class="row"><button class="sbtn" id="claim" type="button">Claim this lot</button><button class="gbtn" id="nope" type="button">Not for me</button></div>'}
  h+='<p class="fine" style="margin-top:16px">This link is just for you, please don\'t share it. Questions: <a href="mailto:buy@jonin.cards">buy@jonin.cards</a></p></div>';
- box.innerHTML=h;
+ box.innerHTML=h;bindComp();
  box.querySelectorAll('.grid button').forEach(function(b){b.onclick=function(){var g=document.getElementById('big');g.querySelector('img').src=b.querySelector('img').src;g.hidden=false}});
  function act(btn,body,label){var err=document.getElementById('err');err.textContent='';btn.disabled=true;btn.textContent='Saving…';
   post(body).then(function(j){if(j.gone)return gone(j.gone);if(j.claim){L.claim=j.claim;L.seller=j.seller}
@@ -131,7 +250,7 @@ function draw(){
 document.getElementById('big').onclick=function(){this.hidden=true};
 document.addEventListener('keydown',function(e){if(e.key==='Escape')document.getElementById('big').hidden=true});
 if(!/^[0-9a-f]{36}$/.test(t))return gone('missing');
-fetch(FN+'?t='+encodeURIComponent(t)).then(function(r){return r.json()}).then(function(j){if(j.gone||!j.lot)return gone(j.gone);L=j;draw()}).catch(function(){box.innerHTML='<p class="err">Couldn\'t load the lot. Refresh to try again.</p>'});
+fetch(FN+'?t='+encodeURIComponent(t)).then(function(r){return r.json()}).then(function(j){if(j.gone||!j.lot)return gone(j.gone);L=j;C=j.comp||null;try{var sb=localStorage.getItem('jnBuy');if(sb)cpBuyPct=+sb}catch(e){}draw()}).catch(function(){box.innerHTML='<p class="err">Couldn\'t load the lot. Refresh to try again.</p>'});
 })();
 </script>
 </body></html>
