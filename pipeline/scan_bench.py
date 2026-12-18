@@ -72,6 +72,10 @@ def score(item, bench_key):
     except Exception as e:  # noqa: BLE001
         a = {"status": "error", "how": str(e)[:200]}
     ms = a.get("ms") or round((time.time() - t0) * 1000)
+    rd = a.get("read")
+    if isinstance(rd, list):   # Gemini sometimes answers [ {...} ] instead of {...}
+        rd = next((x for x in rd if isinstance(x, dict)), {})
+    rd = rd if isinstance(rd, dict) else {"_raw": rd}
     st, got, cands, want = a.get("status"), a.get("card_id"), a.get("candidates") or [], item["card_id"]
     rank = None
     if st == "ok":
@@ -85,7 +89,7 @@ def score(item, bench_key):
         out = "error"
     return {"item_id": item["id"], "outcome": out, "status": st, "got_card": got, "rank": rank, "ms": ms,
             "models": a.get("models"), "kb": round(len(img) * 0.75 / 1024),
-            "read": {**(a.get("read") or {}), "_how": a.get("how"), "_steps": a.get("steps"), "_cands": cands[:10]}}
+            "read": {**rd, "_how": a.get("how"), "_steps": a.get("steps"), "_cands": cands[:10]}}
 
 
 def main():
