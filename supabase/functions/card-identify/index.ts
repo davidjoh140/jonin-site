@@ -4,8 +4,8 @@
 //      cards (Flash-Lite read all 4 test names right but missed "US" and misread one number under glare).
 //   2. If name + number don't point to exactly one card, the same photo is read again by Gemini Flash.
 //   3. Still not one card: the member gets that name's cards to pick from.
-// Allowance per member (David): free 20 snaps a day, paying members (active membership) 5,000 a month, admins no limit.
-//   Counted from card_snaps (db/130): only reads that found a card (ok / pick). Days and months are UTC. All PLACEHOLDERS.
+// Allowance per member: db/142 scan_allowance() (free 10 a month shared with PSA certs, Jonin Club unlimited raw with a
+//   hidden 3,000/day guard, admins no limit). Counted from card_snaps (db/130): only reads that found a card (ok / pick).
 // POST {image: <base64 jpeg>} with the member's Supabase JWT ->
 //   {status: 'ok'|'pick'|'no_match'|'limit'|'error', card_id?, candidates?, read?, edition?, left?, limit?, period?}
 // Gemini key: Edge Function secret GEMINI_API_KEY (or app_secrets 'gemini_api_key').
@@ -17,7 +17,6 @@ const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SE
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 const LITE = "gemini-flash-lite-latest", FLASH = "gemini-flash-latest";   // PLACEHOLDER model choice
-const FREE_DAY = 20, PAID_MONTH = 5000;                                      // PLACEHOLDER allowances (David, Dec 17; free cut to 20/day Dec 18)
 
 let benchKey = "";
 async function isBench(k: string) {
@@ -201,14 +200,11 @@ Look closely at the bottom left next to the collector number, and at the layout.
 }
 
 async function allowance(uid: string) {
-  const [{ data: adm }, { data: mem }] = await Promise.all([
-    sb.from("admins").select("user_id").eq("user_id", uid).maybeSingle(),
-    sb.from("memberships").select("active,until").eq("user_id", uid).maybeSingle()]);
-  if (adm) return { limit: null, used: 0, period: "none" };
-  const paid = !!(mem && mem.active && (!mem.until || new Date(mem.until) > new Date()));
-  const now = new Date(), start = paid ? new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)) : new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-  const { count } = await sb.from("card_snaps").select("id", { count: "exact", head: true }).eq("user_id", uid).gte("at", start.toISOString()).in("status", ["ok", "pick"]);   // only reads that found a card count (the scanner keeps reading until one does)
-  return { limit: paid ? PAID_MONTH : FREE_DAY, used: count || 0, period: paid ? "month" : "day" };
+  // db/142 scan_allowance (David, Dec 18): free 10 scans a month shared with PSA certs, Jonin Club unlimited raw
+  // (hidden 3,000/day guard, period 'guard'), admins no limit. Old rules while jonin_switches.scan_paywall is off.
+  const { data: a } = await sb.rpc("scan_allowance", { p_uid: uid });
+  if (!a) return { limit: null, used: 0, period: "none", paid: false, shared: false };
+  return { limit: a.raw_limit ?? null, used: a.raw_used || 0, period: a.raw_period || "none", paid: !!a.paid, shared: !!a.shared };
 }
 
 Deno.serve(async (req) => {
@@ -219,10 +215,10 @@ Deno.serve(async (req) => {
   const bench = await isBench(req.headers.get("x-bench-key") || "");
   const [{ data: u }, body] = await Promise.all([bench ? Promise.resolve({ data: { user: { id: "bench" } } } as any) : sb.auth.getUser(jwt), req.json().catch(() => ({}))]);
   if (!u?.user) return json({ status: "signin" }, 401);
-  const [al, key] = await Promise.all([bench ? Promise.resolve({ limit: null, used: 0, period: "none" }) : allowance(u.user.id), body.check ? Promise.resolve("") : geminiKey()]);
-  const left = (x: number) => al.limit == null ? null : Math.max(0, al.limit - al.used - x);
-  if (body.check) return json({ status: "allowance", left: left(0), limit: al.limit, period: al.period });
-  if (al.limit != null && al.used >= al.limit) return json({ status: "limit", left: 0, limit: al.limit, period: al.period });
+  const [al, key] = await Promise.all([bench ? Promise.resolve({ limit: null, used: 0, period: "none", paid: true, shared: false }) : allowance(u.user.id), body.check ? Promise.resolve("") : geminiKey()]);
+  const left = (x: number) => al.limit == null || al.period === "guard" ? null : Math.max(0, al.limit - al.used - x);
+  if (body.check) return json({ status: "allowance", left: left(0), limit: al.period === "guard" ? null : al.limit, period: al.period, paid: al.paid, shared: al.shared });
+  if (al.limit != null && al.used >= al.limit) return json({ status: "limit", left: 0, limit: al.limit, period: al.period, paid: al.paid, shared: al.shared });
   const image = String(body.image || "");
   if (image.length < 1000 || image.length > 4_000_000) return json({ status: "error", reason: "image" });
   if (!key) return json({ status: "error", reason: "no_key" });

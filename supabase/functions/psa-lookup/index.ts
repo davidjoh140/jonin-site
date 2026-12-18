@@ -175,6 +175,11 @@ Deno.serve(async (req) => {
       const { data: now } = await sb.from("psa_certs").select("*").eq("cert", cert).maybeSingle();
       if (now && now.status !== "error") return json(out(now, card_id));
     }
+    // db/142: over the member's monthly PSA pool -> 'limit' (not queued); the site offers Jonin Club / Quick add.
+    if (claim === "limit") {
+      const { data: al } = await sb.rpc("scan_allowance", { p_uid: u.user.id });
+      return json({ status: "limit", reason: "limit", paid: !!al?.paid, limit: al?.graded_limit ?? null, shared: !!al?.shared });
+    }
     return json({ status: "queued", reason: claimErr ? "error" : claim });
   }
   try {
