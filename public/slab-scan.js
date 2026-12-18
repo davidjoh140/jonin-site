@@ -716,7 +716,7 @@
     if (vl.length > 1) {
       h += '<div class="rs-vh">' + (chosen() ? 'Version' : '<b>Which version is yours?</b> Prices for ' + esc(r.cond)) + '</div><div class="rs-vg" role="group" aria-label="Version">' + vl.map(function (v, j) {
         var a = v[0] === r.p && v[1] === r.e, t = v[0] === 'Normal' ? '' : ((r.art[v[0]] || {}).t || '');
-        var hit = pr && pr.cond ? closestFor(pr.cond, { p: v[0], e: v[1], cond: r.cond }, pr.est) : null;
+        var hit = pr && pr.cond ? closestFor(pr.cond, { p: v[0], e: v[1], cond: r.cond }, pr.est, true) : null;
         var price = !pr ? '…' : hit ? (hit.label ? '≈ ' : '') + money(hit.row.estimate) : '—';
         var name = (v[1] ? (v[1] === '1st Edition' ? '1st' : v[1] === 'Unlimited' ? 'Unl' : v[1]) + ' · ' : '') + v[0].replace(/ foil$/, '');
         return '<button type="button" class="ss-v' + (a ? ' on' : '') + '" data-rsv="' + j + '" aria-pressed="' + a + '"><span>' + (t ? '<img src="' + esc(t) + '" alt="" loading="lazy">' : '') + esc(name) + '</span><small>' + price + '</small></button>';
@@ -759,7 +759,8 @@
       '<a class="ss-btn rs-ic" href="/sell/" target="_blank" rel="noopener" data-jt="sell-click" data-jt-placement="raw-scan" title="Sell to Jonin">Sell</a>';
   }
   function closest(rows) { return closestFor(rows, S.raw, S.pr.est); }
-  function closestFor(rows, r, estRows) {
+  // own = this version's sales only (the version grid: a version must never borrow another version's price)
+  function closestFor(rows, r, estRows, own) {
     var ci = CONDS.map(function (x) { return x[0]; }), k = ci.indexOf(r.cond);
     var same = function (x) { return x.printing === r.p && ek(x.edition) === ek(r.e); };
     var exact = rows.find(function (x) { return same(x) && x.condition === r.cond && x.estimate != null; });
@@ -767,7 +768,7 @@
     var near = rows.filter(function (x) { return same(x) && x.estimate != null && ci.indexOf(x.condition) > -1; })
       .sort(function (a, b) { var da = ci.indexOf(a.condition) - k, db = ci.indexOf(b.condition) - k; return Math.abs(da) - Math.abs(db) || da - db; })[0];
     if (near) return { row: near, label: 'No ' + r.cond + ' sales of this version yet. Showing ' + near.condition + ' copies of the same version.' };
-    var other = rows.filter(function (x) { return !same(x) && x.condition === r.cond && x.estimate != null; })
+    var other = own ? null : rows.filter(function (x) { return !same(x) && x.condition === r.cond && x.estimate != null; })
       .sort(function (a, b) { return (b.printing === r.p ? 1 : 0) - (a.printing === r.p ? 1 : 0) || (ek(b.edition) === ek(r.e) ? 1 : 0) - (ek(a.edition) === ek(r.e) ? 1 : 0) || b.sales_count - a.sales_count; })[0];
     if (other) return { row: other, label: 'No sales of this version yet. Showing ' + r.cond + ' copies of ' + (other.printing || 'Normal') + (other.edition ? ', ' + other.edition : '') + '.' };
     var all = (estRows || []).find(function (x) { return same(x) && (x.grader || 'Raw') === 'Raw' && x.estimate != null; });
