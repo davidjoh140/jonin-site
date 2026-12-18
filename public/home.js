@@ -1191,7 +1191,8 @@ function uSlug(){return location.hash.startsWith('#u=')?decodeURIComponent(locat
 function atLink(){return MYP&&MYP.handle?location.origin+'/@'+encodeURIComponent(MYP.handle):''}
 var FOILCLS={'Diamond foil':'fd','Prism foil':'fp','Wavy foil':'fw','Spiral foil':'fs','Super Rare':'fsr','Alt Art /20':'fa','1st Place prize':'fpz','Shonen Jump Championship prize':'fpz','Black & Gold foil':'fbg','Black & Gold':'fbg','Flat foil':'ff','Promo':'fpr'};
 function scTile(r){const c=D&&D.cards.find(x=>cid(x)===r.card_id);if(!c)return '';
-  if(r.grader){const s={grader:r.grader,grade:r.grade,printing:r.printing,edition:r.edition};return `<a class="sctile scslab" href="${cardUrl(c)}" title="${esc(c.name+' · '+r.grader+' '+r.grade)}">${slabArt(c,s)}</a>`}
+  // Verified PSA slabs show PSA's real photo (front only); everything else keeps the drawn slab (David, Dec 18 2026).
+  if(r.grader){const s={grader:r.grader,grade:r.grade,printing:r.printing,edition:r.edition,verified:!!r.front,front:r.front};return `<a class="sctile scslab" href="${cardUrl(c)}" title="${esc(c.name+' · '+r.grader+' '+r.grade)}">${slabFace(c,s,true,false)}</a>`}
   const pa=pArt(c,r.printing),img=pa?pa.i:(c.img||c.th),ed=/1st/.test(r.edition||'')?'1st Ed':'';
   return `<a class="sctile ${FOILCLS[r.printing]||''}" href="${cardUrl(c)}" title="${esc(c.name)}"><span class="scimg">${/^https:\/\//.test(img||'')?`<img src="${esc(img)}" alt="${esc(c.name)} ${esc(c.n)}" loading="lazy" decoding="async">`:''}<i class="scfoil" aria-hidden="true"></i></span><span class="scn">${esc(c.name)}</span><span class="scp">${esc([r.printing&&r.printing!=='Normal'?r.printing:'',ed].filter(Boolean).join(' · ')||c.n)}</span></a>`}
 function scRow(rows,own){if(!rows||!rows.length)return '';const t=rows.map(scTile).join('');if(!t)return '';
