@@ -87,3 +87,8 @@ end $function$;
 
 -- Hand-added Hub leads (no sell_leads row): the Hub snapshots the seller contact here when passing to vendors.
 alter table public.lot_shares add column if not exists seller_contact jsonb;
+
+-- Allow the new response kinds (applied 2026-12-18 as 136_lot_shares_response_kinds).
+alter table public.lot_shares drop constraint if exists lot_shares_response_check;
+alter table public.lot_shares add constraint lot_shares_response_check
+  check (response is null or response in ('offer','pass','more_photos','claim','contacted','bought','passed'));
