@@ -119,8 +119,16 @@
     try{fetch('https://cfzpayanhvvqtkuqfgof.supabase.co/rest/v1/site_events',{method:'POST',keepalive:true,
       headers:{apikey:'sb_publishable_ZR1zggWL9FxxwfwoIASwSg_YDV3Nvfe','Content-Type':'application/json',Prefer:'return=minimal'},
       body:JSON.stringify({kind:'ebay',page:location.pathname.replace(/index\.html$/,'').slice(0,120),term:t.slice(0,80),ref:p.item?('itm:'+p.item).slice(0,80):null,visitor:v})}).catch(function(){})}catch(_){}}
+  // Scanner opens and Raw/Graded switches (Dec 18, David OK'd) also go into site_events (kind = event name, term = mode),
+  // so Jonin Hub → Growth → Scanner can see people who open the scanner and leave without scanning. Path only (D04).
+  function logScan(name,p){var v='';
+    try{v=localStorage.getItem('jv')||'';if(!v){v=Math.random().toString(36).slice(2,12);localStorage.setItem('jv',v)}}catch(_){}
+    try{fetch('https://cfzpayanhvvqtkuqfgof.supabase.co/rest/v1/site_events',{method:'POST',keepalive:true,
+      headers:{apikey:'sb_publishable_ZR1zggWL9FxxwfwoIASwSg_YDV3Nvfe','Content-Type':'application/json',Prefer:'return=minimal'},
+      body:JSON.stringify({kind:name.slice(0,40),page:location.pathname.replace(/index\.html$/,'').slice(0,120),term:String(p.mode||'').slice(0,80)||null,visitor:v})}).catch(function(){})}catch(_){}}
   window.jtrack=function(name,props){var d=base();for(var k in props||{})d[k]=props[k];
     if(name==='ebay-click')logEbay(props||{});
+    if(name==='card-scan-open'||name==='card-scan-mode')logScan(name,props||{});
     if(window.umami&&umami.track)umami.track(name,d);else q.push([name,d])};
   var tries=0,iv=setInterval(function(){if(window.umami&&umami.track){clearInterval(iv);q.forEach(function(x){umami.track(x[0],x[1])});q=[]}else if(++tries>40)clearInterval(iv)},500);
   // eBay clicks (Dec 1, David: "see what they click on"): every eBay link sends ebay-click. The link's EPN customid
