@@ -643,6 +643,8 @@ def char_page(ch, cs, sets_by_id, chars, notes):
         +         f'<div class="grid">{"".join(tile(c, sets_by_id[sid]) for c in cs if c["s"] == sid)}</div></section>'
         for sid in in_sets)
     art = f'/char-art/{ch["slug"]}.webp'
+    CG.setup(sys.modules[__name__])
+    ncg_row = CG.char_row(ch['names'], ch['label'])   # new 2027 game cards, below the vintage ones (David, Dec 18 2026)
     mvlink = (f'<a class="ghostbtn" href="/character/{ch["slug"]}/most-valuable/">💰 Most valuable {e(ch["label"])} cards</a>'
               if ch.get('mv') else '') + (f'<a class="ghostbtn" href="/character/{ch["slug"]}/most-popular/">⭐ Most popular {e(ch["label"])} cards</a>'
               if ch.get('pop') else '')
@@ -661,7 +663,7 @@ def char_page(ch, cs, sets_by_id, chars, notes):
 <p class="mt vxp">Your first vote on {e(ch['label'])} earns scrolls. <a href="/missions/">See all missions</a></p><p class="vbar" id="vote-bar"></p><p class="vnote" id="vote-note"></p><div class="grid" id="vote-grid"></div><p class="vtoast" id="vote-toast" role="status" hidden></p></section>
 {listing_strip('character-strip', ch['slug'], cs, q='naruto ccg ' + ch['name'], heading=ch['label'] + ' cards for sale now')}{f'<section class="cgroup">{sec_head("Key cards", "Super Rares and promos")}<div class="grid">{"".join(tile(c, sets_by_id[c["s"]]) for c in key)}</div></section>' if key else ''}
 {groups}
-<section class="others">{sec_head(f"{e(ch['label'])} card values")}<p class="mt">{char_value_line(ch)}</p></section>
+{ncg_row}<section class="others">{sec_head(f"{e(ch['label'])} card values")}<p class="mt">{char_value_line(ch)}</p></section>
 <section class="others"><h2>More characters</h2><div class="chips">{others}</div></section>
 {newbie('character')}<script src="/vote.js?v={file_version('vote.js')}" defer></script>
 <script src="/set-progress.js?v={file_version('set-progress.js')}" defer></script>
