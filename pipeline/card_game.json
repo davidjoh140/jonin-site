@@ -427,6 +427,37 @@
    "status": "demo",
    "text": "Summoned by sending one of your Characters with 10 or more power to the trash. When summoned: summon a Naruto Uzumaki, Jiraiya or Minato Namikaze (not an EX Character) from your trash.",
    "traits": "Water / Toad / Mount Myoboku"
+  },
+  {
+   "card_type": "Chakra",
+   "dmg": null,
+   "hp": null,
+   "id": "promos-cp-001",
+   "image_credit": "© Masashi Kishimoto / Shueisha · Bandai",
+   "image_url": null,
+   "life": null,
+   "name": "Chakra Card (Gen Con 2026 Ver.)",
+   "number": "CP-001",
+   "pow": null,
+   "rarity": null,
+   "revealed_on": "2026-06-18",
+   "set_id": "promos",
+   "source_name": "Bandai press release (Anime News Network)",
+   "source_url": "https://www.animenewsnetwork.com/press-release/2026-06-19/bandai-card-games-reveals-naruto-card-game/.238692",
+   "status": "revealed",
+   "text": null,
+   "traits": null,
+   "versions": [
+    {
+     "language": "English",
+     "notes": "Given with the Gen Con 2026 tutorial session gift set.",
+     "pull_rate": null,
+     "serial": null,
+     "sort": 100,
+     "source": "Event",
+     "treatment": "Promo"
+    }
+   ]
   }
  ],
  "sets": [
@@ -474,6 +505,33 @@
    "notes": "Card list not revealed yet. Characters from NARUTO and NARUTO SHIPPUDEN.",
    "released": "June 2027",
    "sort": 20
+  },
+  {
+   "code": null,
+   "id": "promos",
+   "kind": "promo",
+   "name": "Promo cards",
+   "notes": "Event and promotional cards handed out ahead of and after launch.",
+   "released": "From July 2026",
+   "sort": 30
+  },
+  {
+   "code": null,
+   "id": "pcc-vol00",
+   "kind": "collection",
+   "name": "Premium Card Collection vol.00 -Chakra Set-",
+   "notes": "Sold ahead of launch at trial events only. Card list not revealed yet.",
+   "released": "Early 2027 · trial events and select Bandai Card Games Fest venues",
+   "sort": 40
+  },
+  {
+   "code": null,
+   "id": "playmat-naruto-vs-sasuke",
+   "kind": "accessory",
+   "name": "Official Playmat -Naruto vs. Sasuke-",
+   "notes": "Sold ahead of launch at trial events only.",
+   "released": "Early 2027 · trial events and select Bandai Card Games Fest venues",
+   "sort": 41
   }
  ]
 }
