@@ -3178,13 +3178,20 @@ def set_links(sets, chars=(), top_cards=(), articles=(), news=(), years=(), mv_c
                                                    '<a href="/news/naruto-card-game-2027/">About the new game</a>'])
     guides += row('Collector tools', ['<a href="/#mine" data-v="mine">My collection</a>', '<a href="/alerts/">Listing alerts</a>',
                                       '<a href="/club/">Jonin Club</a>', '<a href="/sell/">Sell your cards</a>'])
-    col = lambda h, href, body: f'<section><h3><a href="{href}">{e(h)}</a></h3>{body}</section>' if body else ''
+    # Each section is a closed <details>: one short row per section on the page, full lists one tap away.
+    # The links stay in the HTML, so search engines still reach every page from the homepage.
+    def col(h, href, hint, body):
+        if not body:
+            return ''
+        return (f'<details class="exsec"><summary><h3>{e(h)}</h3><span class="exhint">{e(hint)}</span></summary>'
+                f'<div class="exbody">{body}<a class="exmore exall" href="{href}">All {e(h.lower())} →</a></div></details>')
     return ('<!--setlinks--><nav class="setlinks" id="explore" aria-labelledby="explore-h"><h2 id="explore-h">Explore the Naruto CCG database</h2>'
             '<div class="excols">'
-            + col('Sets', '/sets/', sets_col + row('Sealed product', ['<a href="/sealed/">Booster boxes, packs, theme decks and tins, with prices</a>']))
-            + col('Characters', '/characters/', chars_col)
-            + col('Market intelligence', '/lists/', market)
-            + col('Collector resources', '/articles/', guides)
+            + col('Sets', '/sets/', 'Every set, promo, tin and release year',
+                  sets_col + row('Sealed product', ['<a href="/sealed/">Booster boxes, packs, theme decks and tins, with prices</a>']))
+            + col('Characters', '/characters/', 'Card collections for every character', chars_col)
+            + col('Market intelligence', '/lists/', 'Price guide, rankings and top cards', market)
+            + col('Collector resources', '/articles/', 'Guides, news, the 2027 game and tools', guides)
             + '</div></nav><!--/setlinks-->')
 
 
