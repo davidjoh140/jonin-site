@@ -1498,7 +1498,3 @@ main:has(.cp4){--kin:#C2A36B;--paper:#EFE6D2}
 @media (max-width:760px){.pgpod{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   .pgpod .p1{order:0;grid-column:1/-1;width:72%;justify-self:center}.pgpod .p2{order:1}.pgpod .p3{order:2}
   .pgt.pod .pgt-p{font-size:19px}.pgt.p1 .pgt-p{font-size:32px}.pgbig{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.pgbig .pgt-p{font-size:19px}}
-/* Speed pass (Dec 18 2026): the Sealed catalog has ~45 set sections (~6,000 page elements). Sets below the screen skip
-   layout and painting until you scroll near them; nothing looks different. 520px is a typical set's height, used as a
-   placeholder so the scrollbar stays steady. */
-.sxgrp{content-visibility:auto;contain-intrinsic-size:auto 520px}
