@@ -23,9 +23,15 @@
   Cache-Control: public, max-age=300, stale-while-revalidate=86400
 /icons/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
-# Homepage app code (versioned by build_pages.py via ?v=), so a given URL never changes.
-/home.js
-  Cache-Control: public, max-age=31536000, immutable
+# Scripts and styles (speed pass, Dec 18 2026). Pages link them with ?v=<fingerprint>, so an edited file gets a new URL
+# and loads fresh right away. Browsers reuse their copy for a day without re-checking (was every 4 hours, ~13 extra
+# round-trips per visit), then refresh in the background. Not "immutable" because theme.js?v=11 and themes.css?v=3 are
+# hand-versioned: an edit there without bumping the number still reaches everyone within a day.
+# (Replaces the old /home.js-only rule; two matching rules would join their Cache-Control values.)
+/*.js
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/*.css
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 # Security headers (safety pass #3, David OK 2026-12-01).
 # Content-Security-Policy is REPORT-ONLY: it blocks nothing. Browsers report what it WOULD block to the csp-report
 # Edge Function (table csp_reports). Once the reports are clean, switch the header name to Content-Security-Policy.

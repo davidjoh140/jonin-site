@@ -79,7 +79,13 @@
     if (p && p.c === CHAR && Date.now() - p.t < 864e5) { try { localStorage.removeItem(PKEY); } catch (_) {} return p.card; }
     return null;
   }
+  // Speed (Dec 18 2026): getSession and the first auth event both fire on page load and could each run this,
+  // fetching votes/scrolls twice. Only load again when the signed-in member actually changes.
+  var loadedFor;
   function loadMine() {
+    var id = me ? me.id : '';
+    if (id === loadedFor) return Promise.resolve();
+    loadedFor = id;
     mine.clear();
     if (!me) { paint(); return Promise.resolve(); }
     sb.from('xp_events').select('ref').eq('kind', 'vote').eq('ref', CHAR).then(function (r) { if (!r.error) { earned = (r.data || []).length > 0; paint(); pill(); } });

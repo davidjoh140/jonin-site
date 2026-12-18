@@ -232,10 +232,10 @@ async function loadEstimates(){if(!MEMBER||!sbc()){EST=null;return}
   // Card-page collection frame: only this card's estimates (audit fix 2026-11-27), not every card's.
   const one=document.documentElement.classList.contains('embed')?new URLSearchParams(location.search).get('card'):null;
   const qe=()=>{let q=sb.from('price_estimates').select('card_id,printing,edition,grader,grade,estimate,sales_count,last_sold_at,last_price');if(one)q=q.eq('card_id',one);return q.order('card_id').order('printing').order('edition').order('grader').order('grade')};
-  const r=await allRows(qe);
-  if(r.error||!MEMBER){EST=null;return}EST=new Map();(r.data||[]).forEach(x=>{if(!EST.has(x.card_id))EST.set(x.card_id,[]);EST.get(x.card_id).push(x)});
   const qc=()=>{let q=sb.from('price_estimates_cond').select('card_id,printing,edition,condition,estimate,sales_count,last_sold_at,last_price');if(one)q=q.eq('card_id',one);return q.order('card_id').order('printing').order('edition').order('condition')};
-  const rc=await allRows(qc);
+  // Speed (Dec 18 2026): both lists load at the same time instead of one after the other.
+  const [r,rc]=await Promise.all([allRows(qe),allRows(qc)]);
+  if(r.error||!MEMBER){EST=null;return}EST=new Map();(r.data||[]).forEach(x=>{if(!EST.has(x.card_id))EST.set(x.card_id,[]);EST.get(x.card_id).push(x)});
   ESTC=new Map();if(!rc.error)(rc.data||[]).forEach(x=>{if(!ESTC.has(x.card_id))ESTC.set(x.card_id,[]);ESTC.get(x.card_id).push(x)})}
 // Conditional pricing: the RAW estimate of this exact version in this condition, from price-check sales with that condition.
 // David (2026-11-26): only condition-specific estimates. No sales in that condition = no price (the copy counts as unpriced).
