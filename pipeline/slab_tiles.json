@@ -7,6 +7,10 @@
   "note": "edge20 ratio 0.58 area 0.98 skew 1.3",
   "status": "ok"
  },
+ "asuma-sarutobi-n-194-psa-9-4583.jpg": {
+  "note": "edge20 ratio 0.59 area 0.98 skew 0.2",
+  "status": "ok"
+ },
  "choji-akimichi-n-519-psa-10-2267.jpg": {
   "note": "edge40 ratio 0.60 area 0.97 skew 2.5",
   "status": "ok"
@@ -18,6 +22,10 @@
  "deidara-pr-070-bgs-9-5-604.jpg": {
   "note": "no clean slab crop (no label found on top)",
   "status": "noslab"
+ },
+ "gaara-of-the-desert-n-525-psa-9-4594.jpg": {
+  "note": "edge20 ratio 0.58 area 0.98 skew 0.7",
+  "status": "ok"
  },
  "gaara-of-the-desert-possessed-mode-n-179-psa-6-314.jpg": {
   "note": "mask8 ratio 0.63 area 0.76 skew 3.0",
