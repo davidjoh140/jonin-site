@@ -67,7 +67,7 @@ Photos decide the offer:
 | Facebook groups | Posts in collector groups, deals in messages | Selling direct to collectors |
 | Instagram | Posting your cards, selling through DMs | Sellers with collectors already following them |
 | Discord | Buy and sell channels in collector servers | Selling direct to collectors |
-| [Jonin](/sell/) | Send photos once, get a cash offer from Jonin or a trusted buyer | Whole collections, binders and mixed lots |
+| [Jonin](/sell/) | Send photos once, get a cash offer from Jonin or a trusted buyer | Whole collections of any size, bulk included |
 
 Selling yourself usually gets the most per card, but you list, answer questions, pack and ship every sale, and low-value cards are rarely worth listing one by one. A cash offer trades some of that price for one quick deal covering everything, bulk included.
 
@@ -77,7 +77,7 @@ Selling yourself usually gets the most per card, but you list, answer questions,
 
 1. **Send photos** through the [sell form](/sell/): binder pages, the whole pile and close-ups of your best cards.
 2. **Get an offer** from Jonin or a trusted buyer. No obligation, and your info only goes to one buyer with your OK.
-3. **Get paid.** Meet up locally (NJ, NY or PA) or ship. Cash, Zelle, Venmo or PayPal.
+3. **Get paid.** Meet up locally (NJ, NY or PA), ship, or for big collections we'll fly out. Cash, Zelle, Venmo or PayPal.
 
 Jonin or a trusted buyer can make offers on singles, slabs and sealed, from a handful of cards to full collections, including from sellers outside the US. [How Jonin works](/help/) explains where our card data and prices come from.
 

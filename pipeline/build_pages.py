@@ -2530,7 +2530,7 @@ def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None
 <section class="cpsec cpdet{' pnl pabout' if new else ''}">{det_head}
 {about_card(c, s, set_cards, char_lists or {}, chars_by_name or {})}{foil_note(c, s)}
 <h3 class="resh">Collector resources</h3>{quick_links(c, s, set_cards, char_lists or {}, chars_by_name or {})}{card_guides(c, s)}{links}{det_text}
-<p class="mt sellnote"><a href="/sell/" data-jt="sell-click" data-jt-from="card-page">Have this slab? Sell to Jonin or a trusted buyer →</a>{(' · ' + x) if (x := AB.guide_link('how-to-sell-naruto-cards', 'How and where to sell Naruto cards')) else ''}</p>
+<p class="mt sellnote"><a href="/sell/" data-jt="sell-click" data-jt-from="card-page">Have this card? We buy collections, any size →</a>{(' · ' + x) if (x := AB.guide_link('how-to-sell-naruto-cards', 'How and where to sell Naruto cards')) else ''}</p>
 <p class="slabname"><span>Slab label: {e(slab_name(c, s))}</span><button type="button" class="fbcard" data-fb data-fbcard>Something wrong or missing? Tell us</button></p></section>
 {newbie('card')}
 </div>
