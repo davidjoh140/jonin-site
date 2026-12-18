@@ -17,6 +17,10 @@ Outcomes per photo:
   error      Gemini or the function failed
   skipped    the photo could not be downloaded
 
+Edition and foil (db/135, Dec 18): on photos where the card came back right, the scanner's 1st Edition and foil reads
+are checked against the listing's edition / printing (only where the listing says; "?" and Super Rare are left out).
+The phone pre-selects edition and foil from these reads, so they decide which price a member sees first.
+
     SUPABASE_URL=... SUPABASE_SERVICE_KEY=... python pipeline/scan_bench.py [--limit N] [--label "what changed"]
 """
 import argparse
@@ -87,7 +91,13 @@ def score(item, bench_key):
         out = "no_match"
     else:
         out = "error"
-    return {"item_id": item["id"], "outcome": out, "status": st, "got_card": got, "rank": rank, "ms": ms,
+    ed_ok = foil_ok = None
+    if out == "correct":
+        if item.get("edition") in ("1st Edition", "Unlimited"):
+            ed_ok = bool(rd.get("edition")) == (item["edition"] == "1st Edition")
+        if item.get("foil") is not None:
+            foil_ok = bool(rd.get("foil")) == item["foil"]
+    return {"item_id": item["id"], "outcome": out, "status": st, "ed_ok": ed_ok, "foil_ok": foil_ok, "got_card": got, "rank": rank, "ms": ms,
             "models": a.get("models"), "kb": round(len(img) * 0.75 / 1024),
             "read": {**rd, "_how": a.get("how"), "_steps": a.get("steps"), "_cands": cands[:10]}}
 
@@ -99,7 +109,7 @@ def main():
     args = ap.parse_args()
 
     bench_key = rest("GET", "app_secrets?name=eq.scan_bench_key&select=value")[0]["value"]
-    items = rest("GET", "scan_bench_set?active=eq.true&select=id,card_id,set_id,image_url&order=id")
+    items = rest("GET", "scan_bench_set?active=eq.true&select=id,card_id,set_id,image_url,edition,foil&order=id")
     if args.limit:
         items = items[: args.limit]
     run = rest("POST", "scan_bench_runs", json={"label": args.label[:200], "git_sha": os.environ.get("GITHUB_SHA", "")[:12]},
@@ -114,7 +124,7 @@ def main():
                 print(f"  {i}/{len(items)}", flush=True)
     for i in range(0, len(res), 100):
         rest("POST", "scan_bench_results", json=[{k: r.get(k) for k in
-             ("run_id", "item_id", "outcome", "status", "got_card", "rank", "ms", "models", "kb", "read")} for r in res[i:i + 100]])
+             ("run_id", "item_id", "outcome", "status", "got_card", "rank", "ms", "models", "kb", "read", "ed_ok", "foil_ok")} for r in res[i:i + 100]])
 
     count = lambda o: sum(r["outcome"] == o for r in res)  # noqa: E731
     times = sorted(r["ms"] for r in res if r["outcome"] not in ("skipped",) and r.get("ms"))
@@ -132,6 +142,10 @@ def main():
                "med_ms": round(statistics.median(times)) if times else None,
                "p90_ms": times[int(len(times) * 0.9) - 1] if len(times) >= 10 else (times[-1] if times else None),
                "by_set": by_set, "done": True}
+    eds = [(r["ed_ok"], next(it for it in items if it["id"] == r["item_id"])["edition"]) for r in res if r.get("ed_ok") is not None]
+    summary.update({"ed_n": len(eds), "ed_right": sum(ok for ok, _ in eds),
+                    "first_n": sum(e == "1st Edition" for _, e in eds), "first_right": sum(ok for ok, e in eds if e == "1st Edition"),
+                    "foil_n": sum(r.get("foil_ok") is not None for r in res), "foil_right": sum(bool(r.get("foil_ok")) for r in res)})
     rest("PATCH", f"scan_bench_runs?id=eq.{run['id']}", json=summary)
 
     prev = rest("GET", f"scan_bench_runs?done=eq.true&id=lt.{run['id']}&order=id.desc&limit=1&select=*")
@@ -143,6 +157,8 @@ def main():
     for k, name in [("correct", "Right card"), ("wrong", "Wrong card"), ("pick_has", "Pick list, right card in it"),
                     ("pick_miss", "Pick list, right card missing"), ("no_match", "No card found"), ("errors", "Errors")]:
         lines.append(f"| {name} | {summary[k]} ({pct(k)}) | {f'{prev[0][k]} ({pct(k, prev[0])})' if prev else '-'} |")
+    for k, n, name in [("ed_right", "ed_n", "Edition right"), ("first_right", "first_n", "1st Edition stamp seen"), ("foil_right", "foil_n", "Foil / not foil right")]:
+        lines.append(f"| {name} | {summary[k]} of {summary[n]} | {f'{prev[0].get(k)} of {prev[0].get(n)}' if prev and prev[0].get(n) else '-'} |")
     lines.append(f"| Median time | {summary['med_ms']} ms | {prev[0]['med_ms'] if prev else '-'} ms |")
     lines.append(f"| Slowest 10% from | {summary['p90_ms']} ms | {prev[0]['p90_ms'] if prev else '-'} ms |")
     text = "\n".join(lines)
