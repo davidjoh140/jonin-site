@@ -1,0 +1,33 @@
+# Raw scanner test bench (David, Dec 18 2026): runs the 300 test photos through card-identify and scores it.
+# On demand (Actions -> Raw scanner bench -> Run workflow), weekly, and when card-identify's code changes on main.
+# No Claude usage; Gemini reads are a few cents a run. Results: scan_bench_runs / scan_bench_results, and this run's Summary.
+name: Raw scanner bench
+on:
+  workflow_dispatch:
+    inputs:
+      label: { description: "What changed (shown on the scoreboard)", required: false, default: "manual" }
+      limit: { description: "Only the first N photos (0 = all)", required: false, default: "0" }
+  schedule:
+    - cron: "17 9 * * 3"   # Wednesdays 4:17am Eastern. PLACEHOLDER
+  push:
+    branches: ["main"]
+    paths: ["supabase/functions/card-identify/**", "pipeline/scan_bench.py"]
+  pull_request:            # a PR that changes the bench itself gets a run before it is merged
+    paths: ["pipeline/scan_bench.py", ".github/workflows/scan-bench.yml"]
+concurrency:
+  group: scan-bench
+  cancel-in-progress: false
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.12" }
+      - run: pip install -q -c pipeline/requirements.txt pillow requests
+      - run: python pipeline/scan_bench.py --limit "${{ inputs.limit || '0' }}"
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          BENCH_LABEL: ${{ inputs.label || (github.event_name == 'schedule' && 'weekly') || github.event.head_commit.message || github.event.pull_request.title || 'manual' }}
