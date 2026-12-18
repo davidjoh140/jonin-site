@@ -309,6 +309,8 @@
     else if (d.status === 'signin') msg = 'Sign in to look up certs.';
     // PLACEHOLDER (David: "we'll figure that out"): what to do once PSA lookups run out for the day.
     else if (d.reason === 'daily_cap') msg = 'You’ve used your PSA lookups for today. Slabs someone already looked up still work. For this one, add it by hand with Quick add, or scan it again tomorrow.';
+    else if (d.reason === 'limit') msg = d.paid ? 'You’ve used this month’s ' + (d.limit || 300) + ' new PSA lookups. Slabs someone already looked up still work. For this one, add it by hand with Quick add; lookups reset on the 1st.'
+      : 'You’ve used your ' + (d.limit || 10) + ' free scans this month. Slabs someone already looked up still work. <a href="/club/">Join Jonin Club</a> ($5/month) for unlimited raw scans and 300 PSA lookups a month, or add this one with Quick add.';
     else if (d.reason === 'psa_limit') msg = 'Jonin has used today’s PSA lookups. Slabs someone already looked up still work. For this one, add it by hand with Quick add, or scan it again tomorrow.';
     else msg = 'PSA can’t look this up right now. Try again in a bit, or add it by hand with Quick add.';
     ov.querySelector('#ss-in').innerHTML = '<p class="ss-help" style="font-size:14px;color:var(--ink,#F7F1E3)">' + msg + '</p><p class="ss-help">Cert ' + cert + '</p>';
@@ -441,12 +443,12 @@
       '<button type="button" class="rs-torch" id="rs-torch" data-rstorch hidden aria-pressed="false" aria-label="Flashlight">🔦</button>' +
       '<button type="button" class="rs-srch" data-rsfind aria-label="Search by name">🔍</button><div class="rs-stat" id="rs-stat"></div></div><div id="rs-panel"></div>';
     stat(); paintList(); listGet().forEach(function (x) { if (x.wait) priceItem(x.at); }); startRaw();
-    if (RW.left == null) J().identify({ check: true }).then(function (r) { if (r && r.status === 'allowance') { RW.left = r.left; RW.period = r.period; stat(); } }, function () {});
+    if (RW.left == null) J().identify({ check: true }).then(function (r) { if (r && r.status === 'allowance') { RW.left = r.left; RW.period = r.period; RW.shared = !!r.shared; stat(); } }, function () {});
   }
   function stat(msg, bad) {
     if (msg != null) RW.msg = msg ? (bad ? '<span class="ss-bad">' + msg + '</span>' : msg) : '';
     var el = ov && ov.querySelector('#rs-stat'); if (!el) return;
-    var left = RW.left == null ? '' : RW.left + ' read' + (RW.left === 1 ? '' : 's') + ' left ' + (RW.period === 'month' ? 'this month' : 'today');
+    var left = RW.left == null ? '' : RW.left + (RW.shared ? ' free scan' : ' read') + (RW.left === 1 ? '' : 's') + ' left ' + (RW.period === 'month' ? 'this month' : 'today');
     el.innerHTML = '<span class="rs-msg">' + (RW.busy ? '<i class="rs-spin"></i> Reading…' : RW.msg || (S.raw && S.raw.keep ? 'Card kept · + List, + Collection or tap here for the next one' : S.c ? 'Hold up the next card' : 'Point at a card · tilt if there’s glare')) + '</span>' + (left ? '<span class="rs-sub">' + esc(left) + '</span>' : '');
   }
   function startRaw() {
@@ -552,7 +554,10 @@
         return;
       }
       stat(r.status === 'no_match' ? 'Couldn’t tell which card that is' + (r.read && r.read.name ? ' (read “' + esc(r.read.name) + '”)' : '') + '. Hold it straight, whole card in the outline, no glare on the name.'
-        : r.status === 'limit' ? (r.period === 'month' ? 'You’ve used this month’s reads.' : 'You’ve used today’s ' + (r.limit || '') + ' free reads. They reset tomorrow, or <a href="/club/">join Jonin Club</a> for 5,000 a month.') + ' Search by name still works.'
+        : r.status === 'limit' ? (r.period === 'guard' ? 'You’ve hit today’s scan ceiling. It resets tomorrow.'
+            : r.period === 'month' && r.shared ? 'You’ve used your ' + (r.limit || 10) + ' free scans this month. <a href="/club/">Join Jonin Club</a> ($5/month) for unlimited scans.'
+            : r.period === 'month' ? 'You’ve used this month’s reads.'
+            : 'You’ve used today’s ' + (r.limit || '') + ' free reads. They reset tomorrow, or <a href="/club/">join Jonin Club</a> for 5,000 a month.') + ' Search by name still works.'
         : r.status === 'signin' ? 'Sign in to use the scanner.'
         : r.reason === 'no_key' ? 'The scanner isn’t switched on yet. Search by name for now.'
         : 'Couldn’t read that one. Hold it still again.', true);
