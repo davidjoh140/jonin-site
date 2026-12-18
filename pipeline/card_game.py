@@ -227,7 +227,7 @@ def versions_html(c):
     rows = ''.join('<tr>' + ''.join(f'<td>{e(v.get(k) or "–")}</td>' for k, _ in show) + '</tr>'
                    + (f'<tr class="ncg-vnote"><td colspan="{len(show)}">{e(v["notes"])}</td></tr>' if v.get('notes') else '')
                    for v in vs)
-    return (f'<h2>Versions</h2><table class="ncg-vers"><thead><tr>'
+    return ('<h2>Versions</h2><table class="ncg-vers"><thead><tr>'
             + ''.join(f'<th>{e(lab)}</th>' for _, lab in show) + f'</tr></thead><tbody>{rows}</tbody></table>\n')
 
 
