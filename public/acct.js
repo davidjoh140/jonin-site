@@ -106,7 +106,7 @@
         '<a class="jmi" role="menuitem" href="/missions/#m-inv">'+lb('join','Invite friends<small>Earn scrolls for each friend who joins</small>')+'</a>'+
         fb+themeRow()+
         '<button type="button" class="jmi jout" role="menuitem" '+(s.home?'data-signout':'data-jsignout')+'>'+lb('door','Sign out')+'</button>'+
-        '<button type="button" class="jmi jdel" role="menuitem" data-jdel>Delete account</button>'+
+        // Delete account moved out of the menu to My collection → Profile settings (David, Dec 17 2026); [data-jdel] still opens it anywhere.
       '</div></div>';
   }
 
