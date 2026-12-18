@@ -119,11 +119,13 @@
   // profile picture needed a second tap (David, Dec 17 2026).
   var touch=window.matchMedia&&matchMedia('(hover: none), (pointer: coarse)').matches;
   var OPEN=false;
+  function place(w){var b=w&&w.querySelector('.jab');if(!b)return;var r=b.getBoundingClientRect();document.documentElement.style.setProperty('--jamt',Math.max(8,Math.round(r.bottom+8))+'px')}
+  document.addEventListener('focusin',function(ev){var w=ev.target.closest&&ev.target.closest('.jac');if(w&&!(ev.target.closest('.jam')))place(w)});
   function closeAll(except){OPEN=!!except;var o=document.querySelectorAll('.jac.open');for(var i=0;i<o.length;i++)if(o[i]!==except)o[i].classList.remove('open');var a=document.activeElement;if(a&&a.closest&&a.closest('.jac')&&!(except&&except.contains(a)))a.blur()}
   document.addEventListener('click',function(ev){
     var t=ev.target;
     var ab=t.closest&&t.closest('.jab');
-    if(ab&&touch){var w=ab.parentNode;if(!w.classList.contains('open')){ev.preventDefault();ev.stopPropagation();closeAll(w);w.classList.add('open');OPEN=true;return}}
+    if(ab&&touch){var w=ab.parentNode;if(!w.classList.contains('open')){ev.preventDefault();ev.stopPropagation();closeAll(w);place(w);w.classList.add('open');OPEN=true;return}}
     var th=t.closest&&t.closest('[data-jt]');
     if(th&&window.joninSetTheme){var id=window.joninSetTheme(th.getAttribute('data-jt'));var b=document.querySelectorAll('[data-jt]');for(var i=0;i<b.length;i++)b[i].setAttribute('aria-checked',b[i].getAttribute('data-jt')===id);return}
     if(t.closest&&t.closest('[data-jsignout]')){signOut();return}
