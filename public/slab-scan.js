@@ -383,6 +383,7 @@
     if (t === ov || t.closest('[data-ssx]')) return close();
     if (t.closest('#ss-cam')) { rescan(); return; }
     if (t.closest('[data-rstorch]')) { torch(); return; }
+    if (t.closest('[data-rsfind]')) { findHtml(); return; }   // the 🔍 sits on the camera: it must not count as a camera tap (Dec 18)
     if (t.closest('#rs-cam')) {   // tap: go on to the next card if one is kept, else resume / read again
       if (S.raw && S.raw.keep) { S.raw.keep = false; RW.lastAt = 0; stat(''); return; }
       RW.paused = false; RW.miss = 0; RW.lastRead = null; RW.lastAt = 0; stat(''); return;
