@@ -14,7 +14,8 @@ Runs every 15 minutes in .github/workflows/profile-cards.yml (GitHub Actions, no
     python pipeline/profile_cards.py            # draw what changed
     python pipeline/profile_cards.py --local    # draw everyone into ./profile_cards_out/ (no uploads, no DB writes)
 
-Graded cards are drawn as the site's own slab (slabArt() in public/home.js: grader label, glass case, card window).
+Graded cards are drawn as the site's own slab (slabArt() in public/home.js: grader label, glass case, card window),
+except verified PSA slabs, which use PSA's real photo of the slab (front).
 """
 import hashlib
 import io
@@ -326,9 +327,26 @@ def slab(item, cards, w):
     return out
 
 
+PSA_IMG = re.compile(r"^(https://d1htnxwo4o0jhw\.cloudfront\.net/cert/[^/]+/)(?!(?:thumbnail|small|medium|large)/)([^/]+)$")
+
+
+def psa_photo(item):
+    """PSA's own photo of a verified PSA slab (front only), as on the site's showcase; None for every other slab.
+    db/127 _showcase_rows only fills front for verified PSA certs."""
+    f = item.get("front") or ""
+    if item.get("grader") != "PSA" or not f.startswith("https://"):
+        return None
+    return card_image(PSA_IMG.sub(r"\1large/\2", f))
+
+
 def tile(item, cards, w, max_h=None):
-    """A showcase card (rounded photo) or slab, fitting width w (and max_h)."""
-    if item.get("grader"):
+    """A showcase card (rounded photo) or slab, fitting width w (and max_h).
+    Verified PSA slabs use PSA's real photo (David, Dec 18 2026); BGS/CGC/TAG and unverified PSA get the drawn slab."""
+    ph = psa_photo(item) if item.get("grader") else None
+    if ph is not None:
+        im = ph.resize((w, max(1, round(ph.height * w / ph.width))), Image.LANCZOS)
+        t = rounded(im, max(6, w // 22))
+    elif item.get("grader"):
         t = slab(item, cards, w)
     else:
         src = photo(item, cards)
