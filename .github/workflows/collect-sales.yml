@@ -2,7 +2,8 @@
 # Confident sales go public in the range; the rest wait in `sales` (status pending) for David.
 name: Collect sold prices
 on:
-  schedule: [{ cron: "*/15 * * * *" }]   # PLACEHOLDER: every 15 minutes (GitHub may run it a few minutes late)
+  # No GitHub schedule (Dec 18, David): the Supabase cron job "collect-sales" starts this hourly (kick_collect_sales).
+  # It used to also run here every 15 min, which doubled the database load.
   workflow_dispatch:
 concurrency: { group: collect-sales, cancel-in-progress: false }
 jobs:
