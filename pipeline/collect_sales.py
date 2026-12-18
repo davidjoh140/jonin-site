@@ -29,7 +29,7 @@ import prices
 import sealed
 import settings as cfg
 import supa
-from ebay_psa import EBAY, PSA, Budget, OutOfCalls, PsaBudget, big, ebay_token, fetch_image
+from ebay_psa import EBAY, Budget, OutOfCalls, big, ebay_token, fetch_image
 from match import Matcher
 
 TRADING = "https://api.ebay.com/ws/api.dll"
@@ -424,20 +424,23 @@ def fill_versions(tok, cards, stats, t):
         supa.update("listings", {"external_id": li["external_id"]}, upd)
         stats["specs_checked"] += 1
         time.sleep(0.2)
-    # PSA slabs: the label says 1st Edition when it is one. Shares the daily PSA count with members (PsaBudget).
-    stats["psa_checked"] = stats["psa_edition"] = 0
-    if not os.environ.get("PSA_TOKEN") or cfg.PSA_EDITION_PER_RUN <= 0:
+    # PSA slabs: the label says 1st Edition when it is one. Goes through the psa_certs cache (Dec 18 2026):
+    # a cert Jonin has already looked up costs nothing; a new one shares the daily PSA count with members.
+    stats["psa_checked"] = stats["psa_edition"] = stats["psa_cached"] = 0
+    if cfg.PSA_EDITION_PER_RUN <= 0:
         return
     slabs = supa.select("listings", {"select": "external_id,card_id,spec_cert", "state": "eq.active", "edition": "eq.?",
                                      "spec_cert": "not.is.null", "psa_checked_at": "is.null",
                                      "order": "price.desc", "limit": str(cfg.PSA_EDITION_PER_RUN)})
-    budget = PsaBudget(cfg.PSA_EDITION_PER_RUN)
+    budget = Budget(cfg.PSA_EDITION_PER_RUN)      # per-run cap; the shared daily count is taken in hub-featured
     for li in slabs:
         card = cards.get(li["card_id"])
         try:
-            info = psa_cert_info(li["spec_cert"], budget)
+            info = psa_cert_info(li["spec_cert"], budget, li.get("card_id"), stats)
         except OutOfCalls:
             break
+        if info == "retry":
+            continue                                  # PSA error: leave it for a later run
         upd = {"psa_checked_at": iso(t)}
         if info and card:
             ed, _ = prices.version_from_specs({"variety": info.get("Variety"), "brand": info.get("Brand")}, card)
@@ -448,12 +451,38 @@ def fill_versions(tok, cards, stats, t):
         stats["psa_checked"] += 1
 
 
-def psa_cert_info(cert, budget):
-    """PSA cert label fields (1 call; no images needed here)."""
+_DRAIN = None
+
+
+def psa_cert_info(cert, budget, card_id=None, stats=None):
+    """PSA cert label fields (Variety, Brand). A cert already in psa_certs costs nothing. A new one goes through
+    the hub-featured Edge Function, which calls PSA's new API once, saves the cert to psa_certs (so nobody pays
+    for it again) and takes the call from the shared daily count, leaving PSA_MEMBER_RESERVE for members.
+    Returns None when PSA has no such cert, "retry" on an error (Dec 18 2026; was the old API, refused with 403)."""
+    global _DRAIN
+    rows = supa.select("psa_certs", {"select": "status,variety,brand", "cert": f"eq.{cert}"})
+    if rows and rows[0]["status"] in ("ok", "not_found"):
+        if stats is not None:
+            stats["psa_cached"] += 1
+        r = rows[0]
+        return {"Variety": r.get("variety"), "Brand": r.get("brand")} if r["status"] == "ok" else None
     budget.spend()
-    r = requests.get(f"{PSA}/cert/GetByCertNumber/{cert}",
-                     headers={"Authorization": f"bearer {os.environ['PSA_TOKEN']}"}, timeout=30)
-    return (r.json().get("PSACert") or {}) if r.status_code == 200 else None
+    if _DRAIN is None:
+        sec = supa.select("app_secrets", {"select": "value", "name": "eq.drain_token"})
+        _DRAIN = sec[0]["value"] if sec else ""
+    r = requests.post(f"{supa.URL}/functions/v1/hub-featured", timeout=60,
+                      headers={"Content-Type": "application/json", "x-drain-token": _DRAIN},
+                      json={"action": "psa", "cert": cert, "card_id": card_id, "reserve": cfg.PSA_MEMBER_RESERVE})
+    d = r.json() if r.ok else {"status": "error", "http": r.status_code}
+    st = d.get("status")
+    if st in ("limit", "no_token"):
+        raise OutOfCalls
+    if st == "ok":
+        return {"Variety": d.get("variety"), "Brand": d.get("brand")}
+    if st == "not_found":
+        return None
+    print("PSA lookup failed for", cert, d)
+    return "retry"
 
 def main():
     with supa.Run("collect_sales") as run:
