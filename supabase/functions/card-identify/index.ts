@@ -104,7 +104,7 @@ function lev(a: string, b: string) {
    are loaded once per server instance and matched here, so a scan doesn't wait on the database to find its card.
    Reloaded in the background after CARDS_TTL_MS, so new cards show up within that time. PLACEHOLDER: CARDS_TTL_MS. */
 const CARDS_TTL_MS = 30 * 60_000;
-let cardsList: { id: string; number: string; name: string; lname: string }[] | null = null, cardsAt = 0;
+let cardsList: { id: string; number: string; name: string; lname: string; nname: string }[] | null = null, cardsAt = 0;
 let cardsLoading: Promise<void> | null = null;
 function loadCards() {
   cardsLoading = cardsLoading || (async () => {
@@ -112,7 +112,7 @@ function loadCards() {
     for (let from = 0; ; from += 1000) {
       const { data, error } = await sb.from("cards").select("id,number,name").order("id").range(from, from + 999);
       if (error) { console.error("cards load", error.message); return; }
-      out.push(...(data || []).map((c: any) => ({ ...c, lname: String(c.name || "").toLowerCase() })));
+      out.push(...(data || []).map((c: any) => ({ ...c, lname: String(c.name || "").toLowerCase(), nname: norm(c.name) })));
       if (!data || data.length < 1000) break;
     }
     if (out.length) { cardsList = out; cardsAt = Date.now(); }
@@ -131,9 +131,12 @@ async function findCard(read: any) {
   if (!n.length) return { status: "no_match", candidates: [] as string[] };
   const cards = await allCards(), lname = name.toLowerCase();
   let same: any[] = cards.filter((c) => c.lname === lname);
+  /* Same letters, different punctuation or spacing (Dec 18, scan bench: Gemini wrote "Pain [Deva Path]" for
+     "Pain (Deva Path)" and it came back "no card"): match on letters and digits only. */
+  if (!same.length) same = cards.filter((c) => c.nname === n);
   /* Short names (Dec 18, scan bench: "Ao" read right every time but came back "no card"). Cards named "A", "Ao", "Io"
      exist, so a 1-2 letter name is kept when it matches a card name exactly; too short to guess a misread from. */
-  if (n.length < 3) { if (!same.length) same = cards.filter((c) => norm(c.name) === n); if (!same.length) return { status: "no_match", candidates: [] as string[] }; }
+  if (n.length < 3 && !same.length) return { status: "no_match", candidates: [] as string[] };
   if (!same.length) {   // a slightly misread name: closest names that share a word
     const w = name.split(/\s+/).sort((a, b) => b.length - a.length)[0].toLowerCase();
     const data = cards.filter((c) => c.lname.includes(w));
