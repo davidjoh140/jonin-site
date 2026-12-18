@@ -26,7 +26,6 @@ The phone pre-selects edition and foil from these reads, so they decide which pr
 import argparse
 import base64
 import io
-import json
 import os
 import statistics
 import sys
