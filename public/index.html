@@ -506,9 +506,9 @@ a.card{color:inherit;text-decoration:none}
 /* Homepage review (Dec 6 2026): tighter spacing above the grid on desktop so the first full row fits */
 @media(min-width:901px){#v-cards>.hrow{margin-bottom:14px}#v-cards>.bar{margin-top:10px;padding:10px 0}#v-cards>.grid{margin-top:14px}}
 </style>
-<script>/* Static first tiles (SEO audit Dec 6) are the signed-out "Recently sold" view: hide them for members and #filter links until home.js draws. */try{if(location.hash.length>1||Object.keys(localStorage).some(function(k){return /^sb-.*-auth-token$/.test(k)}))document.documentElement.classList.add('nossr')}catch(e){}</script><link rel="stylesheet" href="/themes.css?v=3"><link rel="stylesheet" href="/prem.css?v=4759ba25"><script>if(/[?&]embed=coll(&|$)/.test(location.search))document.documentElement.classList.add('embed');
+<script>/* Static first tiles (SEO audit Dec 6) are the signed-out "Recently sold" view: hide them for members and #filter links until home.js draws. */try{if(location.hash.length>1||Object.keys(localStorage).some(function(k){return /^sb-.*-auth-token$/.test(k)}))document.documentElement.classList.add('nossr')}catch(e){}</script><link rel="stylesheet" href="/themes.css?v=3"><link rel="stylesheet" href="/prem.css?v=5292c830"><script>if(/[?&]embed=coll(&|$)/.test(location.search))document.documentElement.classList.add('embed');
 /* Old /#card=ID links (shared links, admin) now go straight to that card's page. */
-else{var jgo=function(){var jm=location.hash.match(/(?:^#|&)card=([^&]+)/);if(jm){var jid=decodeURIComponent(jm[1]);if(/^[^:]+:[^:]+$/.test(jid))location.replace('/card/'+encodeURIComponent(jid.replace(':','-').toLowerCase())+'/')}};jgo();addEventListener('hashchange',jgo)}</script><script src="/theme.js?v=11"></script><script src="/acct.js?v=6ea96bc2"></script>
+else{var jgo=function(){var jm=location.hash.match(/(?:^#|&)card=([^&]+)/);if(jm){var jid=decodeURIComponent(jm[1]);if(/^[^:]+:[^:]+$/.test(jid))location.replace('/card/'+encodeURIComponent(jid.replace(':','-').toLowerCase())+'/')}};jgo();addEventListener('hashchange',jgo)}</script><script src="/theme.js?v=11"></script><script src="/acct.js?v=d59338e7"></script>
 </head>
 <body>
 <header><div class="hw">

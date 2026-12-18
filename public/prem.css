@@ -334,3 +334,8 @@ html body header .hw .jqa i{display:none}
 html body header .hw .jab.jpf{padding:0 10px 0 3px!important}
 html body header .hw .acct,html body header .hw #acct{display:inline-flex;align-items:center;gap:8px}
 @media (max-width:420px){html body header .hw :is(.jqa,.jbell){width:40px!important}html body header .hw .acct,html body header .hw #acct{gap:6px}}
+/* Profile menu on phones (David, Dec 17 2026): the picture sits on the left of the second header row there, so a menu
+   lined up to its right edge hung ~120px off the left of the screen. Now a full-width panel just under the picture
+   (acct.js sets --jamt), scrolling inside itself; the floating Feedback button hides while it is open. */
+@media (max-width:600px){html body .jac .jam{position:fixed;left:10px;right:10px;width:auto;max-width:none;top:var(--jamt,64px);max-height:calc(100vh - var(--jamt,64px) - 10px);max-height:calc(100dvh - var(--jamt,64px) - 10px)}}
+body:has(.jac.open) .jfb-fab,body:has(.jac:focus-within) .jfb-fab{opacity:0;pointer-events:none}
