@@ -68,6 +68,8 @@
 .ans{background:var(--bg);border:1px solid var(--line2);border-radius:12px;padding:14px 16px;margin-bottom:10px}
 .big{position:fixed;inset:0;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;z-index:99;cursor:zoom-out}
 .big img{max-width:96vw;max-height:94vh}
+.top{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px 18px;background:var(--bg);border:1px solid var(--line2);border-radius:12px;padding:14px 16px;margin:6px 0 16px}
+.top dt{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}.top dd{margin:2px 0 0;font-weight:600;word-break:break-word}.top a{color:var(--acc,#E8743B)}
 .who{background:var(--bg);border:1px solid var(--line2);border-radius:12px;padding:14px 16px;margin:0 0 16px;line-height:1.6}
 .who dl{background:none;border:0;padding:0;box-shadow:none;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:8px 0 0}.who dt{color:var(--mute);font-size:14px}.who dd{margin:0}
 .who a{color:var(--acc,#E8743B);font-weight:600}.best{display:inline-block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;background:var(--acc,#E8743B);color:var(--onacc,#1A0F02);border-radius:6px;padding:1px 7px;margin-left:6px}
@@ -196,6 +198,18 @@ function bindComp(){var el=document.getElementById('comp');if(!el||el.dataset.b)
   if(b.dataset.pick){edit(cpMatch,{card_id:b.dataset.pick});return}
   if(b.dataset.ok){edit(+b.dataset.ok,{ok:true});return}
   if(b.dataset.item){edit(+b.dataset.item,{itemize:true});return}})}
+function topInfo(){var x=L.info;if(!x)return '';var rows=[],c=x.contact,pref=c&&c.pref;
+ function best(k){return pref===k?'<span class="best">Best</span>':''}
+ if(c){if(c.name)rows.push(['Seller',esc(c.name)]);
+  if(c.email)rows.push(['Email','<a href="mailto:'+esc(c.email)+'">'+esc(c.email)+'</a>'+best('Email')]);
+  if(c.phone)rows.push(['Phone (text)','<a href="sms:'+esc(c.phone.replace(/[^\d+]/g,''))+'">'+esc(c.phone)+'</a>'+best('Text')]);
+  if(c.instagram)rows.push(['Instagram','<a href="https://ig.me/m/'+esc(c.instagram.replace(/^@/,''))+'" target="_blank" rel="noopener">@'+esc(c.instagram.replace(/^@/,''))+'</a>'+best('Instagram')])}
+ if(x.where)rows.push(['Location',esc(x.where)]);
+ if(x.cards)rows.push(['Cards',esc(x.cards)]);
+ if(x.value)rows.push(['Seller\'s rough value',esc(x.value)]);
+ rows.push(['Asking',x.asking?esc(x.asking):'Make the first offer']);
+ if(x.whole_lot)rows.push(['Whole lot?',esc(x.whole_lot)]);
+ return '<dl class="top">'+rows.map(function(r){return '<div><dt>'+r[0]+'</dt><dd>'+r[1]+'</dd></div>'}).join('')+'</dl>'+(c?'':'<p class="fine" style="margin:-8px 0 14px">Contact details show here once Dave confirms the seller is OK with it.</p>')}
 function post(body){return fetch(FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({t:t},body))}).then(function(r){return r.json().then(function(j){j._ok=r.ok;return j})})}
 var OUT={contacted:'You reached the seller.',bought:'You bought it.',passed:'You passed on this lot.'};
 function seller(){var x=L.seller||{},rows=[],pref=x.pref;
@@ -212,7 +226,7 @@ function seller(){var x=L.seller||{},rows=[],pref=x.pref;
 function draw(){
  var c=L.claim||{};
  var h='<span class="tag">Private lot from Jonin</span><h1>'+esc(L.title||('Lot #'+L.lot))+'</h1>'+
-  (L.value?'<span class="chip">Seller\'s rough value: '+esc(L.value)+'</span>':'')+'<span class="chip">'+L.photos.length+' photo'+(L.photos.length===1?'':'s')+'</span>'+
+topInfo()+(L.value&&!(L.info&&L.info.value)?'<span class="chip">Seller\'s rough value: '+esc(L.value)+'</span>':'')+'<span class="chip">'+L.photos.length+' photo'+(L.photos.length===1?'':'s')+'</span>'+
   '<div style="height:12px"></div><div class="grid">'+L.photos.map(function(n){return '<button type="button" data-n="'+n+'" aria-label="Open photo '+n+'"><img loading="lazy" alt="Photo '+n+'" src="'+FN+'?t='+encodeURIComponent(t)+'&n='+n+'"></button>'}).join('')+'</div>'+
   (L.note?'<div class="note">'+esc(L.note)+'</div>':'')+'<div id="comp">'+compHtml()+'</div><div class="box">';
  if(c.mine){
@@ -235,7 +249,7 @@ function draw(){
  box.innerHTML=h;bindComp();
  box.querySelectorAll('.grid button').forEach(function(b){b.onclick=function(){var g=document.getElementById('big');g.querySelector('img').src=b.querySelector('img').src;g.hidden=false}});
  function act(btn,body,label){var err=document.getElementById('err');err.textContent='';btn.disabled=true;btn.textContent='Saving…';
-  post(body).then(function(j){if(j.gone)return gone(j.gone);if(j.claim){L.claim=j.claim;L.seller=j.seller}
+  post(body).then(function(j){if(j.gone)return gone(j.gone);if(j.claim){L.claim=j.claim;L.seller=j.seller;if(j.info)L.info=j.info}
    if(!j._ok){draw();var e=document.getElementById('err');if(e)e.textContent=j.error||'Something went wrong. Try again.';return}
    draw();window.scrollTo(0,box.querySelector('.box').offsetTop-20)}).catch(function(){btn.disabled=false;btn.textContent=label;err.textContent='Something went wrong. Try again.'})}
  var cl=document.getElementById('claim');if(cl)cl.onclick=function(){act(cl,{kind:'claim'},'Claim this lot')};
