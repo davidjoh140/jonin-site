@@ -1,5 +1,5 @@
 // Vendor lot links (David OK 2026-12-07). Powers jonin.cards/lot/?t=<token>.
-//   GET  ?t=TOKEN          -> lot JSON (title, note, value range, photo numbers, the lot's comp, claim state). No seller info before a claim.
+//   GET  ?t=TOKEN          -> lot JSON (title, note, value range, photo numbers, the lot's comp). Claiming removed Dec 18 2026 (David): every vendor can edit the comp; claim POSTs are refused.
 //   GET  ?t=TOKEN&crop=ID  -> the seller-photo crop of comp line ID (lead_scan_cards.crop_b64), only for this link's lead.
 //   GET  ?t=TOKEN&n=3      -> photo 3 as JPEG, only if David picked it for this link. Served from sell_lead_photos.b64
 //                             (already shrunk to 1400px JPEG); since 2026-12-18 redirects to a signed
@@ -196,7 +196,8 @@ Deno.serve(async (req) => {
       await sb.from("lot_shares").update({ view_count: (r.view_count || 0) + 1, first_viewed_at: r.first_viewed_at || new Date().toISOString() }).eq("id", r.id);
       const cs = await claimState(r);
       const comp = await compData(r.hub_lead_id);
-      return json(req, { comp, canEdit: !cs.claim.taken && !cs.claim.passed, ...cs, lot: r.id, title: r.title || "", note: r.note || "", value: r.value_range || "", photos: r.photo_ns, vendor: r.vendor_name || "", expires: r.expires_at });
+      // Claiming removed (David, Dec 18 2026): every vendor on a link can edit the comp.
+      return json(req, { comp, canEdit: true, ...cs, lot: r.id, title: r.title || "", note: r.note || "", value: r.value_range || "", photos: r.photo_ns, vendor: r.vendor_name || "", expires: r.expires_at });
     }
     if (req.method === "POST") {
       const b = await req.json().catch(() => ({}));
@@ -204,15 +205,14 @@ Deno.serve(async (req) => {
       if (!s.row) return json(req, { gone: s.gone }, 404);
       const r = s.row;
       if (b.kind === "comp") {
-        const cs = await claimState(r);
-        if (cs.claim.taken || cs.claim.passed) return json(req, { error: "This lot is with another vendor now." }, 409);
         const err = await compEdit(r.hub_lead_id, parseInt(String(b.id), 10) || 0, b.set && typeof b.set === "object" ? b.set : {});
         return json(req, { ok: !err, error: err || undefined, comp: await compData(r.hub_lead_id) }, err ? 400 : 200);
       }
       if ((r.response_count || 0) >= MAX_ANSWERS) return json(req, { error: "Too many updates on this link. Message Dave directly." }, 429);
       const kind = String(b.kind || ""), note = String(b.note || "").slice(0, 1500).trim(), who = r.vendor_name || "A vendor", lotName = r.title || "#" + r.id;
       const mail = (subject: string, body: string) => sb.from("email_outbox").insert({ to_addr: "david@jonin.cards", subject, body_text: body + "\n\nJonin Hub > Leads shows it on the lead." });
-      if (kind === "claim") {
+      if (kind === "claim") return json(req, { error: "Claiming is off. The seller's contact shows at the top once they're OK with it." }, 410); // David, Dec 18 2026
+      if (false) {
         const { data: res, error } = await sb.rpc("lot_claim", { p_token: r.token });
         if (error) return json(req, { error: "Couldn't claim. Try again." }, 500);
         if (res === "taken") return json(req, { error: "Another vendor just claimed this lot.", ...(await claimState(r)) }, 409);

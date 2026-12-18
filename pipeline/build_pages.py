@@ -1553,6 +1553,22 @@ def leaderboard_page():
     return drop_canonical(page)
 
 
+def my_leads_page():
+    """/my-leads/: a vendor's live lots, opened from "My leads" in the profile menu (David OK 2026-12-18).
+    Static shell; /my-leads.js reads my_vendor_leads() (db/141). Private to signed-in vendors: noindex, not in the sitemap."""
+    url = f'{SITE}/my-leads/'
+    title = 'My leads | Jonin'
+    desc = 'Lots Jonin has passed you.'
+    body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › My leads</nav>
+<section class="sethead"><h1>My leads</h1>
+<p class="lede">Every live lot Dave has passed you. Tap one to see its photos and the full comp.</p></section>
+<section id="mlx"><p class="mt">Loading your leads…</p></section>
+<script src="/my-leads.js?v={file_version('my-leads.js')}" defer></script>
+'''
+    page = HEAD.format(title=e(title), desc=e(desc), url=url, img=e(SITE + '/og.png'), tw='summary_large_image', ld='<meta name="robots" content="noindex, nofollow">') + body + FOOT
+    return drop_canonical(page)
+
+
 def not_found_page(chars):
     """404.html (audit fix 2026-11-27). Without it, Cloudflare Pages served the homepage with a 200 for any bad address,
     which Google counts as duplicate pages. Search box sends you to the homepage search; popular characters below.
@@ -3463,6 +3479,7 @@ def main():
         os.remove(os.path.join(ROOT, 'giveaway', 'index.html'))
         changed += 1
     changed += write(os.path.join(ROOT, 'leaderboard', 'index.html'), leaderboard_page())
+    changed += write(os.path.join(ROOT, 'my-leads', 'index.html'), my_leads_page())
     changed += write(os.path.join(ROOT, 'alerts', 'index.html'), alerts_page())
     changed += write(os.path.join(ROOT, 'slabs', 'index.html'), slabs_page())
     changed += write(os.path.join(ROOT, 'shop', 'index.html'), shop_page())
