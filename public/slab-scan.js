@@ -67,6 +67,7 @@
     '.rs-top{display:flex;align-items:center;gap:10px}.rs-top img{width:40px;border-radius:4px;flex:0 0 auto}.rs-nm{flex:1;min-width:0;display:flex;flex-direction:column}.rs-nm b{font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rs-nm span{font-size:12px;color:var(--mute,#BDB2A2)}' +
     '.rs-p{display:flex;flex-direction:column;align-items:flex-end;flex:0 0 auto}.rs-p b{font:800 22px "Baloo 2",sans-serif;line-height:1}.rs-ps{font-size:11px;color:var(--mute,#BDB2A2)}.rs-p.est b{color:#e7c56a}' +
     '.rs-eds{display:flex;gap:4px;flex:0 0 auto}.rs-fixed{font-size:12px;color:var(--mute,#BDB2A2)}' +
+    '.rs-vh{font-size:12.5px;color:var(--mute,#BDB2A2);margin:8px 0 4px}.rs-vh b{color:var(--ink,#F7F1E3)}.rs-vg{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:5px}.rs-vg .ss-v{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:3px 4px;min-height:44px;line-height:1.15}.rs-vg .ss-v img{width:18px;border-radius:3px}.rs-vg .ss-v span{display:inline-flex;align-items:center;gap:4px;font-size:12.5px}.rs-vg small{font-size:11px;font-weight:500;color:var(--mute,#BDB2A2)}.rs-vg .ss-v.on small{color:#fff}' +
     '.rs-conds{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:6px}.rs-conds .ss-v{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 2px;min-height:38px;line-height:1.1}.rs-conds small{font-size:10.5px;font-weight:500;color:var(--mute,#BDB2A2)}' +
     '.rs-mk{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:8px;padding-top:6px;border-top:1px solid var(--line2,#29231E);font-size:12.5px;color:var(--mute,#BDB2A2)}.rs-mk b{color:var(--ink,#F7F1E3)}' +
     '.rs-mk2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;padding-top:6px;border-top:1px solid var(--line2,#29231E)}.rs-ch{font-size:11px;color:var(--mute,#BDB2A2);margin-bottom:2px}' +
@@ -406,8 +407,12 @@
      Reading: card-identify Edge Function (Gemini Flash-Lite reads name + number; Flash rereads if that doesn't settle it;
      Jonin finds the card by name, then number). Replaced in-browser art matching (0 of 4 on real photos).
      Allowance (card-identify): free 100 reads a day, paying members 5,000 a month, admins no limit.
-     PLACEHOLDERS: defaults picked before the member changes them (foil: Normal unless Gemini says it's foil, then the
-     first foil; edition: 1st Edition if Gemini saw the stamp, else Unlimited; condition: NM), the auto-read thresholds,
+     Versions (David, Dec 18 2026): the scan bench showed Gemini's 1st Edition / foil reads are right only about half the
+     time, so nothing is pre-selected any more: the card shows every version (edition x foil) with its price, and the
+     member taps theirs before the version price, conditions and market show. A card with one version is set at once.
+     Confirmed photos (Dec 18): the first time the member confirms a scanned card (taps a version, + List or
+     + Collection), the photo goes to card-identify {save} with the card and version they chose, for a real-photo test set.
+     PLACEHOLDERS: condition default NM, the auto-read thresholds,
      the photo size, wording, how many listings / sales show. Sell to Jonin goes to /sell/ (no card prefilled yet). */
   var SNAP_PX = 1024, AR = 63 / 88;
   /* Continuous reading (David, Dec 17 2026: "it waits until it's perfectly in line, which is impossible; just start
@@ -534,12 +539,12 @@
       if (r.left != null) { RW.left = r.left; RW.period = r.period || RW.period; }
       track('raw-snap-result', { status: r.status || 'error', ms: Date.now() - t0 });
       RW.lastAt = Date.now();
-      if (r.status === 'ok' || r.status === 'pick') RW.miss = 0;
+      if (r.status === 'ok' || r.status === 'pick') { RW.miss = 0; RW.snap = { img: img, card: r.card_id || null, read: r.read || null, at: Date.now() }; }
       if (r.status === 'ok' && J().card(r.card_id)) {
         RW.lastRead = g;
         if (S.c && J().cid(S.c) === r.card_id) { stat(''); return; }   // same card as on screen: keep the member's picks
         try { if (navigator.vibrate) navigator.vibrate(40); } catch (_) {}
-        stat(''); showCard(r.card_id, r.candidates, r.read); var bd = ov.querySelector('.ss-body'); if (bd) bd.scrollTop = 0; return;
+        stat(''); showCard(r.card_id, r.candidates, r.read, RW.snap); var bd = ov.querySelector('.ss-body'); if (bd) bd.scrollTop = 0; return;
       }
       if (r.status === 'pick' && (r.candidates || []).length) {
         RW.lastRead = g;
@@ -564,12 +569,12 @@
   // Name read but more than one card fits: pick it (closest numbers first).
   function pickHtml(r) {
     var list = r.candidates.map(function (id) { return J().card(id); }).filter(Boolean).slice(0, 24);
-    S.c = null; S.raw = { pick: r };
+    S.c = null; S.raw = { pick: r, snap: RW.snap };   // the photo goes with whichever card the member picks
     panel('<div class="rs-box"><p class="rs-q1">Which ' + esc(list[0].name) + ' is it?</p><div class="rs-grid">' + list.map(cardBtn).join('') + '</div></div>'); paintActs();
   }
   // Search by name or number, inside the panel.
   function findHtml() {
-    S.c = null; S.raw = { find: true };
+    S.c = null; S.raw = { find: true, snap: S.raw && S.raw.snap || null };   // searching after a wrong read keeps that photo
     panel('<div class="rs-box"><input class="rs-q" data-rsfq placeholder="Card name or number, e.g. Naruto or N-001" aria-label="Search cards" autocomplete="off"><div class="rs-grid" id="rs-fl"></div></div>');
     paintActs(); var i = ov.querySelector('[data-rsfq]'); if (i) i.focus();
   }
@@ -641,16 +646,30 @@
   }
 
   /* ---------- the card found: versions, condition, price, + List / + Collection ---------- */
-  function showCard(id, alts, rd) {
+  function showCard(id, alts, rd, snap) {
     var c = J().card(id); if (!c) return;
-    var vs = c.v && c.v.length ? c.v : ['Normal'], eds = (c.ed || []).filter(Boolean), foils = vs.filter(function (p) { return p !== 'Normal'; });
-    var p = vs.length === 1 ? vs[0] : rd && rd.foil && foils.length ? foils[0] : (vs.indexOf('Normal') > -1 ? 'Normal' : vs[0]);
-    var e = eds.length < 2 ? (eds[0] || '') : rd && rd.edition && eds.indexOf('1st Edition') > -1 ? '1st Edition' : (eds.indexOf('Unlimited') > -1 ? 'Unlimited' : eds[0]);
+    var vs = c.v && c.v.length ? c.v : ['Normal'], eds = (c.ed || []).filter(Boolean);
+    // no guess (see the note at the top): a choice is set only when there's just one
+    var p = vs.length === 1 ? vs[0] : null, e = eds.length < 2 ? (eds[0] || '') : null;
     S.c = c; S.pr = null;
-    S.raw = { alts: (alts || []).filter(function (x) { return x !== id; }), wrong: false, p: p, e: e, cond: 'NM', added: false, listed: false, art: {} };
+    S.raw = { alts: (alts || []).filter(function (x) { return x !== id; }), wrong: false, p: p, e: e, cond: 'NM', added: false, listed: false, art: {},
+      snap: snap && Date.now() - snap.at < 10 * 60000 ? snap : null, saved: false };
     printingArt().then(function (a) { if (S.c === c) { S.raw.art = a[J().cid(c)] || {}; paintCard(); } });
     paintCard(); stat();
     J().rawPrices(J().cid(c)).then(function (pr) { if (S.c === c) { S.pr = pr; paintCard(); } }, function () { if (S.c === c) { S.pr = { cond: null }; paintCard(); } });
+  }
+  function versions(c) {
+    var vs = c.v && c.v.length ? c.v : ['Normal'], eds = (c.ed || []).filter(Boolean), out = [];
+    (eds.length ? eds : ['']).forEach(function (e) { vs.forEach(function (p) { out.push([p, e]); }); });
+    return out;
+  }
+  function chosen() { var r = S.raw; return !!r && r.p != null && r.e != null; }
+  // the scanned photo + what the member confirmed, once per card shown (card-identify {save}; see the note at the top)
+  function saveSnap(how) {
+    var r = S.raw, c = S.c; if (!r || !c || r.saved || !r.snap || !chosen()) return;
+    r.saved = true;
+    J().identify({ save: { image: r.snap.img, card_id: J().cid(c), printing: r.p, edition: r.e, how: how, scanned: r.snap.card, read: r.snap.read } })
+      .then(function (x) { track('raw-photo-save', { status: (x && x.status) || 'error', how: how }); }, function () {});
   }
   function chips(label, items, on, attr) {
     return '<div class="rs-row"><span class="rs-l">' + label + '</span><div class="rs-chips">' + items.map(function (x, j) {
@@ -677,6 +696,7 @@
     var pr = S.pr, r = S.raw;
     if (!pr) return '<span class="rs-p"><span class="rs-ps">Loading…</span></span>';
     if (!pr.cond) return '<span class="rs-p"><span class="rs-ps">No price</span></span>';
+    if (!chosen()) return '<span class="rs-p"><span class="rs-ps">Pick your version</span></span>';
     var hit = closest(pr.cond);
     if (!hit) return '<span class="rs-p"><b>—</b><span class="rs-ps">No sales yet</span></span>';
     var x = hit.row, sub = !hit.label ? esc(r.cond) + ' · ' + x.sales_count + ' sale' + (x.sales_count == 1 ? '' : 's')
@@ -689,13 +709,19 @@
     var h = '<div class="rs-box"><div class="rs-top"><img src="' + esc(c.th || c.img || '') + '" alt=""><div class="rs-nm"><b>' + esc(c.name) + '</b><span>' + esc(setName(c) + ' · ' + c.n) +
       ' · <button type="button" class="rs-link" data-rswrong aria-expanded="' + r.wrong + '">Wrong?</button></span></div>' + priceTop() + '</div>';
     if (r.wrong) h += '<div class="rs-grid rs-alts">' + r.alts.map(function (x) { return J().card(x); }).filter(Boolean).slice(0, 12).map(cardBtn).join('') + '</div><button type="button" class="rs-link" data-rsfind>Search by name instead</button>';
-    // Foil + Edition on one row
-    var fo = vs.length > 1 ? vs.map(function (p, j) {
-      var a = p === r.p, t = p === 'Normal' ? '' : ((r.art[p] || {}).t || '');
-      return '<button type="button" class="ss-v' + (a ? ' on' : '') + '" data-rsp="' + j + '" aria-pressed="' + a + '">' + (t ? '<img src="' + esc(t) + '" alt="" loading="lazy">' : '') + esc(p.replace(/ foil$/, '')) + '</button>';
-    }).join('') : '<span class="rs-fixed">' + esc(vs[0]) + '</span>';
-    var ed = eds.length > 1 ? eds.map(function (e, j) { var a = e === r.e; return '<button type="button" class="ss-v' + (a ? ' on' : '') + '" data-rse="' + j + '" aria-pressed="' + a + '">' + esc(e === '1st Edition' ? '1st' : e === 'Unlimited' ? 'Unl' : e) + '</button>'; }).join('') : '';
-    h += '<div class="rs-row"><div class="rs-chips">' + fo + '</div>' + (ed ? '<div class="rs-eds">' + ed + '</div>' : '') + '</div>';
+    /* Versions (David, Dec 18 2026): every edition x foil with its price at the chosen condition (NM until changed);
+       nothing pre-selected, the member taps theirs. ≈ = no sale of that exact version + condition yet (closest shown). */
+    var vl = versions(c);
+    if (vl.length > 1) {
+      h += '<div class="rs-vh">' + (chosen() ? 'Version' : '<b>Which version is yours?</b> Prices for ' + esc(r.cond)) + '</div><div class="rs-vg" role="group" aria-label="Version">' + vl.map(function (v, j) {
+        var a = v[0] === r.p && v[1] === r.e, t = v[0] === 'Normal' ? '' : ((r.art[v[0]] || {}).t || '');
+        var hit = pr && pr.cond ? closestFor(pr.cond, { p: v[0], e: v[1], cond: r.cond }, pr.est) : null;
+        var price = !pr ? '…' : hit ? (hit.label ? '≈ ' : '') + money(hit.row.estimate) : '—';
+        var name = (v[1] ? (v[1] === '1st Edition' ? '1st' : v[1] === 'Unlimited' ? 'Unl' : v[1]) + ' · ' : '') + v[0].replace(/ foil$/, '');
+        return '<button type="button" class="ss-v' + (a ? ' on' : '') + '" data-rsv="' + j + '" aria-pressed="' + a + '"><span>' + (t ? '<img src="' + esc(t) + '" alt="" loading="lazy">' : '') + esc(name) + '</span><small>' + price + '</small></button>';
+      }).join('') + '</div>';
+    } else h += '<div class="rs-row"><span class="rs-fixed">' + esc([vl[0][1], vl[0][0]].filter(Boolean).join(' · ')) + '</span></div>';
+    if (!chosen()) { panel(h + '</div>'); paintActs(); return; }
     // Condition, each with its own price for this version when there is one
     var cp = {}; if (pr && pr.cond) pr.cond.forEach(function (x) { if (x.printing === r.p && ek(x.edition) === ek(r.e) && x.estimate != null) cp[x.condition] = x.estimate; });
     h += '<div class="rs-conds">' + CONDS.map(function (x, j) {
@@ -725,6 +751,7 @@
     var el = ov && ov.querySelector('#rs-actrow'); if (!el) return;
     var c = S.c, r = S.raw;
     if (!c || !r || r.pick || r.find) { el.innerHTML = ''; return; }
+    if (!chosen()) { el.innerHTML = '<button type="button" class="ss-btn" disabled>Pick a version to add it</button>'; return; }
     el.innerHTML = '<button type="button" class="ss-btn go" data-rslist' + (r.listed ? ' disabled' : '') + '>' + (r.listed ? '✓ Listed' : '+ List') + '</button>' +
       '<button type="button" class="ss-btn" data-rsadd' + (r.added ? ' disabled' : '') + '>' + (r.added ? '✓ Added' : '+ Collection') + '</button>' +
       '<button type="button" class="ss-btn rs-ic" data-qalert="' + esc(J().cid(c)) + '" title="Alert me when one is listed" aria-label="Alert me">🔔</button>' +
@@ -759,7 +786,7 @@
     var pct = pctGet(); return { tot: tot, un: un, pct: pct, offer: tot * pct / 100 };
   }
   function listAdd() {
-    var c = S.c, r = S.raw, a = listGet();
+    var c = S.c, r = S.raw, a = listGet(); if (!chosen()) return; saveSnap('list');
     var est = curEst(), at = Date.now(); while (a.some(function (y) { return y.at === at; })) at++;
     a.push({ id: J().cid(c), name: c.name, n: c.n, th: c.th || c.img || '', p: r.p, e: r.e, cond: r.cond, est: est, wait: est == null, at: at });
     listSet(a); r.listed = true; r.keep = false; RW.lastAt = 0; track('raw-list-add', { n: a.length }); paintCard(); paintList(); stat(); if (est == null) priceItem(at);   // listed: go on to the next card
@@ -885,7 +912,7 @@
     track('raw-list-csv', { n: n, rows: rows.length, pct: m.pct });
   }
   function rawAdd(b) {
-    var r = S.raw; if (!S.c || r.added) return;
+    var r = S.raw; if (!S.c || r.added || !chosen()) return; saveSnap('collection');
     b.disabled = true; b.textContent = 'Adding…';
     J().add([{ c: S.c, p: r.p, e: r.e, q: 1, cond: r.cond }]).then(function (x) {
       if (!x || !x.ok) { b.disabled = false; b.textContent = 'Couldn’t add. Try again'; return; }
@@ -904,7 +931,7 @@
   function rawClick(b) {
     var r = S.raw, c = S.c;
     if (b.matches('[data-rsfind]')) { findHtml(); return true; }
-    if (b.matches('[data-rsalt]')) { track('raw-snap-pick', { from: r && r.pick ? 'list' : r && r.find ? 'search' : 'wrong-card' }); var al = r && r.pick ? r.pick.candidates : r && r.alts ? r.alts.concat(c ? [J().cid(c)] : []) : []; showCard(b.dataset.rsalt, al, r && r.pick ? r.pick.read : null); if (S.raw) { S.raw.keep = true; stat(); } return true; }
+    if (b.matches('[data-rsalt]')) { track('raw-snap-pick', { from: r && r.pick ? 'list' : r && r.find ? 'search' : 'wrong-card' }); var al = r && r.pick ? r.pick.candidates : r && r.alts ? r.alts.concat(c ? [J().cid(c)] : []) : []; showCard(b.dataset.rsalt, al, r && r.pick ? r.pick.read : null, r && r.snap); if (S.raw) { S.raw.keep = true; stat(); } return true; }
     if (b.matches('[data-rslopen]')) { RW.listOpen = !RW.listOpen; paintList(); return true; }
     if (b.matches('[data-rslrm]')) { var a = listGet(); a.splice(+b.dataset.rslrm, 1); listSet(a); paintList(); return true; }
     if (b.matches('[data-rslclear]')) { if (b.dataset.sure) { listSet([]); RW.listOpen = false; paintList(); } else { b.dataset.sure = 1; b.textContent = 'Tap again to clear'; } return true; }
@@ -914,6 +941,7 @@
     if (!r || !c) return false;
     if (b.matches('[data-rswrong]')) { r.wrong = !r.wrong; r.keep = true; paintCard(); stat(); return true; }
     if (b.matches('[data-rsmore]')) { r.more = !r.more; track('raw-more', { open: r.more }); r.keep = true; paintCard(); stat(); return true; }
+    if (b.matches('[data-rsv]')) { var v = versions(c)[+b.dataset.rsv]; r.p = v[0]; r.e = v[1]; r.added = r.listed = false; r.keep = true; track('raw-version', { n: versions(c).length }); saveSnap('version'); paintCard(); stat(); return true; }
     if (b.matches('[data-rsp]')) { r.p = (c.v && c.v.length ? c.v : ['Normal'])[+b.dataset.rsp]; r.added = r.listed = false; r.keep = true; paintCard(); stat(); return true; }
     if (b.matches('[data-rse]')) { r.e = (c.ed || []).filter(Boolean)[+b.dataset.rse]; r.added = r.listed = false; r.keep = true; paintCard(); stat(); return true; }
     if (b.matches('[data-rsc]')) { r.cond = CONDS[+b.dataset.rsc][0]; r.added = r.listed = false; r.keep = true; paintCard(); stat(); return true; }

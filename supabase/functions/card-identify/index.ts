@@ -9,6 +9,8 @@
 // POST {image: <base64 jpeg>} with the member's Supabase JWT ->
 //   {status: 'ok'|'pick'|'no_match'|'limit'|'error', card_id?, candidates?, read?, edition?, left?, limit?, period?}
 // Gemini key: Edge Function secret GEMINI_API_KEY (or app_secrets 'gemini_api_key').
+// {save: {image, card_id, printing, edition, how, scanned, read}} (Dec 18, db/136): the member confirmed this scanned card
+//   (version tap, + List or + Collection); the photo is kept in the private scan-photos bucket for a real-photo test set.
 // Bench mode (Dec 18, db/134): header x-bench-key = app_secrets 'scan_bench_key' -> no sign-in, no allowance, nothing
 //   written to card_snaps; the answer adds steps/models/how so pipeline/scan_bench.py can score it.
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -200,6 +202,31 @@ Look closely at the bottom left next to the collector number, and at the layout.
   return { ...r, card_id: i >= 0 && i < ids.length && r.read?.sure !== false ? ids[i] : null, option: r.read?.option ?? null };
 }
 
+/* Confirmed photos (David, Dec 18 2026; db/136). Kept with what the member chose, never shown to anyone; up to SAVE_DAY a
+   member a day so a stuck phone can't fill the bucket. Not counted toward the scan allowance. PLACEHOLDER: SAVE_DAY. */
+const SAVE_DAY = 300;
+async function saveSnap(uid: string, s: any) {
+  const image = String(s?.image || ""), card = String(s?.card_id || "");
+  if (image.length < 1000 || image.length > 4_000_000) return { status: "error", reason: "image" };
+  const cards = await allCards();
+  if (!cards.some((c) => c.id === card)) return { status: "error", reason: "card" };
+  const since = new Date(Date.now() - 86_400_000).toISOString();
+  const { count } = await sb.from("scan_photos").select("id", { count: "exact", head: true }).eq("user_id", uid).gte("at", since);
+  if ((count || 0) >= SAVE_DAY) return { status: "limit" };
+  let bytes: Uint8Array;
+  try { bytes = Uint8Array.from(atob(image), (ch) => ch.charCodeAt(0)); } catch (_) { return { status: "error", reason: "image" }; }
+  if (bytes[0] !== 0xff || bytes[1] !== 0xd8) return { status: "error", reason: "image" };   // JPEG only
+  const path = `${new Date().toISOString().slice(0, 7)}/${crypto.randomUUID()}.jpg`;
+  const up = await sb.storage.from("scan-photos").upload(path, bytes, { contentType: "image/jpeg" });
+  if (up.error) { console.error("scan photo upload", up.error.message); return { status: "error", reason: "store" }; }
+  const clip = (v: any, n = 40) => v == null ? null : String(v).slice(0, n);
+  const rd = s.read && typeof s.read === "object" ? { name: clip(s.read.name, 80), number: clip(s.read.number), edition: clip(s.read.edition), foil: !!s.read.foil, sure: s.read.sure ?? null } : null;
+  const { error } = await sb.from("scan_photos").insert({ user_id: uid, card_id: card, printing: clip(s.printing), edition: clip(s.edition), scanned: clip(s.scanned),
+    how: clip(s.how, 20), read: rd, path, kb: Math.round(bytes.length / 1024) });
+  if (error) { console.error("scan_photos insert", error.message); await sb.storage.from("scan-photos").remove([path]); return { status: "error", reason: "store" }; }
+  return { status: "saved" };
+}
+
 async function allowance(uid: string) {
   const [{ data: adm }, { data: mem }] = await Promise.all([
     sb.from("admins").select("user_id").eq("user_id", uid).maybeSingle(),
@@ -219,6 +246,7 @@ Deno.serve(async (req) => {
   const bench = await isBench(req.headers.get("x-bench-key") || "");
   const [{ data: u }, body] = await Promise.all([bench ? Promise.resolve({ data: { user: { id: "bench" } } } as any) : sb.auth.getUser(jwt), req.json().catch(() => ({}))]);
   if (!u?.user) return json({ status: "signin" }, 401);
+  if (body.save) return json(bench ? { status: "error", reason: "bench" } : await saveSnap(u.user.id, body.save));
   const [al, key] = await Promise.all([bench ? Promise.resolve({ limit: null, used: 0, period: "none" }) : allowance(u.user.id), body.check ? Promise.resolve("") : geminiKey()]);
   const left = (x: number) => al.limit == null ? null : Math.max(0, al.limit - al.used - x);
   if (body.check) return json({ status: "allowance", left: left(0), limit: al.limit, period: al.period });
