@@ -9,7 +9,9 @@ finding because Naruto cards have a printed frame just inside the edge that edge
     python pipeline/autocut_match.py --all      # every waiting photo (backfill)
 
 Stores corners as fractions of the photo's width/height. No match -> auto_quad null, the cutter uses its own
-edge finder. No AI, no Claude usage.
+edge finder. Photos that are just the flat stock picture of the card (near pixel-identical to its Normal scan, so
+no foil information) are skipped like David skips them: status skipped, error "auto-skip: stock image ...", so
+they show in the Hub's Recent decisions and can be undone. No AI, no Claude usage.
 """
 import base64
 import sys
@@ -53,67 +55,140 @@ def _shape_ok(q, w, h):
     return .6 < ar < .85 and par > .7 and inside and area > .02
 
 
-OUT_REACH = .07       # PLACEHOLDER: look this far outward (share of card width) for the real card edge
-IN_REACH = .04        # ...and this far inward (some scans include a bit of background)
+# ---- edge finding, learned from David's own cuts (Dec 19: 626 Hub cuts recovered by matching each published scan
+# back into its raw photo). David cuts at the card's real outer edge, then a hair inside it so no background shows.
+# Everything below works in a flat "card frame": the photo warped so the matched card is 500x700 with a margin.
+FRAME_M, FRAME_W, FRAME_H = 70, 500, 700
+INNER_FRAME = {"L": 16, "R": 14, "T": 19, "B": None}  # printed frame line this far inside the edge (card px)
+SEARCH = (-12, 10)      # look this far out (-) / in (+) from the matched edge for the real edge (card px)
+NEAR_PRIOR = 1.0        # prefer edges close to the matched edge (score lost per 10 px)
+# How far David cuts inside the real edge, measured per side (card px of 500x700). Median of his cuts.
+DAVID_TRIM = {"L": 2.5, "R": 1.0, "T": 1.5, "B": 0.5}
+EXTRA_TRIM = 1.0        # PLACEHOLDER (David's call): extra cut inward on every side, card px. 0 = his median cut;
+#                         1 = background on ~4% of sides (vs 6%) but ~8% of sides cut >4px tighter than he would.
 
 
-def _side_profile(g, a, b, n, offsets):
-    """mean edge strength across the side a->b when it is shifted by each offset along its outward normal"""
-    gx = cv2.Sobel(g, cv2.CV_32F, 1, 0, ksize=3)
-    gy = cv2.Sobel(g, cv2.CV_32F, 0, 1, ksize=3)
-    h, w = g.shape
-    t = np.linspace(.1, .9, 60)[:, None]
-    base = a[None, :] * (1 - t) + b[None, :] * t
-    out = []
-    for d in offsets:
-        pts = base + n[None, :] * d
-        xi, yi = np.round(pts[:, 0]).astype(int), np.round(pts[:, 1]).astype(int)
-        ok = (xi >= 0) & (yi >= 0) & (xi < w) & (yi < h)
-        if ok.sum() < 20:
-            out.append(0.0)
-            continue
-        proj = np.abs(gx[yi[ok], xi[ok]] * n[0] + gy[yi[ok], xi[ok]] * n[1])
-        out.append(float(np.median(proj)))
-    return np.array(out)
+def _card_frame(photo, q):
+    dst = np.float32([[FRAME_M, FRAME_M], [FRAME_M + FRAME_W, FRAME_M], [FRAME_M + FRAME_W, FRAME_M + FRAME_H],
+                      [FRAME_M, FRAME_M + FRAME_H]])
+    H = cv2.getPerspectiveTransform(np.float32(q), dst)
+    img = cv2.warpPerspective(photo, H, (FRAME_W + 2 * FRAME_M, FRAME_H + 2 * FRAME_M), flags=cv2.INTER_AREA)
+    return img, H
 
 
-def snap_to_edge(photo, q):
-    """Clean scans are often cropped just inside the card (no dark border). Move each side to the card's real
-    outer edge: the outermost strong straight edge within reach, then re-intersect the sides."""
-    q = np.asarray(q, np.float64)
-    g = cv2.GaussianBlur(cv2.cvtColor(photo, cv2.COLOR_BGR2GRAY), (3, 3), 0)
-    cw = (np.linalg.norm(q[1] - q[0]) + np.linalg.norm(q[2] - q[3])) / 2
-    c = q.mean(0)
-    offs = np.arange(-IN_REACH * cw, OUT_REACH * cw + 1, 1.0)
-    lines = []
-    for i in range(4):
-        a, b = q[i], q[(i + 1) % 4]
-        v = (b - a) / np.linalg.norm(b - a)
-        n = np.array([-v[1], v[0]])
-        if np.dot(n, (a + b) / 2 - c) < 0:
-            n = -n                      # point outward
-        prof = _side_profile(g, a, b, n, offs)
-        if prof.max() <= 0:
-            lines.append((a, b))
-            continue
-        # local peaks that are at least half the strongest; take the outermost one
-        pk = [j for j in range(1, len(prof) - 1) if prof[j] >= prof[j - 1] and prof[j] >= prof[j + 1]
-              and prof[j] >= .5 * prof.max()]
-        d = offs[pk[-1]] if pk else 0.0
-        lines.append((a + n * d, b + n * d))
+def _pick_edge(r, prof, side):
+    """offset (card px, + = inward) of the real card edge: a strong edge near the matched one, best if the printed
+    inner frame line sits the usual distance inside it"""
+    p = prof / (prof.max() + 1e-6)
+    pk = [j for j in range(1, len(p) - 1) if SEARCH[0] <= r[j] <= SEARCH[1] and p[j] >= p[j - 1]
+          and p[j] >= p[j + 1] and p[j] >= .15]
+    if not pk:
+        return 0.0
 
-    def cross(l1, l2):
-        (p1, p2), (p3, p4) = l1, l2
-        d1, d2 = p2 - p1, p4 - p3
-        den = d1[0] * d2[1] - d1[1] * d2[0]
-        if abs(den) < 1e-9:
-            return None
-        s = ((p3[0] - p1[0]) * d2[1] - (p3[1] - p1[1]) * d2[0]) / den
-        return p1 + d1 * s
-    out = [cross(lines[(i - 1) % 4], lines[i]) for i in range(4)]
-    if any(p is None for p in out):
-        return q.tolist()
-    return [list(map(float, p)) for p in out]
+    def score(j):
+        s = p[j] - NEAR_PRIOR * abs(r[j]) / 10
+        w = INNER_FRAME[side]
+        if w and j + w < len(p):
+            s += p[max(0, j + w - 2):j + w + 3].max()
+        return s
+    j = max(pk, key=score)
+    y0, y1, y2 = p[j - 1], p[j], p[j + 1]
+    den = y0 - 2 * y1 + y2
+    return float(r[j] + (.5 * (y0 - y2) / den if den else 0))
+
+
+def refine_quad(photo, q):
+    """matched corners -> corners on David's cut line (real edge per side, small tilt allowed, trimmed inward)"""
+    M, W, Hh = FRAME_M, FRAME_W, FRAME_H
+    img, H = _card_frame(photo, q)
+    g = cv2.GaussianBlur(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY), (3, 3), 0).astype(np.float32)
+    gx = np.abs(cv2.Sobel(g, cv2.CV_32F, 1, 0, ksize=3))
+    gy = np.abs(cv2.Sobel(g, cv2.CV_32F, 0, 1, ksize=3))
+    r = np.arange(-M + 5, M - 5)
+    sides = {"L": (gx, lambda d, t: (M + d, t), (M + 120, M + Hh - 120)),
+             "R": (gx, lambda d, t: (M + W - d, t), (M + 120, M + Hh - 120)),
+             "T": (gy, lambda d, t: (t, M + d), (M + 80, M + W - 80)),
+             "B": (gy, lambda d, t: (t, M + Hh - d), (M + 80, M + W - 80))}
+    fit = {}
+    for k, (gr, pos, (a, b)) in sides.items():
+        ts = np.arange(a, b)
+        X, Y = np.broadcast_arrays(*pos(r[None, :], ts[:, None]))
+        d = _pick_edge(r, np.median(gr[Y, X], 0), k)
+        pts = []
+        for bi in range(12):            # small tilt: best edge in 12 bands along the side, then a line through them
+            tt = ts[bi * len(ts) // 12:(bi + 1) * len(ts) // 12]
+            dd = np.arange(d - 4, d + 4.01, .5)
+            X, Y = np.broadcast_arrays(*pos(dd[None, :], tt[:, None]))
+            X = np.clip(np.round(X).astype(int), 0, gr.shape[1] - 1)
+            Y = np.clip(np.round(Y).astype(int), 0, gr.shape[0] - 1)
+            pb = np.median(gr[Y, X], 0)
+            j = int(np.argmax(pb))
+            if 0 < j < len(dd) - 1 and pb[j] > 0:
+                pts.append((tt.mean(), dd[j]))
+        line = np.array([0.0, d])
+        if len(pts) >= 5:
+            pts = np.array(pts)
+            A = np.polyfit(pts[:, 0], pts[:, 1], 1)
+            res = np.abs(np.polyval(A, pts[:, 0]) - pts[:, 1])
+            keep = res <= max(1.0, np.percentile(res, 75))
+            A = np.polyfit(pts[keep, 0], pts[keep, 1], 1)
+            if abs(A[0]) <= .02:
+                line = A
+        line[1] += DAVID_TRIM[k] + EXTRA_TRIM
+        fit[k] = line
+    L, R, T, B = fit["L"], fit["R"], fit["T"], fit["B"]
+    xl = lambda y: M + L[0] * y + L[1]
+    xr = lambda y: M + W - (R[0] * y + R[1])
+    yt = lambda x: M + T[0] * x + T[1]
+    yb = lambda x: M + Hh - (B[0] * x + B[1])
+
+    def meet(fx, fy):
+        x = y = 0.0
+        for _ in range(20):
+            x = fx(y)
+            y = fy(x)
+        return x, y
+    cq = np.float32([meet(xl, yt), meet(xr, yt), meet(xr, yb), meet(xl, yb)])
+    return cv2.perspectiveTransform(cq.reshape(-1, 1, 2), np.linalg.inv(H)).reshape(4, 2).tolist()
+
+
+# ---- stock images: listing photos that are just the flat official picture of the card (no foil information).
+# David skips these by hand; they come out near pixel-identical to the card's Normal scan (Dec 19 check: 113 of
+# 150 skips mean diff <= 8, every used photo >= 17.7).
+STOCK_DIFF = 10.0       # PLACEHOLDER: mean colour difference (0-255) to the Normal scan at or below this = stock
+STOCK_NCC = .97         # PLACEHOLDER: and at least this similar in light/dark pattern
+
+
+def stock_diff(photo, normal_scan):
+    """-> (mean colour diff, correlation) between the photo's card and the card's Normal scan, or None"""
+    sz = (250, 350)
+    k = min(1.0, 900 / max(photo.shape[:2]))
+    p = cv2.resize(photo, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
+    ref = cv2.resize(normal_scan, sz, interpolation=cv2.INTER_AREA)
+    det = cv2.SIFT_create(3000)
+    kr, dr = det.detectAndCompute(cv2.cvtColor(ref, cv2.COLOR_BGR2GRAY), None)
+    kp, dp = det.detectAndCompute(cv2.cvtColor(p, cv2.COLOR_BGR2GRAY), None)
+    if dr is None or dp is None or len(kr) < 10 or len(kp) < 10:
+        return None
+    good = [a for a, b in (x for x in cv2.BFMatcher().knnMatch(dr, dp, k=2) if len(x) == 2) if a.distance < .75 * b.distance]
+    if len(good) < 15:
+        return None
+    H, mask = cv2.findHomography(np.float32([kr[m.queryIdx].pt for m in good]),
+                                 np.float32([kp[m.trainIdx].pt for m in good]), cv2.RANSAC, 4.0)
+    if H is None or int(mask.sum()) < MIN_INLIERS:
+        return None
+    w = cv2.warpPerspective(p, np.linalg.inv(H), sz, flags=cv2.INTER_AREA)
+    inner = (slice(12, sz[1] - 12), slice(12, sz[0] - 12))
+    diff = float(np.abs(w.astype(np.float32) - ref.astype(np.float32))[inner].mean())
+    a = cv2.cvtColor(w, cv2.COLOR_BGR2GRAY).astype(np.float32)[inner]
+    b = cv2.cvtColor(ref, cv2.COLOR_BGR2GRAY).astype(np.float32)[inner]
+    ncc = float(((a - a.mean()) * (b - b.mean())).mean() / (a.std() * b.std() + 1e-6))
+    return diff, ncc
+
+
+def is_stock(photo, normal_scan):
+    r = stock_diff(photo, normal_scan)
+    return bool(r and r[0] <= STOCK_DIFF and r[1] >= STOCK_NCC), r
 
 
 def match_quad(photo, ref):
@@ -141,8 +216,11 @@ def match_quad(photo, ref):
         rw, rh = r.shape[1], r.shape[0]
         q = cv2.perspectiveTransform(np.float32([[[0, 0]], [[rw, 0]], [[rw, rh]], [[0, rh]]]), H).reshape(4, 2) / k
         if inl >= MIN_INLIERS and _shape_ok(q, photo.shape[1], photo.shape[0]):
-            snapped = snap_to_edge(photo, q)
-            return (snapped if _shape_ok(snapped, photo.shape[1], photo.shape[0]) else q.tolist()), inl
+            try:
+                cut = refine_quad(photo, q)
+            except Exception:
+                cut = None
+            return (cut if cut and _shape_ok(cut, photo.shape[1], photo.shape[0]) else q.tolist()), inl
         best = (None, max(best[1], inl))
     return best
 
@@ -154,8 +232,9 @@ def scan_url(u):
     return u
 
 
-def ref_scans(card_ids):
-    """card_id -> list of scan urls to try, best first (the card's own Normal scan, then any public scan)"""
+def ref_scans(card_ids, normal=None):
+    """card_id -> list of scan urls to try, best first (the card's own Normal scan, then any public scan).
+    If a dict is passed as normal, it is filled with card_id -> the card's Normal scan url (for the stock check)."""
     out, rows, card_ids = {}, [], list(card_ids)
     for i in range(0, len(card_ids), 80):
         ids = ",".join(f'"{c}"' for c in card_ids[i:i + 80])
@@ -170,6 +249,8 @@ def ref_scans(card_ids):
             out.setdefault(s["card_id"], [])
             if scan_url(s["image_url"]) not in out[s["card_id"]]:
                 out[s["card_id"]].append(scan_url(s["image_url"]))
+            if normal is not None and s["printing"] == "Normal" and s["image_url"].startswith("storage:scans/ci/"):
+                normal.setdefault(s["card_id"], scan_url(s["image_url"]))
     return out
 
 
@@ -185,8 +266,18 @@ def main(all_rows=False):
                                                "auto_quad_at": "is.null", "order": "created_at"})
         if not all_rows:
             todo = todo[:PER_RUN]
-        refs = ref_scans(sorted({t["card_id"] for t in todo})) if todo else {}
-        cache, matched, missed, noref = {}, 0, 0, 0
+        normal = {}
+        refs = ref_scans(sorted({t["card_id"] for t in todo}), normal) if todo else {}
+        cache, matched, missed, noref, stock = {}, 0, 0, 0, 0
+
+        def load(u):
+            if u not in cache:
+                try:
+                    cache[u] = decode(get(u))
+                except Exception as e:
+                    print("scan fetch failed", u, e)
+                    cache[u] = None
+            return cache[u]
         for t in todo:
             q, inl = None, 0
             try:
@@ -194,17 +285,21 @@ def main(all_rows=False):
                 photo = decode(base64.b64decode((row[0] or {}).get("photo_b64") or "")) if row else None
                 if photo is None:
                     raise ValueError("no photo")
+                nscan = load(normal[t["card_id"]]) if t["card_id"] in normal else None
+                if nscan is not None:
+                    flat, r = is_stock(photo, nscan)
+                    if flat:        # just the flat stock picture of the card: skip it like David does
+                        supa.update("sale_scan_queue", {"sale_id": t["sale_id"], "status": "fetched"},
+                                    {"status": "skipped", "decided_at": "now()", "auto_quad_at": "now()",
+                                     "error": f"auto-skip: stock image (diff {r[0]:.1f}, corr {r[1]:.3f})"})
+                        stock += 1
+                        print(t["sale_id"], t["card_id"], "stock image, skipped", r)
+                        continue
                 urls = refs.get(t["card_id"], [])
                 if not urls:
                     noref += 1
                 for u in urls[:2]:
-                    if u not in cache:
-                        try:
-                            cache[u] = decode(get(u))
-                        except Exception as e:
-                            print("scan fetch failed", u, e)
-                            cache[u] = None
-                    if cache[u] is None:
+                    if load(u) is None:
                         continue
                     q, n = match_quad(photo, cache[u])
                     inl = max(inl, n)
@@ -219,7 +314,7 @@ def main(all_rows=False):
             matched += bool(q)
             missed += not q
             print(t["sale_id"], t["card_id"], "matched" if q else "no match", inl)
-        run.stats.update(rows=len(todo), matched=matched, missed=missed, no_scan=noref)
+        run.stats.update(rows=len(todo), matched=matched, missed=missed, no_scan=noref, stock_skipped=stock)
         print(run.stats)
 
 
