@@ -385,8 +385,8 @@
     if (t.closest('#ss-cam')) { rescan(); return; }
     if (t.closest('[data-rstorch]')) { torch(); return; }
     if (t.closest('#rs-cam')) {   // tap: go on to the next card if one is kept, else resume / read again
-      if (S.raw && S.raw.keep) { S.raw.keep = false; RW.lastAt = 0; stat(''); return; }
-      RW.paused = false; RW.miss = 0; RW.lastRead = null; RW.lastAt = 0; stat(''); return;
+      if (S.raw && S.raw.keep) { S.raw.keep = false; RW.freed = true; RW.lastAt = 0; stat(''); return; }
+      RW.freed = true; RW.paused = false; RW.miss = 0; RW.lastRead = null; RW.lastAt = 0; stat(''); return;
     }
     var b = t.closest('button'); if (!b || b.disabled) return;
     if (b.matches('[data-ssmode]')) { setMode(b.dataset.ssmode); return; }
@@ -421,6 +421,17 @@
   var FILLED = 14, NEW_CARD = 22, AUTO_MS = 250, READ_GAP = 1200, MAX_MISS = 10, SHOW_LIST = 3, SHOW_SALES = 3;
   // MAX_MISS: after this many reads in a row find no card, reading pauses until the camera is tapped (so a phone left
   // pointing at a table doesn't keep reading). PLACEHOLDER.
+  /* LOCK-IN (David, Dec 19 2026: "it's skipping and jumping too much when the card is found, lock in the correct choice").
+     Testers' scans showed a good name+number read being replaced by a blank read, a 51-card picker (number not readable
+     on that frame) and the right card again. Now, once a card is on screen it is LOCKED:
+       - blank reads, misses and pickers never replace it;
+       - a different card takes over only after SWITCH_READS clear reads of that same new card in a row, or on the first
+         clear read once the outline has been empty for CLEAR_MS (the card was taken away and a new one held up);
+       - the member's own taps (card, foil, edition, condition) keep it until + List / + Collection / tap on the camera;
+         after one of those, the next clear read of a different card takes over at once.
+     With nothing locked, the picker only shows after PICK_READS pickers in a row (a quick reread usually gets the number).
+     PLACEHOLDERS (to check with David after tester feedback): SWITCH_READS, CLEAR_MS, PICK_READS. */
+  var SWITCH_READS = 2, CLEAR_MS = 1000, PICK_READS = 2;
   var CONDS = [['NM', 'Near Mint'], ['LP', 'Lightly Played'], ['MP', 'Moderately Played'], ['HP', 'Heavily Played'], ['DMG', 'Damaged']];
   var ek = function (x) { return x || 'Unlimited'; };
   var partP = null;
@@ -430,14 +441,16 @@
   }
   function setName(c) { var D = J().data(); return ((D && D.byId && D.byId[c.s]) || {}).name || c.s; }
 
-  var RW = { stream: null, run: 0, busy: false, left: null, period: '', lastRead: null, lastAt: 0, miss: 0, paused: false, timer: 0, msg: '', listOpen: false };
+  var RW = { stream: null, run: 0, busy: false, left: null, period: '', lastRead: null, lastAt: 0, miss: 0, paused: false, timer: 0, msg: '', listOpen: false,
+    lock: null, next: null, emptyAt: 0, cleared: false, picks: 0, pickKey: '' };
+  function unlock() { RW.lock = null; RW.next = null; RW.emptyAt = 0; RW.cleared = RW.freed = false; RW.picks = 0; RW.pickKey = ''; }
   /* ---------- the scanned list (this device) ---------- */
   var LKEY = 'jss-list';
   function listGet() { try { var a = JSON.parse(localStorage.getItem(LKEY) || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; } }
   function listSet(a) { try { localStorage.setItem(LKEY, JSON.stringify(a)); } catch (_) {} }
 
   function rawView() {
-    S.c = null; S.pr = null; S.raw = null; RW.busy = false; RW.msg = '';
+    S.c = null; S.pr = null; S.raw = null; RW.busy = false; RW.msg = ''; unlock();
     acts('<div class="rs-actrow" id="rs-actrow"></div><div id="rs-list"></div>'); ov.querySelector('#ss-acts').classList.add('rs-foot');
     ov.querySelector('#ss-in').innerHTML = '<div class="rs-cam" id="rs-cam"><video id="rs-v" playsinline muted autoplay></video><div class="rs-guide" id="rs-g"></div>' +
       '<button type="button" class="rs-torch" id="rs-torch" data-rstorch hidden aria-pressed="false" aria-label="Flashlight">🔦</button>' +
@@ -503,6 +516,10 @@
        stops so nothing replaces it. + List / + Collection, or a tap on the camera, go on to the next card. */
     if (!RW.busy && !RW.paused && !(S.raw && S.raw.keep) && Date.now() - RW.lastAt >= READ_GAP) {
       var g = null; try { g = tiny(); } catch (_) {}
+      if (g && RW.lock) {   // outline empty for CLEAR_MS = the locked card was taken away
+        if (spread(g) <= FILLED) { if (!RW.emptyAt) RW.emptyAt = Date.now(); else if (Date.now() - RW.emptyAt >= CLEAR_MS) RW.cleared = true; }
+        else RW.emptyAt = 0;
+      }
       if (g && spread(g) > FILLED && (!RW.lastRead || diff(g, RW.lastRead) > NEW_CARD)) read(g);
     }
     RW.timer = setTimeout(function () { autoTick(run); }, AUTO_MS);
@@ -538,18 +555,27 @@
       RW.lastAt = Date.now();
       if (r.status === 'ok' || r.status === 'pick') RW.miss = 0;
       if (r.status === 'ok' && J().card(r.card_id)) {
-        RW.lastRead = g;
-        if (S.c && J().cid(S.c) === r.card_id) { stat(''); return; }   // same card as on screen: keep the member's picks
+        RW.picks = 0; RW.pickKey = '';
+        if (S.c && J().cid(S.c) === r.card_id) { RW.lastRead = g; RW.next = null; if (RW.lock) { RW.cleared = false; RW.emptyAt = 0; } stat(''); return; }   // same card: keep it and the member's picks
+        if (RW.lock && !RW.cleared && !RW.freed) {   // locked: a different card needs SWITCH_READS clear reads in a row
+          RW.next = RW.next && RW.next.id === r.card_id ? { id: r.card_id, n: RW.next.n + 1 } : { id: r.card_id, n: 1 };
+          if (RW.next.n < SWITCH_READS) { RW.lastAt = Date.now() - READ_GAP / 2; stat(''); return; }   // check again soon
+        }
+        RW.lastRead = g; RW.lock = { id: r.card_id }; RW.next = null; RW.cleared = RW.freed = false; RW.emptyAt = 0;
         try { if (navigator.vibrate) navigator.vibrate(40); } catch (_) {}
         stat(''); showCard(r.card_id, r.candidates, r.read); var bd = ov.querySelector('.ss-body'); if (bd) bd.scrollTop = 0; return;
       }
       if (r.status === 'pick' && (r.candidates || []).length) {
-        RW.lastRead = g;
-        if (S.raw && S.raw.pick && S.raw.pick.candidates.join() === r.candidates.join()) { stat(''); return; }
-        stat(''); pickHtml(r); return;
+        if (RW.lock) { stat(''); return; }   // a card is locked: an unsure read never replaces it
+        if (S.raw && S.raw.pick && S.raw.pick.candidates.join() === r.candidates.join()) { RW.lastRead = g; stat(''); return; }
+        var pk = r.candidates.join();
+        RW.picks = RW.pickKey === pk ? RW.picks + 1 : 1; RW.pickKey = pk;
+        if (RW.picks < PICK_READS) { RW.lastAt = Date.now() - READ_GAP / 2; stat('Reading the card number…'); return; }   // one more try for the number
+        RW.lastRead = g; stat(''); pickHtml(r); return;
       }
       // not found yet: keep trying on the next look (no message flash while it's just getting a clear view)
       if (r.status === 'no_match' || r.status === 'error' && r.reason === 'read') {
+        if (RW.lock) { if (++RW.miss >= MAX_MISS) RW.paused = true; stat(RW.paused ? 'Paused. Tap the camera to keep scanning.' : ''); return; }   // locked card stays; a blank read changes nothing on screen
         if (++RW.miss >= MAX_MISS) { RW.paused = true; stat('Paused: no card found for a while. Tap the camera to keep scanning.'); } else stat('');
         return;
       }
@@ -767,7 +793,7 @@
     var c = S.c, r = S.raw, a = listGet();
     var est = curEst(), at = Date.now(); while (a.some(function (y) { return y.at === at; })) at++;
     a.push({ id: J().cid(c), name: c.name, n: c.n, th: c.th || c.img || '', p: r.p, e: r.e, cond: r.cond, est: est, wait: est == null, at: at });
-    listSet(a); r.listed = true; r.keep = false; RW.lastAt = 0; track('raw-list-add', { n: a.length }); paintCard(); paintList(); stat(); if (est == null) priceItem(at);   // listed: go on to the next card
+    listSet(a); r.listed = true; r.keep = false; RW.freed = true; RW.lastAt = 0; track('raw-list-add', { n: a.length }); paintCard(); paintList(); stat(); if (est == null) priceItem(at);   // listed: go on to the next card
   }
   // Prices for list rows (estimates only), cached per card for this visit.
   var EST = {};
@@ -894,7 +920,7 @@
     b.disabled = true; b.textContent = 'Adding…';
     J().add([{ c: S.c, p: r.p, e: r.e, q: 1, cond: r.cond }]).then(function (x) {
       if (!x || !x.ok) { b.disabled = false; b.textContent = 'Couldn’t add. Try again'; return; }
-      r.added = true; r.keep = false; RW.lastAt = 0; track('raw-scan-add'); paintCard(); stat();   // added: go on to the next card
+      r.added = true; r.keep = false; RW.freed = true; RW.lastAt = 0; track('raw-scan-add'); paintCard(); stat();   // added: go on to the next card
     }, function () { b.disabled = false; b.textContent = 'Couldn’t add. Try again'; });
   }
   function listAll(b) {
@@ -909,7 +935,7 @@
   function rawClick(b) {
     var r = S.raw, c = S.c;
     if (b.matches('[data-rsfind]')) { findHtml(); return true; }
-    if (b.matches('[data-rsalt]')) { track('raw-snap-pick', { from: r && r.pick ? 'list' : r && r.find ? 'search' : 'wrong-card' }); var al = r && r.pick ? r.pick.candidates : r && r.alts ? r.alts.concat(c ? [J().cid(c)] : []) : []; showCard(b.dataset.rsalt, al, r && r.pick ? r.pick.read : null); if (S.raw) { S.raw.keep = true; stat(); } return true; }
+    if (b.matches('[data-rsalt]')) { track('raw-snap-pick', { from: r && r.pick ? 'list' : r && r.find ? 'search' : 'wrong-card' }); var al = r && r.pick ? r.pick.candidates : r && r.alts ? r.alts.concat(c ? [J().cid(c)] : []) : []; showCard(b.dataset.rsalt, al, r && r.pick ? r.pick.read : null); RW.lock = { id: b.dataset.rsalt, manual: true }; RW.next = null; RW.cleared = RW.freed = false; if (S.raw) { S.raw.keep = true; stat(); } return true; }
     if (b.matches('[data-rslopen]')) { RW.listOpen = !RW.listOpen; paintList(); return true; }
     if (b.matches('[data-rslrm]')) { var a = listGet(); a.splice(+b.dataset.rslrm, 1); listSet(a); paintList(); return true; }
     if (b.matches('[data-rslclear]')) { if (b.dataset.sure) { listSet([]); RW.listOpen = false; paintList(); } else { b.dataset.sure = 1; b.textContent = 'Tap again to clear'; } return true; }
