@@ -1315,28 +1315,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.i
 new MutationObserver(()=>{if($('#ov').hidden&&LDIRTY&&VIEW==='mine'){LDIRTY=false;renderMine()}}).observe($('#ov'),{attributes:true,attributeFilter:['hidden']});
 document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='lname'&&/^Arrow/.test(e.key))e.stopImmediatePropagation()},true);
 gLoad();if(sbc()){sb.auth.getSession().then(async({data})=>{await setUser(data.session?data.session.user:null);AUTHREADY=true;paintAcct();if(ME&&recoverPending())setTimeout(()=>recoverOpen(),300)}).catch(()=>{AUTHREADY=true;paintAcct()});sb.auth.onAuthStateChange((ev,ses)=>{setUser(ses?ses.user:null);if(ev==='PASSWORD_RECOVERY'){try{sessionStorage.setItem('jrecover',String(Date.now()))}catch(_){}setTimeout(()=>{if(ME)recoverOpen()},300)}})}
-// Cards tracked ticker (homepage): every have, want and slab saved to an account adds 1. Count comes from
-// cards_tracked() in Supabase (db/017_cards_tracked.sql). Rolls up when it changes; re-checks every 5 minutes while the tab is open, and when you return to the tab.
-// Same card also shows "sales verified" = approved sales, on N cards (db/072_cards_tracked_sales.sql, David 2026-12-01).
-// And "value tracked" = every member's raw haves + slabs priced and added up, saved every 15 min (db/116_value_tracked.sql, David 2026-12-12).
-// Split layout (David, Dec 12 2026): value left, cards / collectors / sales stacked right. Every number counts up
-// together with one ease-out (about a second) instead of rolling digit by digit; later changes glide to the new number.
-const TV={};
-function tickSet(id,to,money){const el=$('#'+id);if(!el)return false;const from=TV[id]===undefined?0:TV[id];if(from===to)return false;TV[id]=to;
-  const fmt=v=>(money?'$':'')+Math.round(v).toLocaleString('en-US');el.hidden=false;
-  if(matchMedia('(prefers-reduced-motion:reduce)').matches){el.textContent=fmt(to);return true}
-  const t0=performance.now(),dur=from===0?1100:700,step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);
-    el.textContent=fmt(from+(to-from)*e);if(k<1&&TV[id]===to)requestAnimationFrame(step)};requestAnimationFrame(step);return true}
-function loadTick(){if(!sbc()||!$('#tick')||document.documentElement.classList.contains('embed'))return;sb.rpc('cards_tracked').then(r=>{const d=r&&r.data;if(!r.error&&d&&typeof d.cards==='number'){
-  const el=$('#tick'),first=el.hidden;el.hidden=false;
-  const grew=(TV.tickn!==undefined&&d.cards>TV.tickn);
-  tickSet('tickn',d.cards);tickSet('tickc',d.collectors||0);
-  if(typeof d.sales==='number'&&d.sales>0){tickSet('ticks',d.sales);$('#ticksl').hidden=false;$('#ticksi').hidden=false}
-  if(d.value!=null&&+d.value>0)tickSet('tickv',Math.round(+d.value),true);
-  if(grew&&!first){el.classList.add('bump');setTimeout(()=>el.classList.remove('bump'),900)}}}).catch(()=>{})}
-setInterval(()=>{if(!document.hidden)loadTick()},300000);   // every 5 minutes (David OK'd, 2026-11-27); also refreshes when you come back to the tab
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadTick()});
-if(!sbc())AUTHREADY=true;paintAcct();loadFounding();loadTick();
+// Homepage value/cards tracked ticker removed (David, Dec 19 2026). cards_tracked() stays in Supabase: pipeline/lists_build.py and export_cards.py still use its counts.
+if(!sbc())AUTHREADY=true;paintAcct();loadFounding();
 if(location.hash==='#signup'||location.hash==='#signin'){const m=location.hash==='#signin'?'in':'up';history.replaceState(null,'',location.pathname);setTimeout(()=>{if(!ME&&!hasSession())openAuth(m)},300)}
 // Live images (audit fix 2026-11-27): only ask Supabase about the few cards with no image in cards.json yet, after the grid
 // has drawn. Before, every visit downloaded every card's image link (6 calls) and held the grid back until it arrived.
