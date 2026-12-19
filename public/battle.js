@@ -61,7 +61,9 @@
     // Streaks (2026-11-27): consecutive days voted; milestones pay bonus scrolls (db/039_battle_streaks.sql).
     var sk=D.streak||0,nx=D.next,skl=sk?'<p class="sk">🔥 <b>'+sk+'-day streak</b>'+(nx?' · '+(nx.days-sk)+' more day'+(nx.days-sk===1?'':'s')+' for +'+nx.scrolls+' bonus scrolls':'')+'</p>':
       (D.signed_in&&nx?'<p class="sk">🔥 Vote '+nx.days+' days in a row for +'+nx.scrolls+' bonus scrolls</p>':'');
-    el.innerHTML='<div class="bh">⚔️ Daily battle'+(s?'<small>+'+s+' scrolls</small>':'')+'</div>'+skl+
+    // In the daily visit popup the battle streak stays hidden until you vote, so it doesn't sit under the visit streak (David, Dec 19 2026).
+    var inVisit=el.closest&&el.closest('.jdv');
+    el.innerHTML='<div class="bh">⚔️ Daily battle'+(s?'<small>+'+s+' scrolls</small>':'')+'</div>'+(inVisit&&!voted?'':skl)+
       '<p class="q">'+(voted?'You picked '+esc(D.mine===D.a.slug?D.a.label:D.b.label)+'. '+t+' vote'+(t===1?'':'s')+' so far. New battle tomorrow.':'Who wins in a 1v1? Tap to vote.')+'</p>'+
       '<div class="vs">'+side(D.a,'a')+'<b class="x" aria-hidden="true">VS</b>'+side(D.b,'b')+'</div>'+
       (!D.signed_in?'<p class="ft">Sign in free to vote for '+s+' 📜, plus 3 📜 every day you visit.</p>':'')+
