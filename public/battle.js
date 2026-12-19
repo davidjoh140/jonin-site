@@ -44,7 +44,9 @@
     fab.setAttribute('aria-label','Daily battle: vote who wins');fab.title='Daily battle';fab.innerHTML='<span aria-hidden="true">⚔️</span><i aria-hidden="true"></i>';
     fab.addEventListener('click',function(){if(window.jtrack)jtrack('battle-fab',{})});document.body.appendChild(fab)}
   function nyDay(){try{return new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'})}catch(_){return ''}}
-  function render(){if(fab)fab.hidden=!D||!!D.mine;
+  // Members who ticked "Don't show this popup again" on the daily visit popup don't get the phone button either (David, Dec 19 2026; acct.js).
+  function popOff(){try{return localStorage.getItem('jonin_dpop_off')==='1'}catch(_){return false}}
+  function render(){if(fab)fab.hidden=!D||!!D.mine||(!!D.signed_in&&popOff());
     // Remember you voted today, so the profile menu hides its battle line until the next battle.
     try{if(D&&D.mine)localStorage.setItem('jonin_battle_done',nyDay())}catch(_){}
     els.forEach(function(el){
@@ -62,7 +64,7 @@
     el.innerHTML='<div class="bh">⚔️ Daily battle'+(s?'<small>+'+s+' scrolls</small>':'')+'</div>'+skl+
       '<p class="q">'+(voted?'You picked '+esc(D.mine===D.a.slug?D.a.label:D.b.label)+'. '+t+' vote'+(t===1?'':'s')+' so far. New battle tomorrow.':'Who wins in a 1v1? Tap to vote.')+'</p>'+
       '<div class="vs">'+side(D.a,'a')+'<b class="x" aria-hidden="true">VS</b>'+side(D.b,'b')+'</div>'+
-      (!D.signed_in?'<p class="ft">Sign in free to vote and earn '+s+' scrolls a day.</p>':'')+
+      (!D.signed_in?'<p class="ft">Sign in free to vote for '+s+' 📜, plus 3 📜 every day you visit.</p>':'')+
       (yl?'<p class="ft">'+yl+'</p>':'')+(big?'':'<p class="ft"><a href="/battle/">Battle page →</a></p>');
   })}
   function load(){rpc('today_battle').then(function(d){D=d;render()}).catch(function(){els.forEach(function(el){el.innerHTML='<div class="bh">⚔️ Daily battle</div><p class="q">Couldn’t load today’s battle. Refresh to try again.</p>'})})}

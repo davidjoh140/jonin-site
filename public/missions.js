@@ -33,7 +33,7 @@
   function paint(rules, ranks, me) {
     document.querySelectorAll('[data-xp]').forEach(function (el) {
       var n = rules[el.getAttribute('data-xp')];
-      if (n != null) el.textContent = '+' + n + (n===1?' scroll':' scrolls') + ({ vote_character: ' each', invite_signup: ' per friend', cards_100: ' once', first_alert: ' once', daily_battle: ' a day' }[el.getAttribute('data-xp')] || ' per note');
+      if (n != null) el.textContent = '+' + n + (n===1?' scroll':' scrolls') + ({ vote_character: ' each', invite_signup: ' per friend', cards_100: ' once', first_alert: ' once', daily_battle: ' a day', daily_visit: ' a day' }[el.getAttribute('data-xp')] || ' per note');
     });
     var xp = me ? me.xp || 0 : 0;
     $('#mladder').innerHTML = ranks.map(function (r, i) {
@@ -93,6 +93,11 @@
     var parts = [3, 7, 30].filter(function (d) { return R['streak_' + d] != null; }).map(function (d) { return d + ' days +' + R['streak_' + d]; });
     el.textContent = (parts.length ? '🔥 Streak bonuses: ' + parts.join(' · ') + '.' : '') + (me && me.streak ? ' Your streak: ' + me.streak + ' day' + (me.streak === 1 ? '' : 's') + '.' : '');
   }
+  // Visit streak line (David, Dec 19 2026; db/148): the 7-day bonus from xp_rules, plus your current visit streak.
+  function paintVisit(R, me) {
+    var el = document.querySelector('#m-visit .mvstreak'); if (!el) return;
+    el.textContent = (R.visit_streak_7 != null ? '🔥 Every 7 days in a row: +' + R.visit_streak_7 + ' bonus.' : '') + (me && me.visit_streak ? ' Your streak: ' + me.visit_streak + ' day' + (me.visit_streak === 1 ? '' : 's') + '.' : '');
+  }
   function load() {
     var s = session();
     Promise.all([
@@ -100,7 +105,7 @@
       rpc('xp_ranks').catch(function () { return []; }),
       s ? rpc('my_xp', s.access_token).catch(function () { return null; }) : Promise.resolve(null)
       , s ? rpc('my_invite', s.access_token).catch(function () { return null; }) : Promise.resolve(null)
-    ]).then(function (r) { paint(r[0] || {}, r[1] || [], r[2]); paintInvite(r[3]); paintStreak(r[0] || {}, r[2]); });
+    ]).then(function (r) { paint(r[0] || {}, r[1] || [], r[2]); paintInvite(r[3]); paintStreak(r[0] || {}, r[2]); paintVisit(r[0] || {}, r[2]); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load); else load();
   window.addEventListener('storage', function (e) { if (e.key === TK) load(); });
