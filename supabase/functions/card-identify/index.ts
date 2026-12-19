@@ -263,7 +263,9 @@ Deno.serve(async (req) => {
   const read = a.read || null, ms = Date.now() - t0;
   if (bench) return json({ status: res.status, final: !!res.final, card_id: res.card_id || null, candidates: (res.candidates || []).slice(0, 60),
     read, how: res.how || (a.error ? String(a.error).slice(0, 200) : null), models, steps, ms });
-  const saved = sb.from("card_snaps").insert({ user_id: u.user.id, status: res.status, models, ms, read: { ...(read || { error: a.error || null }), _steps: steps, _kb: Math.round(image.length * 0.75 / 1024) }, card_id: res.card_id || null, how: res.how || (a.error ? String(a.error).slice(0, 200) : null), candidates: (res.candidates || []).slice(0, 60) });
+  // _fresh (Dec 19): the phone says this read is a new card or a copy held up again (db/147 counts it even when the same
+  // card was scanned minutes before); rereads of a card that never left the camera are sent without it.
+  const saved = sb.from("card_snaps").insert({ user_id: u.user.id, status: res.status, models, ms, read: { ...(read || { error: a.error || null }), _steps: steps, _kb: Math.round(image.length * 0.75 / 1024), _fresh: body.fresh === true }, card_id: res.card_id || null, how: res.how || (a.error ? String(a.error).slice(0, 200) : null), candidates: (res.candidates || []).slice(0, 60) });
   const bg = Promise.resolve(saved).then(({ error }: any) => { if (error) console.error("card_snaps insert", error.message); });
   try { (globalThis as any).EdgeRuntime?.waitUntil(bg); } catch (_) { /* older runtime: the insert still runs */ }
   if (res.status === "gemini_error" || res.status === "bad_reply") return json({ status: "error", reason: "read", left: left(0) });

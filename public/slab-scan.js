@@ -88,7 +88,7 @@
     '.rs-lbar{position:sticky;bottom:0;margin:0 -16px -16px;padding:8px 16px 12px;background:var(--deep,#110E0C);border-top:1px solid var(--line2,#29231E)}' +
     '.rs-lhead{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:40px;background:none;border:0;color:var(--ink,#F7F1E3);font:14px Inter,sans-serif;cursor:pointer;padding:0}' +
     '.rs-litems{max-height:42vh;overflow:auto}.rs-li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line2,#29231E);font-size:13px}.rs-li img{width:30px;border-radius:3px}.rs-li small{color:var(--mute,#BDB2A2)}' +
-    '.rs-x{background:none;border:0;color:var(--mute,#BDB2A2);font-size:20px;cursor:pointer;padding:0 4px}.rs-lacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.rs-x{min-width:40px;min-height:40px;font-size:24px;line-height:1;border-radius:8px}.rs-x:hover,.rs-x:active{color:var(--ink,#F7F1E3);background:var(--line2,#29231E)}.rs-lm{flex:1;min-width:0;display:flex;flex-direction:column}.rs-lm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rs-li{flex-wrap:wrap}.rs-lsel{flex:1 0 100%;display:flex;gap:6px;padding-left:38px;box-sizing:border-box}.rs-sel{background:var(--deep,#110E0C);color:var(--ink,#F7F1E3);border:1px solid var(--edge,#3A332B);border-radius:6px;font:12px Inter,sans-serif;padding:4px 6px;max-width:130px}.rs-lv{flex:0 0 92px;display:flex;flex-direction:column;align-items:flex-end;gap:2px}.rs-lv small{font-size:11px;color:var(--mute,#BDB2A2)}.rs-in{display:flex;align-items:center;width:100%;background:var(--deep,#110E0C);border:1px solid var(--edge,#3A332B);border-radius:7px;padding:0 6px;box-sizing:border-box}.rs-in i{font-style:normal;color:var(--mute,#BDB2A2);font-size:13px}.rs-in input{width:100%;min-width:0;background:none;border:0;color:var(--ink,#F7F1E3);font:16px Inter,sans-serif;padding:6px 2px;text-align:right;outline:none}.rs-in input::placeholder{color:var(--mute,#BDB2A2);opacity:.75}.rs-eb{font-size:11.5px;color:var(--mute,#BDB2A2);text-decoration:underline;white-space:nowrap}.rs-sum{margin-top:8px;padding:10px 12px;border:1px solid var(--edge,#3A332B);border-radius:12px;background:var(--panel,#1E1A16);font-size:13.5px}.rs-sr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 0}.rs-pct{width:100%;margin:6px 0;accent-color:var(--red,#C9474B);height:28px}.rs-off{font-size:16px;border-top:1px solid var(--line2,#29231E);padding-top:6px;margin-top:2px}.rs-off b{font-size:20px}.rs-qa{margin:4px 0 10px}#rs-qal{display:flex;flex-direction:column;gap:6px}.rs-qr{display:flex;align-items:center;gap:10px;padding:6px;border:1px solid var(--edge,#3A332B);border-radius:10px;background:var(--panel,#1E1A16);font-size:13.5px}.rs-qr img{width:34px;border-radius:4px}.rs-qr span{flex:1;min-width:0;display:flex;flex-direction:column}.rs-qr small{color:var(--mute,#BDB2A2);font-size:12px}.rs-qr .ss-btn{flex:0 0 auto;padding:0 12px;min-height:36px}.rs-lacts .ss-btn{flex:1}' +
+    '.rs-x{background:none;border:0;color:var(--mute,#BDB2A2);font-size:20px;cursor:pointer;padding:0 4px}.rs-lacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.rs-x{min-width:40px;min-height:40px;font-size:24px;line-height:1;border-radius:8px}.rs-x:hover,.rs-x:active{color:var(--ink,#F7F1E3);background:var(--line2,#29231E)}.rs-lm{flex:1;min-width:0;display:flex;flex-direction:column}.rs-lm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rs-lq{display:inline-block;margin-left:4px;padding:0 6px;border-radius:6px;background:var(--red,#C9474B);color:#fff;font-size:12px}.rs-li{flex-wrap:wrap}.rs-lsel{flex:1 0 100%;display:flex;gap:6px;padding-left:38px;box-sizing:border-box}.rs-sel{background:var(--deep,#110E0C);color:var(--ink,#F7F1E3);border:1px solid var(--edge,#3A332B);border-radius:6px;font:12px Inter,sans-serif;padding:4px 6px;max-width:130px}.rs-lv{flex:0 0 92px;display:flex;flex-direction:column;align-items:flex-end;gap:2px}.rs-lv small{font-size:11px;color:var(--mute,#BDB2A2)}.rs-in{display:flex;align-items:center;width:100%;background:var(--deep,#110E0C);border:1px solid var(--edge,#3A332B);border-radius:7px;padding:0 6px;box-sizing:border-box}.rs-in i{font-style:normal;color:var(--mute,#BDB2A2);font-size:13px}.rs-in input{width:100%;min-width:0;background:none;border:0;color:var(--ink,#F7F1E3);font:16px Inter,sans-serif;padding:6px 2px;text-align:right;outline:none}.rs-in input::placeholder{color:var(--mute,#BDB2A2);opacity:.75}.rs-eb{font-size:11.5px;color:var(--mute,#BDB2A2);text-decoration:underline;white-space:nowrap}.rs-sum{margin-top:8px;padding:10px 12px;border:1px solid var(--edge,#3A332B);border-radius:12px;background:var(--panel,#1E1A16);font-size:13.5px}.rs-sr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 0}.rs-pct{width:100%;margin:6px 0;accent-color:var(--red,#C9474B);height:28px}.rs-off{font-size:16px;border-top:1px solid var(--line2,#29231E);padding-top:6px;margin-top:2px}.rs-off b{font-size:20px}.rs-qa{margin:4px 0 10px}#rs-qal{display:flex;flex-direction:column;gap:6px}.rs-qr{display:flex;align-items:center;gap:10px;padding:6px;border:1px solid var(--edge,#3A332B);border-radius:10px;background:var(--panel,#1E1A16);font-size:13.5px}.rs-qr img{width:34px;border-radius:4px}.rs-qr span{flex:1;min-width:0;display:flex;flex-direction:column}.rs-qr small{color:var(--mute,#BDB2A2);font-size:12px}.rs-qr .ss-btn{flex:0 0 auto;padding:0 12px;min-height:36px}.rs-lacts .ss-btn{flex:1}' +
     '.rs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.rs-g{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;border:1px solid var(--edge,#3A332B);border-radius:10px;background:var(--panel,#1E1A16);color:var(--ink,#F7F1E3);font:600 12px Inter,sans-serif;cursor:pointer}.rs-g img{width:100%;border-radius:5px}.rs-g span{display:flex;flex-direction:column;text-align:center}.rs-g small{font-weight:400;color:var(--mute,#BDB2A2)}' +
     '.rs-wrong{align-self:flex-start;background:none;border:0;padding:4px 0;color:var(--mute,#BDB2A2);text-decoration:underline;font:13px Inter,sans-serif;cursor:pointer}' +
     '.rs-alt{margin:8px 0;padding:10px;border:1px solid var(--edge,#3A332B);border-radius:12px;background:var(--panel,#1E1A16)}.rs-alts{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}' +
@@ -430,6 +430,13 @@
        - the member's own taps (card, foil, edition, condition) keep it until + List / + Collection / tap on the camera;
          after one of those, the next clear read of a different card takes over at once.
      With nothing locked, the picker only shows after PICK_READS pickers in a row (a quick reread usually gets the number).
+     COPIES (David, Dec 19: "if people scan multiple copies in a row we account for that"): the same card read again after
+     the outline was empty for CLEAR_MS is a NEW COPY: foil / edition / condition reset to the scanner's guess, and it goes
+     onto the list by itself (the copy before it too, if it wasn't listed). The list holds a quantity per row: a copy with
+     the same foil + edition + condition (and no typed value) raises that row's quantity. Changing a listed copy's foil /
+     edition / condition moves it to the right row. Reads after an empty outline are sent as fresh, so each copy counts
+     as a scan (db/147); rereads of a card that never left the camera don't. A camera tap or + List alone is not a new
+     copy (the card is usually still under the camera then).
      PLACEHOLDERS (to check with David after tester feedback): SWITCH_READS, CLEAR_MS, PICK_READS. */
   var SWITCH_READS = 2, CLEAR_MS = 1000, PICK_READS = 2;
   var CONDS = [['NM', 'Near Mint'], ['LP', 'Lightly Played'], ['MP', 'Moderately Played'], ['HP', 'Heavily Played'], ['DMG', 'Damaged']];
@@ -442,8 +449,8 @@
   function setName(c) { var D = J().data(); return ((D && D.byId && D.byId[c.s]) || {}).name || c.s; }
 
   var RW = { stream: null, run: 0, busy: false, left: null, period: '', lastRead: null, lastAt: 0, miss: 0, paused: false, timer: 0, msg: '', listOpen: false,
-    lock: null, next: null, emptyAt: 0, cleared: false, picks: 0, pickKey: '' };
-  function unlock() { RW.lock = null; RW.next = null; RW.emptyAt = 0; RW.cleared = RW.freed = false; RW.picks = 0; RW.pickKey = ''; }
+    lock: null, next: null, emptyAt: 0, cleared: false, picks: 0, pickKey: '', copyN: 1 };
+  function unlock() { RW.lock = null; RW.next = null; RW.emptyAt = 0; RW.cleared = RW.freed = false; RW.picks = 0; RW.pickKey = ''; RW.copyN = 1; }
   /* ---------- the scanned list (this device) ---------- */
   var LKEY = 'jss-list';
   function listGet() { try { var a = JSON.parse(localStorage.getItem(LKEY) || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; } }
@@ -514,12 +521,12 @@
     /* Keep the card (David, Dec 17 2026: "if we click away or change wavy or diamond, assume it's the right card and
        don't change it"): once the member taps anything on the card (foil, edition, condition, More, Wrong?), reading
        stops so nothing replaces it. + List / + Collection, or a tap on the camera, go on to the next card. */
+    var g = null; try { g = tiny(); } catch (_) {}
+    if (g && RW.lock) {   // checked every look (250 ms): outline empty for CLEAR_MS = the locked card was taken away
+      if (spread(g) <= FILLED) { if (!RW.emptyAt) RW.emptyAt = Date.now(); else if (Date.now() - RW.emptyAt >= CLEAR_MS && !RW.cleared) { RW.cleared = true; RW.lastRead = null; } }
+      else RW.emptyAt = 0;
+    }
     if (!RW.busy && !RW.paused && !(S.raw && S.raw.keep) && Date.now() - RW.lastAt >= READ_GAP) {
-      var g = null; try { g = tiny(); } catch (_) {}
-      if (g && RW.lock) {   // outline empty for CLEAR_MS = the locked card was taken away
-        if (spread(g) <= FILLED) { if (!RW.emptyAt) RW.emptyAt = Date.now(); else if (Date.now() - RW.emptyAt >= CLEAR_MS) RW.cleared = true; }
-        else RW.emptyAt = 0;
-      }
       if (g && spread(g) > FILLED && (!RW.lastRead || diff(g, RW.lastRead) > NEW_CARD)) read(g);
     }
     RW.timer = setTimeout(function () { autoTick(run); }, AUTO_MS);
@@ -548,7 +555,8 @@
     RW.busy = true; RW.lastAt = Date.now(); stat();
     var run = RW.run, t0 = Date.now();
     track('raw-snap', { auto: true });
-    J().identify({ image: img }).then(function (r) {
+    var fresh = !RW.lock || RW.cleared;   // a new card or a card held up again: counts as a scan (db/147)
+    J().identify({ image: img, fresh: fresh }).then(function (r) {
       RW.busy = false; if (run !== RW.run) return; r = r || {};
       if (r.left != null) { RW.left = r.left; RW.period = r.period || RW.period; }
       track('raw-snap-result', { status: r.status || 'error', ms: Date.now() - t0 });
@@ -556,12 +564,16 @@
       if (r.status === 'ok' || r.status === 'pick') RW.miss = 0;
       if (r.status === 'ok' && J().card(r.card_id)) {
         RW.picks = 0; RW.pickKey = '';
-        if (S.c && J().cid(S.c) === r.card_id) { RW.lastRead = g; RW.next = null; if (RW.lock) { RW.cleared = false; RW.emptyAt = 0; } stat(''); return; }   // same card: keep it and the member's picks
+        if (S.c && J().cid(S.c) === r.card_id) {
+          RW.lastRead = g; RW.next = null;
+          if (RW.lock && RW.cleared && fresh) { RW.cleared = RW.freed = false; RW.emptyAt = 0; newCopy(r); return; }   // held up again after the outline was empty: another copy
+          if (RW.lock) { RW.cleared = false; RW.emptyAt = 0; } stat(''); return;   // same card never left: keep it and the member's picks
+        }
         if (RW.lock && !RW.cleared && !RW.freed) {   // locked: a different card needs SWITCH_READS clear reads in a row
           RW.next = RW.next && RW.next.id === r.card_id ? { id: r.card_id, n: RW.next.n + 1 } : { id: r.card_id, n: 1 };
           if (RW.next.n < SWITCH_READS) { RW.lastAt = Date.now() - READ_GAP / 2; stat(''); return; }   // check again soon
         }
-        RW.lastRead = g; RW.lock = { id: r.card_id }; RW.next = null; RW.cleared = RW.freed = false; RW.emptyAt = 0;
+        RW.lastRead = g; RW.lock = { id: r.card_id }; RW.next = null; RW.cleared = RW.freed = false; RW.emptyAt = 0; RW.copyN = 1;
         try { if (navigator.vibrate) navigator.vibrate(40); } catch (_) {}
         stat(''); showCard(r.card_id, r.candidates, r.read); var bd = ov.querySelector('.ss-body'); if (bd) bd.scrollTop = 0; return;
       }
@@ -756,7 +768,7 @@
     var el = ov && ov.querySelector('#rs-actrow'); if (!el) return;
     var c = S.c, r = S.raw;
     if (!c || !r || r.pick || r.find) { el.innerHTML = ''; return; }
-    el.innerHTML = '<button type="button" class="ss-btn go" data-rslist' + (r.listed ? ' disabled' : '') + '>' + (r.listed ? '✓ Listed' : '+ List') + '</button>' +
+    el.innerHTML = '<button type="button" class="ss-btn go" data-rslist' + (r.listed ? ' disabled' : '') + '>' + (r.listed ? '✓ Listed' + (r.copy ? ' · copy ' + r.copy : '') : '+ List') + '</button>' +
       '<button type="button" class="ss-btn" data-rsadd' + (r.added ? ' disabled' : '') + '>' + (r.added ? '✓ Added' : '+ Collection') + '</button>' +
       '<button type="button" class="ss-btn rs-ic" data-qalert="' + esc(J().cid(c)) + '" title="Alert me when one is listed" aria-label="Alert me">🔔</button>' +
       '<a class="ss-btn rs-ic" href="/sell/" target="_blank" rel="noopener" data-jt="sell-click" data-jt-placement="raw-scan" title="Sell to Jonin">Sell</a>';
@@ -786,14 +798,48 @@
   function pctSet(v) { try { localStorage.setItem(PKEY, String(v)); } catch (_) {} }
   function valOf(x) { return x.mv != null && x.mv !== '' && !isNaN(+x.mv) ? +x.mv : x.est != null && !isNaN(+x.est) ? +x.est : null; }
   function lotSums(a) {
-    var tot = 0, un = 0; a.forEach(function (x) { var v = valOf(x); if (v != null) tot += v; else un++; });
+    var tot = 0, un = 0; a.forEach(function (x) { var v = valOf(x), q = qOf(x); if (v != null) tot += v * q; else un += q; });
     var pct = pctGet(); return { tot: tot, un: un, pct: pct, offer: tot * pct / 100 };
   }
+  var qOf = function (x) { return Math.max(1, +x.q || 1); };
+  var listCount = function (a) { return a.reduce(function (t, x) { return t + qOf(x); }, 0); };
+  // One copy onto the list: raises the quantity of a row with the same card + foil + edition + condition (no typed value),
+  // else a new row. Returns the row's key (at).
+  function listPut(c, p, e, cond, est) {
+    var a = listGet(), id = J().cid(c);
+    var x = a.find(function (y) { return y.id === id && y.p === p && (y.e || '') === (e || '') && y.cond === cond && (y.mv == null || y.mv === ''); });
+    if (x) { x.q = qOf(x) + 1; listSet(a); return x.at; }
+    var at = Date.now(); while (a.some(function (y) { return y.at === at; })) at++;
+    a.push({ id: id, name: c.name, n: c.n, th: c.th || c.img || '', p: p, e: e, cond: cond, q: 1, est: est, wait: est == null, at: at });
+    listSet(a); if (est == null) priceItem(at); return at;
+  }
+  // One copy off the row it was put on (the row goes when it reaches 0).
+  function listTake(at) {
+    var a = listGet(), i = a.findIndex(function (y) { return y.at === at; }); if (i < 0) return;
+    if (qOf(a[i]) > 1) a[i].q = qOf(a[i]) - 1; else a.splice(i, 1);
+    listSet(a);
+  }
   function listAdd() {
-    var c = S.c, r = S.raw, a = listGet();
-    var est = curEst(), at = Date.now(); while (a.some(function (y) { return y.at === at; })) at++;
-    a.push({ id: J().cid(c), name: c.name, n: c.n, th: c.th || c.img || '', p: r.p, e: r.e, cond: r.cond, est: est, wait: est == null, at: at });
-    listSet(a); r.listed = true; r.keep = false; RW.freed = true; RW.lastAt = 0; track('raw-list-add', { n: a.length }); paintCard(); paintList(); stat(); if (est == null) priceItem(at);   // listed: go on to the next card
+    var c = S.c, r = S.raw;
+    r.lat = listPut(c, r.p, r.e, r.cond, curEst());
+    r.listed = true; r.keep = false; RW.freed = true; RW.lastAt = 0; track('raw-list-add', { n: listCount(listGet()) }); paintCard(); paintList(); stat();   // listed: go on to the next card
+  }
+  // A listed copy's foil / edition / condition changed: move that copy to the matching row.
+  function listMove() {
+    var r = S.raw; if (!r || !r.listed || r.lat == null) return;
+    listTake(r.lat); r.lat = listPut(S.c, r.p, r.e, r.cond, null); paintList();
+  }
+  // The same card held up again after the outline was empty: another copy (David, Dec 19).
+  function newCopy(res) {
+    var prev = S.raw, c = S.c;
+    if (prev && !prev.listed && c) listPut(c, prev.p, prev.e, prev.cond, curEst());   // the copy before it was scanned too
+    RW.copyN = (RW.copyN || 1) + 1;
+    showCard(res.card_id, res.candidates, res.read);   // foil / edition / condition back to the scanner's guess
+    var r = S.raw; r.copy = RW.copyN; r.lat = listPut(S.c, r.p, r.e, r.cond, null); r.listed = true; r.auto = true;
+    try { if (navigator.vibrate) navigator.vibrate([40, 60, 40]); } catch (_) {}
+    track('raw-copy', { n: RW.copyN }); paintCard(); paintList();
+    stat('Same card again · copy ' + RW.copyN + ' added to the list');
+    var bd = ov.querySelector('.ss-body'); if (bd) bd.scrollTop = 0;
   }
   // Prices for list rows (estimates only), cached per card for this visit.
   var EST = {};
@@ -836,17 +882,17 @@
     var c = J().card(x.id) || {}, vs = c.v && c.v.length ? c.v : [x.p || 'Normal'], eds = (c.ed || []).filter(Boolean);
     var own = x.mv != null && x.mv !== '', has = x.est != null;
     var note = own ? 'Your value' : x.wait ? 'Pricing…' : has ? 'Jonin est.' : '<span class="ss-bad">No price</span>';
-    return '<div class="rs-li"><img src="' + esc(x.th) + '" alt=""><span class="rs-lm"><b>' + esc(x.name) + '</b><small>' + esc(x.n) + '</small></span>' +
+    return '<div class="rs-li"><img src="' + esc(x.th) + '" alt=""><span class="rs-lm"><b>' + esc(x.name) + (qOf(x) > 1 ? ' <span class="rs-lq">×' + qOf(x) + '</span>' : '') + '</b><small>' + esc(x.n) + '</small></span>' +
       '<span class="rs-lv"><label class="rs-in"><i>$</i><input inputmode="decimal" data-rslv="' + i + '" value="' + (own ? esc(x.mv) : '') + '" placeholder="' + (has ? esc((+x.est).toFixed(2)) : '0.00') + '" aria-label="Market value"></label>' +
       '<small>' + note + '</small><a class="rs-eb" href="' + esc(ebaySold(x)) + '" target="_blank" rel="sponsored noopener" data-jt="raw-lot-ebay">eBay sold ↗</a></span>' +
-      '<button type="button" class="rs-x" data-rslrm="' + i + '" aria-label="Remove ' + esc(x.name) + '">×</button>' +
+      '<button type="button" class="rs-x" data-rslrm="' + i + '" aria-label="' + (qOf(x) > 1 ? 'Remove one copy of ' : 'Remove ') + esc(x.name) + '">' + (qOf(x) > 1 ? '−' : '×') + '</button>' +
       '<span class="rs-lsel">' + sel(i, 'p', vs.map(function (p) { return [p, p.replace(/ foil$/, '')]; }), x.p, 'Foil') +
       sel(i, 'e', eds.map(function (e) { return [e, e === '1st Edition' ? '1st' : e]; }), x.e, 'Edition') +
       sel(i, 'cond', CONDS.map(function (y) { return [y[0], y[0]]; }), x.cond, 'Condition') + '</span></div>';
   }
   function sumsHtml(a) {
     var m = lotSums(a);
-    return '<div class="rs-sum" id="rs-sum"><div class="rs-sr"><span>Market value · ' + a.length + ' card' + (a.length === 1 ? '' : 's') + '</span><b>' + money(m.tot) + '</b></div>' +
+    return '<div class="rs-sum" id="rs-sum"><div class="rs-sr"><span>Market value · ' + listCount(a) + ' card' + (listCount(a) === 1 ? '' : 's') + '</span><b>' + money(m.tot) + '</b></div>' +
       (m.un ? '<div class="rs-sr ss-bad"><span>' + m.un + ' card' + (m.un === 1 ? '' : 's') + ' without a value</span><span>not counted</span></div>' : '') +
       '<div class="rs-sr"><span>Offer at</span><b id="rs-pctv">' + m.pct + '%</b></div>' +
       '<input type="range" class="rs-pct" min="0" max="100" step="1" value="' + m.pct + '" data-rslpct aria-label="Offer percent">' +
@@ -854,7 +900,7 @@
   }
   function headHtml(a) {
     var m = lotSums(a);
-    return '<b>List · ' + a.length + ' card' + (a.length === 1 ? '' : 's') + '</b><span>' + money(m.tot) + (m.un ? ' + ' + m.un + ' no value' : '') + ' · offer ' + money(m.offer) + ' ' + (RW.listOpen ? '▴' : '▾') + '</span>';
+    return '<b>List · ' + listCount(a) + ' card' + (listCount(a) === 1 ? '' : 's') + '</b><span>' + money(m.tot) + (m.un ? ' + ' + m.un + ' no value' : '') + ' · offer ' + money(m.offer) + ' ' + (RW.listOpen ? '▴' : '▾') + '</span>';
   }
   // Totals only (typing a value or moving the slider), so the box being typed in keeps focus.
   function paintSums() {
@@ -888,9 +934,9 @@
     var D = J().data() || {}, rows = [], by = {};
     a.forEach(function (x) {
       var own = x.mv != null && x.mv !== '' ? +x.mv : null, k = [x.id, x.p, x.e, x.cond, own, x.est].join('|'), r = by[k];
-      if (r) { r.q++; return; }
+      if (r) { r.q += qOf(x); return; }
       var c = J().card(x.id), s = c ? (D.byId && D.byId[c.s] || {}).name || c.s : '';
-      r = by[k] = { name: x.name, n: x.n, set: s, p: x.p || '', e: x.e || '', cond: x.cond || '', q: 1, est: x.est, own: own, v: valOf(x), id: x.id };
+      r = by[k] = { name: x.name, n: x.n, set: s, p: x.p || '', e: x.e || '', cond: x.cond || '', q: qOf(x), est: x.est, own: own, v: valOf(x), id: x.id };
       rows.push(r);
     });
     var cell = function (v) { v = v == null ? '' : String(v); if (/^[=+\-@]/.test(v)) v = "'" + v; return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
@@ -924,7 +970,7 @@
     }, function () { b.disabled = false; b.textContent = 'Couldn’t add. Try again'; });
   }
   function listAll(b) {
-    var a = listGet(), items = a.map(function (x) { var c = J().card(x.id); return c ? { c: c, p: x.p, e: x.e, q: 1, cond: x.cond } : null; }).filter(Boolean);
+    var a = listGet(), items = a.map(function (x) { var c = J().card(x.id); return c ? { c: c, p: x.p, e: x.e, q: qOf(x), cond: x.cond } : null; }).filter(Boolean);
     if (!items.length) return;
     b.disabled = true; b.textContent = 'Adding ' + items.length + '…';
     J().add(items).then(function (x) {
@@ -935,9 +981,9 @@
   function rawClick(b) {
     var r = S.raw, c = S.c;
     if (b.matches('[data-rsfind]')) { findHtml(); return true; }
-    if (b.matches('[data-rsalt]')) { track('raw-snap-pick', { from: r && r.pick ? 'list' : r && r.find ? 'search' : 'wrong-card' }); var al = r && r.pick ? r.pick.candidates : r && r.alts ? r.alts.concat(c ? [J().cid(c)] : []) : []; showCard(b.dataset.rsalt, al, r && r.pick ? r.pick.read : null); RW.lock = { id: b.dataset.rsalt, manual: true }; RW.next = null; RW.cleared = RW.freed = false; if (S.raw) { S.raw.keep = true; stat(); } return true; }
+    if (b.matches('[data-rsalt]')) { track('raw-snap-pick', { from: r && r.pick ? 'list' : r && r.find ? 'search' : 'wrong-card' }); var al = r && r.pick ? r.pick.candidates : r && r.alts ? r.alts.concat(c ? [J().cid(c)] : []) : []; showCard(b.dataset.rsalt, al, r && r.pick ? r.pick.read : null); RW.lock = { id: b.dataset.rsalt, manual: true }; RW.next = null; RW.cleared = RW.freed = false; RW.copyN = 1; if (S.raw) { S.raw.keep = true; stat(); } return true; }
     if (b.matches('[data-rslopen]')) { RW.listOpen = !RW.listOpen; paintList(); return true; }
-    if (b.matches('[data-rslrm]')) { var a = listGet(); a.splice(+b.dataset.rslrm, 1); listSet(a); paintList(); return true; }
+    if (b.matches('[data-rslrm]')) { var a = listGet(), x = a[+b.dataset.rslrm]; if (x) { if (qOf(x) > 1) x.q = qOf(x) - 1; else a.splice(+b.dataset.rslrm, 1); listSet(a); } paintList(); return true; }
     if (b.matches('[data-rslclear]')) { if (b.dataset.sure) { listSet([]); RW.listOpen = false; paintList(); } else { b.dataset.sure = 1; b.textContent = 'Tap again to clear'; } return true; }
     if (b.matches('[data-rslall]')) { listAll(b); return true; }
     if (b.matches('[data-rslcsv]')) { listCsv(); return true; }
@@ -945,9 +991,12 @@
     if (!r || !c) return false;
     if (b.matches('[data-rswrong]')) { r.wrong = !r.wrong; r.keep = true; paintCard(); stat(); return true; }
     if (b.matches('[data-rsmore]')) { r.more = !r.more; track('raw-more', { open: r.more }); r.keep = true; paintCard(); stat(); return true; }
-    if (b.matches('[data-rsp]')) { r.p = (c.v && c.v.length ? c.v : ['Normal'])[+b.dataset.rsp]; r.added = r.listed = false; r.keep = true; paintCard(); stat(); return true; }
-    if (b.matches('[data-rse]')) { r.e = (c.ed || []).filter(Boolean)[+b.dataset.rse]; r.added = r.listed = false; r.keep = true; paintCard(); stat(); return true; }
-    if (b.matches('[data-rsc]')) { r.cond = CONDS[+b.dataset.rsc][0]; r.added = r.listed = false; r.keep = true; paintCard(); stat(); return true; }
+    // A listed copy (+ List, or a copy added by itself) moves to the matching list row and scanning goes on;
+    // an unlisted card is kept on screen (reading stops) until + List / + Collection / a tap on the camera.
+    var picked = function () { r.added = false; if (r.listed) listMove(); else r.keep = true; paintCard(); stat(); return true; };
+    if (b.matches('[data-rsp]')) { r.p = (c.v && c.v.length ? c.v : ['Normal'])[+b.dataset.rsp]; return picked(); }
+    if (b.matches('[data-rse]')) { r.e = (c.ed || []).filter(Boolean)[+b.dataset.rse]; return picked(); }
+    if (b.matches('[data-rsc]')) { r.cond = CONDS[+b.dataset.rsc][0]; return picked(); }
     if (b.matches('[data-rslist]')) { listAdd(); return true; }
     if (b.matches('[data-rsadd]')) { rawAdd(b); return true; }
     return false;
