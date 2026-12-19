@@ -1,7 +1,9 @@
 -- Raw scans count once per card (David, Dec 19 2026). The raw scanner keeps reading while a card is under the camera,
 -- so one card held up for a few seconds was making 3-6 card_snaps rows, each counted as a scan (a tester's 6 cards = 18
--- counted reads). Now a read counts only when it is a NEW card for that member:
---   ok:   no ok/pick row of the same member for the same card in the REPEAT_MIN minutes before;
+-- counted reads). Now a read counts only when it is a NEW card or a NEW COPY for that member:
+--   ok:   the phone marked the read fresh (read._fresh: a new card, or the same card held up again after the camera
+--         saw an empty outline, i.e. another copy; David, Dec 19: "if people scan multiple copies in a row we account
+--         for that"), or no ok/pick row of the same member for the same card in the REPEAT_MIN minutes before;
 --   pick: no pick row of the same member with the same first candidate in the REPEAT_MIN minutes before.
 -- Blank reads (no_match) never counted and still don't. PLACEHOLDER: REPEAT_MIN = 10.
 -- scan_allowance() is db/142's with only the raw count line changed.
@@ -9,13 +11,13 @@
 create or replace function public.raw_scans_counted(p_uid uuid, p_since timestamptz)
 returns table (at timestamptz) language sql stable security definer set search_path to 'public' as $$
   with r as (
-    select s.at, s.status, coalesce(s.card_id, s.candidates[1]) k
+    select s.at, s.status, coalesce(s.card_id, s.candidates[1]) k, coalesce((s.read->>'_fresh')::boolean, false) fresh
       from card_snaps s
      where s.user_id = p_uid and s.at >= p_since - interval '10 minutes' and s.status in ('ok', 'pick'))
   select r.at from r
    where r.at >= p_since
-     and not exists (select 1 from r q where q.k = r.k and q.at < r.at and q.at >= r.at - interval '10 minutes'
-                       and (r.status = 'ok' or q.status = 'pick'))
+     and ((r.status = 'ok' and r.fresh) or not exists (select 1 from r q where q.k = r.k and q.at < r.at and q.at >= r.at - interval '10 minutes'
+                       and (r.status = 'ok' or q.status = 'pick')))
 $$;
 revoke all on function public.raw_scans_counted(uuid, timestamptz) from public, anon, authenticated;
 
