@@ -44,7 +44,9 @@
     fab.setAttribute('aria-label','Daily battle: vote who wins');fab.title='Daily battle';fab.innerHTML='<span aria-hidden="true">⚔️</span><i aria-hidden="true"></i>';
     fab.addEventListener('click',function(){if(window.jtrack)jtrack('battle-fab',{})});document.body.appendChild(fab)}
   function nyDay(){try{return new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'})}catch(_){return ''}}
-  function render(){if(fab)fab.hidden=!D||!!D.mine;
+  // Members who ticked "Don't show this popup again" on the daily visit popup don't get the phone button either (David, Dec 19 2026; acct.js).
+  function popOff(){try{return localStorage.getItem('jonin_dpop_off')==='1'}catch(_){return false}}
+  function render(){if(fab)fab.hidden=!D||!!D.mine||(!!D.signed_in&&popOff());
     // Remember you voted today, so the profile menu hides its battle line until the next battle.
     try{if(D&&D.mine)localStorage.setItem('jonin_battle_done',nyDay())}catch(_){}
     els.forEach(function(el){
@@ -59,10 +61,12 @@
     // Streaks (2026-11-27): consecutive days voted; milestones pay bonus scrolls (db/039_battle_streaks.sql).
     var sk=D.streak||0,nx=D.next,skl=sk?'<p class="sk">🔥 <b>'+sk+'-day streak</b>'+(nx?' · '+(nx.days-sk)+' more day'+(nx.days-sk===1?'':'s')+' for +'+nx.scrolls+' bonus scrolls':'')+'</p>':
       (D.signed_in&&nx?'<p class="sk">🔥 Vote '+nx.days+' days in a row for +'+nx.scrolls+' bonus scrolls</p>':'');
-    el.innerHTML='<div class="bh">⚔️ Daily battle'+(s?'<small>+'+s+' scrolls</small>':'')+'</div>'+skl+
+    // In the daily visit popup the battle streak stays hidden until you vote, so it doesn't sit under the visit streak (David, Dec 19 2026).
+    var inVisit=el.closest&&el.closest('.jdv');
+    el.innerHTML='<div class="bh">⚔️ Daily battle'+(s?'<small>+'+s+' scrolls</small>':'')+'</div>'+(inVisit&&!voted?'':skl)+
       '<p class="q">'+(voted?'You picked '+esc(D.mine===D.a.slug?D.a.label:D.b.label)+'. '+t+' vote'+(t===1?'':'s')+' so far. New battle tomorrow.':'Who wins in a 1v1? Tap to vote.')+'</p>'+
       '<div class="vs">'+side(D.a,'a')+'<b class="x" aria-hidden="true">VS</b>'+side(D.b,'b')+'</div>'+
-      (!D.signed_in?'<p class="ft">Sign in free to vote and earn '+s+' scrolls a day.</p>':'')+
+      (!D.signed_in?'<p class="ft">Sign in free to vote for '+s+' 📜, plus 3 📜 every day you visit.</p>':'')+
       (yl?'<p class="ft">'+yl+'</p>':'')+(big?'':'<p class="ft"><a href="/battle/">Battle page →</a></p>');
   })}
   function load(){rpc('today_battle').then(function(d){D=d;render()}).catch(function(){els.forEach(function(el){el.innerHTML='<div class="bh">⚔️ Daily battle</div><p class="q">Couldn’t load today’s battle. Refresh to try again.</p>'})})}

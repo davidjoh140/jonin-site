@@ -444,6 +444,66 @@
     d.addEventListener('click',function(e){if(e.target===d||e.target.closest('.jmx'))close()});document.addEventListener('keydown',k);
     if(window.jtrack)jtrack('battle-menu',{})}
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-jbattle]');if(b){e.preventDefault();battlePop()}});
+  // ---- Daily visit reward (David, Dec 19 2026; db/148) ----
+  // Signed-in members get 3 📜 on their first visit each New York day (claim_daily_visit, once per account per day on any
+  // device). 7 days in a row = +10 bonus, missing a day resets the streak. The first visit shows one popup with the reward
+  // and today's battle (battle left out if already voted). "Don't show this popup again" (profiles.daily_popup_off) keeps
+  // the scrolls coming with a small "+3 📜" note by the header instead, and also hides the phone battle button
+  // (battle.js reads jonin_dpop_off). Signed-out visitors never see it. PLACEHOLDER wording for David.
+  var VK='jonin_visit',DOFF='jonin_dpop_off';
+  function visitClaim(){
+    if(document.documentElement.classList.contains('embed')||/^\/(admin|hub)\b/.test(location.pathname))return;
+    var s=session();if(!s||(s.expires_at&&s.expires_at*1000<Date.now()+5000))return;
+    var day=nyDay(),l=ls(VK);if(l&&l.u===s.user.id&&l.d===day)return;
+    if(visitClaim.busy)return;visitClaim.busy=1;
+    rest('/rest/v1/rpc/claim_daily_visit',s.access_token,{}).then(function(r){
+      try{localStorage.setItem(VK,JSON.stringify({u:s.user.id,d:day}));localStorage.setItem(DOFF,r.popup_off?'1':'0')}catch(_){}
+      if(!r||!r.claimed)return;
+      try{window.dispatchEvent(new Event('jonin:xp'))}catch(_){}   // header scroll count + rank-up popup
+      if(r.popup_off)visitNote(r);else visitPop(r);
+      if(window.jtrack)jtrack('daily-visit',{streak:r.streak,popup:r.popup_off?0:1});
+    }).catch(function(){}).then(function(){visitClaim.busy=0});
+  }
+  function streakLine(r){return r.bonus?'🔥 <b>'+r.streak+' days in a row!</b> +'+r.bonus+' 📜 bonus':
+    '🔥 Day '+r.streak+' · '+r.to_bonus+' more day'+(r.to_bonus===1?'':'s')+' in a row for +'+r.bonus_scrolls+' 📜'}
+  function visitNote(r){var go=function(){if(!document.body)return setTimeout(go,50);
+    var t=document.createElement('div');t.className='jdvt';t.setAttribute('role','status');
+    t.innerHTML='+'+(r.scrolls+(r.bonus||0))+' 📜'+(r.bonus?' <small>🔥 '+r.streak+'-day streak</small>':'');
+    var a=document.getElementById('acct');if(a){var b=a.getBoundingClientRect();if(b.bottom>0){t.style.top=Math.round(b.bottom+8)+'px';t.style.right=Math.max(12,Math.round(innerWidth-b.right))+'px'}}
+    document.body.appendChild(t);setTimeout(function(){t.classList.add('out')},3500);setTimeout(function(){t.remove()},4200)};
+    setTimeout(go,600)}
+  function visitPop(r){
+    var withBattle=!r.battle_done&&!/^\/battle\b/.test(location.pathname);
+    var d=document.createElement('div');d.className='jmo jsi jdv';
+    d.innerHTML='<div class="jmbox" role="dialog" aria-modal="true" aria-labelledby="jdvh"><button class="jmx" type="button" aria-label="Close">×</button>'+
+      '<div class="jdvr"><span class="jdvi" aria-hidden="true">📜</span><div><h2 id="jdvh">+'+r.scrolls+' scrolls for visiting today</h2><p class="jdvs">'+streakLine(r)+'</p></div></div>'+
+      (withBattle?'<div data-battle data-big data-pop></div>':'')+
+      '<div class="jsb"><label class="jdvc"><input type="checkbox"> Don’t show this popup again</label><button type="button" class="jsl">Nice!</button></div></div>';
+    var shown=function(){if(!document.body)return setTimeout(shown,50);
+      if(document.querySelector('.jmo:not(.jdv):not([hidden]),.jfb-ov:not([hidden]),dialog[open]'))return setTimeout(shown,800); // wait for other popups
+      document.body.appendChild(d);
+      if(withBattle){var el=d.querySelector('[data-battle]'),mount=function(){if(window.JoninBattle)window.JoninBattle.mount(el)};
+        if(window.JoninBattle)mount();else{var sc=document.createElement('script');sc.src='/battle.js?v='+nyDay();sc.onload=mount;document.head.appendChild(sc)}}};
+    setTimeout(shown,700);
+    d.querySelector('.jdvc input').addEventListener('change',function(e){var off=e.target.checked,s=session();
+      try{localStorage.setItem(DOFF,off?'1':'0')}catch(_){}
+      if(s)rest('/rest/v1/rpc/set_daily_popup',s.access_token,{p_off:off}).catch(function(){});
+      if(window.jtrack)jtrack('daily-popup-off',{off:off?1:0})});
+    var close=function(){d.remove();document.removeEventListener('keydown',k)},k=function(e){if(e.key==='Escape')close()};
+    d.addEventListener('click',function(e){if(e.target===d||e.target.closest('.jmx,.jsl'))close()});document.addEventListener('keydown',k);
+  }
+  (function(){var c=document.createElement('style');c.textContent=
+    '.jdv .jmbox{width:min(560px,100%);overflow-y:auto}.jdv .jbt{border:0;padding:4px 0 0;background:none}'+
+    '.jdvr{display:flex;gap:12px;align-items:center;padding-right:28px}.jdvi{font-size:38px;line-height:1}.jdvr h2{margin:0;font:800 21px/1.15 "Baloo 2",sans-serif}'+
+    '.jdvs{margin:2px 0 0;font-size:13px;color:var(--mute,#BDB2A2)}.jdvs b{color:#F2C14E}'+
+    '.jdvc{display:inline-flex;gap:7px;align-items:center;font-size:13px;color:var(--mute,#BDB2A2);cursor:pointer}.jdvc input{width:16px;height:16px;accent-color:#F2C14E;margin:0}'+
+    '.jdvt{position:fixed;top:64px;right:16px;z-index:999;padding:6px 12px;border-radius:999px;background:var(--panel,#1E1A16);border:1px solid #F2C14E;color:#F2C14E;'+
+      'font:800 15px "Baloo 2",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.45);animation:jdvin .35s ease-out;transition:opacity .6s,transform .6s;pointer-events:none}'+
+    '.jdvt small{font:600 12px Inter,sans-serif;color:var(--ink,#F7F1E3);margin-left:4px}.jdvt.out{opacity:0;transform:translateY(-6px)}'+
+    '@keyframes jdvin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.jdvt{animation:none;transition:none}}';
+    document.head.appendChild(c)})();
+  visitClaim();setInterval(visitClaim,6e4);document.addEventListener('visibilitychange',function(){if(!document.hidden)visitClaim()});
+  window.addEventListener('storage',function(e){if(e.key===TK)visitClaim()});
   (function(){var c=document.createElement('style');c.textContent=
     '.jnx{display:grid;gap:2px;margin:-2px 8px 6px;padding:6px;border-radius:10px;border:1px dashed #F2C14E;background:rgba(242,193,78,.08)}'+
     '.jnh{display:flex;justify-content:space-between;align-items:baseline;padding:2px 4px;font-size:11px;letter-spacing:.5px;color:#F2C14E!important;font-weight:700;text-decoration:none!important}.jnh em{font-style:normal;font-weight:600;opacity:.85}.jnh:hover em{text-decoration:underline}'+

@@ -1379,6 +1379,9 @@ def missions_page(chars):
 <article class="mcard" id="m-inv"><div class="mtop"><h2>Invite friends</h2><span class="mxp" data-xp="invite_signup">+📜</span></div>
 <p class="mt">Share your invite link. When a friend signs up through it and adds a card to their collection or casts a vote, you earn scrolls.</p>
 <div class="minv"><p class="mt" style="margin:0">Sign in to get your invite link.</p></div></article>
+<article class="mcard" id="m-visit"><div class="mtop"><h2>Visit every day</h2><span class="mxp" data-xp="daily_visit">+📜</span></div>
+<p class="mt">Open Jonin while signed in and the scrolls land on your first visit of the day. Come back 7 days in a row for a bonus.</p>
+<p class="mt mvstreak"></p></article>
 <article class="mcard" id="m-battle"><div class="mtop"><h2>Vote in the daily battle</h2><span class="mxp" data-xp="daily_battle">+📜</span></div>
 <p class="mt">Two characters, one fight, a new matchup every day. Pick who wins. <a href="/battle/">Today’s battle →</a></p>
 <p class="mt mstreak"></p></article>
