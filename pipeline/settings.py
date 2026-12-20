@@ -99,7 +99,10 @@ POPULAR_TOP = 10      # cards on a character's Most popular page (David OK'd 10 
 LISTS_RECENT_DAYS = 30   # PLACEHOLDER (Dec 1): window for "Biggest sales, last 30 days" on /lists/
 LISTS_PREVIEW_N = 5      # rows in each /lists/ preview (record sales, last 30 days, community favorites)
 # Card names that count toward a character on top of their homepage filter names (exact card name, parentheses included).
-CHARACTER_EXTRA_NAMES = {"sasuke": ["Susano'o (Sasuke)"]}   # David, 2026-11-25: Susano'o (Sasuke) counts as Sasuke
+CHARACTER_EXTRA_NAMES = {"sasuke": ["Susano'o (Sasuke)"],
+    # Dec 20 2026: group cards whose names list several characters with commas
+    "dosu": ["Dosu Kinuta, Zaku Abumi"], "zaku": ["Dosu Kinuta, Zaku Abumi"],
+    "black-ant": ["Black Ant, Crow,"], "crow": ["Black Ant, Crow,"]}   # David, 2026-11-25: Susano'o (Sasuke) counts as Sasuke
 # /characters/ "Featured characters" row, in this order (editorial pick, Dec 1 2026: the most-collected main characters).
 FEATURED_CHARACTERS = ["naruto", "sasuke", "itachi", "kakashi", "sakura", "gaara", "minato", "hinata"]
 
