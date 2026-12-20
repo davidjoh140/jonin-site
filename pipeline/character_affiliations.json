@@ -11,8 +11,8 @@
      "blurb": "The Sharingan clan of the Hidden Leaf.",
      "members": ["sasuke", "itachi", "obito", "madara"]},
     {"slug": "hokage", "name": "The Hokage",
-     "blurb": "The Third, Fourth and Fifth Hokage.",
-     "members": ["third-hokage", "minato", "tsunade"]},
+     "blurb": "The First through Fifth Hokage.",
+     "members": ["first-hokage", "second-hokage", "third-hokage", "minato", "tsunade"]},
     {"slug": "sannin", "name": "Legendary Sannin", "art": "legendary-sannin",
      "blurb": "The Third Hokage's three students.",
      "members": ["jiraiya", "tsunade", "orochimaru"]},
@@ -38,6 +38,6 @@
      "blurb": "Konoha's shinobi, including those who left.",
      "members": ["naruto", "sasuke", "kakashi", "itachi", "sakura", "hinata", "jiraiya", "minato", "madara", "obito",
                  "shikamaru", "rock-lee", "neji", "orochimaru", "tsunade", "might-guy", "ino", "choji", "kiba", "tenten",
-                 "shino", "kabuto", "asuma", "sai", "third-hokage", "konohamaru", "iruka", "yamato"]}
+                 "shino", "kabuto", "asuma", "sai", "first-hokage", "second-hokage", "third-hokage", "konohamaru", "iruka", "yamato"]}
   ]
 }
