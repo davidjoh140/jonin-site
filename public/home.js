@@ -113,14 +113,20 @@ const flatOf=c=>(c.name+' '+c.n+' '+setName(c.s)+' '+(D.byId[c.s]?.code||'')+' '
 const hayOf=c=>c._hay||(c._hay=(c.name+' '+c.n+' '+setName(c.s)+' '+(D.byId[c.s]?.code||'')+' '+(c.src==='ALT'?c.r:'')+' '+(c.note||'')+' '+(c.deck||'')+' '+(c.t||'')+' '+(c.el||'')+' '+(c.vil||'')).toLowerCase());
 const flatC=c=>c._flat||(c._flat=flatOf(c));
 // Card text in search (David, Dec 4 2026): keywords, ability name and rules text (tx[0..2]; not the flavor quote).
-// Left out when the search is a character name, so "Sasuke" still means Sasuke's cards, not every card whose text names him.
+// Since Dec 19 2026 (David) a character name searches card text too: "Sasuke" also finds cards whose text names him
+// (his own cards still rank first).
 const CIC={'土':'earth','水':'water','火':'fire','風':'wind','雷':'lightning'};
 const txOf=c=>c._tx!=null?c._tx:(c._tx=((c.tx||[]).slice(0,3).join(' ')).replace(/\[\[(.+?)\]\]/g,(m,k)=>CIC[k]||k).toLowerCase());
 const hayT=c=>c._hayT||(c._hayT=hayOf(c)+' '+txOf(c));
 const flatT=c=>c._flatT||(c._flatT=flatC(c)+txOf(c).replace(/[\s'’.-]/g,''));
-const flatQ=c=>qPrep().ch?flatC(c):flatT(c);
+const flatQ=c=>flatT(c);
 const namesOf=c=>c._nm||(c._nm=c.name.split(/\s*&\s*/).map(baseName));
-let QP={q:null},QNOF=false,SI=null;
+// Commas split a search (David, Dec 19 2026): "naruto, heal" = cards that match every piece. Each piece is prepared and
+// matched on its own (QS = the piece being worked on); outside matching, qPrep() reads the last piece (suggestions).
+let QNOF=false,SI=null,QS=null;const QPC=new Map(),PHC=new Map();
+const qSegs=()=>S.q.split(',').map(x=>x.trim()).filter(Boolean);
+const qCur=()=>QS!=null?QS:(qSegs().slice(-1)[0]||'');
+function qEach(fn){const a=qSegs();if(a.length<2)return a.map(()=>fn());const r=[];try{for(const x of a){QS=x;r.push(fn())}}finally{QS=null}return r}
 // Collector words in a search (2026-12-01): rarity, edition, foil and "set N" act as filters, so "itachi super rare",
 // "1st edition kakashi" or "naruto prism" find what collectors mean. Longest phrases first. If a search with these
 // words finds nothing, it is run again as plain text (QNOF), so a card whose name holds the word is never lost.
@@ -137,19 +143,20 @@ let CHIX=null;function chIndex(){if(CHIX)return CHIX;CHIX=new Map();
   QUICK.forEach(([l,v])=>{if(!v.startsWith('char:'))return;const ns=v.slice(5).split('|');[l,...ns].forEach(k=>{k=ckey(k);if(k.length>2&&!CHIX.has(k))CHIX.set(k,{label:l,names:ns})})});
   if(SI)SI.chars.forEach(([sl,l,ns])=>{const e=[...CHIX.values()].find(x=>x.label===l);if(e)ns.forEach(n=>{if(!e.names.includes(n))e.names.push(n)});ns.concat(l).forEach(k=>{k=ckey(k);if(k.length>2&&!CHIX.has(k))CHIX.set(k,e||{label:l,names:ns})})});
   return CHIX}
-function qPrep(){if(QP.q===S.q&&QP.nof===QNOF)return QP;let q0=qNorm(S.q.toLowerCase().trim().replace(/\s+/g,' '));const f={};
+function qPrep(){const Q=qCur(),key=Q+'\u0001'+QNOF,hit=QPC.get(key);if(hit)return hit;let q0=qNorm(Q.toLowerCase().trim().replace(/\s+/g,' '));const f={};
   if(!QNOF)for(const [re,k,v] of FACETS){const m=q0.match(re);if(!m)continue;let val=v;if(k==='set'){val=m[1].toUpperCase().replace(/\s/g,'');if(!D||!D.byId[val])continue}if(k==='rar'||k==='foil'){(f[k]=f[k]||[]).push(val)}else f[k]=val;q0=q0.replace(re,' ').replace(/\s+/g,' ').trim()}
   // Card numbers typed with a space or dash after the letters ("n 12", "pr-058", "N-US 101") search as one number.
   if(/^[a-z]{1,3}(?:[\s-]*us)?[\s-]+\d{1,4}[a-z]?$/.test(q0))q0=q0.replace(/[\s]+/g,'-');
   const ws=(ALIAS[q0.replace(/[\s'’.-]/g,'')]||q0).split(/\s+/).filter(Boolean),core=q0.trim();
   const ch=core.length>2?chIndex().get(ckey(core)):null;
-  QP={q:S.q,nof:QNOF,f,fk:Object.keys(f).length,core,wre:core?new RegExp('(^|[^a-z0-9])'+core.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')):null,flat:core.replace(/[\s'’.-]/g,''),one:ws.length===1&&/\d/.test(ws[0])?numKey(ws[0]):'',ch:ch?ch.names:null,chl:ch?ch.label:'',
-    ws:ws.map(w=>({w,num:/^#?\d+$/.test(w),cn:/^(?:n|j|m|c|pr|ex|ps|p)(?:-?us)?-?\d{1,4}[a-z]?$/.test(w),re:w.length<=3?new RegExp('(^|[^a-z0-9])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')):null}))};return QP}
+  const QP={q:Q,nof:QNOF,f,fk:Object.keys(f).length,core,wre:core?new RegExp('(^|[^a-z0-9])'+core.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')):null,flat:core.replace(/[\s'’.-]/g,''),one:ws.length===1&&/\d/.test(ws[0])?numKey(ws[0]):'',ch:ch?ch.names:null,chl:ch?ch.label:'',
+    ws:ws.map(w=>({w,num:/^#?\d+$/.test(w),cn:/^(?:n|j|m|c|pr|ex|ps|p)(?:-?us)?-?\d{1,4}[a-z]?$/.test(w),re:w.length<=3?new RegExp('(^|[^a-z0-9])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')):null}))};if(QPC.size>300)QPC.clear();QPC.set(key,QP);return QP}
 function facetHit(c,f){if(f.set&&c.s!==f.set)return false;if(f.rar&&!f.rar.includes(c.src))return false;if(f.ed&&!(c.ed||[]).includes(f.ed))return false;
   if(f.foil&&!f.foil.some(x=>(c.v||[]).some(v=>x==='*'?/foil/i.test(v)&&!/no foil/i.test(v):v.startsWith(x))))return false;return true}
 // Relevance for searches (default sort while searching): exact card number, exact name, name starting with the search,
 // character name or alias, every word in the name, subtitle, set, anything else. Ties go to the more valuable card.
-function relScore(c){const P=qPrep(),cn=numKey(c.n);if(P.one&&cn===P.one)return 1000;
+function relScore(c){return qEach(()=>relScore1(c)).reduce((a,b)=>a+b,0)}
+function relScore1(c){const P=qPrep(),cn=numKey(c.n);if(P.one&&cn===P.one)return 1000;
   const t=P.core;if(!t)return 0;const nm=c.name.toLowerCase(),ns=namesOf(c).map(x=>x.toLowerCase());
   if(nm===t||ns.includes(t))return 900;if(P.one&&numHit(P.ws[0].w,c.n))return 800;
   if(nm.startsWith(t)||ns.some(x=>x.startsWith(t)))return 750;
@@ -158,13 +165,14 @@ function relScore(c){const P=qPrep(),cn=numKey(c.n);if(P.one&&cn===P.one)return 
   if(P.ws.every(o=>nm.includes(o.w)))return 500;if((c.note||'').toLowerCase().includes(t))return 400;
   const st=(setName(c.s)+' '+(D.byId[c.s]?.code||'')).toLowerCase();if(st.includes(t)||P.ws.every(o=>st.includes(o.w)))return 300;
   if(kwOf(c).some(k=>k.toLowerCase()===t))return 250;if(((c.tx||[])[1]||'').toLowerCase().includes(t))return 200;return 100}
-let PH={q:null,k:'',on:false};
-const phraseOn=()=>{const P=qPrep(),id=S.q+'|'+QNOF;if(PH.q!==id){const k=P.flat;PH={q:id,k,on:k.length>2&&D.cards.some(c=>flatQ(c).includes(k))}}return PH.on};
+let PH={k:''};
+const phraseOn=()=>{const P=qPrep(),id=P.q+'|'+QNOF;let h=PHC.get(id);if(!h){const k=P.flat;h={k,on:k.length>2&&D.cards.some(c=>flatQ(c).includes(k))};PHC.set(id,h)}PH=h;return h.on};
 // Typo help (audit fix 2026-11-27): when a search finds nothing, each word of 4+ letters that appears in no card is swapped
 // for the closest word from card, character and set names (1 letter off, or 2 for longer words), e.g. "kakshi" → "kakashi".
 let SUGG=null,VOCAB=null;const tcase=t=>t.replace(/\b[a-z]/g,m=>m.toUpperCase());
 function editDist(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let p=Array.from({length:b.length+1},(_,j)=>j);
   for(let i=1;i<=a.length;i++){const c=[i];let lo=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(c[j]<lo)lo=c[j]}if(lo>max)return max+1;p=c}return p[b.length]}
+function typoFixAll(q){const a=q.split(','),f=a.map(x=>x.trim()?typoFix(x):null);return f.some(Boolean)?a.map((x,i)=>f[i]||x.trim()).filter(Boolean).join(', '):null}
 function typoFix(q){if(!VOCAB){const v=new Set();D.cards.forEach(c=>(c.name+' '+setName(c.s)).toLowerCase().split(/[^a-z0-9']+/).forEach(w=>{w=w.replace(/'/g,'');if(w.length>=4)v.add(w)}));VOCAB=[...v]}
   let changed=false;const out=q.toLowerCase().trim().split(/\s+/).map(w=>{if(w.length<4||/\d/.test(w)||VOCAB.some(x=>x.includes(w)))return w;
     const max=w.length>=6?2:1;let best=null,bd=max+1;for(const x of VOCAB){const d=editDist(w,x,max);if(d<bd||(d===bd&&best&&x.length<best.length)){bd=d;best=x}}if(best&&bd<=max){changed=true;return best}return w});
@@ -175,8 +183,10 @@ function match(c){
   if(S.type&&c.t!==S.type)return false;
   for(const [k] of DETAILS)if(k==='kw'?S.kw.length&&!S.kw.every(w=>kwOf(c).includes(w)):S[k]&&String((k==='mp'?mpOf(c):c[k])??'')!==S[k])return false;
   if(S.chars.length){const names=namesOf(c);if(!S.chars.some(v=>v.split('|').some(w=>names.includes(w))))return false}
-  if(S.q){const P=qPrep(),ws=P.ws;if(P.fk&&!facetHit(c,P.f))return false;
-    if(ws.length&&!(P.ch&&namesOf(c).some(n=>P.ch.includes(n)))){if(ws.length>1&&phraseOn()){if(!flatQ(c).includes(PH.k))return false}else{const hay=P.ch?hayOf(c):hayT(c);if(!ws.every(o=>numHit(o.w,c.n)||(!o.num&&!o.cn&&(o.re?o.re.test(hay):hay.includes(o.w)))))return false}}}
+  if(S.q&&!qEach(()=>qHit(c)).every(Boolean))return false;
+  return true}
+function qHit(c){{const P=qPrep(),ws=P.ws;if(P.fk&&!facetHit(c,P.f))return false;
+    if(ws.length&&!(P.ch&&namesOf(c).some(n=>P.ch.includes(n)))){if(ws.length>1&&phraseOn()){if(!flatQ(c).includes(PH.k))return false}else{const hay=hayT(c);if(!ws.every(o=>numHit(o.w,c.n)||(!o.num&&!o.cn&&(o.re?o.re.test(hay):hay.includes(o.w)))))return false}}}
   return true}
 // Price band on each grid tile (free). Exact prices are Jonin Club only.
 const BANDS0=['Under $10','$10–50','$50–200','$200+'],money0=v=>'$'+(v>=100?Math.round(v).toLocaleString('en-US'):String(v)),one=c=>!!(c.pr&&c.prn===1),band=c=>{if(c.pr&&c.pr.length===2)return one(c)?'Last sold ~'+money0(c.pr[0]):c.pr[0]===c.pr[1]?'about '+money0(c.pr[0]):money0(c.pr[0])+'–'+money0(c.pr[1]);const b=(D&&D.bands)||BANDS0;return c.pb==null?null:b[c.pb]??null},
@@ -304,7 +314,7 @@ function paintChars(){const rows=[...document.querySelectorAll('#clist .crow')];
   charTrim()}
 function renderCards(reset){
   {const k=S.rars.length+(S.type?1:0)+DETAILS.reduce((a,[d])=>a+dOn(d),0);$('#fn').textContent=k?'· '+k:''}
-  if(reset){QNOF=false;list=sorted(D.cards.filter(match));if(!list.length&&S.q&&qPrep().fk){QNOF=true;list=sorted(D.cards.filter(match))}SUGG=null;if(!list.length&&S.q){const t=typoFix(S.q);if(t){const q0=S.q;S.q=t;const alt=sorted(D.cards.filter(match));S.q=q0;if(alt.length){list=alt;SUGG=t}}}shown=0;const g=$('#grid');if(g.dataset.ssr!=null){delete g.dataset.ssr;g.classList.add('ssr')}else g.classList.remove('ssr');if(g.dataset.r)g.classList.add('quick');g.dataset.r='1';g.innerHTML=''}
+  if(reset){QNOF=false;list=sorted(D.cards.filter(match));if(!list.length&&S.q&&qEach(()=>qPrep().fk).some(Boolean)){QNOF=true;list=sorted(D.cards.filter(match))}SUGG=null;if(!list.length&&S.q){const t=typoFixAll(S.q);if(t){const q0=S.q;S.q=t;const alt=sorted(D.cards.filter(match));S.q=q0;if(alt.length){list=alt;SUGG=t}}}shown=0;const g=$('#grid');if(g.dataset.ssr!=null){delete g.dataset.ssr;g.classList.add('ssr')}else g.classList.remove('ssr');if(g.dataset.r)g.classList.add('quick');g.dataset.r='1';g.innerHTML=''}
   const next=list.slice(shown,shown+PAGE);$('#grid').insertAdjacentHTML('beforeend',next.map((c,j)=>tile(c,shown+j,'',true)).join(''));shown+=next.length;
   {const ct=$('#count'),txt=list.length.toLocaleString()+(list.length===1?' card':' cards');if(ct.textContent!==txt){ct.textContent=txt;if(reset){ct.classList.remove('bump');void ct.offsetWidth;ct.classList.add('bump')}}}$('#more').hidden=shown>=list.length;
   $('#clear').hidden=!active();
@@ -1360,7 +1370,7 @@ function applyLive(rows){if(!D||!rows||!rows.length)return false;const m={};rows
 // Cards come from cards.json (already in the page); everything else (characters, sets, sealed, rankings, guides, news)
 // from /search-index.json, built by pipeline/build_pages.py and loaded the first time someone uses the search box.
 const jt=(n,p)=>{try{if(window.jtrack)jtrack(n,p||{})}catch(_){}};
-let SIP=null;function loadSI(){if(!SIP)SIP=fetch('/search-index.json').then(r=>r.ok?r.json():null).then(d=>{if(d&&d.v===1){SI=d;CHIX=null;QP={q:null};PH={q:null};if(S.q&&VIEW==='cards'){renderCards(true);if(SUGON)sugOpen()}else paintCtx()}}).catch(()=>{});return SIP}
+let SIP=null;function loadSI(){if(!SIP)SIP=fetch('/search-index.json').then(r=>r.ok?r.json():null).then(d=>{if(d&&d.v===1){SI=d;CHIX=null;QPC.clear();PHC.clear();if(S.q&&VIEW==='cards'){renderCards(true);if(SUGON)sugOpen()}else paintCtx()}}).catch(()=>{});return SIP}
 const sKey=t=>String(t||'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9&]+/g,' ').trim();
 // 4 exact, 3 starts with, 2 a word starts with, 1 contains (3+ letters). 0 = no match.
 function tScore(text,q){const a=sKey(text),b=sKey(q);if(!b||!a)return 0;if(a===b)return 4;if(a.startsWith(b))return 3;if((' '+a).includes(' '+b))return 2;return b.length>=3&&a.includes(b)?1:0}
