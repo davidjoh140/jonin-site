@@ -107,6 +107,10 @@
   "note": "whole photo ratio 0.59",
   "status": "ok"
  },
+ "kiba-inuzuka-n-1569-psa-9-4789.jpg": {
+  "note": "edge20 ratio 0.59 area 0.98 skew 1.0",
+  "status": "ok"
+ },
  "kisame-hoshigaki-n-1603-bgs-9-5-508.jpg": {
   "note": "no clean slab crop (no label found on top)",
   "status": "noslab"
@@ -141,6 +145,10 @@
  },
  "naruto-uzumaki-n-001-psa-9-161.jpg": {
   "note": "edge20 ratio 0.59 area 0.87 skew 0.7",
+  "status": "ok"
+ },
+ "naruto-uzumaki-n-025-psa-8-4808.jpg": {
+  "note": "edge20 ratio 0.59 area 0.98 skew 0.6",
   "status": "ok"
  },
  "naruto-uzumaki-n-1006-psa-10-2256.jpg": {
@@ -347,6 +355,14 @@
   "note": "edge40 ratio 0.59 area 0.96 skew 1.3",
   "status": "ok"
  },
+ "temari-n-1266-psa-10-4794.jpg": {
+  "note": "edge40 ratio 0.60 area 0.98 skew 0.9",
+  "status": "ok"
+ },
+ "tenten-n-1555-psa-10-4791.jpg": {
+  "note": "edge20 ratio 0.59 area 0.98 skew 1.0",
+  "status": "ok"
+ },
  "the-3rd-hokage-n-1229-psa-10-2260.jpg": {
   "note": "skewed photo (8 degrees off straight-on)",
   "status": "noslab"
@@ -385,6 +401,10 @@
  },
  "zabuza-momochi-haku-n-c-016-psa-10-2969.jpg": {
   "note": "edge20 ratio 0.62 area 0.96 skew 3.7",
+  "status": "ok"
+ },
+ "zabuza-momochi-haku-pr075-psa-8-4782.jpg": {
+  "note": "whole photo ratio 0.58",
   "status": "ok"
  },
  "zabuza-momochi-n-1249-psa-9-895.jpg": {
