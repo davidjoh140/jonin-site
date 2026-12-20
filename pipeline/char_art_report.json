@@ -598,5 +598,35 @@
    781
   ],
   "face_off_centre": 0.003
+ },
+ "first-hokage": {
+  "card": "7/N-US-041",
+  "source": "r2:masters/7/N-US-041.webp",
+  "size": [
+   1400,
+   1960
+  ],
+  "crop": [
+   204,
+   67,
+   1100,
+   739
+  ],
+  "face_off_centre": 0.001
+ },
+ "second-hokage": {
+  "card": "7/N-US-042",
+  "source": "r2:masters/7/N-US-042.webp",
+  "size": [
+   1400,
+   1960
+  ],
+  "crop": [
+   171,
+   67,
+   1095,
+   760
+  ],
+  "face_off_centre": 0.001
  }
 }
