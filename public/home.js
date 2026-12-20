@@ -28,7 +28,7 @@ const psaFrag=c=>{const num=c.n.replace(/-/g,''),nm=c.name.replace(/\s*[\[(].*?[
 const TYPES=['','Ninja','Jutsu','Mission','Client'];
 const RARS=[['','All rarities'],['C','Common'],['U','Uncommon'],['R','Rare'],['SR','Super Rare'],['ALT','Alt Art /20'],['P','Promo']];
 // PLACEHOLDER character list (fan favorites that have cards); David to confirm. 'A|B' = either name, e.g. Minato also printed as The Fourth Hokage
-const S0=()=>({q:'',set:'',type:'',chars:[],rars:[],sort:'',el:'',tc:'',hc:'',vil:'',mp:'',kw:[]});
+const S0=()=>({q:'',set:'',type:'',chars:[],rars:[],sort:'',el:'',tc:'',hc:'',vil:'',mp:'',kw:[],tt:[]});
 // Card details read off the scans and approved by David (cards.json el/tc/hc/vil). Each dropdown only shows once some cards have that detail.
 const DETAILS=[['el','Element'],['tc','Turn cost'],['hc','Hand cost'],['vil','Village'],['mp','Mental Power'],['kw','Keyword']];
 // Keywords (David, Dec 4 2026): the trait line typed from each card's scan (cards.json tx[0], e.g. "Leaf | Akatsuki | Male").
@@ -57,14 +57,16 @@ const dLabel=(k,v)=>k==='tc'||k==='hc'?(v===''?'Any':String(v)):(v||'Any');
 const GF_KEY='jonin.gamefilters';let GF_OPEN=false;try{GF_OPEN=localStorage.getItem(GF_KEY)==='1'}catch(_){}
 // Dec 6 2026 (David OK'd, homepage review): card type moved in here too, so the panel is "More filters" and only the
 // rarity row shows by default. #fbar.gfo shows the card type row and the game dropdowns.
-function gfPaint(){const box=$('#details');if(!box)return;const n=DETAILS.reduce((a,[k])=>a+dOn(k),0)+(S.type?1:0),open=GF_OPEN;box.classList.toggle('gfopen',open);{const fb=$('#fbar');if(fb)fb.classList.toggle('gfo',open)}
+function gfPaint(){const box=$('#details');if(!box)return;const n=DETAILS.reduce((a,[k])=>a+dOn(k),0)+dOn('tt')+(S.type?1:0),open=GF_OPEN;box.classList.toggle('gfopen',open);{const fb=$('#fbar');if(fb)fb.classList.toggle('gfo',open)}
   const t=$('#gftog');if(t){t.setAttribute('aria-expanded',open);t.classList.toggle('on',n>0);t.querySelector('.gfn').textContent=n?'· '+n:''}}
 function buildDetails(){const box=$('#details');if(!box||document.documentElement.classList.contains('embed'))return;box.innerHTML='<button type="button" class="pill gftog" id="gftog" aria-expanded="false">More filters<span class="gfn"></span><span class="chev" aria-hidden="true">▾</span></button>'+DETAILS.map(([k,l])=>{const cnt=new Map();D.cards.forEach(c=>dVals(k,c).forEach(v=>cnt.set(v,(cnt.get(v)||0)+1)));if(!cnt.size)return '';
   const vals=[...cnt.keys()].sort((a,b)=>k==='kw'?cnt.get(b)-cnt.get(a)||String(a).localeCompare(String(b)):k==='mp'?MP_ORD(a)-MP_ORD(b):k==='el'?EL_ORDER.indexOf(a)-EL_ORDER.indexOf(b):typeof a==='number'?a-b:String(a).localeCompare(String(b)));
   return `<div class="dd" data-dk="${k}"><button type="button" class="pill ddb" aria-haspopup="listbox" aria-expanded="false"><span class="ddl">${l}</span><span class="ddv"></span><span class="chev" aria-hidden="true">▾</span></button>
-  <ul class="ddp${k==='kw'?' ddmulti':''}" role="listbox" aria-label="${l}"${k==='kw'?' aria-multiselectable="true"':''} hidden>${k==='kw'?'<li class="ddsrch"><input type="search" placeholder="Find a keyword…" aria-label="Find a keyword" autocomplete="off" spellcheck="false"></li>':''}<li role="option" class="ddo" data-v=""><span class="dic dany">✕</span><span>Any ${l.toLowerCase()}</span></li>${vals.map(v=>`<li role="option" class="ddo" data-v="${esc(String(v))}">${k==='kw'?'<span class="ddck" aria-hidden="true"></span>':''}${dIcon(k,v)}<span>${k==='tc'?'Turn cost '+v:k==='hc'?'Hand cost '+v:k==='mp'?'Mental Power '+esc(String(v)):esc(String(v))}</span><span class="ddn">${cnt.get(v).toLocaleString()}</span></li>`).join('')}</ul></div>`}).join('');
+  <ul class="ddp${k==='kw'?' ddmulti':''}" role="listbox" aria-label="${l}"${k==='kw'?' aria-multiselectable="true"':''} hidden>${k==='kw'?'<li class="ddsrch"><input type="search" placeholder="Find a keyword…" aria-label="Find a keyword" autocomplete="off" spellcheck="false"></li>':''}<li role="option" class="ddo" data-v=""><span class="dic dany">✕</span><span>Any ${l.toLowerCase()}</span></li>${vals.map(v=>`<li role="option" class="ddo" data-v="${esc(String(v))}">${k==='kw'?'<span class="ddck" aria-hidden="true"></span>':''}${dIcon(k,v)}<span>${k==='tc'?'Turn cost '+v:k==='hc'?'Hand cost '+v:k==='mp'?'Mental Power '+esc(String(v)):esc(String(v))}</span><span class="ddn">${cnt.get(v).toLocaleString()}</span></li>`).join('')}</ul></div>${k==='kw'?ttBox():''}`}).join('');
+  if(!box.querySelector('.ttdd')&&box.querySelector('.dd'))box.insertAdjacentHTML('beforeend',ttBox());
   box.hidden=!box.querySelector('.dd');paintDetails()}
 function paintDetails(){document.querySelectorAll('#details .dd').forEach(dd=>{const k=dd.dataset.dk;
+  if(k==='tt'){ttPaint(dd);return}
   if(k==='kw'){const a=S.kw;dd.querySelector('.ddv').innerHTML=a.length?`<b>${esc(a.length===1?a[0]:a.length+' picked')}</b>`:'<span class="ddany">Any</span>';
     dd.querySelector('.ddb').classList.toggle('on',a.length>0);dd.querySelectorAll('.ddo').forEach(o=>o.setAttribute('aria-selected',o.dataset.v?a.includes(o.dataset.v):!a.length));return}
   const v=S[k]||'';dd.querySelector('.ddv').innerHTML=v?dIcon(k,k==='tc'||k==='hc'?+v:v,'dic sm')+`<b>${esc(dLabel(k,v))}</b>`:'<span class="ddany">Any</span>';
@@ -82,6 +84,31 @@ document.addEventListener('click',e=>{const b=e.target.closest('#details .ddb'),
 document.addEventListener('keydown',e=>{if(e.key==='Escape')ddClose()});
 document.addEventListener('input',e=>{const i=e.target.closest('#details .ddsrch input');if(!i)return;const q=i.value.trim().toLowerCase();
   i.closest('.ddp').querySelectorAll('.ddo[data-v]').forEach(o=>{if(o.dataset.v)o.hidden=!!q&&!o.dataset.v.toLowerCase().includes(q)})});
+// Card text filter (David, Dec 19 2026): words or phrases the card's text must have, as many as you like, joined by
+// AND / OR. AND groups first, like a search engine: "heal AND chakra OR discard" = (heal and chakra) or discard.
+// PLACEHOLDERS for David to settle: searches the ability name and rules text (tx[1..2]), not the flavor quote or the
+// keyword line; a new word joins with AND; a word matches from the start of a word ("heal" finds heals/healing, not
+// wheal). Stored in S.tt / #tt= as ["&heal","&chakra","|discard"] (first word's sign is ignored).
+const ttNorm=t=>t.replace(/\[\[(.+?)\]\]/g,(m,k)=>CIC[k]||k).replace(/[“”]/g,'"').replace(/[‘’]/g,"'").toLowerCase();
+const ttTxt=c=>c._tt!=null?c._tt:(c._tt=ttNorm((c.tx||[]).slice(1,3).join(' ')));
+let TTP={k:null,g:[]};
+function ttPrep(){const k=S.tt.join(',');if(TTP.k!==k){const g=[[]];S.tt.forEach((t,i)=>{if(i&&t[0]==='|')g.push([]);const w=ttNorm(t.slice(1)).trim();
+  if(w)g[g.length-1].push(new RegExp('(?:^|[^a-z0-9])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')))});TTP={k,g:g.filter(x=>x.length)}}return TTP.g}
+const ttHit=c=>{const g=ttPrep();if(!g.length)return true;const t=ttTxt(c);return g.some(a=>a.every(r=>r.test(t)))};
+function ttBox(){return `<div class="dd ttdd" data-dk="tt"><button type="button" class="pill ddb" aria-haspopup="dialog" aria-expanded="false"><span class="ddl">Card text</span><span class="ddv"></span><span class="chev" aria-hidden="true">▾</span></button>
+  <div class="ddp ttp" role="dialog" aria-label="Filter by card text" hidden><form class="ttadd"><input type="search" placeholder="Add a word or phrase…" aria-label="Word or phrase in the card text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><button type="submit" class="pill">Add</button></form>
+  <div class="ttl"></div><p class="tth">Add as many words as you like. Tap <b>AND</b> / <b>OR</b> between them to switch: AND means the card has both, OR means either one.</p></div></div>`}
+function ttPaint(dd){const a=S.tt,w=t=>t.slice(1);dd.querySelector('.ddv').innerHTML=a.length?`<b>${esc(a.length===1?w(a[0]):a.length+' words')}</b>`:'<span class="ddany">Any</span>';
+  dd.querySelector('.ddb').classList.toggle('on',a.length>0);
+  dd.querySelector('.ttl').innerHTML=a.length?a.map((t,i)=>(i?`<button type="button" class="ttop${t[0]==='|'?' or':''}" data-tto="${i}" aria-label="Switch to ${t[0]==='|'?'AND':'OR'}">${t[0]==='|'?'OR':'AND'}</button>`:'')+`<span class="ttc">${esc(w(t))}<button type="button" data-ttx="${i}" aria-label="Remove ${esc(w(t))}">×</button></span>`).join('')+'<button type="button" class="clear ttclr" data-ttclr>Clear all</button>':''}
+function ttSet(a){S.tt=a.map((t,i)=>i?t:'&'+t.slice(1));writeHash();renderCards(true)}
+document.addEventListener('submit',e=>{const f=e.target.closest('#details .ttadd');if(!f)return;e.preventDefault();const i=f.querySelector('input'),
+  add=i.value.split(',').map(x=>x.replace(/\s+/g,' ').trim()).filter(x=>x&&!S.tt.some(t=>t.slice(1).toLowerCase()===x.toLowerCase()));
+  i.value='';if(!add.length)return;ttSet([...S.tt,...add.map(x=>'&'+x)]);jt('home-filter',{kind:'card-text'});i.focus()});
+document.addEventListener('click',e=>{const o=e.target.closest('#details [data-tto]'),x=e.target.closest('#details [data-ttx]');
+  if(o){const i=+o.dataset.tto;ttSet(S.tt.map((t,j)=>j===i?(t[0]==='|'?'&':'|')+t.slice(1):t));return}
+  if(x){const i=+x.dataset.ttx;ttSet(S.tt.filter((t,j)=>j!==i));return}
+  if(e.target.closest('#details [data-ttclr]'))ttSet([])});
 let VIEW='cards',D=null,S=S0(),list=[],shown=0,sel=-1;
 const PAGE=48;   // tiles per batch; more load as you scroll (was 120, 2026-11-26 speed-up)
 const setName=id=>D.byId[id]?.name||id;
@@ -90,7 +117,7 @@ const SYMV='2';const symUrl=u=>u?u+(u.includes('?')?'&':'?')+'v='+SYMV:'';
 const setTag=id=>{const s=D.byId[id]||{id,name:id};return `<span class="stag">${s.symbol?`<img class="ssym" src="${esc(symUrl(s.symbol))}" alt="" loading="lazy">`:''}<span>${esc(s.name||id)}</span></span>`};
 const baseName=n=>n.replace(/\s*\(.*?\)\s*/g,'').trim();
 function readHash(){const h=location.hash.slice(1);if(window.JONIN_PROFILE){if(!h||h.startsWith('u='))return 'user';location.replace('/#'+h);return 'cards'}if(h==='sets'){location.replace('/sets/');return 'cards'}if(h==='mine')return 'mine';if(h==='lists'){MTAB='lists';return 'mine'}if(h==='slabs'){MTAB='slab';return 'mine'}if(h.startsWith('u='))return 'user';S=S0();h.split('&').forEach(p=>{const i=p.indexOf('=');if(i<0)return;const k=p.slice(0,i),v=decodeURIComponent(p.slice(i+1));if(!v)return;
-  if(k==='chars'||k==='rars'||k==='kw')S[k]=v.split(',').filter(Boolean);else if(k==='rar')S.rars=[v];else if(k==='quick'){const[a,b]=v.split(':');if(a==='char')S.chars=[b];if(a==='rar')S.rars=[b]}else if(k in S)S[k]=v});return 'cards'}
+  if(k==='chars'||k==='rars'||k==='kw')S[k]=v.split(',').filter(Boolean);else if(k==='tt')S.tt=v.split(',').map(t=>/^[&|]/.test(t)?t:'&'+t).filter(t=>t.length>1);else if(k==='rar')S.rars=[v];else if(k==='quick'){const[a,b]=v.split(':');if(a==='char')S.chars=[b];if(a==='rar')S.rars=[b]}else if(k in S)S[k]=v});return 'cards'}
 function writeHash(){const h=Object.entries(S).filter(([k,v])=>Array.isArray(v)?v.length:v).map(([k,v])=>k+'='+encodeURIComponent(Array.isArray(v)?v.join(','):v)).join('&');history.replaceState(null,'',h?'#'+h:location.pathname)}
 const active=()=>Object.values(S).some(v=>Array.isArray(v)?v.length:v);
 const tog=(a,v)=>a.includes(v)?a.filter(x=>x!==v):[...a,v];
@@ -174,6 +201,7 @@ function match(c){
   if(S.rars.length&&!S.rars.includes(c.src)&&!(c.pv&&S.rars.includes('P')))return false;   // promo printings of set cards count as promos (David, Dec 13 2026)
   if(S.type&&c.t!==S.type)return false;
   for(const [k] of DETAILS)if(k==='kw'?S.kw.length&&!S.kw.every(w=>kwOf(c).includes(w)):S[k]&&String((k==='mp'?mpOf(c):c[k])??'')!==S[k])return false;
+  if(S.tt.length&&!ttHit(c))return false;
   if(S.chars.length){const names=namesOf(c);if(!S.chars.some(v=>v.split('|').some(w=>names.includes(w))))return false}
   if(S.q){const P=qPrep(),ws=P.ws;if(P.fk&&!facetHit(c,P.f))return false;
     if(ws.length&&!(P.ch&&namesOf(c).some(n=>P.ch.includes(n)))){if(ws.length>1&&phraseOn()){if(!flatQ(c).includes(PH.k))return false}else{const hay=P.ch?hayOf(c):hayT(c);if(!ws.every(o=>numHit(o.w,c.n)||(!o.num&&!o.cn&&(o.re?o.re.test(hay):hay.includes(o.w)))))return false}}}
@@ -303,13 +331,13 @@ function paintChars(){const rows=[...document.querySelectorAll('#clist .crow')];
   rows.forEach((b,i)=>{b.setAttribute('aria-pressed',S.chars.includes(b.dataset.q));b.classList.toggle('zero',!n[i]);b.querySelector('.cnum').textContent=n[i];b.querySelector('.cbar i').style.width=(n[i]/mx*100).toFixed(1)+'%';b.title=n[i]+' card'+(n[i]===1?'':'s')})
   charTrim()}
 function renderCards(reset){
-  {const k=S.rars.length+(S.type?1:0)+DETAILS.reduce((a,[d])=>a+dOn(d),0);$('#fn').textContent=k?'· '+k:''}
+  {const k=S.rars.length+(S.type?1:0)+DETAILS.reduce((a,[d])=>a+dOn(d),0)+dOn('tt');$('#fn').textContent=k?'· '+k:''}
   if(reset){QNOF=false;list=sorted(D.cards.filter(match));if(!list.length&&S.q&&qPrep().fk){QNOF=true;list=sorted(D.cards.filter(match))}SUGG=null;if(!list.length&&S.q){const t=typoFix(S.q);if(t){const q0=S.q;S.q=t;const alt=sorted(D.cards.filter(match));S.q=q0;if(alt.length){list=alt;SUGG=t}}}shown=0;const g=$('#grid');if(g.dataset.ssr!=null){delete g.dataset.ssr;g.classList.add('ssr')}else g.classList.remove('ssr');if(g.dataset.r)g.classList.add('quick');g.dataset.r='1';g.innerHTML=''}
   const next=list.slice(shown,shown+PAGE);$('#grid').insertAdjacentHTML('beforeend',next.map((c,j)=>tile(c,shown+j,'',true)).join(''));shown+=next.length;
   {const ct=$('#count'),txt=list.length.toLocaleString()+(list.length===1?' card':' cards');if(ct.textContent!==txt){ct.textContent=txt;if(reset){ct.classList.remove('bump');void ct.offsetWidth;ct.classList.add('bump')}}}$('#more').hidden=shown>=list.length;
   $('#clear').hidden=!active();
   if(reset&&SUGG)$('#grid').insertAdjacentHTML('afterbegin',`<p class="empty sugg" style="grid-column:1/-1;margin:0 0 4px">No cards for “${esc(S.q)}”. Showing <b>${esc(tcase(SUGG))}</b> instead. <button class="clear" data-usesugg="${esc(SUGG)}">Search “${esc(tcase(SUGG))}”</button></p>`);
-  if(!list.length){const fk=S.rars.length+(S.type?1:0)+DETAILS.reduce((a,[d])=>a+dOn(d),0)+(S.set?1:0)+S.chars.length;
+  if(!list.length){const fk=S.rars.length+(S.type?1:0)+DETAILS.reduce((a,[d])=>a+dOn(d),0)+dOn('tt')+(S.set?1:0)+S.chars.length;
     $('#grid').innerHTML=`<p class="empty">No cards match${S.q?' “'+esc(S.q)+'”':''}${fk?' with the '+fk+' filter'+(fk===1?'':'s')+' you have on':''}. ${fk&&S.q?'<button class="clear" data-keepq>Clear filters, keep search</button> ':''}<button class="clear" data-clear>↺ Reset</button></p>`}
   if(reset)paintChars();
   document.querySelectorAll('#rars .pill').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r?S.rars.includes(b.dataset.r):!S.rars.length));
@@ -1455,7 +1483,7 @@ fetch('cards.json').then(r=>r.json()).then(async d=>{D=d;setTimeout(liveFill,150
   {const d=$('#quick');d.addEventListener('toggle',()=>{try{localStorage.setItem('jq',d.open?'0':'1')}catch(_){}})}
   $('#rars').innerHTML=RARS.map(([k,l])=>`<button class="pill" data-r="${k}" aria-pressed="false">${k?rsym(k)+' ':''}${l}</button>`).join('');$('#types').innerHTML=TYPES.map(k=>`<button class="pill" data-ty="${k}" aria-pressed="false">${k||'All types'}</button>`).join('');
   buildSetList();buildDetails();
-  if(EMBED){embedBoot();return}renderSets();searchBoot();const v=readHash();if(S.type||DETAILS.some(([k])=>dOn(k)))GF_OPEN=true;view(v);renderCards(true);restoreGrid(v);let rf='';try{rf=document.referrer?new URL(document.referrer).hostname:''}catch(_){}track('view',{page:v,ref:rf.slice(0,80)||null})}).catch(()=>{$('#count').textContent='Could not load cards'});
+  if(EMBED){embedBoot();return}renderSets();searchBoot();const v=readHash();if(S.type||dOn('tt')||DETAILS.some(([k])=>dOn(k)))GF_OPEN=true;view(v);renderCards(true);restoreGrid(v);let rf='';try{rf=document.referrer?new URL(document.referrer).hostname:''}catch(_){}track('view',{page:v,ref:rf.slice(0,80)||null})}).catch(()=>{$('#count').textContent='Could not load cards'});
 
 // Bulk add (David, Dec 5 2026): quick-add a whole set from its checklist, or import a pasted / CSV card list, into Haves.
 // The window (public/bulk-add.js) builds the list; this saves it the same way single adds are saved. Every add counts
