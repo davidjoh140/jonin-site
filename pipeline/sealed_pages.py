@@ -646,7 +646,7 @@ def index_page(ps, sets_by_id):
         f'<div class="sxhead"><div class="sxhead-t"><p class="sxey">Sealed products · 2006–2013</p><h1>Naruto CCG Sealed Products</h1>'
         '<p class="lede">Every booster box, pack, deck and tin from the original Bandai game, with real sold prices where they exist.</p>'
         f'<p class="sxmeta">{head_meta(ps)}</p></div>{record_panel(market_sales(ps, fams))}</div>\n'
-        f'{market_block(ps, fams)}\n{mine_block()}\n'
+        f'{market_block(ps, fams)}\n{mine_block()}\n{checklist_link()}\n'
         '<section class="sxcatalog" id="catalog" aria-labelledby="sxcat-h"><div class="sxsh"><h2 id="sxcat-h">Browse all sealed products</h2></div>\n'
         f'{category_nav(ps, cats)}\n'
         f'{toolbar(ps, sets_by_id, kinds)}\n{archive_nav(ps, sets_by_id)}\n'
@@ -696,7 +696,7 @@ def category_page(kind, ps_all, sets_by_id, cats):
         f'<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/sealed/">Sealed</a> › {e(gplural(kind))}</nav>\n'
         f'<div class="sxpage" data-sx="category" data-kind="{e(kind)}">\n'
         f'<div class="sxhead"><div><h1>{e(h1)}</h1><p class="lede">{e(intro)}</p></div>{stats}</div>\n'
-        f'{category_nav(ps_all, cats, active=kind)}\n{mine_block()}\n'
+        f'{category_nav(ps_all, cats, active=kind)}\n{mine_block()}\n{checklist_link(kind) if kind in dict(CK_KINDS) else ""}\n'
         f'<section class="sxcatalog" id="catalog" aria-labelledby="sxcat-h"><div class="sxsh"><h2 id="sxcat-h">Every sealed {e(one)}, in release order</h2>'
         f'<p class="mt sxguest" hidden><a href="/#signin" data-jt="signup-click" data-jt-from="sealed-{e(slug)}">Sign in</a> to mark what you own and want.</p></div>\n'
         f'{toolbar(ps, sets_by_id, [kind], scope=kind)}\n'
@@ -1010,6 +1010,94 @@ def product_page(p, ps, sets_by_id):
                          tw='summary_large_image', ld=ld) + body + B.FOOT
 
 
+# ---------- Pack checklist (/sealed/checklist/, David Dec 21 2026) ----------
+# Every pack art as one spot you tap when you have it: Booster packs and Blister packs, each with its own progress.
+CK_KINDS = [('booster_pack', 'Booster packs'), ('blister_pack', 'Blister packs')]
+# Main sets whose booster pack isn't documented yet get one "Photo needed" spot, saved on the set-level product
+# (<set>-booster-pack). It goes away by itself once one of the set's pack arts is public.
+# Blisters: only sets a collector confirmed had one (Weapons of War, Ultimate Ninja Storm 3), since not every set did.
+CK_BLISTER_GAPS = ('22', '28')
+# TODO when a gap set's arts go public: move saved rows from the set-level product to the art, or ask the member.
+
+
+def checklist_items(ps, sets_by_id):
+    """[{id, kind, set, name, label, img, need}] in set order: the packs on the site plus the photo-needed spots."""
+    out = []
+    kinds = [k for k, _ in CK_KINDS]
+    order = {sid: (s.get('sort') if s.get('sort') is not None else i) for i, (sid, s) in enumerate(sets_by_id.items())}
+    for i, p in enumerate(ps):
+        if p['kind'] in kinds:
+            out.append((order.get(p['set'], 99), i, {'id': p['id'], 'kind': p['kind'], 'set': p['set'], 'name': p['set_name'] or short(p),
+                                                    'label': variant_label(p), 'img': p.get('img') or '', 'need': not p.get('img')}))
+    for k in kinds:
+        have = {p['set'] for p in ps if p['kind'] == k}
+        for sid, s in sets_by_id.items():
+            if s.get('kind') != 'Main' or sid in have or (k == 'blister_pack' and sid not in CK_BLISTER_GAPS):
+                continue
+            out.append((order.get(sid, 99), 0, {'id': f'{sid}-{k.replace("_", "-")}', 'kind': k, 'set': sid, 'name': s['name'],
+                                               'label': 'Any art', 'img': '', 'need': True}))
+    out.sort(key=lambda x: (kinds.index(x[2]['kind']), x[0], x[1]))
+    return [x[2] for x in out]
+
+
+def ck_tile(it, eager=False):
+    if it['img']:
+        src = re.sub(r's-l\d+\.', 's-l500.', it['img']) if 'ebayimg.com' in it['img'] else it['img']
+        pic_ = (f'<img src="{e(src)}" alt="{e(it["name"])} {e(it["label"])}, sealed Naruto CCG pack" width="150" height="200" '
+                f'loading="{"eager" if eager else "lazy"}" decoding="async">')
+    else:
+        pic_ = '<span class="ck-ph">📷<br>Photo needed</span>'
+    num = set_number(it['set'])
+    return (f'<div class="ck-i" data-id="{e(it["id"])}" data-kind="{e(it["kind"])}"{"" if it["kind"] == "booster_pack" else " hidden"}>'
+            f'<button type="button" class="ck-t" aria-pressed="false"><span class="ck-im">{pic_}<span class="ck-ok" aria-hidden="true">✓</span></span>'
+            f'<span class="ck-n">{e(it["name"])}</span><span class="ck-s">{e(num + " · " if num != it["set"] else "")}{e(it["label"])}</span></button>'
+            '<span class="ck-q"><button type="button" data-d="-1" aria-label="One less">−</button><b>×1</b>'
+            '<button type="button" data-d="1" aria-label="One more">+</button></span></div>')
+
+
+def checklist_link(kind=''):
+    return ('<p class="btns"><a class="ghostbtn" href="/sealed/checklist/' + ('#blisters' if kind == 'blister_pack' else '')
+            + '">✓ Open the pack checklist</a></p>')
+
+
+def checklist_page(ps, sets_by_id):
+    url = f'{B.SITE}/sealed/checklist/'
+    items = checklist_items(ps, sets_by_id)
+    n = {k: sum(1 for x in items if x['kind'] == k) for k, _ in CK_KINDS}
+    title = 'Naruto CCG Booster Pack Checklist: Every Pack Art | Jonin'
+    desc = (f'Checklist of every documented Naruto CCG pack art: {n["booster_pack"]} booster packs and {n["blister_pack"]} blister packs '
+            'by set. Tap the ones you have and see which you still need.')
+    tabs = ''.join(f'<button type="button" data-tab="{k}" aria-pressed="{"true" if i == 0 else "false"}">{lab} <span>0/{n[k]}</span></button>'
+                   for i, (k, lab) in enumerate(CK_KINDS))
+    body = (
+        '<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/sealed/">Sealed</a> › Pack checklist</nav>\n'
+        '<h1>Naruto CCG Pack Checklist</h1><p class="lede">Every pack art from the original Bandai game. Tap the ones you have.</p>\n'
+        f'<section class="ck ck-packs" id="packck" aria-label="Pack checklist"><div class="ck-ctl"><span class="ck-seg">{tabs}</span>'
+        '<span class="ck-seg"><button type="button" data-show="all" aria-pressed="true">All</button><button type="button" data-show="need" aria-pressed="false">Missing only</button></span></div>'
+        f'<div class="ck-head" aria-live="polite"><span class="ck-pct">0%</span><span class="ck-cnt">0 of {n["booster_pack"]} booster packs</span></div>'
+        '<div class="ck-bar" role="progressbar" aria-label="Packs collected" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>'
+        '<p class="ck-note ck-guest" hidden>Saved on this device only. <a href="/#signup" data-jt="signup-click" data-jt-from="pack-checklist">Sign up free</a> to keep it, '
+        'or <a href="/#signin" data-jt="signup-click" data-jt-from="pack-checklist">sign in</a>.</p>'
+        '<p class="ck-note ck-err" role="alert" hidden>Couldn’t load your packs. Check your connection and reload the page.</p>'
+        f'<div class="ck-grid">{"".join(ck_tile(x, i < 6) for i, x in enumerate(items))}</div>'
+        '<p class="ck-empty" hidden>Nothing missing here. You have them all.</p></section>\n'
+        '<p class="ck-note" style="margin-top:22px">Have a pack marked “Photo needed”, or one that isn’t listed? <a href="/sealed/#catalog">Send a photo from the sealed page</a>. '
+        'Boxes, decks and tins are on the <a href="/sealed/">sealed page</a>.</p>\n')
+    img = next((x['img'] for x in items if x['img']), B.SITE + '/og.png')
+    ld = B.ld_json({'@context': 'https://schema.org', '@graph': [
+        {'@type': 'CollectionPage', 'name': 'Naruto CCG Pack Checklist', 'description': desc, 'url': url},
+        B.crumbs(('Naruto CCG cards', B.SITE + '/'), ('Sealed', B.SITE + '/sealed/'), ('Pack checklist', url))]})
+    head = B.HEAD.format(title=e(title), desc=e(desc), url=url, img=e(img), tw='summary_large_image', ld=ld)
+    head = head.replace('</head>', f'<link rel="stylesheet" href="/checklist.css?v={B.file_version("checklist.css")}">\n</head>', 1)
+    return head + body + f'<script src="/pack-checklist.js?v={B.file_version("pack-checklist.js")}" defer></script>\n' + B.FOOT
+
+
+def checklist_json(ps, sets_by_id):
+    """Product ids per tab, for the pack progress line in My collection (home.js)."""
+    items = checklist_items(ps, sets_by_id)
+    return json.dumps({k: [x['id'] for x in items if x['kind'] == k] for k, _ in CK_KINDS}, separators=(',', ':')) + '\n'
+
+
 def build(sets_by_id):
     """Writes the pages; returns (files changed, urls for the sitemap)."""
     ps = load()
@@ -1026,6 +1114,11 @@ def build(sets_by_id):
         keep.add(slug)
         changed += B.write(os.path.join(root, slug, 'index.html'), category_page(k, ps, sets_by_id, cats))
         cat_urls.append(f'{B.SITE}/sealed/{slug}/')
+    assert 'checklist' not in slugs
+    keep.add('checklist')
+    changed += B.write(os.path.join(root, 'checklist', 'index.html'), checklist_page(ps, sets_by_id))
+    changed += B.write(os.path.join(root, 'checklist', 'packs.json'), checklist_json(ps, sets_by_id))
+    cat_urls.append(f'{B.SITE}/sealed/checklist/')
     for p in ps:
         keep.add(p['slug'])
         changed += B.write(os.path.join(root, p['slug'], 'index.html'), product_page(p, ps, sets_by_id))
