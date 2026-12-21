@@ -3582,6 +3582,10 @@ def main():
     ba = f'<script src="/bulk-add.js?v={file_version("bulk-add.js")}" defer></script>'
     hs2 = re.sub(r'<script src="/bulk-add\.js\?v=[0-9a-f]+" defer></script>', ba, hs2) if '/bulk-add.js' in hs2 \
         else hs2.replace('</body>', ba + '\n</body>', 1)
+    # Set binder (public/binder.js + checklist.css, Dec 21 2026): "Check completion" for a set in My collection.
+    bd = f'<script src="/binder.js?v={file_version("binder.js")}" data-css="/checklist.css?v={file_version("checklist.css")}" defer></script>'
+    hs2 = re.sub(r'<script src="/binder\.js\?v=[0-9a-f]+"[^>]*></script>', bd, hs2) if '/binder.js' in hs2 \
+        else hs2.replace('</body>', bd + '\n</body>', 1)
     # Slab scanner (public/slab-scan.js, Dec 17 2026): approved vendors scan a PSA label to price or add the slab.
     ssj = f'<script src="/slab-scan.js?v={file_version("slab-scan.js")}" defer></script>'
     hs2 = re.sub(r'<script src="/slab-scan\.js\?v=[0-9a-f]+" defer></script>', ssj, hs2) if '/slab-scan.js' in hs2 \

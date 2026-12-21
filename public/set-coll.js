@@ -192,8 +192,10 @@
     [].forEach.call(document.querySelectorAll('.mine-opt'), function (o) { o.hidden = false; o.disabled = false; });
     valueLine();
   }
-  /* Bulk add (Dec 5 2026): opens the set's checklist on My collection (public/bulk-add.js). */
-  function quickAdd() { return '<a class="ghostbtn sm" href="/?addset=' + encodeURIComponent(SID) + '#mine" data-jt="bulk-set-click">Quick-add from checklist</a>'; }
+  /* Set binder (Dec 21 2026): the whole set as a grid, missing cards greyed out (public/binder.js).
+     Bulk add (Dec 5 2026): opens the set's checklist on My collection (public/bulk-add.js). */
+  function quickAdd() { return '<a class="ghostbtn sm" href="/?binder=' + encodeURIComponent(SID) + '#mine" data-jt="binder-set-click">Open set binder</a>' +
+    '<a class="ghostbtn sm" href="/?addset=' + encodeURIComponent(SID) + '#mine" data-jt="bulk-set-click">Quick-add from checklist</a>'; }
   function valueLine() {
     var el = document.getElementById('myvalue');
     if (!el) return;

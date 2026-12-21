@@ -352,6 +352,7 @@ function pop(el){el.classList.remove('pop');void el.offsetWidth;el.classList.add
 function close(){$('#ov').hidden=true;sel=-1;if(CARDH){CARDH=0;POPSKIP=location.href;history.back()}}
 addEventListener('popstate',()=>{if(POPSKIP!=null){const u=POPSKIP;POPSKIP=null;if(u!==location.href)history.replaceState(null,'',u);return}
   if(CARDH){CARDH=0;$('#ov').hidden=true;sel=-1;return}
+  if(window.JoninBinder&&JoninBinder.popped())return;
   if(!D||location.hash==='#feedback')return;const v=readHash();view(v);if(v==='cards')renderCards(true);scrollTo(0,0)});
 $('#q').addEventListener('input',e=>{S.q=e.target.value.trim();$('#qx').hidden=!e.target.value;loadSI();clearTimeout(trackT);if(S.q.length>=2){const t=S.q.slice(0,80);trackT=setTimeout(()=>track('search',{term:t}),1500)}clearTimeout(QT);QT=setTimeout(()=>{writeHash();renderCards(true);sugOpen()},90)});let QT=0;   // redraw once typing pauses (90ms)
 $('#setsel').addEventListener('click',()=>$('#sddl').hidden?sddOpen():sddClose(false));
@@ -563,6 +564,7 @@ async function setUser(u){if((u&&u.id)===(ME&&ME.id))return;if(u)sentClear();con
   if(u){const [p,it,mb,sl]=await Promise.all([sb.from('profiles').select('*').eq('id',u.id).maybeSingle(),allRows(()=>sb.from('collection_items').select('card_id,printing,edition,kind,qty,conds').order('card_id').order('printing').order('edition').order('kind')),sb.from('memberships').select('active,until,founding').eq('user_id',u.id).maybeSingle(),sb.from('collection_slabs').select('id,card_id,printing,edition,grader,grade,cert,counted,psa_status,psa_front,psa_back').order('created_at').limit(5000)]);MYP=p.data;(it.data||[]).forEach(i=>{const k=ck(i.card_id,i.printing,i.edition,i.kind);COLL.set(k,i.qty);if(Array.isArray(i.conds))CONDS.set(k,i.conds)});SLABS=sl.data||[];const m=mb.data,act=!!(m&&m.active&&(!m.until||new Date(m.until)>new Date()));MEMBER=true;MYBADGE=act?(m.founding?'founding':'premium'):null;/* Club tools free for every signed-in member (David, Dec 4 2026; db/083) */loadFbPts();loadLists();loadVendor();
     if(guest&&(guest.items.length||guest.slabs.length||guest.slabsHave))await mergeGuest(guest);
     else{const pg=pendingFromMeta(u);if(pg)await mergeGuest(pg)}   // cards marked in another browser before an email sign-up
+    await mergeGuestSealed().catch(()=>{});
     const clr=pendingMeta(u)?sb.auth.updateUser({data:{jonin_pending:null}}).catch(()=>{}):null;
     recordSignupSource(u);setTimeout(mileCheck,1500);
     // Back to the page they signed up from (the card they were saving), set when the sign-up started.
@@ -683,14 +685,17 @@ $('#authform').addEventListener('submit',async e=>{e.preventDefault();const f=e.
     else{r=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/#reset'});if(r.error)throw r.error;try{localStorage.setItem('jreset',JSON.stringify({email,at:Date.now()}))}catch(_){}m.textContent='If that email has an account, a reset link is on its way.';btn.disabled=false;return}
     $('#authov').hidden=true}
   catch(x){err(x.message||'Something went wrong.')}btn.disabled=false});
+const SAVEQ=new Map();
 async function setItem(c,p,ed,kind,qty,conds,quiet){const id=cid(c),k=ck(id,p,ed,kind),before=COLL.get(k),cbefore=CONDS.get(k);
   if(kind==='have'){const a=conds||condsOf(k);while(a.length<qty)a.push('NM');a.length=Math.max(0,qty);if(qty>0)CONDS.set(k,a);else CONDS.delete(k)}
   if(qty>0)COLL.set(k,qty);else COLL.delete(k);renderMyColl(c);refreshMarks();
   if(qty>0&&kind==='have'&&!quiet){if(!askAtThird(c))progToast(c);setTimeout(sellAsk,2500)}
   if(qty>0&&!before&&window.jtrack)jtrack('collection-add',{kind,signed_in:!!ME});
-  if(!ME){gSave();paintAcct();return}
-  const r=qty>0?await sb.from('collection_items').upsert(Object.assign({user_id:ME.id,card_id:id,printing:p,edition:ed,kind,qty,updated_at:new Date().toISOString()},kind==='have'?{conds:condsOf(k)}:{})):await sb.from('collection_items').delete().match({user_id:ME.id,card_id:id,printing:p,edition:ed,kind});
-  if(r.error){if(before)COLL.set(k,before);else COLL.delete(k);if(cbefore)CONDS.set(k,cbefore);else CONDS.delete(k);renderMyColl(c);refreshMarks();const b=$('#mycoll');if(b)b.insertAdjacentHTML('beforeend','<p class="mt" style="color:#ff8b8b;margin:0">Could not save. Check your connection and try again.</p>')}else if(qty>0&&kind==='have')mileCheck();else if(qty>0&&kind==='want'&&!before&&!quiet)wantAsk()}
+  if(!ME){gSave();paintAcct();return true}
+  // Saves of the same version go one after another (Dec 21 2026), so quick on/off taps in the set binder land in order.
+  const send=qty>0?(row=>()=>sb.from('collection_items').upsert(row))(Object.assign({user_id:ME.id,card_id:id,printing:p,edition:ed,kind,qty,updated_at:new Date().toISOString()},kind==='have'?{conds:condsOf(k)}:{})):(m=>()=>sb.from('collection_items').delete().match(m))({user_id:ME.id,card_id:id,printing:p,edition:ed,kind});
+  const run=(SAVEQ.get(k)||Promise.resolve()).then(send).then(x=>x,()=>({error:true}));SAVEQ.set(k,run);const r=await run;if(SAVEQ.get(k)===run)SAVEQ.delete(k);
+  if(r.error){if(before)COLL.set(k,before);else COLL.delete(k);if(cbefore)CONDS.set(k,cbefore);else CONDS.delete(k);renderMyColl(c);refreshMarks();const b=$('#mycoll');if(b)b.insertAdjacentHTML('beforeend','<p class="mt" style="color:#ff8b8b;margin:0">Could not save. Check your connection and try again.</p>')}else if(qty>0&&kind==='have')mileCheck();else if(qty>0&&kind==='want'&&!before&&!quiet)wantAsk();return !r.error}
 const combos=c=>{const eds=(c.ed||[]).filter(Boolean);const ps=(c.v&&c.v.length?c.v:['Normal']);return (eds.length?eds:['']).flatMap(e=>ps.map(p=>[p,e]))};
 const GRADERS=['PSA','BGS','CGC','SGC','TAG','Other'];
 // PSA cert lookup (2026-11-26): typing a PSA cert calls the psa-lookup Edge Function, which fills in the grade, checks the
@@ -958,6 +963,20 @@ function collStats(src){let copies=0,first=0,foil=0;const have=new Set(),want=ne
   for(const [k,q] of src){const a=k.split('|');if(a[3]==='have'){have.add(a[0]);copies+=q;if(/1st/.test(a[2]))first+=q;if(isFoilP(a[1]))foil+=q}else if(a[3]==='want')want.add(a[0])}
   const per=D.sets.map(s=>{const all=D.cards.filter(c=>c.s===s.id);const n=all.filter(c=>have.has(cid(c))).length;return {s,n,t:all.length,miss:all.filter(c=>!have.has(cid(c)))}}).filter(x=>x.n);
   return {have,want,copies,first,foil,per,done:per.filter(x=>x.n>=x.t).length}}
+// Pack progress line (Dec 21 2026): booster and blister counts from /sealed/checklist/, linking to it. Guests: this device's packs.
+let PACKS=null,PACKQ=false,PACKH=null,PACKU='';const GSKEY='jonin_guest_sealed_v1';
+const gSealed=()=>{try{const g=JSON.parse(localStorage.getItem(GSKEY)||'{}');return g&&typeof g==='object'?g:{}}catch(_){return {}}};
+function packLoad(){const u=ME?ME.id:'guest';if(PACKQ||(PACKS&&PACKH&&PACKU===u))return;PACKQ=true;
+  Promise.all([PACKS||fetch('/sealed/checklist/packs.json').then(r=>{if(!r.ok)throw 0;return r.json()}),ME?sb.from('collection_sealed').select('product_id,qty').eq('kind','have').then(r=>{if(r.error)throw r.error;return r.data||[]}):Object.entries(gSealed()).map(([product_id,qty])=>({product_id,qty}))])
+  .then(([p,h])=>{PACKS=p;PACKH=new Set(h.filter(x=>x.qty>0).map(x=>x.product_id));PACKU=u;PACKQ=false;if(VIEW==='mine'&&LAST)listView(...LAST)}).catch(()=>{setTimeout(()=>{PACKQ=false},20000)})}
+function packLine(){packLoad();if(!PACKS||!PACKH||PACKU!==(ME?ME.id:'guest'))return '';const n=k=>(PACKS[k]||[]).filter(x=>PACKH.has(x)).length;
+  return `<a class="ckrow" href="/sealed/checklist/"><span>Booster packs <b>${n('booster_pack')} / ${PACKS.booster_pack.length}</b></span><span>Blisters <b>${n('blister_pack')} / ${PACKS.blister_pack.length}</b></span><span class="go">Pack checklist →</span></a>`}
+// Packs tapped on the pack checklist before signing in move into the account (the larger count wins).
+async function mergeGuestSealed(){const g=gSealed(),ids=Object.keys(g).filter(k=>g[k]>0);if(!ids.length||!ME)return;const u=ME.id;
+  const h=await sb.from('collection_sealed').select('product_id,qty').eq('kind','have');if(h.error)return;const cur=new Map((h.data||[]).map(x=>[x.product_id,x.qty]));
+  const rows=ids.filter(k=>g[k]>(cur.get(k)||0)).map(k=>({user_id:u,product_id:k,kind:'have',qty:Math.min(999,g[k]),edition:'',updated_at:new Date().toISOString()}));
+  if(rows.length){const r=await sb.from('collection_sealed').upsert(rows);if(r.error)return}
+  try{localStorage.removeItem(GSKEY)}catch(_){}PACKH=null;if(rows.length)toast('Saved '+plural(rows.length,'pack')+' from this device to your account.')}
 function listView(el,title,src,ro){LAST=[el,title,src,ro];const st=collStats(src);const ms=MISS&&MTAB==='have'?st.per.find(x=>x.s.id===MISS):null;if(!ms)MISS='';
   const SL=ro?VSLABS:SLABS;if(ro&&(MTAB==='lists'||(MTAB==='slab'&&!SL.length)))MTAB='have';const slabIds=new Set(SL.map(x=>x.card_id));
   if(CF.tab!==MTAB){CF.tab=MTAB;CF.ver='';if(/qty|grade/.test(CF.sort))CF.sort=''}const base=ms?ms.miss:MTAB==='slab'?D.cards.filter(c=>slabIds.has(cid(c))):cardsWith(MTAB,src);const items=ms||MTAB==='lists'?base:cfApply(base,src,SL);list=items;MCTX={src,SL,ro,n:base.length};
@@ -968,9 +987,10 @@ function listView(el,title,src,ro){LAST=[el,title,src,ro];const st=collStats(src
   ${MTAB==='slab'&&!ro?`<button type="button" class="shv" data-slabhave aria-pressed="${slabsHave()}"><span class="bx" aria-hidden="true">${slabsHave()?'✓':''}</span><span title="Adding a slab adds 1 to that version’s haves; removing it takes 1 away.">Count my slabs as haves and toward set completion</span></button>`:''}
   ${MTAB==='slab'&&SL.length?`<div class="cstats">${stat(SL.length,'slabs')}${stat(slabIds.size,'different cards')}${GRADERS.filter(g=>SL.some(x=>x.grader===g)).map(g=>stat(SL.filter(x=>x.grader===g).length,g)).join('')}${slabStat(SL,ro)}</div>`:''}
   ${MTAB==='have'&&st.have.size?`<div class="cstats">${stat(st.have.size,'different cards')}${stat(st.copies,'total copies')}${stat(st.first,'1st Edition copies')}${stat(st.foil,'foil copies')}${stat(st.per.length,'sets started')}${stat(st.done,'sets complete')}${ro?'':MEMBER&&EST?`<div class="vstat" title="Estimated from recent sales. ${cv.rawN} of ${cv.rawAll} copies have a price."><b>≈ ${money(cv.raw)}</b><span>estimated value · ${cv.rawN} of ${cv.rawAll} copies priced</span></div>`:ME&&!MEMBER?(fcv=freeCV(),freeStat('estimated value',fcv&&fcv.raw,fcv&&fcv.raw_n,fcv?fcv.raw_all:st.copies)):signStat('Collection value')}</div>`:''}
-  ${MTAB==='have'&&st.per.length?`<div class="sp">${st.per.map(({s,n,t,miss})=>`<div class="spc${MISS===s.id?' on':''}"><button data-set="${esc(s.id)}" title="Browse this set"><span><b>${esc(setLabel(s))}</b> · ${esc(s.name)}</span><span class="mt">${n} / ${t} cards · ${Math.floor(n/t*100)}%</span><span class="bar2"><i style="width:${Math.min(100,n/t*100)}%"></i></span></button>${miss.length?`<button class="msb" data-miss="${esc(s.id)}" aria-pressed="${MISS===s.id}">${MISS===s.id?'Hide missing':'Missing · '+miss.length}</button>`:'<span class="msb done">Complete ✓</span>'}</div>`).join('')}</div>`:''}
+  ${MTAB==='have'&&st.per.length?`<div class="sp">${st.per.map(({s,n,t,miss})=>`<div class="spc${MISS===s.id?' on':''}"><button data-set="${esc(s.id)}" title="Browse this set"><span><b>${esc(setLabel(s))}</b> · ${esc(s.name)}</span><span class="mt">${n} / ${t} cards · ${Math.floor(n/t*100)}%</span><span class="bar2"><i style="width:${Math.min(100,n/t*100)}%"></i></span></button>${ro?'':`<button class="msb bdb" data-binder="${esc(s.id)}">▦ Check completion</button>`}${miss.length?`<button class="msb" data-miss="${esc(s.id)}" aria-pressed="${MISS===s.id}">${MISS===s.id?'Hide missing':'Missing · '+miss.length}</button>`:'<span class="msb done">Complete ✓</span>'}</div>`).join('')}</div>`:''}
+  ${MTAB==='have'&&!ro?packLine():''}
   ${ms?`<div class="row misshead"><b>Missing from ${esc(setLabel(ms.s))} · ${esc(ms.s.name)}: ${plural(ms.miss.length,'card')}</b><button class="clear" data-copy="${esc(ms.miss.map(c=>c.n+'  '+c.name).join('\n'))}">Copy list</button>${ro?'':'<span class="mt">Open a card and tap ♡ Want to add it to your wants.</span>'}<button class="clear" data-miss="${esc(ms.s.id)}">Back to my haves</button></div>`:''}
-  ${MTAB==='lists'&&!ro?'':`${ms?'':cfBar(base,SL)}<div class="grid${MTAB==='slab'&&items.length?' slabgrid':''}" id="mgrid">${mGrid(items,SL,ro,base.length)}</div>`}`}
+  ${MTAB==='lists'&&!ro?'':`${ms?'':cfBar(base,SL)}${!ro&&!ms&&CF.set&&MTAB!=='want'?`<div class="row bdrow"><button type="button" class="pill" data-binder="${esc(CF.set)}">▦ Check ${esc(setName(CF.set))} completion</button><span class="mt">See every card in the set, with the ones you need greyed out.</span></div>`:''}<div class="grid${MTAB==='slab'&&items.length?' slabgrid':''}" id="mgrid">${mGrid(items,SL,ro,base.length)}</div>`}`}
 // Want-list alerts (David, 2026-12-02): Club members see a one-click "Alert me on my Wants" bar on the Wants tab while any
 // Prompt after adding a Want (David, Dec 5 2026): "Get pinged when it's listed?" for signed-in members whose Wants have
 // no alert yet. Set them up = my_alerts_from_wants (same as the My collection bar). Not now = ask again in WANT_WAIT.
@@ -1471,6 +1491,10 @@ fetch('cards.json').then(r=>r.json()).then(async d=>{D=d;setTimeout(liveFill,150
 // The window (public/bulk-add.js) builds the list; this saves it the same way single adds are saved. Every add counts
 // as normal (+1 copy each time, scrolls and milestones included: David's call).
 window.JoninBulk={data:()=>D,signed:()=>!!ME,combos,cid,
+  // Set binder (public/binder.js, Dec 21 2026): what you have of a card, your slabs, and one-version saves.
+  loaded:()=>AUTHREADY||!sb,rows(id){const out=[];for(const [k,q] of COLL){if(!k.startsWith(id+'|'))continue;const a=k.split('|');if(a[3]==='have'&&q>0)out.push({p:a[1],e:a[2],q})}return out},
+  condsFor:(id,p,e)=>condsOf(ck(id,p,e,'have')),slabs:()=>SLABS,setHave:(c,p,e,q,conds)=>setItem(c,p,e,'have',q,conds||null,true),
+  repaint(){if(VIEW==='mine')renderMine()},
   async add(items){if(!items.length)return {ok:true,n:0};const touched=new Map(),now=new Date().toISOString();let copies=0;
     for(const it of items){const q=Math.max(1,Math.min(999,+it.q||1)),id=cid(it.c),k=ck(id,it.p,it.e,'have');
       if(!touched.has(k))touched.set(k,[COLL.get(k),CONDS.get(k)]);const a=condsOf(k);for(let i=0;i<q;i++)a.push(CONDOK.has(it.cond)?it.cond:'NM');
