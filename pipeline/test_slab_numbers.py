@@ -7,7 +7,6 @@ import pytest
 os.environ.setdefault("SUPABASE_URL", "test")
 os.environ.setdefault("SUPABASE_SERVICE_KEY", "test")
 import collect_sales as cs
-import settings as cfg
 import slab_numbers as sn
 from match import Matcher
 
