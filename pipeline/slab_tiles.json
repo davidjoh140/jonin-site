@@ -259,6 +259,10 @@
   "note": "edge20 ratio 0.59 area 0.95 skew 1.1",
   "status": "ok"
  },
+ "sakura-haruno-n-021-psa-9-5037.jpg": {
+  "note": "skewed photo (9 degrees off straight-on)",
+  "status": "noslab"
+ },
  "sakura-haruno-n-1655-psa-10-217.jpg": {
   "note": "edge20 ratio 0.58 area 0.94 skew 3.3",
   "status": "ok"
