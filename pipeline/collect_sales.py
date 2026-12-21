@@ -28,6 +28,7 @@ import listing_backfill
 import prices
 import sealed
 import settings as cfg
+import slab_numbers
 import supa
 from ebay_psa import EBAY, Budget, OutOfCalls, big, ebay_token, fetch_image
 from match import Matcher
@@ -307,17 +308,29 @@ def record_copies(li, sale, rec, known, stats, t):
         supa.insert("sales", [row], ignore_duplicates=True, returning=False)
         stats[sale["status"]] += 1
 
+def seen_at(li):
+    return datetime.fromisoformat(li["seen_at"].replace("Z", "+00:00"))
+
+
 def stale_listings(active, ended, seen_ids, t, missing=frozenset()):
     """Buy It Now listings search hasn't seen for SALES_STALE_RECHECK_HOURS, oldest first, capped per run.
-    `missing` (Dec 13): listings the card-by-card search should have seen but didn't go first, whatever their age."""
+    `missing` (Dec 13): listings the card-by-card search should have seen but didn't go first, whatever their age.
+    Dec 21: then slabs and expensive raw cards unseen for SALES_STALE_PRIORITY_HOURS, then everything else."""
     taken = {li["external_id"] for li in ended}
     cut = t - timedelta(hours=cfg.SALES_STALE_RECHECK_HOURS)
     due = [li for li in active if li["kind"] != "AUCTION" and li["external_id"] not in taken
            and li["external_id"] not in seen_ids and li.get("seen_at")
-           and (li["external_id"] in missing or datetime.fromisoformat(li["seen_at"].replace("Z", "+00:00")) < cut)]
-    due.sort(key=lambda li: (li["external_id"] not in missing, li["seen_at"]))
+           and (li["external_id"] in missing or seen_at(li) < cut)]
+    high_cut = t - timedelta(hours=cfg.SALES_STALE_PRIORITY_HOURS)
+
+    def rank(li):
+        if li["external_id"] in missing:
+            return 0
+        high = (li.get("grader") or "Raw") != "Raw" or float(li.get("price") or 0) >= cfg.SALES_STALE_PRIORITY_PRICE
+        return 1 if high and seen_at(li) < high_cut else 2
+    due.sort(key=lambda li: (rank(li), seen_at(li)))
     pick = [dict(li, _stale=True) for li in due[:cfg.SALES_STALE_RECHECK_PER_RUN]]
-    return {"due": len(due), "pick": pick}
+    return {"due": len(due), "high": sum(rank(li) == 1 for li in due), "pick": pick}
 
 
 def last_full_sweep():
@@ -454,18 +467,23 @@ def fill_versions(tok, cards, stats, t):
 _DRAIN = None
 
 
+def psa_fields(r):
+    return {"Variety": r.get("variety"), "Brand": r.get("brand"), "CardNumber": r.get("card_number") or r.get("number"),
+            "Grade": r.get("grade")}
+
+
 def psa_cert_info(cert, budget, card_id=None, stats=None):
     """PSA cert label fields (Variety, Brand). A cert already in psa_certs costs nothing. A new one goes through
     the hub-featured Edge Function, which calls PSA's new API once, saves the cert to psa_certs (so nobody pays
     for it again) and takes the call from the shared daily count, leaving PSA_MEMBER_RESERVE for members.
     Returns None when PSA has no such cert, "retry" on an error (Dec 18 2026; was the old API, refused with 403)."""
     global _DRAIN
-    rows = supa.select("psa_certs", {"select": "status,variety,brand", "cert": f"eq.{cert}"})
+    rows = supa.select("psa_certs", {"select": "status,variety,brand,card_number,grade", "cert": f"eq.{cert}"})
     if rows and rows[0]["status"] in ("ok", "not_found"):
         if stats is not None:
             stats["psa_cached"] += 1
         r = rows[0]
-        return {"Variety": r.get("variety"), "Brand": r.get("brand")} if r["status"] == "ok" else None
+        return psa_fields(r) if r["status"] == "ok" else None
     budget.spend()
     if _DRAIN is None:
         sec = supa.select("app_secrets", {"select": "value", "name": "eq.drain_token"})
@@ -478,7 +496,7 @@ def psa_cert_info(cert, budget, card_id=None, stats=None):
     if st in ("limit", "no_token"):
         raise OutOfCalls
     if st == "ok":
-        return {"Variety": d.get("variety"), "Brand": d.get("brand")}
+        return psa_fields(d)
     if st == "not_found":
         return None
     print("PSA lookup failed for", cert, d)
@@ -494,6 +512,7 @@ def main():
         tok = ebay_token()
         budget = Budget(cfg.SALES_MAX_CALLS_PER_RUN)
         rows, seen_ids = {}, set()
+        unnumbered = {}                                       # slabs with no card number in the title (slab_numbers.py)
         srows = {}                                            # sealed listings (sealed.py)
         try:
             products = supa.select("products")
@@ -516,6 +535,8 @@ def main():
             row = to_listing(it, matcher, t)
             if row:
                 rows[row["external_id"]] = row
+            elif slab_numbers.is_candidate(it, matcher):
+                unnumbered[f"ebay:{it['itemId']}"] = it
         last = last_full_sweep()
         full = last is None or t - last >= timedelta(minutes=cfg.SALES_FULL_SWEEP_MINUTES - 5)
         window = f"buyingOptions:{{AUCTION}},itemEndDate:[{iso(t)}..{iso(t + timedelta(minutes=cfg.SALES_ENDING_WINDOW_MINUTES))}]"
@@ -562,6 +583,13 @@ def main():
             _, bf_complete, bf_seen = listing_backfill.run(search, tok, budget, matcher_cards, take, stats, OutOfCalls)
         except Exception as e:                                # never stops the price run
             stats["backfill_error"] = str(e)[:200]
+        try:                                                  # 5. slabs with no number in the title (Dec 21)
+            rows.update(slab_numbers.run(unnumbered, tok, budget, stats, t,
+                                         build=lambda it: to_listing(it, matcher, t),
+                                         specs_of=item_specs, cert_of=parse_cert, psa_info=psa_cert_info,
+                                         psa_budget=Budget(cfg.SLAB_NUMBER_PSA_PER_RUN), out_of_calls=OutOfCalls))
+        except Exception as e:                                # never stops the price run
+            stats["slab_number_error"] = str(e)[:200]
         stats["matched"] = len(rows)
         stats["sealed_matched"] = len(srows)
         batch = list(rows.values())
@@ -590,7 +618,7 @@ def main():
         missing = {li["external_id"] for li in active if li.get("card_id") in bf_complete and li["external_id"] not in bf_seen}
         stats["backfill_missing"] = len(missing)
         stale = stale_listings(active, ended, seen_ids | bf_seen, t, missing)
-        stats["stale_due"] = stale["due"]
+        stats["stale_due"], stats["stale_high_due"] = stale["due"], stale["high"]
         ended += stale["pick"]
         stats["stale_checked"] = stats["stale_live"] = stats["stale_unknown"] = 0
         utok = None

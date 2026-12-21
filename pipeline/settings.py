@@ -42,7 +42,17 @@ SLAB_PAGES_PER_QUERY = 5           # PLACEHOLDER: 200 listings per page (~15 Bro
 # Buy It Now listings the capped searches stopped seeing are never settled (the sweep is never "complete").
 # Each run looks up the oldest unseen ones on eBay, so sold or ended listings leave card pages and sold ones become sales.
 SALES_STALE_RECHECK_HOURS = 6      # PLACEHOLDER: not seen by search for this long
-SALES_STALE_RECHECK_PER_RUN = 30   # PLACEHOLDER: GetItem lookups per run (~2,900/day; eBay allows 5,000/day). Dec 13: was 20; ~3,000/day GetItem were in use with 20
+# Dec 21 (David): was 30. Runs went from every 15 min to hourly on Dec 18, which cut lookups to 720/day against
+# ~30,000 waiting listings (Itachi N-203 PSA 9 sold Dec 20 and never reached sales). 120 hourly = ~2,900/day again.
+SALES_STALE_RECHECK_PER_RUN = 120  # PLACEHOLDER: GetItem lookups per run (eBay allows 5,000/day)
+# Slabs and expensive raw cards skip the line, about once a day each (~800 listings).
+SALES_STALE_PRIORITY_PRICE = 500   # PLACEHOLDER: a raw card at this price or more counts as high value; every slab does
+SALES_STALE_PRIORITY_HOURS = 24    # PLACEHOLDER: high-value listing unseen this long goes ahead of the ordinary ones
+# Graded listings whose title has no card number (slab_numbers.py, Dec 21): the number comes from the seller's
+# item details, else the PSA label. PSA calls share the 50/day plan; PSA_MEMBER_RESERVE stays free for members.
+SLAB_NUMBER_SPECS_PER_RUN = 15     # PLACEHOLDER: eBay item details read per run (1 Browse call each)
+SLAB_NUMBER_PSA_PER_RUN = 1        # PLACEHOLDER: new PSA certs looked up per run (~24/day at most)
+SLAB_NUMBER_GAME_WORDS = ["CCG", "BANDAI"]   # PLACEHOLDER: the title must say one of these
 # Card-by-card listing search (listing_backfill.py, Dec 13). PLACEHOLDERS for David.
 # eBay allows 5,000 Browse calls a day; ~3,650 were already used (Dec 13). 8 cards per 15-min run = ~770 calls/day,
 # one pass over all ~4,300 cards about every 5-6 days. Raise it if the daily count leaves room.
