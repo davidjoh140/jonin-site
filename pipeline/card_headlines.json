@@ -1,0 +1,6 @@
+{
+  "_about": "Hand-written lines for About this card (pipeline/about_card.py). Add a card as \"<set>:<number>\". h = the headline, note = the smaller line under it (optional), hide_note = true drops the card's database note from Details because the lines already say it. Cards not listed here get an automatic headline.",
+  "cards": {
+    "T3:PR-071": {"h": "From the 2011 Ultimate Battle tin", "note": "One version only. It’s shiny, but it isn’t counted as a holo.", "hide_note": true}
+  }
+}

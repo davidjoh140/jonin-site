@@ -481,6 +481,7 @@ import sealed_pages as SP
 import card_game as CG   # Bandai's new 2027 Naruto Card Game, own tables and pages (David, Dec 16 2026)
 import sets_build as SB
 import titles as T
+import about_card as ABT   # About this card on every card page (David, Dec 22 2026)
 featured_in = lambda c: AB.featured_in(c)
 
 NOTES = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'character_notes.json')
@@ -1675,19 +1676,6 @@ def related_rows(c, s, set_cards, char_lists, chars_by_name, skip=()):
     return '\n'.join(out)
 
 
-def quick_links(c, s, set_cards, char_lists, chars_by_name):
-    """Right under the card name: one-tap links to the character's and set's pages, so the next click is on the first screen."""
-    out, seen = [], set()
-    for x in re.split(r'\s*&\s*', c['name']):
-        ch = char_of(x, chars_by_name)
-        if ch and ch['slug'] not in seen and char_lists.get(ch['slug']):
-            seen.add(ch['slug'])
-            out.append(f'<a class="qlink" href="/character/{ch["slug"]}/" data-jt="quick-link" data-jt-to="character">'
-                       f'<img src="/chars/{ch["slug"]}.webp" alt="" width="22" height="22">All {len(char_lists[ch["slug"]])} {e(ch["label"])} cards →</a>')
-    out.append(f'<a class="qlink" href="/set/{set_slug(s)}/" data-jt="quick-link" data-jt-to="set">{sym_img(s)}{e(s["name"])}: {len(set_cards)} cards →</a>')
-    return f'<p class="qlinks">{"".join(out)}</p>'
-
-
 def near_top(c, s, set_cards, char_lists, chars_by_name):
     """A small 4-card row near the top of the card page (the first character's best cards, or the set's for jutsu and other
     cards with no character). Returns (html, cards shown) so the bottom rows don't repeat them."""
@@ -1718,18 +1706,6 @@ def detail_icon(f, v):
     return name if os.path.isfile(os.path.join(ROOT, 'icons', f'{name}.png')) else ''
 
 
-DET_WIDE = ('Note', 'Sealed products')   # long values get a full-width row at the bottom of Card details
-
-
-def det_cells(rows):
-    """Card details grid cells. The last short cell is marked so CSS can stretch it to the row end (no gaps in the lines)."""
-    short = [r for r in rows if r[0] not in DET_WIDE]
-    wide = [r for r in rows if r[0] in DET_WIDE]
-    out = [f'<div{" class=\"lst\"" if i == len(short) - 1 else ""}><dt>{k}</dt><dd>{v}</dd></div>' for i, (k, v) in enumerate(short)]
-    out += [f'<div class="wide"><dt>{k}</dt><dd>{v}</dd></div>' for k, v in wide]
-    return ''.join(out)
-
-
 def detail_html(f, v):
     """Value with its icon, linking to the card list filtered on it (e.g. /#el=Fire)."""
     ic = detail_icon(f, v)
@@ -1756,7 +1732,7 @@ def foil_art_live():
 
 def card_guides(c, s):
     """SEO brief 2026-12-01: contextual links from a card page to the collector guides that explain it (rarity mark,
-    edition stamp, Alt Art /20). Foil types are linked by foil_note(). Only published guides are linked."""
+    edition stamp, Alt Art /20), as a list. Foil types are linked by foil_note(). Only published guides are linked."""
     g, out = AB.guide_link, []
     r = c.get('r') or ''
     if r == 'Starter':
@@ -1775,7 +1751,7 @@ def card_guides(c, s):
     if any(k != 'Raw' for ed in grade_ranges(c).values() for k in ed):
         out.append(g('naruto-ccg-psa-grading-guide', 'How PSA grades Naruto cards'))
     out = [x for x in out if x]
-    return f'<p class="mt guides">Collector guides: {" · ".join(out)}</p>\n' if out else ''
+    return out
 
 
 def card_a(c):
@@ -1853,7 +1829,7 @@ def foil_note(c, s):
     if 'placeholders until confirmed' in (s.get('notes') or ''):
         out.append('Printing details for this set are still being confirmed.')
     more = f' <a href="{FOIL_ART}">How to tell the foils apart</a>' if foil_art_live() and c['s'] != 'P' else ''
-    return f'<section class="aboutv"><h3>About this version</h3><p>{" ".join(out)}{more}</p></section>\n'
+    return " ".join(out) + more
 
 
 ACT_MIN = 2   # placeholder: collector counts show once at least this many people track the card (1 is usually just us)
@@ -2060,14 +2036,6 @@ def about_card(c, s, set_cards, char_lists, chars_by_name):
     art = 'an' if re.match(r'^[AEIOU]', what) else 'a'
     out.append(f'{e(c["name"])} ({e(c["n"])}) is {art} {what} from {set_phrase(s)} in the original Bandai Naruto CCG'
                + (f', released {e(rel)}.' if rel else '.'))
-    chips = []   # card page polish (David, Dec 1): the key counts as chips above the prose
-    i = next((k for k, x in enumerate(set_cards) if x is c), None)
-    if i is not None and len(set_cards) > 1:
-        chips.append(f'<b>#{i + 1}</b> of {len(set_cards)} in the set')
-        same_r = sum(1 for x in set_cards if x.get('r') == c['r']) if known_rar(c) else 0
-        if 0 < same_r < len(set_cards):   # skip "one of 112 Promos" when the whole set is one rarity
-            chips.append(f'The only {e(c["r"])} in the set' if same_r == 1 else
-                         f'<b>1</b> of {same_r} {e(c["r"])}{"" if c["r"].endswith("s") or "/" in c["r"] else "s"}')
     stats = []
     if c.get('el'):
         stats.append(f'{e(c["el"])} element')
@@ -2083,20 +2051,8 @@ def about_card(c, s, set_cards, char_lists, chars_by_name):
     eds = [x for x in (c.get('ed') or []) if x]
     if v:
         n_ver = max(1, len(v)) * max(1, len(eds))
-        chips.append(f'<b>{n_ver}</b> version{"" if n_ver == 1 else "s"}')
         out.append(f'Collectors track it as {plural(n_ver, "version")}: {", ".join(e(x) for x in v)}'
                    + (f', each in {" and ".join(e(x) for x in eds)}' if len(eds) > 1 and len(v) > 1 else f', in {" and ".join(e(x) for x in eds)}' if eds else '') + '.')
-    keys = {id(x) for x in set_cards}
-    seen = set()
-    for part in re.split(r'\s*&\s*', c['name']):
-        ch = char_of(part, chars_by_name)
-        if not ch or ch['slug'] in seen or not char_lists.get(ch['slug']):
-            continue
-        seen.add(ch['slug'])
-        cl = char_lists[ch['slug']]
-        here = sum(1 for x in cl if id(x) in keys)
-        chips.append(f'<a href="/character/{ch["slug"]}/">{e(ch["name"])}</a>: <b>{len(cl)}</b> card{"" if len(cl) == 1 else "s"}'
-                     + (f', {here} in this set' if here > 1 else ''))
     others = [x for x in NAME_INDEX.get(c['name'], []) if x is not c]
     if others and len(others) <= SAME_NAME_MAX:
         out.append(f'Other cards named {e(c["name"])}: '
@@ -2105,8 +2061,7 @@ def about_card(c, s, set_cards, char_lists, chars_by_name):
         out.append(f'{plural(len(others), "other card")} {"is" if len(others) == 1 else "are"} also named {e(c["name"])}.')
     if not c.get('pr') and c.get('pb') is None and not card_sales(c):   # graded/private sales count too (Dec 12)
         out.append('Jonin has no checked sale of this card yet.')
-    cs = f'<ul class="facts">{"".join(f"<li>{x}</li>" for x in chips)}</ul>' if chips else ''
-    return f'<section class="aboutc"><h3>About this card</h3>{cs}<p>{" ".join(out)}</p></section>\n'
+    return " ".join(out)
 
 
 def price_story(c):
@@ -2382,33 +2337,6 @@ def sales_block(c):
             'Report the sale →</a></p></section>')
 
 
-def rank_links(c, ranks, pops):
-    """Most valuable / most popular / article links, plain text (no emoji badges), for Records & rankings."""
-    arts = AB.FEATURED.get(c['s'] + ':' + c['n']) or []
-    li = []
-    if ranks:
-        li.append('<li><span>Most valuable</span>' + ' · '.join(
-            f'<a href="/character/{ch["slug"]}/most-valuable/">#{r} {e(ch["label"])}</a>' for ch, r in ranks) + '</li>')
-    if pops:
-        li.append('<li><span>Most popular</span>' + ' · '.join(
-            f'<a href="/most-popular/">#{r} overall</a>' if ch is None else
-            f'<a href="/character/{ch["slug"]}/most-popular/">#{r} {e(ch["label"])}</a>' for ch, r in pops) + '</li>')
-    li += [f'<li><span>Featured in</span><a href="/articles/{sl}/">{e(t)}</a></li>' for sl, t in arts]
-    return f'<ul class="ranks">{"".join(li)}</ul>' if li else ''
-
-
-def records_block(c, ranks, pops):
-    """Records & rankings: record sale (photo), price history chart, list ranks. Folded (tertiary), still in the HTML."""
-    t = c.get('top') or []
-    rec = ''
-    if len(t) > 4 and t[4] and not sale_photo(c):
-        rec = (f'<p class="rec">Record sale: <b>{money(t[4])}</b> · {e(t[2])}{" · " + e(sale_date(t[3])) if len(t) > 3 and t[3] else ""}</p>')
-    body = rank_links(c, ranks, pops) + rec + f'<div class="recgrid">{sold_slab(c)}{history_block(c)}</div>'
-    if not (rank_links(c, ranks, pops) or rec or sold_slab(c) or history_block(c)):
-        return ''
-    return f'<details class="cpsec recs"><summary><h2>Records &amp; rankings</h2></summary>{body}</details>'
-
-
 def club_box(c):
     """One Jonin Club box (replaces the blurred teaser and the repeated upgrade links). Only real, live benefits.
     Hidden for members (html.jmem)."""
@@ -2522,35 +2450,11 @@ def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None
            f"A {c['ghg']} copy {'last sold for ' + graded_text(c).removeprefix('last sold ') if graded_one(c) else 'sells for ' + graded_text(c)}." if c.get('gh') else ''),
         f"{rar_word(c)}{(c['el'] + ' ') if c.get('el') else ''}{c['t']} card, {slab_set(s).split(':')[0]} of the Bandai Naruto CCG.",
         f"Printings: {', '.join(c.get('v') or [])}{'; ' + ' and '.join(eds) if eds else ''}."])
-    psa = (f'<a href="{e(PSA_POP + PSA[c["s"]])}" target="_blank" rel="noopener">PSA pop report · {e(set_label(s))}</a>'
-           if c['s'] in PSA else '<a href="https://www.psacard.com/pop/tcg-cards" target="_blank" rel="noopener">PSA pop report</a>')
-    psa += f'<a href="{CGC_POP}" target="_blank" rel="noopener">CGC pop report</a>'
+    psa = [f'<a href="{e(PSA_POP + PSA[c["s"]]) if c["s"] in PSA else "https://www.psacard.com/pop/tcg-cards"}" target="_blank" rel="noopener">PSA pop report ↗</a>',
+           f'<a href="{CGC_POP}" target="_blank" rel="noopener">CGC pop report ↗</a>']
     # SEO plan 3.4: the scan is the card page's largest image above the fold, so it loads first.
     art = (f'<img src="{e(img)}" alt="{e(card_alt(c, s))}" width="750" height="1050" fetchpriority="high">'
            if img else f'<div class="noimg"><b>{e(c["n"])}</b><span>{e(c["t"])} · scan coming soon</span></div>')
-    cy = set_year(s)
-    rows = [*([('Year', f'<a href="/year/{cy}/">{cy}</a>')] if cy else []),
-            ('Set', f'<a class="stag" href="/set/{set_slug(s)}/">{sym_img(s)}{e(s["name"])}</a>'
-                    f'<span class="ddsub">{e(set_label(s))}{" · " + e(s["rel"]) if s.get("rel") else ""}</span>'),
-            ('Number', f'<span class="cnum">{e(c["n"])}</span>'), *([('Rarity', e(c['r']))] if known_rar(c) else []), ('Type', e(c['t'])),
-            *[(k, detail_html(f, c[f])) for k, f in (('Element', 'el'), ('Turn cost', 'tc'), ('Hand cost', 'hc'), ('Village', 'vil'))
-              if c.get(f) not in (None, '')],   # approved scan details (cards.json el/tc/hc/vil), with the scan-cut icon
-            ('Editions', ', '.join(e(x) for x in eds) or '—'),
-            ('Printings', ', '.join(e(v) for v in (c.get('v') or [])))]
-    cl = char_links_for(c, chars_by_name or {})
-    if cl:
-        rows.insert(2 if cy else 1, ('Character', cl))
-        chs = []
-        for x in re.split(r'\s*&\s*', c['name']):
-            ch = char_of(x, chars_by_name or {})
-            if ch and ch['slug'] + ':' + ch['label'] not in chs:
-                chs.append(ch['slug'] + ':' + ch['label'])
-        # Votes row removed from the card page (redesign, David 2026-11-30); voting stays on the character pages.
-    if c.get('note'):
-        rows.append(('Note', e(c['note'])))
-    dk = [SEALED_BY_ID[x] for x in (c.get('dk') or []) if x in SEALED_BY_ID]
-    if dk:   # the theme / starter decks whose card list has this card (deck_cards, 2026-11-30)
-        rows.append(('Sealed products', ', '.join(f'<a href="/sealed/{e(x["slug"])}/#inside">{e(x["name"])}</a>' for x in dk)))
     # F07 (plan v2): the page is about one card. No Product, Offer or price properties: Jonin doesn't sell the card,
     # and price wording (A07) isn't settled. The scan is the page's main image, with the same words as its alt text.
     thing = {'@type': 'Thing', 'name': f"{c['name']} ({c['n']})", 'description': desc, 'url': url,
@@ -2567,17 +2471,9 @@ def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None
     nav = ''.join([
         f'<a class="pn" href="/card/{slug(prev)}/" rel="prev">‹ {e(prev["n"])} {e(prev["name"])}</a>' if prev else '<span></span>',
         f'<a class="pn" href="/card/{slug(nxt)}/" rel="next">{e(nxt["n"])} {e(nxt["name"])} ›</a>' if nxt else '<span></span>'])
-    links = (f'<p class="plinks"><a href="{e(sold(card_q(c), 'slab', c))}" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="slab">eBay sold · slabs ↗</a>'
-             f'<a href="{e(sold(card_q(c), 'raw', c))}" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="raw">eBay sold · raw ↗</a>{psa}'
-             '<a href="/price-guide/">Naruto CCG price guide</a></p>')
     new = cp4(c)
     slot = f'<div class="fsslot" data-fsslot data-kind="{"graded" if c.get("gh") and not c.get("pr") else "raw"}"{grade_ranges_attr(c)}></div>'
-    if new:   # .cp4 (David, Dec 6): panels Value (price + sales tabs), Buy (listings), About this card (this section)
-        side_det, mid = '', ''
-        det_head, det_text = f'<h2 data-hk="札">About this card</h2><dl>{det_cells(rows)}</dl>{card_text(c)}', ''
-    else:
-        side_det, mid = '', f'{slot}\n{sales_block(c)}'
-        det_head, det_text = f'<h2>Card details</h2><dl>{det_cells(rows)}</dl>', card_text(c)
+    side_det, mid = '', '' if new else f'{slot}\n{sales_block(c)}'
     body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/sets/">Sets</a> › <a href="/set/{set_slug(s)}/">{e(s["name"])}</a> › {e(c["n"])}</nav>
 {'<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700&amp;display=swap" rel="stylesheet">' if new else ''}
 <article class="cardpage cp3{' cp4 cp5' if new else ''}">
@@ -2592,13 +2488,8 @@ def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None
 {f'<p class="disc">{DISCLOSURE}</p>{sales_section(c)}</div></div>{shop_section(c)}<div class="info more">' if new else ''}
 {mid}
 {'' if new else grade_table(c)}
-{records_block(c, ranks, pops)}
 {club_box(c)}
-<section class="cpsec cpdet{' pnl pabout' if new else ''}">{det_head}
-{about_card(c, s, set_cards, char_lists or {}, chars_by_name or {})}{foil_note(c, s)}
-<h3 class="resh">Collector resources</h3>{quick_links(c, s, set_cards, char_lists or {}, chars_by_name or {})}{card_guides(c, s)}{links}{det_text}
-<p class="mt sellnote"><a href="/sell/" data-jt="sell-click" data-jt-from="card-page">Have this card? We buy collections, any size →</a>{(' · ' + x) if (x := AB.guide_link('how-to-sell-naruto-cards', 'How and where to sell Naruto cards')) else ''}</p>
-<p class="slabname"><span>Slab label: {e(slab_name(c, s))}</span><button type="button" class="fbcard" data-fb data-fbcard>Something wrong or missing? Tell us</button></p></section>
+{ABT.section(c, s, set_cards, char_lists or {}, chars_by_name or {}, ranks, pops, psa)}
 {newbie('card')}
 </div>
 </article>
@@ -3161,13 +3052,9 @@ def write(path, text):
     return 0
 
 
-FP_VER = 'g'   # first letter of lastmod hashes; bump when content_fingerprint() changes so dates carry over
-               # 'g' Dec 22 2026: the small print left the fingerprint. 'f' same day: card page redesign moved the same facts around; not a content change, so dates stay
+FP_VER = 'h'   # first letter of lastmod hashes; bump when content_fingerprint() changes so dates carry over
+               # 'h' Dec 22 2026: About this card laid out again from the same facts, so dates stay. 'g' same day: the small print left the fingerprint. 'f' before that: card page redesign moved the same facts around; not a content change, so dates stay
 LASTMOD = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lastmod.json')
-# Dec 21 2026, one-time: real dates for pages that shared text had re-dated. {url: [date it had, real date]}. Only read
-# in the build that switches a page to FP_VER 'e', and only if its date hasn't moved since. Safe to delete after that.
-LASTMOD_FIX = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lastmod_fix.json')
-
 
 def page_path(u):
     rel = u[len(SITE) + 1:]
@@ -3178,9 +3065,9 @@ FP_SKIP = (
     r'<details class="pvinfo">.*?</details>',                             # "How these prices work" small print on card pages
     r'<p class="mt sellnote">.*?</p>',                                    # "Have this card?" sell note
     r'<aside class="newbie"[^>]*>.*?</aside>',                            # "New to Jonin?" sign-up note
-    r'<p class="(?:qlinks|mt guides|plinks)">.*?</p>',                    # Collector resources link rows
-    r'<li><span>(?:Most valuable|Most popular|Featured in)</span>.*?</li>',   # Records & rankings: ranks move with other cards
-    r'<li><a href="/character/[^"]*">[^<]*</a>: <b>[\d,]+</b> cards?[^<]*</li>',   # how many cards the character has
+    r'<div class="ab-sell">.*?</a></div>',                                # About this card: sell line
+    r'<div class="ab-links">.*?</div></div>|<details class="ab-feat">.*?</details>',   # its link columns and "Featured in"
+    r'<p class="?ab-rk"?>.*?</p>',                                        # ranks move with other cards
 )
 
 
@@ -3213,7 +3100,6 @@ def lastmods(urls):
     """Sitemap <lastmod> per page: the date a page's content last changed. pipeline/lastmod.json keeps a
     content hash and date per URL; the date only moves when the hash does, so unchanged builds stay identical."""
     old = json.load(open(LASTMOD)) if os.path.exists(LASTMOD) else {}
-    fix = json.load(open(LASTMOD_FIX)) if os.path.exists(LASTMOD_FIX) else {}
     today, new = datetime.date.today().isoformat(), {}
     for u in urls:
         p = page_path(u)
@@ -3223,8 +3109,7 @@ def lastmods(urls):
         if prev and prev[0] == h:
             new[u] = prev
         elif prev and h and prev[0][:1] != FP_VER:
-            was, real = fix.get(u) or ('', '')
-            new[u] = [h, real if was == prev[1] else prev[1]]   # fingerprint rule changed, not the page: keep its date (one-time switch)
+            new[u] = [h, prev[1]]   # fingerprint rule changed, not the page: keep its date (one-time switch)
         else:
             new[u] = [h, today]
     return new
@@ -3454,6 +3339,7 @@ def main():
     chars = load_chars()
     chars_by_name = {nm: ch for ch in chars for nm in ch['names'] + ch['extra']}
     AB.setup(sys.modules[__name__])
+    ABT.setup(sys.modules[__name__])
     SP.setup(sys.modules[__name__])   # set pages show each set's sealed products
     SB.setup(sys.modules[__name__], SP)   # Sets section: /sets/, set facts, set art, set-checklist.json
     SEALED_BY_ID.clear()

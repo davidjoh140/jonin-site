@@ -685,6 +685,35 @@ def write_grade_ranges(sales):
     return len(out)
 
 
+CARD_RECORDS = Path(__file__).resolve().parent / "card_records.json"
+
+
+def card_records(sales):
+    """Top sale per card and printing, for "About this card" (David, Dec 22 2026):
+    {card_id: {"n": sales counted, "v": {printing: [price, edition, "Raw" or "PSA 10", date]}}}. Same sale rules as best_sales."""
+    out, best = {}, {}
+    for x in sales:
+        cid, price = x.get("card_id"), float(x.get("price") or 0)
+        pr = x.get("printing") or "Normal"
+        if not cid or price <= 0 or x.get("status") != "approved" or pr == "?" or (x.get("edition") or "") == "?":
+            continue
+        r = out.setdefault(cid, {"n": 0, "v": {}})
+        r["n"] += 1
+        k = (price, x.get("sold_at") or "", x.get("id") or 0)
+        if (cid, pr) not in best or k > best[(cid, pr)]:
+            best[(cid, pr)] = k
+            r["v"][pr] = [_num(x["price"]), x.get("edition") or "", grade_label(x), day(x.get("sold_at"))]
+    return out
+
+
+def write_card_records(sales):
+    out = card_records(sales)
+    text = json.dumps(out, separators=(",", ":"), sort_keys=True) + "\n"
+    if not CARD_RECORDS.exists() or CARD_RECORDS.read_text() != text:
+        CARD_RECORDS.write_text(text)
+    return len(out)
+
+
 VOTES = Path(__file__).resolve().parent / "votes.json"
 
 
@@ -931,6 +960,7 @@ def main():
         write_recent_big_sales(sales, approved)
         write_card_history(sales)
         write_grade_ranges(sales)
+        write_card_records(sales)
         try:                                   # /help/ "What the data covers" (counts only)
             pend = len(supa.select("sales", {"select": "id", "status": "eq.pending"}))
             write_coverage(sales, len(data["cards"]), pend)
