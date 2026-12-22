@@ -886,10 +886,10 @@
     if (!hit) return ['<span class="rs-pr no">No price yet</span>', '&nbsp;'];
     var x = hit.row, sub = !hit.label ? x.sales_count + ' sale' + (x.sales_count == 1 ? '' : 's')
       : x.condition && x.printing === r.p && ek(x.edition) === ek(r.e) ? 'from ' + esc(x.condition) + ' sales'
-      : x.condition ? 'from ' + esc((x.printing || 'Normal').replace(/ foil$/, '')) + (x.edition && x.edition !== r.e ? ' ' + esc(x.edition === '1st Edition' ? '1st' : x.edition) : '') : 'all conditions';
+      : x.condition ? 'from ' + esc((x.printing || 'Normal').replace(/^(?!Flat)(.*) foil$/, '$1')) + (x.edition && x.edition !== r.e ? ' ' + esc(x.edition === '1st Edition' ? '1st' : x.edition) : '') : 'all conditions';
     return ['<span class="rs-pr' + (hit.label ? ' est' : '') + '" title="' + esc(hit.label || 'Jonin estimate for this version and condition') + '">' + (hit.label ? '≈ ' : '') + money(x.estimate) + '</span>', sub];
   }
-  var short1 = function (p) { return p.replace(/ foil$/, ''); }, shortE = function (e) { return e === '1st Edition' ? '1st' : e; };
+  var short1 = function (p) { return p.replace(/^(?!Flat)(.*) foil$/, '$1'); }, shortE = function (e) { return e === '1st Edition' ? '1st' : e; };
   function paintCard() {
     var c = S.c, r = S.raw; if (!c || !r || r.pick || r.find) return;
     var vs = c.v && c.v.length ? c.v : ['Normal'], eds = (c.ed || []).filter(Boolean), pr = S.pr, pt = priceTop();
@@ -1061,7 +1061,7 @@
       '<span class="rs-lv"><label class="rs-in"><i>$</i><input inputmode="decimal" data-rslv="' + i + '" value="' + (own ? esc(x.mv) : '') + '" placeholder="' + (has ? esc((+x.est).toFixed(2)) : '0.00') + '" aria-label="Market value"></label>' +
       '<small>' + note + '</small><a class="rs-eb" href="' + esc(ebaySold(x)) + '" target="_blank" rel="sponsored noopener" data-jt="raw-lot-ebay">eBay sold ↗</a></span>' +
       '<button type="button" class="rs-x" data-rslrm="' + i + '" aria-label="' + (qOf(x) > 1 ? 'Remove one copy of ' : 'Remove ') + esc(x.name) + '">' + (qOf(x) > 1 ? '−' : '×') + '</button>' +
-      '<span class="rs-lsel">' + sel(i, 'p', vs.map(function (p) { return [p, p.replace(/ foil$/, '')]; }), x.p, 'Foil') +
+      '<span class="rs-lsel">' + sel(i, 'p', vs.map(function (p) { return [p, p.replace(/^(?!Flat)(.*) foil$/, '$1')]; }), x.p, 'Foil') +
       sel(i, 'e', eds.map(function (e) { return [e, e === '1st Edition' ? '1st' : e]; }), x.e, 'Edition') +
       sel(i, 'cond', CONDS.map(function (y) { return [y[0], y[0]]; }), x.cond, 'Condition') + '</span></div>';
   }
