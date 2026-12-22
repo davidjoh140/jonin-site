@@ -45,7 +45,7 @@ async function sendDiscord(bot: string, r: Row): Promise<string | null> {
     url: slabUrl(r),
     description: `**${money(r.price)}** · Sold by ${r.vendor_name}${r.note ? `\n${r.note.slice(0, 200)}` : ""}\n${why(r)}`,
     color: 0xc8102e,
-    footer: { text: "Jonin featured slab · sold by the vendor, not Jonin" },
+    footer: { text: "Jonin slab for sale · sold by the seller, not Jonin" },
   };
   if (r.photo_url && /^https:\/\//.test(r.photo_url)) embed.image = { url: r.photo_url };
   const body = {

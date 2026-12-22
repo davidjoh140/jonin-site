@@ -76,8 +76,8 @@ Selling yourself usually gets the most per card, but you list, answer questions,
 ## Get a cash offer from Jonin
 
 1. **Send photos** through the [sell form](/sell/): binder pages, the whole pile and close-ups of your best cards.
-2. **Get an offer** from Jonin or a trusted buyer. No obligation, and your info only goes to one buyer with your OK.
-3. **Get paid.** Meet up locally (NJ, NY or PA), ship, or for big collections we'll fly out. Cash, Zelle, Venmo or PayPal.
+2. **Get an offer** from Jonin or a trusted buyer. No obligation, and we only share your info with buyers we trust.
+3. **Get paid.** Meet up (NJ, NY or PA), ship, or we come to you for big collections. Cash, Zelle, Venmo or PayPal.
 
 Jonin or a trusted buyer can make offers on singles, slabs and sealed, from a handful of cards to full collections, including from sellers outside the US. [How Jonin works](/help/) explains where our card data and prices come from.
 
