@@ -112,7 +112,7 @@
     '.ss.raw .rs-torch{top:76px;right:10px;width:46px;height:46px}' +
     '.ss.raw .ss-acts.rs-foot{position:absolute;left:0;right:0;bottom:0;z-index:2;display:block;max-height:calc(100% - 70px);overflow:auto;overscroll-behavior:contain;padding:14px 14px calc(14px + env(safe-area-inset-bottom));background:var(--deep,#110E0C);border:0;border-radius:20px 20px 0 0;font-size:16px}' +
     '.rs-idle{display:flex;align-items:center;gap:10px;min-height:52px}.rs-idle .rs-stat{flex:1;align-items:flex-start;text-align:left;margin:0;gap:3px;min-width:0}.rs-idle .rs-msg{font-size:18px;font-weight:600;line-height:1.25}.rs-idle .rs-sub{font-size:15px}.rs-idle .ss-btn{flex:0 0 auto;min-height:50px;font-size:16px;padding:0 16px}.rs-idle .ok{color:#8be38b}' +
-    '.rs-hd1{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.rs-hd1>b{font:800 23px/1.15 "Baloo 2",sans-serif;min-width:0;overflow-wrap:anywhere}.rs-pr{flex:0 0 auto;font:800 32px/1 "Baloo 2",sans-serif;color:#8be38b}.rs-pr.est{color:#e7c56a}.rs-pr.no{font:600 16px Inter,sans-serif;color:var(--mute,#BDB2A2)}' +
+    '.rs-note{margin:0 0 8px;font-size:16px;font-weight:600;color:#e7c56a}.rs-hd1{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.rs-hd1>b{font:800 23px/1.15 "Baloo 2",sans-serif;min-width:0;overflow-wrap:anywhere}.rs-pr{flex:0 0 auto;font:800 32px/1 "Baloo 2",sans-serif;color:#8be38b}.rs-pr.est{color:#e7c56a}.rs-pr.no{font:600 16px Inter,sans-serif;color:var(--mute,#BDB2A2)}' +
     '.rs-hd2{display:flex;justify-content:space-between;gap:10px;margin-top:3px;font-size:15px;line-height:1.35;color:var(--mute,#BDB2A2)}.rs-hd2 span:last-child{flex:0 0 auto;text-align:right}' +
     '.rs-sets{display:flex;gap:8px;margin-top:12px}.rs-set{flex:1;min-width:0;min-height:50px;padding:0 8px;border-radius:11px;border:1px solid var(--edge,#3A332B);background:var(--panel,#1E1A16);color:var(--ink,#F7F1E3);font:600 16px Inter,sans-serif;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rs-set[aria-expanded=true]{border-color:var(--red,#C9474B);box-shadow:inset 0 0 0 1px var(--red,#C9474B)}.rs-set.one{cursor:default;color:var(--mute,#BDB2A2);background:none}' +
     '.rs-menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin-top:8px}.rs-menu .ss-v{display:flex;align-items:center;justify-content:center;gap:7px;min-height:52px;padding:4px 8px;font-size:16px;line-height:1.15}.rs-menu .ss-v img{width:28px;border-radius:3px}.rs-menu small{font-size:15px;font-weight:500;opacity:.8}' +
@@ -459,15 +459,18 @@
        many with the same frame: same card moved, tilted and blurred 13+, another card at most 8. A miss only costs one extra read.
      - ONE TAP: + List (or + Collection) puts the card away and leaves the camera ready: the bar says what was added, with
        Undo. The card just added is ignored while it stays in view.
-     - ANOTHER COPY: the same card back after AWAY_MS out of view is never added by itself (a hand over the card would
-       count as a copy). The bar offers "+ Another copy". (Was added by itself, Dec 19.)
+     - SAME CARD AGAIN (David, Dec 22: a Wavy Kankuro, then a Diamond one: same name, number and art, so the scanner took the
+       second for the first and kept Wavy). Only the foil tells them apart and the reader can't name a foil type. So when
+       the same card is back after AWAY_MS out of view, it counts as a possible new copy: its sheet shows again with the
+       foil (else edition) choices open, starting from the version picked last. Nothing is added without a tap. Shine on a
+       foil that hides the card for a moment doesn't count: the picture in the outline has to have changed too (RW.moved).
      - After the member touches the foil / edition / condition, a new card doesn't take over for TOUCH_MS.
      - The first TRIES - 1 reads are quick ones (card-identify {quick}: no slow rereads), the last one gets everything.
      - MAX_MISS reads in a row with no card: it stops reading until the picture changes (or a tap on the camera).
      - No worker in this browser: falls back to a tiny grey picture (changed by more than NEW_CARD, or empty).
      The list holds a quantity per row: a copy with the same foil + edition + condition (and no typed value) raises it.
      PLACEHOLDERS (to tune with David): TRIES, AGREE, HOLD_MIN, HOLD_REL, HOLD_EVERY, GONE_N, AWAY_MS, TOUCH_MS. */
-  var TRIES = 3, AGREE = 2, HOLD_MIN = 9, HOLD_REL = .38, HOLD_EVERY = 300, GONE_N = 2, AWAY_MS = 1200, TOUCH_MS = 4000;
+  var TRIES = 3, AGREE = 2, HOLD_MIN = 9, HOLD_REL = .38, HOLD_EVERY = 300, GONE_N = 2, AWAY_MS = 600, TOUCH_MS = 4000;
   /* ART (David, Dec 22 2026: "it's mostly to determine between Kakashis or Sasukes"). When a read gets the name but not
      which card, the same photo's art is compared with every card of that name, on the phone (art-match.js in a worker;
      /art-spots/<name>.bin, built by pipeline/art_spots.mjs). No AI. Points add up over the tries for one card.
@@ -511,12 +514,12 @@
   function setName(c) { var D = J().data(); return ((D && D.byId && D.byId[c.s]) || {}).name || c.s; }
 
   var RW = { stream: null, run: 0, seq: 0, busy: false, left: null, period: '', lastAt: 0, miss: 0, paused: false, lostAt: 0, timer: 0, msg: '', listOpen: false, deaf: 0,
-    lock: null, done: null, again: false, touch: 0, force: false,
+    lock: null, done: null, moved: false, touch: 0, force: false,
     held: 0, hn: 0, hg: null, live: false, asked: 0, askAt: 0, out: 0, top: 0, gone: false, goneAt: 0,
     tries: 0, votes: {}, art: {}, artName: '', opts: null, shot: null };
   function resetTry() { RW.tries = 0; RW.votes = {}; RW.art = {}; RW.artName = ''; RW.opts = null; }
   function unhold() { RW.held = 0; RW.hg = null; RW.live = false; RW.asked = 0; RW.out = 0; RW.gone = false; RW.goneAt = 0; RW.top = 0; }
-  function unlock() { RW.seq++; RW.lostAt = 0; RW.paused = false; RW.lock = null; RW.done = null; RW.again = false; RW.force = false; unhold(); resetTry(); }
+  function unlock() { RW.seq++; RW.lostAt = 0; RW.moved = false; RW.paused = false; RW.lock = null; RW.done = null; RW.force = false; unhold(); resetTry(); }
   // Remember the card in this photo, so the scanner can tell whether it's still there. The middle of its art only: the table
   // around it, and the frame, icons and name box that cards of one type share, would match other cards too.
   function hold(shot, g) {
@@ -551,14 +554,23 @@
     }
     if (yes) {
       RW.out = 0; if (!RW.gone) return;
-      var away = Date.now() - RW.goneAt; RW.gone = false; RW.lostAt = 0; RW.seq++; resetTry(); RW.miss = 0;   // back: drop whatever was being read meanwhile
-      if (away >= AWAY_MS) backAgain(); stat(); return;
+      var away = Date.now() - (RW.lostAt || RW.goneAt), moved = RW.moved; RW.gone = false; RW.lostAt = 0; RW.moved = false; RW.seq++; resetTry(); RW.miss = 0;   // back: drop whatever was being read meanwhile
+      if (away >= AWAY_MS && moved) backAgain(); stat(); return;
     }
     if (++RW.out === 1) RW.outAt = Date.now();
     if (!RW.gone && RW.out >= GONE_N) { RW.gone = true; RW.goneAt = RW.outAt; if (!RW.lostAt) RW.lostAt = RW.outAt; RW.lastAt = 0; resetTry(); stat(''); }
   }
-  // The card that was just added is in view again after being away: maybe another copy.
-  function backAgain() { if (RW.done && RW.done.what === 'list' && !RW.again) { RW.again = true; stat(); } }
+  // The same card is in view again after being away: maybe another copy, maybe another foil. Its sheet, choices open.
+  function backAgain() {
+    var d = RW.done, r = S.raw, c = S.c;
+    if (d) {
+      c = d.c; var o = d.raw; r = { alts: o.alts, wrong: false, menu: '', more: false, p: o.p, e: o.e, cond: o.cond, art: o.art, pr: o.pr };
+      RW.done = null; RW.touch = 0; S.c = c; S.raw = r; S.pr = r.pr || null;
+    } else if (!c || !r || r.pick || r.find || r.menu || r.wrong) return;
+    r.again = true; r.menu = (c.v || []).length > 1 ? 'p' : (c.ed || []).filter(Boolean).length > 1 ? 'e' : '';
+    track('raw-same-again', { listed: !!d }); try { if (navigator.vibrate) navigator.vibrate([40, 60, 40]); } catch (_) {}
+    paintCard(); stat(''); sheetTop();
+  }
   // Tap on the camera, or "None of these, try again": read what's there now, whatever was held.
   function lookAgain() {
     if (RW.paused) unhold();
@@ -595,7 +607,6 @@
     var left = RW.left == null ? '' : RW.left + (RW.shared ? ' free scan' : ' read') + (RW.left === 1 ? '' : 's') + ' left ' + (RW.period === 'month' ? 'this month' : 'today');
     var m = RW.msg, sub = left, btn = '<button type="button" class="ss-btn" data-rsfind>🔍 Search</button>';
     if (!m && RW.paused) { m = 'No card in view'; sub = 'Hold one in the outline, or tap the camera.'; }
-    else if (!m && dn && RW.again) { m = 'Same card again'; sub = dn.name; btn = '<button type="button" class="ss-btn go" data-rscopy>+ Another copy</button>'; }
     else if (!m && dn) { m = '<span class="ok">✓ ' + (dn.what !== 'list' ? 'In your collection' : dn.n > 1 ? dn.n + ' copies on your list' : 'On your list') + '</span>'; sub = dn.name; btn = dn.what === 'list' ? '<button type="button" class="ss-btn" data-rsundo>Undo</button>' : '<button type="button" class="ss-btn" data-rsback>View</button>'; }
     else if (!m) m = 'Looking for a card…';
     idle.hidden = RW.listOpen || (showing && !RW.msg); idle.style.display = idle.hidden ? 'none' : ''; ib.hidden = showing;
@@ -652,6 +663,7 @@
   function autoTick(run) {
     if (run !== RW.run) return;
     var g = null; try { g = tiny(); } catch (_) {}
+    if (g && RW.lock && RW.hg && (RW.out || RW.gone) && diff(g, RW.hg) > NEW_CARD) RW.moved = true;   // the outline shows something else now
     if (g && RW.held) { try { follow(run, g); } catch (_) { RW.live = false; } }
     if (g && !RW.busy && !RW.paused && Date.now() - RW.lastAt >= READ_GAP && (!RW.held || RW.gone || RW.force) && !busySheet() && (RW.force || spread(g) > FILLED)) read(g);
     RW.timer = setTimeout(function () { autoTick(run); }, AUTO_MS);
@@ -728,7 +740,7 @@
           var pk = S.raw && S.raw.pick, key = J().card(all[0]).name + all.slice(0, 3).join(); resetTry();
           hold(shot, g);
           if (pk && pk.key === key) { stat(); return; }   // the same question is already on screen
-          RW.lock = null; RW.done = null; RW.again = false; S.c = null; RW.seq++;
+          RW.lock = null; RW.done = null; S.c = null; RW.seq++;
           pickHtml({ candidates: all, read: o.read, key: key, likely: likely.length ? Math.max(3, Math.min(ART_LIST, first.length + likely.length)) : 0 }); stat('');
         });
         return;
@@ -759,9 +771,9 @@
   function lockCard(id, r, shot, g) {
     var was = RW.lock && RW.lock.id === id && (S.c || RW.done), away = RW.lostAt ? Date.now() - RW.lostAt : 0;
     RW.lostAt = 0; resetTry(); RW.seq++; hold(shot, g);
-    var tap = RW.tapped; RW.tapped = false;
-    if (was) { if (away >= AWAY_MS || tap) backAgain(); stat(''); return; }
-    RW.lock = { id: id }; RW.done = null; RW.again = false; RW.touch = 0; RW.msg = '';
+    var tap = RW.tapped, moved = RW.moved; RW.tapped = RW.moved = false;
+    if (was) { if ((away >= AWAY_MS && moved) || tap) backAgain(); stat(''); return; }
+    RW.lock = { id: id }; RW.done = null; RW.touch = 0; RW.msg = '';
     track('raw-lock'); try { if (navigator.vibrate) navigator.vibrate(40); } catch (_) {}
     showCard(id, r.candidates, r.read);
   }
@@ -776,7 +788,7 @@
   }
   // Search by name or number, inside the panel.
   function findHtml() {
-    S.c = null; S.raw = { find: true }; RW.seq++; resetTry(); RW.done = null; RW.again = false; RW.lock = null;
+    S.c = null; S.raw = { find: true }; RW.seq++; resetTry(); RW.done = null; RW.lock = null;
     if (RW.listOpen) { RW.listOpen = false; paintList(); }
     panel('<div class="rs-ltop"><b>Search</b><button type="button" class="ss-btn" data-rsnext>Back to camera</button></div><input class="rs-q" data-rsfq placeholder="Card name or number, e.g. Naruto or N-001" aria-label="Search cards" autocomplete="off"><div class="rs-grid" id="rs-fl"></div>');
     paintActs(); stat(''); sheetTop(); var i = ov.querySelector('[data-rsfq]'); if (i) i.focus();   // reading stops while searching
@@ -893,7 +905,7 @@
   function paintCard() {
     var c = S.c, r = S.raw; if (!c || !r || r.pick || r.find) return;
     var vs = c.v && c.v.length ? c.v : ['Normal'], eds = (c.ed || []).filter(Boolean), pr = S.pr, pt = priceTop();
-    var h = '<div class="rs-hd1"><b>' + esc(c.name) + '</b>' + pt[0] + '</div><div class="rs-hd2"><span class="rs-num">' + esc(c.n + ' · ' + setName(c)) + '</span><span>' + pt[1] + '</span></div>';
+    var h = (r.again ? '<p class="rs-note">Same card again?' + (vs.length > 1 ? ' Check the foil.' : eds.length > 1 ? ' Check the edition.' : '') + '</p>' : '') + '<div class="rs-hd1"><b>' + esc(c.name) + '</b>' + pt[0] + '</div><div class="rs-hd2"><span class="rs-num">' + esc(c.n + ' · ' + setName(c)) + '</span><span>' + pt[1] + '</span></div>';
     var set = function (k, lab, txt, many) { return '<button type="button" class="rs-set' + (many ? '' : ' one') + '" ' + (many ? 'data-rsmenu="' + k + '" aria-expanded="' + (r.menu === k) + '"' : 'disabled') + ' aria-label="' + lab + ': ' + esc(txt) + '">' + esc(txt) + (many ? ' ▾' : '') + '</button>'; };
     h += '<div class="rs-sets">' + set('p', 'Foil', short1(r.p || 'Normal'), vs.length > 1) + (eds.length ? set('e', 'Edition', shortE(r.e), eds.length > 1) : '') + set('c', 'Condition', r.cond, true) + '</div>';
     if (r.menu === 'p') h += '<div class="rs-menu">' + vs.map(function (p, j) {
@@ -995,25 +1007,19 @@
      one just added is ignored while it's still in view. */
   function putAway(what, at) {
     var c = S.c, r = S.raw;
-    RW.done = { what: what, at: at, n: 1, c: c, raw: r, name: c.name + ' · ' + c.n };
+    var row = what === 'list' ? listGet().find(function (x) { return x.at === at; }) : null;
+    RW.done = { what: what, at: at, n: row ? qOf(row) : 1, c: c, raw: r, name: c.name + ' · ' + c.n };
     if (!RW.lock) RW.lock = { id: J().cid(c) };
-    r.menu = ''; r.more = r.wrong = false; RW.again = false; RW.touch = 0; RW.deaf = Date.now() + 450;
+    r.menu = ''; r.more = r.wrong = r.again = false; RW.touch = 0; RW.deaf = Date.now() + 450;
     S.c = null; S.pr = null; S.raw = null; panel(''); paintActs(); paintList(); stat('');
     try { if (navigator.vibrate) navigator.vibrate(25); } catch (_) {}
   }
-  function copyAdd() {
-    var d = RW.done; if (!d) return;
-    d.at = listPut(d.c, d.raw.p, d.raw.e, d.raw.cond, null); d.n++; RW.again = false; RW.deaf = Date.now() + 450; track('raw-copy', { n: d.n });
-    paintList(); stat('');
-  }
-  // Undo takes the last copy off the list again; with none left the card is back in the sheet.
+  // Undo takes that copy off the list again and the card is back in the sheet.
   function undoAdd() {
-    var d = RW.done; if (!d) return; listTake(d.at); paintList(); track('raw-undo');
-    if (d.n > 1) { d.n--; stat(''); return; }
-    cardBack();
+    var d = RW.done; if (!d) return; listTake(d.at); paintList(); track('raw-undo'); cardBack();
   }
   function cardBack() {
-    var d = RW.done; if (!d) return; RW.done = null; RW.again = false; RW.touch = Date.now();
+    var d = RW.done; if (!d) return; RW.done = null; RW.touch = Date.now();
     S.c = d.c; S.raw = d.raw; S.pr = d.raw.pr || null; paintCard(); stat(''); sheetTop();
   }
   // Prices for list rows (estimates only), cached per card for this visit.
@@ -1157,12 +1163,11 @@
       var from = r && r.pick ? 'list' : r && r.find ? 'search' : 'wrong-card', al = r && r.pick ? r.pick.candidates : r && r.alts ? r.alts.concat(c ? [J().cid(c)] : []) : [];
       track('raw-snap-pick', { from: from });
       if (from !== 'list') { try { if (grab()) hold(RW.shot, tiny()); } catch (_) {} }   // picked by hand: keep it until what's in view changes
-      RW.lock = { id: b.dataset.rsalt }; RW.done = null; RW.again = false; RW.seq++; resetTry(); RW.touch = Date.now(); RW.deaf = Date.now() + 300;
+      RW.lock = { id: b.dataset.rsalt }; RW.done = null; RW.seq++; resetTry(); RW.touch = Date.now(); RW.deaf = Date.now() + 300;
       showCard(b.dataset.rsalt, al, r && r.pick ? r.pick.read : null); return true;
     }
     if (b.matches('[data-rsundo]')) { undoAdd(); return true; }
     if (b.matches('[data-rsback]')) { cardBack(); return true; }
-    if (b.matches('[data-rscopy]')) { copyAdd(); return true; }
     if (b.matches('[data-rsallopts]')) { r.pick.all = true; pickHtml(r.pick); return true; }
     if (b.matches('[data-rslopen]')) { if (r && r.find) { S.raw = null; panel(''); paintActs(); } RW.listOpen = !RW.listOpen; RW.seq++; resetTry(); RW.lastAt = 0; paintList(); sheetTop(); return true; }
     if (b.matches('[data-rslrm]')) { var a = listGet(), x = a[+b.dataset.rslrm]; if (x) { if (qOf(x) > 1) x.q = qOf(x) - 1; else a.splice(+b.dataset.rslrm, 1); listSet(a); } paintList(); return true; }
@@ -1174,7 +1179,7 @@
     if (b.matches('[data-rswrong]')) { r.wrong = !r.wrong; paintMore(); if (r.wrong) { var g3 = ov.querySelector('#rs-more .rs-grid'); if (g3) g3.scrollIntoView({ block: 'nearest' }); } return true; }
     if (b.matches('[data-rsmore]')) { r.more = !r.more; if (!r.more) r.wrong = false; track('raw-more', { open: r.more }); RW.touch = Date.now(); paintMore(); return true; }
     if (b.matches('[data-rsmenu]')) { r.menu = r.menu === b.dataset.rsmenu ? '' : b.dataset.rsmenu; RW.touch = Date.now(); paintCard(); return true; }
-    var picked = function () { r.menu = ''; RW.touch = Date.now(); paintCard(); return true; };
+    var picked = function () { r.menu = ''; r.again = false; RW.touch = Date.now(); paintCard(); return true; };
     if (b.matches('[data-rsp]')) { r.p = (c.v && c.v.length ? c.v : ['Normal'])[+b.dataset.rsp]; return picked(); }
     if (b.matches('[data-rse]')) { r.e = (c.ed || []).filter(Boolean)[+b.dataset.rse]; return picked(); }
     if (b.matches('[data-rsc]')) { r.cond = CONDS[+b.dataset.rsc][0]; return picked(); }
