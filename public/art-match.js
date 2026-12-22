@@ -154,15 +154,18 @@
     return out;
   }
   var slug = function (name) { return String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); };
-  var api = { VER: VER, photo: photo, refOf: refOf, score: score, toGrey: toGrey, pack: pack, unpack: unpack, slug: slug };
+  var api = { VER: VER, features: features, photo: photo, refOf: refOf, score: score, toGrey: toGrey, pack: pack, unpack: unpack, slug: slug };
   if (typeof module === 'object' && module.exports) { module.exports = api; return; }
   root.JoninArt = api;
   /* As a worker: {id, slug, rgba, w, h} -> {id, scores: [[card id, spots], ...] best first} or {id, none: true}. */
   if (typeof WorkerGlobalScope !== 'undefined' && root instanceof WorkerGlobalScope) {
-    var files = {};
+    var files = {}, held = null;
     var load = function (s) { return files[s] || (files[s] = fetch('/art-spots/' + s + '.bin?v=' + VER).then(function (r) { return r.ok ? r.arrayBuffer() : null; }).then(function (b) { return b && b.byteLength > 5 ? unpack(new Uint8Array(b)) : null; }).catch(function () { delete files[s]; return null; })); };
     root.onmessage = function (e) {
       var m = e.data; if (m.warm) { load(m.warm); return; }
+      // "Is that card still there?" (slab-scan.js HOLD): remember a card's picture, then score each look against it
+      if (m.hold) { held = features(toGrey(m.rgba, m.w * m.h), m.w, m.h, REF_MAX); root.postMessage({ id: m.id, n: held.n }); return; }
+      if (m.still) { root.postMessage({ id: m.id, score: held ? score(held, features(toGrey(m.rgba, m.w * m.h), m.w, m.h, 700)) : 0 }); return; }
       load(m.slug).then(function (cards) {
         if (!cards) { root.postMessage({ id: m.id, none: true }); return; }
         var t = Date.now(), f = photo(toGrey(m.rgba, m.w * m.h), m.w, m.h);

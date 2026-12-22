@@ -100,9 +100,28 @@
     '.rs-f{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;min-height:0}.rs-f img{width:58px;border-radius:5px}.rs-f span{font-size:12px}' +
     '.rs-tag{display:inline-block;background:#6b5a2a;color:#fff;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:700;margin-bottom:4px}' +
     'a.ss-btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box}' +
-    '@media (max-height:720px){.rs-cam{height:20vh;min-height:120px}.rs-box{padding:8px}.rs-conds .ss-v{min-height:34px}}' +
-    // Big while it's looking for a card, small once one is found (younguncsensei via David, Dec 22). PLACEHOLDER sizes.
-    '.rs-cam.big{height:min(56vh,calc(133vw - 32px));height:min(56dvh,calc(133vw - 32px));min-height:200px}.rs-cam.big .rs-stat{font-size:14px;padding:10px 8px}';
+    /* RAW MODE LAYOUT (David, Dec 22 2026: "make it larger and more readable"): the camera fills the screen and never moves
+       or resizes; everything else sits on it: the top bar, and one sheet at the bottom (#ss-acts) that shows the found
+       card, the options, the list or just the status. Nothing under 15 px except "#ad" and photo captions. */
+    '.ss.raw{overflow:hidden;height:min(920px,calc(100vh - 24px))}.ss.raw .ss-body{position:absolute;inset:0;padding:0;overflow:hidden}' +
+    '.ss.raw .ss-hd{position:relative;z-index:3;background:linear-gradient(rgba(0,0,0,.7),transparent);padding:10px 8px 16px 12px;pointer-events:none}.ss.raw .ss-hd>*{pointer-events:auto}.ss.raw .ss-hd h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}' +
+    '.ss.raw .ss-mode{margin-right:auto;background:rgba(17,14,12,.82)}.ss.raw .ss-hd .ss-m{min-height:40px;font-size:15px;padding:0 12px}.ss.raw .ss-hd .ss-x{color:#fff;min-width:44px;min-height:44px;font-size:32px}' +
+    '.rs-lbtn{display:none}.ss.raw .rs-lbtn:not([hidden]){display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:0 13px;border-radius:10px;border:1px solid var(--edge,#3A332B);background:rgba(17,14,12,.82);color:#fff;font:600 15px Inter,sans-serif;cursor:pointer}.rs-lbtn b{background:var(--red,#C9474B);border-radius:7px;padding:1px 7px}' +
+    '.ss.raw .rs-cam{position:absolute;inset:0;width:100%;height:100%;min-height:0;aspect-ratio:auto;border-radius:0;margin:0}' +
+    '.ss.raw .rs-guide{top:68px;transform:translateX(-50%);height:min(60%,calc(min(100vw,560px)*1.2));border-width:4px;transition:border-color .15s}.rs-cam.lk .rs-guide{border-color:#8be38b;border-style:solid;box-shadow:0 0 0 999px rgba(0,0,0,.2)}' +
+    '.ss.raw .rs-torch{top:76px;right:10px;width:46px;height:46px}' +
+    '.ss.raw .ss-acts.rs-foot{position:absolute;left:0;right:0;bottom:0;z-index:2;display:block;max-height:calc(100% - 70px);overflow:auto;overscroll-behavior:contain;padding:14px 14px calc(14px + env(safe-area-inset-bottom));background:var(--deep,#110E0C);border:0;border-radius:20px 20px 0 0;font-size:16px}' +
+    '.rs-idle{display:flex;align-items:center;gap:10px;min-height:52px}.rs-idle .rs-stat{flex:1;align-items:flex-start;text-align:left;margin:0;gap:3px;min-width:0}.rs-idle .rs-msg{font-size:18px;font-weight:600;line-height:1.25}.rs-idle .rs-sub{font-size:15px}.rs-idle .ss-btn{flex:0 0 auto;min-height:50px;font-size:16px;padding:0 16px}.rs-idle .ok{color:#8be38b}' +
+    '.rs-hd1{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.rs-hd1>b{font:800 23px/1.15 "Baloo 2",sans-serif;min-width:0;overflow-wrap:anywhere}.rs-pr{flex:0 0 auto;font:800 32px/1 "Baloo 2",sans-serif;color:#8be38b}.rs-pr.est{color:#e7c56a}.rs-pr.no{font:600 16px Inter,sans-serif;color:var(--mute,#BDB2A2)}' +
+    '.rs-hd2{display:flex;justify-content:space-between;gap:10px;margin-top:3px;font-size:15px;line-height:1.35;color:var(--mute,#BDB2A2)}.rs-hd2 span:last-child{flex:0 0 auto;text-align:right}' +
+    '.rs-sets{display:flex;gap:8px;margin-top:12px}.rs-set{flex:1;min-width:0;min-height:50px;padding:0 8px;border-radius:11px;border:1px solid var(--edge,#3A332B);background:var(--panel,#1E1A16);color:var(--ink,#F7F1E3);font:600 16px Inter,sans-serif;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rs-set[aria-expanded=true]{border-color:var(--red,#C9474B);box-shadow:inset 0 0 0 1px var(--red,#C9474B)}.rs-set.one{cursor:default;color:var(--mute,#BDB2A2);background:none}' +
+    '.rs-menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin-top:8px}.rs-menu .ss-v{display:flex;align-items:center;justify-content:center;gap:7px;min-height:52px;padding:4px 8px;font-size:16px;line-height:1.15}.rs-menu .ss-v img{width:28px;border-radius:3px}.rs-menu small{font-size:15px;font-weight:500;opacity:.8}' +
+    '.ss.raw .rs-actrow{gap:8px;margin-top:10px}.ss.raw .rs-actrow .ss-btn{min-height:56px;font-size:18px;font-weight:700}.ss.raw .rs-actrow .go{flex:1.25}' +
+    '.rs-low{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;min-height:46px}.rs-low a,.rs-low>span{color:var(--ink,#F7F1E3);font-size:16px;text-decoration:none;min-width:0;padding:10px 0}.rs-low a b{text-decoration:underline;text-underline-offset:3px}.rs-low i{font-style:normal;font-size:13px;color:var(--mute,#BDB2A2);margin-left:6px}.rs-low .ss-btn{flex:0 0 auto;min-height:46px;font-size:16px}' +
+    '.ss.raw .rs-mk2{margin-top:4px;padding-top:10px;gap:16px}.ss.raw .rs-ch{font-size:15px}.ss.raw .rs-r{font-size:16px;padding:10px 0}.ss.raw .rs-none{font-size:15px}.ss.raw .rs-foot2{font-size:15px;flex-wrap:wrap;margin-top:8px}.rs-xtra{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.rs-xtra .ss-btn{flex:1 1 40%;font-size:16px;min-height:50px}' +
+    '.ss.raw .rs-q1{font-size:19px;margin:0 0 10px}.ss.raw .rs-g{font-size:15px}.ss.raw .rs-g small{font-size:15px}.ss.raw .rs-grid{gap:10px}.rs-pick{max-height:46vh;max-height:46dvh;overflow:auto;overscroll-behavior:contain}.rs-again{width:100%;margin-top:10px;font-size:16px}' +
+    '.rs-ltop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.ss.raw .rs-ltop .ss-btn{flex:0 0 auto}.rs-ltop b{font:800 21px "Baloo 2",sans-serif}.ss.raw .rs-litems{max-height:none;overflow:visible}.ss.raw .rs-li{font-size:16px}.ss.raw .rs-li img{width:38px}.ss.raw .rs-li small,.ss.raw .rs-lv small,.ss.raw .rs-sel,.ss.raw .rs-lq{font-size:15px}.ss.raw .rs-lv{flex-basis:112px}.ss.raw .rs-sel{min-height:40px}.ss.raw .rs-in{min-height:40px}.ss.raw .rs-x{min-width:44px;min-height:44px}.ss.raw .rs-foot .rs-lbar{border:0;margin:0;padding:0}' +
+    '.ss.raw .ss-help{font-size:15px}.rs-err{margin:0 0 10px;font-size:16px;line-height:1.35}@media (max-width:600px){.ss.raw{height:100dvh}}@media (max-width:350px){.ss.raw .ss-hd{gap:4px;padding-left:8px;padding-right:2px}.ss.raw .ss-hd .ss-m{padding:0 6px}.ss.raw .rs-lbtn:not([hidden]){padding:0 8px;gap:4px}.ss.raw .ss-hd .ss-x{min-width:38px;padding:2px}.rs-set{font-size:15px;padding:0 2px}}';
 
   var ov = null, scanner = null, S = { cert: '', d: null, c: null, p: '', e: '', pr: null, slab: null, busy: false, msg: '', raw: null };
   var MODE = 'raw';
@@ -124,7 +143,7 @@
     if (!ov) {
       var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
       ov = document.createElement('div'); ov.className = 'ss-ov'; ov.hidden = true;
-      ov.innerHTML = '<div class="ss" role="dialog" aria-modal="true" aria-labelledby="ss-h"><div class="ss-hd"><h2 id="ss-h">Scan a card</h2><div class="ss-mode" id="ss-mode" role="group" aria-label="Scan mode"></div><button type="button" class="ss-x" data-ssx aria-label="Close">×</button></div><div class="ss-body" id="ss-in"></div><div class="ss-acts" id="ss-acts" hidden></div></div>';
+      ov.innerHTML = '<div class="ss" role="dialog" aria-modal="true" aria-labelledby="ss-h"><div class="ss-hd"><h2 id="ss-h">Scan a card</h2><div class="ss-mode" id="ss-mode" role="group" aria-label="Scan mode"></div><button type="button" class="rs-lbtn" id="rs-lbtn" data-rslopen hidden></button><button type="button" class="ss-x" data-ssx aria-label="Close">×</button></div><div class="ss-body" id="ss-in"></div><div class="ss-acts" id="ss-acts" hidden></div></div>';
       document.body.appendChild(ov);
       ov.addEventListener('click', onClick);
       ov.addEventListener('submit', function (e) { e.preventDefault(); var i = ov.querySelector('[data-ssman]'); if (i) gotCode(i.value, 'typed'); });
@@ -145,7 +164,7 @@
           var a = listGet(), x = a[+t.dataset.rslsel], f = t.dataset.f; if (!x || ['p', 'e', 'cond'].indexOf(f) < 0) return;
           x[f] = t.value; x.est = null; x.wait = true; listSet(a); paintList(); priceItem(x.at);
         } else if (t.matches('[data-rslpct]')) track('raw-lot-pct', { pct: +t.value });
-        else if (t.matches('[data-rsauto]')) { RW.auto = t.checked; try { localStorage.setItem(AKEY, t.checked ? '1' : '0'); } catch (_) {} track('raw-autonext', { on: t.checked }); }
+
       });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ov && !ov.hidden && !document.querySelector('.jb-ov:not([hidden])') && !document.querySelector('dialog[open]')) close(); });
     }
@@ -162,7 +181,7 @@
     ov.querySelector('#ss-mode').innerHTML = '<button type="button" class="ss-m' + (MODE === 'raw' ? ' on' : '') + '" data-ssmode="raw" aria-pressed="' + (MODE === 'raw') + '">Raw card</button>' +
       '<button type="button" class="ss-m' + (MODE === 'slab' ? ' on' : '') + (lk ? ' lk' : '') + '" data-ssmode="slab" aria-pressed="' + (MODE === 'slab') + '"' + (lk ? ' title="Graded scanning is open to approved vendors for now"' : '') + '>' + (lk ? '🔒 ' : '') + 'Graded</button>';
   }
-  function show() { paintMode(); if (MODE === 'slab') camView(''); else rawView(''); }
+  function show() { paintMode(); ov.querySelector('.ss').classList.toggle('raw', MODE !== 'slab'); if (MODE === 'slab') camView(''); else rawView(''); }
   function setMode(m) {
     if (m === 'slab' && !canSlab()) {
       var msg = '<span class="ss-bad">Graded scanning is open to approved vendors for now, because PSA limits how many slabs Jonin can look up each day.</span>';
@@ -390,13 +409,12 @@
     if (t === ov || t.closest('[data-ssx]')) return close();
     if (t.closest('#ss-cam')) { rescan(); return; }
     if (t.closest('[data-rstorch]')) { torch(); return; }
-    if (t.closest('#rs-cam') && !t.closest('[data-rsfind]')) {   // tap on the camera (or its Scan next button): go on to the next card / read again
-      nextCard(false); return;
-    }
+    if (Date.now() < RW.deaf) return;   // the second tap of a double tap on + List must not hit what's there now
+    if (t.closest('#rs-cam')) { lookAgain(); return; }   // tap on the camera: read what's there now
     var b = t.closest('button'); if (!b || b.disabled) return;
     if (b.matches('[data-ssmode]')) { setMode(b.dataset.ssmode); return; }
     if (b.matches('[data-qalert]')) return;   // quick-alert.js opens its own popup
-    if (b.matches('[data-rsnext]')) { nextCard(false); return; }
+    if (b.matches('[data-rsnext]')) { lookAgain(); return; }
     if (rawClick(b)) return;
     if (b.matches('[data-ssrescan]')) { rescan(); return; }
     if (b.matches('[data-ssnext]')) { camView(''); return; }
@@ -408,9 +426,9 @@
 
   /* ======================================================================================================
      RAW CARD MODE: ONE PAGE (David, Dec 17 2026). The camera stays on at the top and reads each card by itself when it's
-     held still in the outline (no button). The card it found shows right under the camera with foil type, edition and
+     held in the outline (no button). The card it found shows in the sheet at the bottom with foil type, edition and
      condition (changeable), the price and listings, and: + List (a running list of the cards scanned, with a total),
-     + Collection, and Scan next (or Auto-next) for the next card. The list stays on the device until cleared.
+     + Collection. Swapping the card is enough to go on to the next one. The list stays on the device until cleared.
      Reading: card-identify Edge Function (Gemini Flash-Lite reads name + number; Flash rereads if that doesn't settle it;
      Jonin finds the card by name, then number). Replaced in-browser art matching (0 of 4 on real photos).
      Allowance (card-identify): free 100 reads a day, paying members 5,000 a month, admins no limit.
@@ -427,25 +445,29 @@
   var FILLED = 14, NEW_CARD = 22, AUTO_MS = 250, READ_GAP = 1200, MAX_MISS = 10, SHOW_LIST = 3, SHOW_SALES = 3;
   // MAX_MISS: after this many reads in a row find no card, reading pauses until the camera is tapped (so a phone left
   // pointing at a table doesn't keep reading). PLACEHOLDER.
-  /* LOCK AND STOP (David, Dec 22 2026, after younguncsensei's feedback: "it just kept scanning"). Replaces the Dec 19
-     lock-in, which held the card on screen but kept reading behind it.
+  /* NO PAUSING (David, Dec 22 2026: "I just don't love the workflow of pausing and starting again"). Replaces the
+     freeze + Scan next of earlier that day. The camera stays live and never moves.
      - Nothing found so far is shown while it's still working it out: only a final card, or one fixed list of options.
-     - A sure read (Gemini says name + number are clear) that fits one card LOCKS at once. An unsure read that fits one
-       card needs AGREE reads of that same card. Several cards fit: it tries again for the number.
-     - Not settled after TRIES reads: reading stops and the options are shown once.
-     - Locked, or options shown: reading STOPS. The picture freezes with a green outline. "Scan next" / "Try again", or a
-       tap on the camera, starts the next read. + List / + Collection don't start it.
-     - Auto-next (switch under the camera, off by default, kept on this device): starts the next read by itself once the
-       outline has been empty for CLEAR_MS. It doesn't while the member has changed something on an unlisted card.
+     - A sure read (Gemini says name + number are clear) that fits one card is final at once. An unsure read that fits one
+       card needs AGREE reads of that same card. Several cards fit: it tries again, with the art (below).
+     - Not settled after TRIES reads: the options are shown once.
+     - HOLD: the card found (or being asked about) is remembered by its picture, on the phone (art-match.js, no AI). While
+       it's anywhere in view nothing is read and nothing changes: shaking, tilting and most glare don't matter.
+       When it hasn't been seen for GONE_N looks, reading starts again by itself. What's on screen stays until another
+       card is final. HOLD_MIN / HOLD_REL: points needed to count as "still there"
+       (at least HOLD_MIN, and HOLD_REL of the card's own best). Measured on 56 Narutos, Sasukes, Kakashis and Sakuras,
+       many with the same frame: same card moved, tilted and blurred 13+, another card at most 8. A miss only costs one extra read.
+     - ONE TAP: + List (or + Collection) puts the card away and leaves the camera ready: the bar says what was added, with
+       Undo. The card just added is ignored while it stays in view.
+     - ANOTHER COPY: the same card back after AWAY_MS out of view is never added by itself (a hand over the card would
+       count as a copy). The bar offers "+ Another copy". (Was added by itself, Dec 19.)
+     - After the member touches the foil / edition / condition, a new card doesn't take over for TOUCH_MS.
      - The first TRIES - 1 reads are quick ones (card-identify {quick}: no slow rereads), the last one gets everything.
-     - The card just scanned, still lying there after "Scan next", is ignored until a different card shows.
-     COPIES (David, Dec 19: "if people scan multiple copies in a row we account for that"): the same card read again after
-     the outline was empty for CLEAR_MS is a NEW COPY: foil / edition / condition reset to the scanner's guess, and it goes
-     onto the list by itself (the copy before it too, if it wasn't listed). The list holds a quantity per row: a copy with
-     the same foil + edition + condition (and no typed value) raises that row's quantity. Changing a listed copy's foil /
-     edition / condition moves it to the right row.
-     PLACEHOLDERS (to tune with David after testing): TRIES, AGREE, CLEAR_MS. */
-  var TRIES = 3, AGREE = 2, CLEAR_MS = 1000;
+     - MAX_MISS reads in a row with no card: it stops reading until the picture changes (or a tap on the camera).
+     - No worker in this browser: falls back to a tiny grey picture (changed by more than NEW_CARD, or empty).
+     The list holds a quantity per row: a copy with the same foil + edition + condition (and no typed value) raises it.
+     PLACEHOLDERS (to tune with David): TRIES, AGREE, HOLD_MIN, HOLD_REL, HOLD_EVERY, GONE_N, AWAY_MS, TOUCH_MS. */
+  var TRIES = 3, AGREE = 2, HOLD_MIN = 9, HOLD_REL = .38, HOLD_EVERY = 300, GONE_N = 2, AWAY_MS = 1200, TOUCH_MS = 4000;
   /* ART (David, Dec 22 2026: "it's mostly to determine between Kakashis or Sasukes"). When a read gets the name but not
      which card, the same photo's art is compared with every card of that name, on the phone (art-match.js in a worker;
      /art-spots/<name>.bin, built by pipeline/art_spots.mjs). No AI. Points add up over the tries for one card.
@@ -458,7 +480,7 @@
   function artWorker() {
     if (ART.w || ART.off) return ART.w;
     try {
-      ART.w = new Worker('/art-match.js?v=1');
+      ART.w = new Worker('/art-match.js?v=2');
       ART.w.onmessage = function (e) { var f = ART.wait[e.data.id]; delete ART.wait[e.data.id]; if (f) f(e.data); };
       ART.w.onerror = function () { ART.off = true; ART.w = null; Object.keys(ART.wait).forEach(function (k) { ART.wait[k](null); }); ART.wait = {}; };
     } catch (_) { ART.off = true; }
@@ -488,27 +510,67 @@
   }
   function setName(c) { var D = J().data(); return ((D && D.byId && D.byId[c.s]) || {}).name || c.s; }
 
-  var AKEY = 'jss-autonext';
-  var RW = { stream: null, run: 0, seq: 0, busy: false, left: null, period: '', lastRead: null, lastAt: 0, miss: 0, paused: false, timer: 0, msg: '', listOpen: false,
-    lock: null, frozen: false, emptyAt: 0, cleared: false, tries: 0, votes: {}, art: {}, artName: '', opts: null, shot: null, view: null, auto: false, copyN: 1 };
+  var RW = { stream: null, run: 0, seq: 0, busy: false, left: null, period: '', lastAt: 0, miss: 0, paused: false, lostAt: 0, timer: 0, msg: '', listOpen: false, deaf: 0,
+    lock: null, done: null, again: false, touch: 0, force: false,
+    held: 0, hn: 0, hg: null, live: false, asked: 0, askAt: 0, out: 0, top: 0, gone: false, goneAt: 0,
+    tries: 0, votes: {}, art: {}, artName: '', opts: null, shot: null };
   function resetTry() { RW.tries = 0; RW.votes = {}; RW.art = {}; RW.artName = ''; RW.opts = null; }
-  function unlock() { RW.seq++; RW.lock = null; RW.frozen = false; RW.emptyAt = 0; RW.cleared = false; RW.copyN = 1; resetTry(); }
-  // Stop reading: the photo that was read stays on screen until the next card is asked for.
-  function freeze(view) {
-    RW.seq++; RW.frozen = true; resetTry(); RW.miss = 0; RW.paused = false;
-    var el = ov.querySelector('#rs-still'); view = view || viewShot();
-    if (el && view) { el.width = view.width; el.height = view.height; el.getContext('2d').drawImage(view, 0, 0); el.hidden = false; }
-    stat('');
+  function unhold() { RW.held = 0; RW.hg = null; RW.live = false; RW.asked = 0; RW.out = 0; RW.gone = false; RW.goneAt = 0; RW.top = 0; }
+  function unlock() { RW.seq++; RW.lostAt = 0; RW.paused = false; RW.lock = null; RW.done = null; RW.again = false; RW.force = false; unhold(); resetTry(); }
+  // Remember the card in this photo, so the scanner can tell whether it's still there. The middle of its art only: the table
+  // around it, and the frame, icons and name box that cards of one type share, would match other cards too.
+  function hold(shot, g) {
+    unhold(); RW.held = ++RW.hn; RW.hg = g || null; RW.miss = 0; RW.paused = false;
+    var w = artWorker(); if (!w || !shot) return;
+    var sw = shot.width * .514, sh = shot.height * .373, HH = 246, cv = document.createElement('canvas'); cv.width = Math.round(sw * HH / sh); cv.height = HH;
+    var cx = cv.getContext('2d', { willReadFrequently: true }); cx.imageSmoothingQuality = 'high'; cx.drawImage(shot, shot.width * .243, shot.height * .182, sw, sh, 0, 0, cv.width, HH);
+    var d = cx.getImageData(0, 0, cv.width, HH).data, n = RW.held; RW.live = true;
+    ART.wait['h' + n] = function (r) { if (n === RW.held && (!r || r.n < 40)) RW.live = false; };   // too plain a picture to follow: use the grey one
+    w.postMessage({ id: 'h' + n, hold: true, rgba: d, w: cv.width, h: HH }, [d.buffer]);
   }
-  // Start reading again. byItself = Auto-next.
-  function nextCard(byItself) {
-    if (RW.frozen) track('raw-next', { auto: byItself });
-    RW.seq++; RW.frozen = false; RW.paused = false; RW.miss = 0; RW.lastRead = null; RW.lastAt = 0; resetTry();
-    if (S.raw) S.raw.keep = false;
-    if (S.raw && (S.raw.pick || S.raw.find)) { S.raw = null; panel(''); paintActs(); }
-    var el = ov.querySelector('#rs-still'); if (el) el.hidden = true;
-    stat('');
-    var bd = ov.querySelector('.ss-body'); if (bd) bd.scrollTop = 0;
+  // One look for the held card, anywhere in the camera picture.
+  function follow(run, g) {
+    var now = Date.now();
+    if (!RW.live) {   // no worker: is the outline still about the same picture?
+      if (RW.hg && g) seen(spread(g) > FILLED && diff(g, RW.hg) <= NEW_CARD / 2); return;   // strict: cards of one type look alike this small, and a wrong "gone" only costs a read
+    }
+    if (RW.asked && now - RW.askAt < 2500) return;   // still busy with the last look
+    if (now - RW.askAt < HOLD_EVERY) return;
+    var a = shown(); if (!a) return;
+    var k = 560 / a.h, cv = RW.fc || (RW.fc = document.createElement('canvas')); cv.width = Math.round(a.w * k); cv.height = 560;
+    var cx = cv.getContext('2d', { willReadFrequently: true }); cx.imageSmoothingQuality = 'medium'; cx.drawImage(a.v, a.x, a.y, a.w, a.h, 0, 0, cv.width, 560);
+    var d = cx.getImageData(0, 0, cv.width, 560).data, n = RW.held, q = ++ART.n; RW.asked = q; RW.askAt = now;
+    ART.wait[q] = function (r) { if (RW.asked === q) RW.asked = 0; if (run !== RW.run || n !== RW.held) return; if (!r) { RW.live = false; return; } 
+      RW.top = Math.max(r.score, RW.top * .98); var ok = r.score >= Math.max(HOLD_MIN, HOLD_REL * RW.top); if (!ok) RW.askAt = 0;   // not seen: look again right away
+      seen(ok); };
+    ART.w.postMessage({ id: q, still: true, rgba: d, w: cv.width, h: 560 }, [d.buffer]);
+  }
+  function seen(yes) {
+    if (RW.paused) {   // stopped on something it couldn't read: a few more tries once the view is another one
+      RW.out = yes ? 0 : RW.out + 1; if (RW.out >= GONE_N) { unhold(); RW.paused = false; RW.miss = MAX_MISS - 4; RW.lastAt = 0; stat(''); } return;
+    }
+    if (yes) {
+      RW.out = 0; if (!RW.gone) return;
+      var away = Date.now() - RW.goneAt; RW.gone = false; RW.lostAt = 0; RW.seq++; resetTry(); RW.miss = 0;   // back: drop whatever was being read meanwhile
+      if (away >= AWAY_MS) backAgain(); stat(); return;
+    }
+    if (++RW.out === 1) RW.outAt = Date.now();
+    if (!RW.gone && RW.out >= GONE_N) { RW.gone = true; RW.goneAt = RW.outAt; if (!RW.lostAt) RW.lostAt = RW.outAt; RW.lastAt = 0; resetTry(); stat(''); }
+  }
+  // The card that was just added is in view again after being away: maybe another copy.
+  function backAgain() { if (RW.done && RW.done.what === 'list' && !RW.again) { RW.again = true; stat(); } }
+  // Tap on the camera, or "None of these, try again": read what's there now, whatever was held.
+  function lookAgain() {
+    if (RW.paused) unhold();
+    RW.seq++; RW.paused = false; RW.miss = 0; RW.lastAt = 0; RW.touch = 0; resetTry(); RW.msg = '';
+    if (RW.listOpen) { RW.listOpen = false; paintList(); }
+    if (S.raw && (S.raw.pick || S.raw.find)) { S.raw = null; S.c = null; unhold(); panel(''); paintActs(); }
+    RW.force = RW.tapped = true; stat();
+  }
+  // Reading waits while the member is busy with the sheet.
+  function busySheet() {
+    var r = S.raw, ae = document.activeElement;
+    return RW.listOpen || !!(r && (r.find || r.wrong)) || Date.now() - RW.touch < TOUCH_MS || !!(ae && ov.contains(ae) && ae.tagName === 'INPUT' && ae.type !== 'range');
   }
   /* ---------- the scanned list (this device) ---------- */
   var LKEY = 'jss-list';
@@ -517,25 +579,30 @@
 
   function rawView() {
     S.c = null; S.pr = null; S.raw = null; RW.busy = false; RW.msg = ''; unlock();
-    try { RW.auto = localStorage.getItem(AKEY) === '1'; } catch (_) {}
-    acts('<div class="rs-actrow" id="rs-actrow"></div><div id="rs-list"></div>'); ov.querySelector('#ss-acts').classList.add('rs-foot');
-    ov.querySelector('#ss-in').innerHTML = '<div class="rs-cam" id="rs-cam"><video id="rs-v" playsinline muted autoplay></video><canvas class="rs-still" id="rs-still" hidden></canvas><div class="rs-guide" id="rs-g"></div>' +
-      '<button type="button" class="rs-torch" id="rs-torch" data-rstorch hidden aria-pressed="false" aria-label="Flashlight">🔦</button>' +
-      '<button type="button" class="rs-srch" data-rsfind aria-label="Search by name">🔍</button><div class="rs-stat" id="rs-stat" aria-live="polite"></div><button type="button" class="rs-nx" id="rs-nx" data-rsnext hidden>Scan next</button></div>' +
-      '<label class="rs-auto"><input type="checkbox" data-rsauto' + (RW.auto ? ' checked' : '') + '> Auto-next when you take the card away</label><div id="rs-panel"></div>';
+    acts('<div id="rs-panel"></div><div class="rs-actrow" id="rs-actrow"></div><div class="rs-idle" id="rs-idle"><div class="rs-stat" id="rs-stat" aria-live="polite"></div><span id="rs-ibtn"></span></div><div id="rs-list" hidden></div>'); ov.querySelector('#ss-acts').classList.add('rs-foot');
+    ov.querySelector('#ss-in').innerHTML = '<div class="rs-cam" id="rs-cam"><video id="rs-v" playsinline muted autoplay></video><div class="rs-guide" id="rs-g"></div></div>' +
+      '<button type="button" class="rs-torch" id="rs-torch" data-rstorch hidden aria-pressed="false" aria-label="Flashlight">🔦</button>';
+    RW.listOpen = false; RW.touch = 0; RW.deaf = 0;
     artWorker();
     stat(); paintList(); listGet().forEach(function (x) { if (x.wait) priceItem(x.at); }); startRaw();
     if (RW.left == null) J().identify({ check: true }).then(function (r) { if (r && r.status === 'allowance') { RW.left = r.left; RW.period = r.period; RW.shared = !!r.shared; stat(); } }, function () {});
   }
+  // The bar at the bottom when no card is showing (status, what was just added), and the outline's colour.
   function stat(msg, bad) {
     if (msg != null) RW.msg = msg ? (bad ? '<span class="ss-bad">' + msg + '</span>' : msg) : '';
     var el = ov && ov.querySelector('#rs-stat'); if (!el) return;
+    var r = S.raw, showing = !!(S.c || (r && (r.pick || r.find))), dn = RW.done, idle = ov.querySelector('#rs-idle'), ib = ov.querySelector('#rs-ibtn');
     var left = RW.left == null ? '' : RW.left + (RW.shared ? ' free scan' : ' read') + (RW.left === 1 ? '' : 's') + ' left ' + (RW.period === 'month' ? 'this month' : 'today');
-    var html = '<span class="rs-msg">' + (RW.msg || (S.c ? 'Looking for the next card…' : 'Looking for a card…')) + '</span>' + (left ? '<span class="rs-sub">' + esc(left) + '</span>' : '');
+    var m = RW.msg, sub = left, btn = '<button type="button" class="ss-btn" data-rsfind>🔍 Search</button>';
+    if (!m && RW.paused) { m = 'No card in view'; sub = 'Hold one in the outline, or tap the camera.'; }
+    else if (!m && dn && RW.again) { m = 'Same card again'; sub = dn.name; btn = '<button type="button" class="ss-btn go" data-rscopy>+ Another copy</button>'; }
+    else if (!m && dn) { m = '<span class="ok">✓ ' + (dn.what !== 'list' ? 'In your collection' : dn.n > 1 ? dn.n + ' copies on your list' : 'On your list') + '</span>'; sub = dn.name; btn = dn.what === 'list' ? '<button type="button" class="ss-btn" data-rsundo>Undo</button>' : '<button type="button" class="ss-btn" data-rsback>View</button>'; }
+    else if (!m) m = 'Looking for a card…';
+    idle.hidden = RW.listOpen || (showing && !RW.msg); idle.style.display = idle.hidden ? 'none' : ''; ib.hidden = showing;
+    var html = '<span class="rs-msg">' + m + '</span>' + (sub && !(showing && RW.msg) ? '<span class="rs-sub">' + esc(sub) + '</span>' : '');
     if (el._h !== html) { el._h = html; el.innerHTML = html; }   // only when it changed, so it never flickers
-    var cam = ov.querySelector('#rs-cam'), nx = ov.querySelector('#rs-nx'), stop = RW.frozen || RW.paused;
-    cam.classList.toggle('lk', RW.frozen && !!S.c); cam.classList.toggle('nx', stop); cam.classList.toggle('big', !RW.frozen); nx.hidden = !stop;
-    nx.textContent = RW.paused ? 'Keep scanning' : S.raw && S.raw.pick ? 'Try again' : S.raw && S.raw.find ? 'Back to camera' : 'Scan next';
+    if (ib._h !== btn) { ib._h = btn; ib.innerHTML = btn; }
+    ov.querySelector('#rs-cam').classList.toggle('lk', !!RW.held && !RW.gone && !RW.paused && !(r && r.pick));
   }
   function startRaw() {
     var run = ++RW.run;
@@ -584,15 +651,9 @@
   function spread(a) { var m = 0, i, t = 0; for (i = 0; i < a.length; i++) m += a[i]; m /= a.length; for (i = 0; i < a.length; i++) t += Math.abs(a[i] - m); return t / a.length; }
   function autoTick(run) {
     if (run !== RW.run) return;
-    var g = null; try { g = tiny(); } catch (_) {}   // the live picture, also while a frozen one is shown
-    if (g && RW.lock) {   // checked every look (250 ms): outline empty for CLEAR_MS = the locked card was taken away
-      if (spread(g) <= FILLED) { if (!RW.emptyAt) RW.emptyAt = Date.now(); else if (Date.now() - RW.emptyAt >= CLEAR_MS && !RW.cleared) { RW.cleared = true; RW.lastRead = null; resetTry(); } }
-      else RW.emptyAt = 0;
-    }
-    if (RW.frozen && RW.auto && RW.cleared && S.c && !(S.raw && S.raw.keep)) nextCard(true);
-    if (!RW.busy && !RW.paused && !RW.frozen && Date.now() - RW.lastAt >= READ_GAP) {
-      if (g && spread(g) > FILLED && (RW.tries || !RW.lastRead || diff(g, RW.lastRead) > NEW_CARD)) read(g);
-    }
+    var g = null; try { g = tiny(); } catch (_) {}
+    if (g && RW.held) { try { follow(run, g); } catch (_) { RW.live = false; } }
+    if (g && !RW.busy && !RW.paused && Date.now() - RW.lastAt >= READ_GAP && (!RW.held || RW.gone || RW.force) && !busySheet() && (RW.force || spread(g) > FILLED)) read(g);
     RW.timer = setTimeout(function () { autoTick(run); }, AUTO_MS);
   }
   // The part of the video shown on screen, in video pixels, and the outline's box inside it.
@@ -604,12 +665,6 @@
     var sc = Math.max(bx.width / vw, bx.height / vh), w = bx.width / sc, h = bx.height / sc, x = (vw - w) / 2, y = (vh - h) / 2;
     return { v: v, x: x, y: y, w: w, h: h, gx: x + (gr.left - bx.left) / sc, gy: y + (gr.top - bx.top) / sc, gw: gr.width / sc, gh: gr.height / sc };
   }
-  // The camera picture as shown, for the frozen view.
-  function viewShot() {
-    var a = shown(); if (!a) return null;
-    var k = Math.min(1, 720 / a.h), cv = document.createElement('canvas'); cv.width = Math.round(a.w * k); cv.height = Math.round(a.h * k);
-    cv.getContext('2d').drawImage(a.v, a.x, a.y, a.w, a.h, 0, 0, cv.width, cv.height); return cv;
-  }
   // The photo that's read: the outline plus a margin (a card held a bit off still fits), so the small number is bigger.
   function grab() {
     var a = shown(); if (!a) return null;
@@ -618,7 +673,7 @@
     var k = Math.min(1, SNAP_PX / Math.max(w, h)), cv = document.createElement('canvas');
     cv.width = Math.round(w * k); cv.height = Math.round(h * k);
     cv.getContext('2d').drawImage(a.v, x, y, w, h, 0, 0, cv.width, cv.height);
-    RW.px = cv.width * cv.height; RW.view = viewShot(); RW.shot = cv;
+    RW.px = cv.width * cv.height; RW.shot = cv;
     return cv.toDataURL('image/jpeg', 0.85).split(',')[1];
   }
   /* Empty-view skip (Dec 17, speed): in David's reads, views with no card made small, plain photos (80-110 KB) and each
@@ -629,41 +684,40 @@
   function read(g) {
     if (RW.busy) return;
     var img = grab(); if (!img) return;
-    if (RW.px && img.length * 0.75 / RW.px < MIN_BPP) { RW.lastAt = Date.now() - READ_GAP / 2; return; }
+    if (!RW.force && RW.px && img.length * 0.75 / RW.px < MIN_BPP) { RW.lastAt = Date.now() - READ_GAP / 2; return; }
     RW.busy = true; RW.lastAt = Date.now();
-    var run = RW.run, seq = RW.seq, view = RW.view, shot = RW.shot, t0 = Date.now(), quick = RW.tries < TRIES - 1;
+    var run = RW.run, seq = RW.seq, shot = RW.shot, t0 = Date.now(), quick = RW.tries < TRIES - 1;
     track('raw-snap', { auto: true });
-    var fresh = (!RW.lock || RW.cleared) && !RW.tries;   // a new card or a card held up again: counts as a scan (db/147); its rereads don't
+    var fresh = !RW.lock && !RW.tries;   // counts as a scan even if this card was scanned minutes ago (db/147); another card always counts
     if (!RW.tries) RW.fresh = fresh;
+    RW.force = false;
     J().identify({ image: img, fresh: fresh, quick: quick }).then(function (r) {
       if (run !== RW.run) return;
       RW.busy = false; r = r || {};
       if (r.left != null) { RW.left = r.left; RW.period = r.period || RW.period; }
       track('raw-snap-result', { status: r.status || 'error', ms: Date.now() - t0 });
       RW.lastAt = Date.now();
-      if (seq !== RW.seq || RW.frozen) { stat(); return; }   // the member moved on meanwhile: this answer is for the card before
+      if (seq !== RW.seq || busySheet()) { stat(); return; }   // the card came back, or the member is busy: drop this answer
       var cands = r.candidates || [], id = r.status === 'ok' && J().card(r.card_id) ? r.card_id : '';
       if (id || ((r.status === 'pick' || r.status === 'retry') && cands.length)) {
         RW.miss = 0;
-        if (id && RW.lock && RW.lock.id === id && !RW.cleared) { RW.lastRead = g; resetTry(); stat(''); return; }   // the card just scanned is still there
         var near = id ? '' : nearest(cands, r.read);
         if (id || near) { var k = id || near, vt = RW.votes[k] = RW.votes[k] || { n: 0, ok: 0 }; vt.n++; if (id) { vt.ok++; vt.r = r; } }
         var win = id && r.read && r.read.sure === true ? id : Object.keys(RW.votes).filter(function (x) { return RW.votes[x].n >= AGREE && RW.votes[x].ok; })[0];
-        if (win) { RW.lastRead = g; lockCard(win, RW.votes[win].r || r, view); return; }
+        if (win) { lockCard(win, RW.votes[win].r || r, shot, g); return; }
         // the name is read but not which card: look at the art of the same photo
         RW.busy = true;
         artLook(shot, id || cands[0]).then(function (ar) {
           if (run !== RW.run) return;
           RW.busy = false; RW.lastAt = Date.now();
-          if (seq !== RW.seq || RW.frozen) { stat(); return; }
+          if (seq !== RW.seq || busySheet()) { stat(); return; }
           if (ar) {
             var nm = J().card(id || cands[0]).name; if (nm !== RW.artName) { RW.art = {}; RW.artName = nm; }   // another name: start over
             var only = r.final && cands.length ? cands : null;   // name + number read, card in several sets: only between those
             ar.scores.forEach(function (x) { if (J().card(x[0]) && (!only || only.indexOf(x[0]) > -1)) RW.art[x[0]] = (RW.art[x[0]] || 0) + x[1]; });
             var aw = artWinner(); track('raw-art', { ms: ar.ms, clear: !!aw });
-            if (aw && RW.lock && RW.lock.id === aw && !RW.cleared) { RW.lastRead = g; resetTry(); stat(''); return; }   // the card just scanned is still there
-            if (aw) { RW.lastRead = g; var rr = {}; Object.keys(r).forEach(function (q) { rr[q] = r[q]; }); rr.candidates = artRank().slice(0, 12); lockCard(aw, rr, view);
-              if (r.status === 'retry') J().identify({ settled: aw, fresh: !!RW.fresh }).then(function (x) { if (x && x.status === 'ok' && x.left != null) { RW.left = x.left; RW.period = x.period || RW.period; stat(); } }, function () {});   // counts as a scan (David, Dec 22)
+            if (aw) { var same = RW.lock && RW.lock.id === aw, rr = {}; Object.keys(r).forEach(function (q) { rr[q] = r[q]; }); rr.candidates = artRank().slice(0, 12); lockCard(aw, rr, shot, g);
+              if (r.status === 'retry' && !same) J().identify({ settled: aw, fresh: !!RW.fresh }).then(function (x) { if (x && x.status === 'ok' && x.left != null) { RW.left = x.left; RW.period = x.period || RW.period; stat(); } }, function () {});   // counts as a scan (David, Dec 22)
               return; }
           }
           RW.tries++;
@@ -671,13 +725,17 @@
           if (RW.tries < TRIES) { RW.lastAt = Date.now() - READ_GAP * .75; return; }   // look again right away
           var o = RW.opts || r, first = Object.keys(RW.votes).sort(function (a, b) { return RW.votes[b].n - RW.votes[a].n; }), likely = artRank().filter(function (x) { return RW.art[x] >= 8; });
           var all = first.concat(likely, o.candidates || []).filter(function (x, i, a) { return a.indexOf(x) === i; });
-          RW.lastRead = g; pickHtml({ candidates: all, read: o.read, likely: likely.length ? Math.max(3, Math.min(ART_LIST, first.length + likely.length)) : 0 }); freeze(view);
+          var pk = S.raw && S.raw.pick, key = J().card(all[0]).name + all.slice(0, 3).join(); resetTry();
+          hold(shot, g);
+          if (pk && pk.key === key) { stat(); return; }   // the same question is already on screen
+          RW.lock = null; RW.done = null; RW.again = false; S.c = null; RW.seq++;
+          pickHtml({ candidates: all, read: o.read, key: key, likely: likely.length ? Math.max(3, Math.min(ART_LIST, first.length + likely.length)) : 0 }); stat('');
         });
         return;
       }
       // nothing found in this photo: keep looking, nothing changes on screen
       if (r.status === 'no_match' || r.status === 'error' && r.reason === 'read') {
-        if (++RW.miss >= MAX_MISS) { RW.paused = true; resetTry(); } stat('');
+        if (++RW.miss >= MAX_MISS) { hold(shot, g); RW.paused = true; resetTry(); } stat('');   // remember this view: reading starts again once it's gone
         return;
       }
       stat(r.status === 'no_match' ? 'Couldn’t tell which card that is' + (r.read && r.read.name ? ' (read “' + esc(r.read.name) + '”)' : '') + '. Hold it straight, whole card in the outline, no glare on the name.'
@@ -697,28 +755,31 @@
     var hit = ids.filter(function (id) { var c = J().card(id); return c && lev1((String(c.n).match(/\d+/g) || []).join('').replace(/^0+/, ''), d); });
     return hit.length === 1 ? hit[0] : '';
   }
-  function lockCard(id, r, view) {
-    var again = S.c && J().cid(S.c) === id && RW.lock && RW.cleared;
-    RW.lock = { id: id }; RW.cleared = false; RW.emptyAt = 0;
-    freeze(view); track('raw-lock', { copy: !!again });
-    if (again) { newCopy({ card_id: id, candidates: r.candidates, read: r.read }); return; }   // held up again after the outline was empty: another copy
-    RW.copyN = 1;
-    try { if (navigator.vibrate) navigator.vibrate(40); } catch (_) {}
-    showCard(id, r.candidates, r.read); var bd = ov.querySelector('.ss-body'); if (bd) bd.scrollTop = 0;
+  // A final card. The same one as before: nothing changes. Another one: it takes over.
+  function lockCard(id, r, shot, g) {
+    var was = RW.lock && RW.lock.id === id && (S.c || RW.done), away = RW.lostAt ? Date.now() - RW.lostAt : 0;
+    RW.lostAt = 0; resetTry(); RW.seq++; hold(shot, g);
+    var tap = RW.tapped; RW.tapped = false;
+    if (was) { if (away >= AWAY_MS || tap) backAgain(); stat(''); return; }
+    RW.lock = { id: id }; RW.done = null; RW.again = false; RW.touch = 0; RW.msg = '';
+    track('raw-lock'); try { if (navigator.vibrate) navigator.vibrate(40); } catch (_) {}
+    showCard(id, r.candidates, r.read);
   }
+  function sheetTop() { var a = ov && ov.querySelector('#ss-acts'); if (a) a.scrollTop = 0; }
   function panel(html) { var p = ov.querySelector('#rs-panel'); if (p) p.innerHTML = html; }
   function cardBtn(c) { return '<button type="button" class="rs-g" data-rsalt="' + esc(J().cid(c)) + '"><img src="' + esc(c.th || c.img || '') + '" alt="" loading="lazy"><span>' + esc(setName(c)) + '<small>' + esc(c.n) + '</small></span></button>'; }
   // Name read but more than one card fits: pick it (closest numbers first).
   function pickHtml(r) {
     var every = r.candidates.map(function (id) { return J().card(id); }).filter(Boolean), list = every.slice(0, r.all ? 99 : r.likely || 24);
     S.c = null; S.raw = { pick: r };
-    panel('<div class="rs-box"><p class="rs-q1">Which ' + esc(list[0].name) + ' is it?</p><div class="rs-grid">' + list.map(cardBtn).join('') + '</div>' + (every.length > list.length ? '<button type="button" class="ss-btn rs-again" data-rsallopts>Show all ' + every.length + '</button>' : '') + '<button type="button" class="ss-btn rs-again" data-rsnext>↻ None of these, try again</button></div>'); paintActs();
+    panel('<p class="rs-q1">Which ' + esc(list[0].name) + ' is it?</p><div class="rs-pick"><div class="rs-grid">' + list.map(cardBtn).join('') + '</div>' + (every.length > list.length ? '<button type="button" class="ss-btn rs-again" data-rsallopts>Show all ' + every.length + '</button>' : '') + '</div><button type="button" class="ss-btn rs-again" data-rsnext>↻ None of these, try again</button>'); paintActs(); sheetTop();
   }
   // Search by name or number, inside the panel.
   function findHtml() {
-    S.c = null; S.raw = { find: true };
-    panel('<div class="rs-box"><input class="rs-q" data-rsfq placeholder="Card name or number, e.g. Naruto or N-001" aria-label="Search cards" autocomplete="off"><div class="rs-grid" id="rs-fl"></div></div>');
-    paintActs(); freeze(); var i = ov.querySelector('[data-rsfq]'); if (i) i.focus();   // reading stops while searching
+    S.c = null; S.raw = { find: true }; RW.seq++; resetTry(); RW.done = null; RW.again = false; RW.lock = null;
+    if (RW.listOpen) { RW.listOpen = false; paintList(); }
+    panel('<div class="rs-ltop"><b>Search</b><button type="button" class="ss-btn" data-rsnext>Back to camera</button></div><input class="rs-q" data-rsfq placeholder="Card name or number, e.g. Naruto or N-001" aria-label="Search cards" autocomplete="off"><div class="rs-grid" id="rs-fl"></div>');
+    paintActs(); stat(''); sheetTop(); var i = ov.querySelector('[data-rsfq]'); if (i) i.focus();   // reading stops while searching
   }
   function findList(q) {
     var D = J().data(), el = ov.querySelector('#rs-fl'); if (!el) return;
@@ -794,21 +855,17 @@
     var p = vs.length === 1 ? vs[0] : rd && rd.foil && foils.length ? foils[0] : (vs.indexOf('Normal') > -1 ? 'Normal' : vs[0]);
     var e = eds.length < 2 ? (eds[0] || '') : rd && rd.edition && eds.indexOf('1st Edition') > -1 ? '1st Edition' : (eds.indexOf('Unlimited') > -1 ? 'Unlimited' : eds[0]);
     S.c = c; S.pr = null;
-    S.raw = { alts: (alts || []).filter(function (x) { return x !== id; }), wrong: false, p: p, e: e, cond: 'NM', added: false, listed: false, art: {} };
+    S.raw = { alts: (alts || []).filter(function (x) { return x !== id; }), wrong: false, menu: '', more: false, p: p, e: e, cond: 'NM', art: {} };
     printingArt().then(function (a) { if (S.c === c) { S.raw.art = a[J().cid(c)] || {}; paintCard(); } });
-    paintCard(); stat();
-    J().rawPrices(J().cid(c)).then(function (pr) { if (S.c === c) { S.pr = pr; paintCard(); } }, function () { if (S.c === c) { S.pr = { cond: null }; paintCard(); } });
-  }
-  function chips(label, items, on, attr) {
-    return '<div class="rs-row"><span class="rs-l">' + label + '</span><div class="rs-chips">' + items.map(function (x, j) {
-      var a = x[0] === on; return '<button type="button" class="ss-v' + (a ? ' on' : '') + '" ' + attr + '="' + j + '" aria-pressed="' + a + '">' + (x[2] ? '<img src="' + esc(x[2]) + '" alt="" loading="lazy">' : '') + esc(x[1]) + '</button>';
-    }).join('') + '</div></div>';
+    paintCard(); stat(); sheetTop();
+    var raw = S.raw, got = function (pr) { raw.pr = pr; if (S.raw === raw) { S.pr = pr; paintCard(); } };
+    J().rawPrices(J().cid(c)).then(got, function () { got({ cond: null }); });
   }
   function curEst() { var hit = S.pr && S.pr.cond ? closest(S.pr.cond) : null; return hit ? +hit.row.estimate : null; }
-  /* Compact one-screen layout (David, Dec 17 2026: "remain in one screen without scrolling to choose the settings").
-     Card + price on one line; Foil and Edition share a row; the Condition row shows each condition's price; one market
-     line (cheapest listed and last sold for this exact version) with More for the full listings and sales; + List,
-     + Collection and the list bar are pinned at the bottom (#ss-acts). PLACEHOLDER layout and wording. */
+  /* The sheet for a found card (David, Dec 22 2026: larger, more readable, "lowest listed or single data point with the
+     button for more"). Name + price, set + number, three buttons for foil / edition / condition (each opens its choices),
+     + List / + Collection, and one line: the cheapest listing of this exact version, else its last sale. More opens the
+     listings, sales, alert, sell and "Wrong card". PLACEHOLDER layout and wording. */
   function market() {
     var pr = S.pr, r = S.raw, same = function (x) { return x.printing === r.p && ek(x.edition) === ek(r.e); };
     var raw = (pr.list || []).filter(function (x) { return (x.grader || 'Raw') === 'Raw' && /^\d{9,13}$/.test(x.item_id || ''); });
@@ -820,62 +877,68 @@
     return { ls: ls, sales: sales, unk: unk, cost: cost, vname: esc([r.p || 'Normal', r.e].filter(Boolean).join(', ')) };
   }
   function shortDay(d) { try { return new Date(d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); } catch (_) { return ''; } }
+  // [price html, what it's based on]
   function priceTop() {
     var pr = S.pr, r = S.raw;
-    if (!pr) return '<span class="rs-p"><span class="rs-ps">Loading…</span></span>';
-    if (!pr.cond) return '<span class="rs-p"><span class="rs-ps">No price</span></span>';
+    if (!pr) return ['<span class="rs-pr no">Pricing…</span>', '&nbsp;'];
+    if (!pr.cond) return ['<span class="rs-pr no">No price</span>', '&nbsp;'];
     var hit = closest(pr.cond);
-    if (!hit) return '<span class="rs-p"><b>—</b><span class="rs-ps">No sales yet</span></span>';
-    var x = hit.row, sub = !hit.label ? esc(r.cond) + ' · ' + x.sales_count + ' sale' + (x.sales_count == 1 ? '' : 's')
+    if (!hit) return ['<span class="rs-pr no">No price yet</span>', '&nbsp;'];
+    var x = hit.row, sub = !hit.label ? x.sales_count + ' sale' + (x.sales_count == 1 ? '' : 's')
       : x.condition && x.printing === r.p && ek(x.edition) === ek(r.e) ? 'from ' + esc(x.condition) + ' sales'
       : x.condition ? 'from ' + esc((x.printing || 'Normal').replace(/ foil$/, '')) + (x.edition && x.edition !== r.e ? ' ' + esc(x.edition === '1st Edition' ? '1st' : x.edition) : '') : 'all conditions';
-    return '<span class="rs-p' + (hit.label ? ' est' : '') + '" title="' + esc(hit.label || 'Jonin estimate for this version and condition') + '"><b>' + (hit.label ? '≈ ' : '') + money(x.estimate) + '</b><span class="rs-ps">' + sub + '</span></span>';
+    return ['<span class="rs-pr' + (hit.label ? ' est' : '') + '" title="' + esc(hit.label || 'Jonin estimate for this version and condition') + '">' + (hit.label ? '≈ ' : '') + money(x.estimate) + '</span>', sub];
   }
+  var short1 = function (p) { return p.replace(/ foil$/, ''); }, shortE = function (e) { return e === '1st Edition' ? '1st' : e; };
   function paintCard() {
-    var c = S.c, r = S.raw, vs = c.v && c.v.length ? c.v : ['Normal'], eds = (c.ed || []).filter(Boolean), pr = S.pr;
-    var h = '<div class="rs-box"><div class="rs-top"><img src="' + esc(c.th || c.img || '') + '" alt=""><div class="rs-nm"><b>' + esc(c.name) + '</b><span>' + esc(setName(c) + ' · ' + c.n) +
-      ' · <button type="button" class="rs-link" data-rswrong aria-expanded="' + r.wrong + '">Wrong?</button></span></div>' + priceTop() + '</div>';
-    if (r.wrong) h += '<div class="rs-grid rs-alts">' + r.alts.map(function (x) { return J().card(x); }).filter(Boolean).slice(0, 12).map(cardBtn).join('') + '</div><button type="button" class="rs-link" data-rsfind>Search by name instead</button>';
-    // Foil + Edition on one row
-    var fo = vs.length > 1 ? vs.map(function (p, j) {
+    var c = S.c, r = S.raw; if (!c || !r || r.pick || r.find) return;
+    var vs = c.v && c.v.length ? c.v : ['Normal'], eds = (c.ed || []).filter(Boolean), pr = S.pr, pt = priceTop();
+    var h = '<div class="rs-hd1"><b>' + esc(c.name) + '</b>' + pt[0] + '</div><div class="rs-hd2"><span class="rs-num">' + esc(c.n + ' · ' + setName(c)) + '</span><span>' + pt[1] + '</span></div>';
+    var set = function (k, lab, txt, many) { return '<button type="button" class="rs-set' + (many ? '' : ' one') + '" ' + (many ? 'data-rsmenu="' + k + '" aria-expanded="' + (r.menu === k) + '"' : 'disabled') + ' aria-label="' + lab + ': ' + esc(txt) + '">' + esc(txt) + (many ? ' ▾' : '') + '</button>'; };
+    h += '<div class="rs-sets">' + set('p', 'Foil', short1(r.p || 'Normal'), vs.length > 1) + (eds.length ? set('e', 'Edition', shortE(r.e), eds.length > 1) : '') + set('c', 'Condition', r.cond, true) + '</div>';
+    if (r.menu === 'p') h += '<div class="rs-menu">' + vs.map(function (p, j) {
       var a = p === r.p, t = p === 'Normal' ? '' : ((r.art[p] || {}).t || '');
-      return '<button type="button" class="ss-v' + (a ? ' on' : '') + '" data-rsp="' + j + '" aria-pressed="' + a + '">' + (t ? '<img src="' + esc(t) + '" alt="" loading="lazy">' : '') + esc(p.replace(/ foil$/, '')) + '</button>';
-    }).join('') : '<span class="rs-fixed">' + esc(vs[0]) + '</span>';
-    var ed = eds.length > 1 ? eds.map(function (e, j) { var a = e === r.e; return '<button type="button" class="ss-v' + (a ? ' on' : '') + '" data-rse="' + j + '" aria-pressed="' + a + '">' + esc(e === '1st Edition' ? '1st' : e === 'Unlimited' ? 'Unl' : e) + '</button>'; }).join('') : '';
-    h += '<div class="rs-row"><div class="rs-chips">' + fo + '</div>' + (ed ? '<div class="rs-eds">' + ed + '</div>' : '') + '</div>';
-    // Condition, each with its own price for this version when there is one
-    var cp = {}; if (pr && pr.cond) pr.cond.forEach(function (x) { if (x.printing === r.p && ek(x.edition) === ek(r.e) && x.estimate != null) cp[x.condition] = x.estimate; });
-    h += '<div class="rs-conds">' + CONDS.map(function (x, j) {
-      var a = x[0] === r.cond; return '<button type="button" class="ss-v' + (a ? ' on' : '') + '" data-rsc="' + j + '" aria-pressed="' + a + '" title="' + x[1] + '">' + x[0] + (cp[x[0]] != null && !a ? '<small>' + money(cp[x[0]]) + '</small>' : '') + '</button>';
+      return '<button type="button" class="ss-v' + (a ? ' on' : '') + '" data-rsp="' + j + '" aria-pressed="' + a + '">' + (t ? '<img src="' + esc(t) + '" alt="" loading="lazy">' : '') + esc(short1(p)) + '</button>';
     }).join('') + '</div>';
-    /* Market, always shown (David, Dec 17 2026: "show only the few lowest listings, no need for high ones; the data
-       should be there without clicking More"): two columns for this exact version, the LOW_N cheapest listings and the
-       LOW_N latest sales, each row a link. The card page has everything else. PLACEHOLDER: LOW_N. */
-    if (pr && pr.cond) {
-      var m = market(), id = J().cid(c), LOW_N = 3;
-      var col = function (title, rows, empty) { return '<div class="rs-col"><div class="rs-ch">' + title + '</div>' + (rows || '<span class="rs-none">' + empty + '</span>') + '</div>'; };
-      var lsRows = m.ls.slice(0, LOW_N).map(function (x) {
-        return '<a class="rs-r" href="' + esc(J().ebay('https://www.ebay.com/itm/' + x.item_id, id, 'raw-scan')) + '" target="_blank" rel="sponsored noopener"><span>' + esc(x.condition || '·') + (x.kind === 'AUCTION' ? ' · bid' : '') + '</span><b>' + money(m.cost(x)) + '</b></a>';
-      }).join('');
-      var slRows = m.sales.slice(0, LOW_N).map(function (x) {
-        var ok = /^https:\/\//.test(x.url || ''), inner = '<span>' + esc((x.condition || 'Raw') + ' · ' + shortDay(x.sold_at)) + '</span><b>' + money(x.price) + '</b>';
-        return ok ? '<a class="rs-r" href="' + esc(J().ebay(x.url, id, 'raw-scan')) + '" target="_blank" rel="sponsored noopener">' + inner + '</a>' : '<span class="rs-r">' + inner + '</span>';
-      }).join('');
-      h += '<div class="rs-mk2">' + col('Lowest listed', lsRows, 'None listed') + col('Recent sales', slRows, 'No sales yet') + '</div>';
-      h += '<div class="rs-foot2"><span>#ad · eBay Partner links</span>' + (m.unk ? '<a href="/card/' + encodeURIComponent((c.s + '-' + c.n).toLowerCase()) + '/#buy" target="_blank" rel="noopener">+' + m.unk + ' listing' + (m.unk === 1 ? '' : 's') + ' with no version</a>' : '') + '</div>';
+    if (r.menu === 'e') h += '<div class="rs-menu">' + eds.map(function (e, j) { var a = e === r.e; return '<button type="button" class="ss-v' + (a ? ' on' : '') + '" data-rse="' + j + '" aria-pressed="' + a + '">' + esc(e) + '</button>'; }).join('') + '</div>';
+    if (r.menu === 'c') {   // each with its own price for this version when there is one
+      var cp = {}; if (pr && pr.cond) pr.cond.forEach(function (x) { if (x.printing === r.p && ek(x.edition) === ek(r.e) && x.estimate != null) cp[x.condition] = x.estimate; });
+      h += '<div class="rs-menu">' + CONDS.map(function (x, j) { var a = x[0] === r.cond; return '<button type="button" class="ss-v' + (a ? ' on' : '') + '" data-rsc="' + j + '" aria-pressed="' + a + '" aria-label="' + x[1] + '">' + x[0] + (cp[x[0]] != null ? ' <small>' + money(cp[x[0]]) + '</small>' : '') + '</button>'; }).join('') + '</div>';
     }
-    panel(h + '</div>');
-    paintActs();
+    panel(h); paintActs(); paintMore();
   }
-  // Pinned bottom: + List / + Collection / alert / sell (when a card is showing), then the list bar.
+  // Under the buttons: one line of market, and everything else behind More.
+  function paintMore() {
+    var el = ov.querySelector('#rs-more'), c = S.c, r = S.raw, pr = S.pr; if (!el) return;
+    var id = J().cid(c), m = pr && pr.cond ? market() : null, one = '<span>&nbsp;</span>', ad = '<i>#ad</i>';
+    var item = function (x) { return esc(J().ebay('https://www.ebay.com/itm/' + x.item_id, id, 'raw-scan')); }, okUrl = function (u) { return /^https:\/\//.test(u || ''); };
+    if (m && m.ls.length) one = '<a href="' + item(m.ls[0]) + '" target="_blank" rel="sponsored noopener">Lowest listed <b>' + money(m.cost(m.ls[0])) + '</b>' + ad + '</a>';
+    else if (m && m.sales.length) { var z = m.sales[0], t = 'Last sold <b>' + money(z.price) + '</b>'; one = okUrl(z.url) ? '<a href="' + esc(J().ebay(z.url, id, 'raw-scan')) + '" target="_blank" rel="sponsored noopener">' + t + ad + '</a>' : '<span>' + t + '</span>'; }
+    else if (m) one = '<span style="color:var(--mute,#BDB2A2)">None listed right now</span>';
+    var h = '<div class="rs-low">' + one + '<button type="button" class="ss-btn" data-rsmore aria-expanded="' + r.more + '">' + (r.more ? 'Less ▾' : 'More ▴') + '</button></div>';
+    if (r.more) {
+      if (m) {
+        var LOW_N = 3, col = function (title, rows, empty) { return '<div class="rs-col"><div class="rs-ch">' + title + '</div>' + (rows || '<span class="rs-none">' + empty + '</span>') + '</div>'; };
+        var lsRows = m.ls.slice(0, LOW_N).map(function (x) { return '<a class="rs-r" href="' + item(x) + '" target="_blank" rel="sponsored noopener"><span>' + esc(x.condition || '·') + (x.kind === 'AUCTION' ? ' · bid' : '') + '</span><b>' + money(m.cost(x)) + '</b></a>'; }).join('');
+        var slRows = m.sales.slice(0, LOW_N).map(function (x) {
+          var inner = '<span>' + esc((x.condition || 'Raw') + ' · ' + shortDay(x.sold_at)) + '</span><b>' + money(x.price) + '</b>';
+          return okUrl(x.url) ? '<a class="rs-r" href="' + esc(J().ebay(x.url, id, 'raw-scan')) + '" target="_blank" rel="sponsored noopener">' + inner + '</a>' : '<span class="rs-r">' + inner + '</span>';
+        }).join('');
+        h += '<div class="rs-mk2">' + col('Lowest listed', lsRows, 'None listed') + col('Recent sales', slRows, 'No sales yet') + '</div>' +
+          '<div class="rs-foot2"><span>#ad · eBay Partner links</span>' + (m.unk ? '<a href="/card/' + encodeURIComponent((c.s + '-' + c.n).toLowerCase()) + '/#buy" target="_blank" rel="noopener">+' + m.unk + ' listing' + (m.unk === 1 ? '' : 's') + ' with no version</a>' : '') + '</div>';
+      }
+      h += '<div class="rs-xtra"><button type="button" class="ss-btn" data-rswrong aria-expanded="' + r.wrong + '">Wrong card?</button><button type="button" class="ss-btn" data-qalert="' + esc(id) + '">🔔 Alert me</button>' +
+        '<a class="ss-btn" href="/sell/" target="_blank" rel="noopener" data-jt="sell-click" data-jt-placement="raw-scan">Sell to Jonin</a><button type="button" class="ss-btn" data-rsfind>🔍 Search</button></div>';
+      if (r.wrong) { var al = r.alts.map(function (x) { return J().card(x); }).filter(Boolean).slice(0, 12); h += al.length ? '<p class="rs-q1" style="margin-top:14px">Which one is it?</p><div class="rs-grid">' + al.map(cardBtn).join('') + '</div>' : '<p class="ss-help">No close matches. Use Search.</p>'; }
+    }
+    el.innerHTML = h;
+  }
   function paintActs() {
     var el = ov && ov.querySelector('#rs-actrow'); if (!el) return;
-    var c = S.c, r = S.raw;
-    if (!c || !r || r.pick || r.find) { el.innerHTML = ''; return; }
-    el.innerHTML = '<button type="button" class="ss-btn go" data-rslist' + (r.listed ? ' disabled' : '') + '>' + (r.listed ? '✓ Listed' + (r.copy ? ' · copy ' + r.copy : '') : '+ List') + '</button>' +
-      '<button type="button" class="ss-btn" data-rsadd' + (r.added ? ' disabled' : '') + '>' + (r.added ? '✓ Added' : '+ Collection') + '</button>' +
-      '<button type="button" class="ss-btn rs-ic" data-qalert="' + esc(J().cid(c)) + '" title="Alert me when one is listed" aria-label="Alert me">🔔</button>' +
-      '<a class="ss-btn rs-ic" href="/sell/" target="_blank" rel="noopener" data-jt="sell-click" data-jt-placement="raw-scan" title="Sell to Jonin">Sell</a>';
+    var c = S.c, r = S.raw, on = !!(c && r && !r.pick && !r.find), more = ov.querySelector('#rs-more');
+    if (!more) { more = document.createElement('div'); more.id = 'rs-more'; el.after(more); }
+    if (!on) { el.innerHTML = ''; more.innerHTML = ''; return; }
+    if (!el.firstChild) el.innerHTML = '<button type="button" class="ss-btn go" data-rslist>+ List</button><button type="button" class="ss-btn" data-rsadd>+ Collection</button>';
   }
   function closest(rows) { return closestFor(rows, S.raw, S.pr.est); }
   function closestFor(rows, r, estRows) {
@@ -924,26 +987,34 @@
     listSet(a);
   }
   function listAdd() {
+    var c = S.c, r = S.raw, at = listPut(c, r.p, r.e, r.cond, curEst());
+    track('raw-list-add', { n: listCount(listGet()) }); putAway('list', at);
+  }
+  /* One tap and ready (David, Dec 22 2026: "one clean tap is ok, it just has to be quick and set you up for the next
+     scan"). The sheet drops to one line saying what was added; the camera is already looking for the next card, and the
+     one just added is ignored while it's still in view. */
+  function putAway(what, at) {
     var c = S.c, r = S.raw;
-    r.lat = listPut(c, r.p, r.e, r.cond, curEst());
-    r.listed = true; r.keep = false; track('raw-list-add', { n: listCount(listGet()) }); paintCard(); paintList(); stat();   // stays locked: Scan next (or Auto-next) goes on
+    RW.done = { what: what, at: at, n: 1, c: c, raw: r, name: c.name + ' · ' + c.n };
+    if (!RW.lock) RW.lock = { id: J().cid(c) };
+    r.menu = ''; r.more = r.wrong = false; RW.again = false; RW.touch = 0; RW.deaf = Date.now() + 450;
+    S.c = null; S.pr = null; S.raw = null; panel(''); paintActs(); paintList(); stat('');
+    try { if (navigator.vibrate) navigator.vibrate(25); } catch (_) {}
   }
-  // A listed copy's foil / edition / condition changed: move that copy to the matching row.
-  function listMove() {
-    var r = S.raw; if (!r || !r.listed || r.lat == null) return;
-    listTake(r.lat); r.lat = listPut(S.c, r.p, r.e, r.cond, null); paintList();
+  function copyAdd() {
+    var d = RW.done; if (!d) return;
+    d.at = listPut(d.c, d.raw.p, d.raw.e, d.raw.cond, null); d.n++; RW.again = false; RW.deaf = Date.now() + 450; track('raw-copy', { n: d.n });
+    paintList(); stat('');
   }
-  // The same card held up again after the outline was empty: another copy (David, Dec 19).
-  function newCopy(res) {
-    var prev = S.raw, c = S.c;
-    if (prev && !prev.listed && c) listPut(c, prev.p, prev.e, prev.cond, curEst());   // the copy before it was scanned too
-    RW.copyN = (RW.copyN || 1) + 1;
-    showCard(res.card_id, res.candidates, res.read);   // foil / edition / condition back to the scanner's guess
-    var r = S.raw; r.copy = RW.copyN; r.lat = listPut(S.c, r.p, r.e, r.cond, null); r.listed = true; r.auto = true;
-    try { if (navigator.vibrate) navigator.vibrate([40, 60, 40]); } catch (_) {}
-    track('raw-copy', { n: RW.copyN }); paintCard(); paintList();
-    stat('Same card again · copy ' + RW.copyN + ' added to the list');
-    var bd = ov.querySelector('.ss-body'); if (bd) bd.scrollTop = 0;
+  // Undo takes the last copy off the list again; with none left the card is back in the sheet.
+  function undoAdd() {
+    var d = RW.done; if (!d) return; listTake(d.at); paintList(); track('raw-undo');
+    if (d.n > 1) { d.n--; stat(''); return; }
+    cardBack();
+  }
+  function cardBack() {
+    var d = RW.done; if (!d) return; RW.done = null; RW.again = false; RW.touch = Date.now();
+    S.c = d.c; S.raw = d.raw; S.pr = d.raw.pr || null; paintCard(); stat(''); sheetTop();
   }
   // Prices for list rows (estimates only), cached per card for this visit.
   var EST = {};
@@ -1002,13 +1073,10 @@
       '<input type="range" class="rs-pct" min="0" max="100" step="1" value="' + m.pct + '" data-rslpct aria-label="Offer percent">' +
       '<div class="rs-sr rs-off"><span>Offer</span><b>' + money(m.offer) + '</b></div></div>';
   }
-  function headHtml(a) {
-    var m = lotSums(a);
-    return '<b>List · ' + listCount(a) + ' card' + (listCount(a) === 1 ? '' : 's') + '</b><span>' + money(m.tot) + (m.un ? ' + ' + m.un + ' no value' : '') + ' · offer ' + money(m.offer) + ' ' + (RW.listOpen ? '▴' : '▾') + '</span>';
-  }
+  function headHtml(a) { return 'List <b>' + listCount(a) + '</b>'; }
   // Totals only (typing a value or moving the slider), so the box being typed in keeps focus.
   function paintSums() {
-    var a = listGet(), s = ov && ov.querySelector('#rs-sum'), h = ov && ov.querySelector('[data-rslopen]');
+    var a = listGet(), s = ov && ov.querySelector('#rs-sum'), h = ov && ov.querySelector('#rs-lbtn');
     if (h) h.innerHTML = headHtml(a);
     if (s) { var t = document.createElement('div'); t.innerHTML = sumsHtml(a); var n = t.firstChild, old = s.querySelector('[data-rslpct]');
       // keep the slider element itself while it is being dragged
@@ -1018,17 +1086,16 @@
       sm.innerHTML = x.mv != null && x.mv !== '' ? 'Your value' : x.wait ? 'Pricing…' : x.est != null ? 'Jonin est.' : '<span class="ss-bad">No price</span>';
     });
   }
+  // The list takes over the sheet while it's open (reading waits); the List button in the top bar opens and closes it.
   function paintList() {
     var el = ov && ov.querySelector('#rs-list'); if (!el) return;
-    if (!el.querySelector('#rs-qa')) el.innerHTML = '<div class="rs-qa" id="rs-qa"><input class="rs-q" data-rsqa placeholder="Add a card by name or number" aria-label="Add a card by name or number" autocomplete="off"><div id="rs-qal"></div></div><div id="rs-lb"></div>';
-    var lb = el.querySelector('#rs-lb'), a = listGet(); if (!a.length) { lb.innerHTML = ''; return; }
-    var h = '<div class="rs-lbar"><button type="button" class="rs-lhead" data-rslopen aria-expanded="' + RW.listOpen + '">' + headHtml(a) + '</button>';
-    if (RW.listOpen) {
-      var rows = a.map(function (x, i) { return [x, i]; }).reverse();
-      h += '<div class="rs-litems">' + rows.map(function (r) { return rowHtml(r[0], r[1]); }).join('') + '</div>' + sumsHtml(a) +
-        '<div class="rs-lacts"><button type="button" class="ss-btn" data-rslall>Add all to collection</button><button type="button" class="ss-btn" data-rslcsv>Export CSV</button><button type="button" class="ss-btn" data-rslclear>Clear list</button></div>';
-    }
-    lb.innerHTML = h + '</div>';
+    var a = listGet(), hb = ov.querySelector('#rs-lbtn'); hb.hidden = false; hb.innerHTML = headHtml(a); hb.setAttribute('aria-expanded', String(RW.listOpen));
+    var op = RW.listOpen; el.hidden = !op; ['#rs-panel', '#rs-actrow', '#rs-more'].forEach(function (q) { var x = ov.querySelector(q); if (x) x.style.display = op ? 'none' : ''; }); stat();
+    if (!op) { el.innerHTML = ''; return; }
+    if (!el.querySelector('#rs-qa')) el.innerHTML = '<div class="rs-ltop"><b>Your list</b><button type="button" class="ss-btn" data-rslopen>Back to camera</button></div><div class="rs-qa" id="rs-qa"><input class="rs-q" data-rsqa placeholder="Add a card by name or number" aria-label="Add a card by name or number" autocomplete="off"><div id="rs-qal"></div></div><div id="rs-lb"></div>';
+    var rows = a.map(function (x, i) { return [x, i]; }).reverse();
+    el.querySelector('#rs-lb').innerHTML = !a.length ? '<p class="ss-help">Nothing on your list yet. Scan a card and tap + List.</p>' : '<div class="rs-lbar"><div class="rs-litems">' + rows.map(function (r) { return rowHtml(r[0], r[1]); }).join('') + '</div>' + sumsHtml(a) +
+      '<div class="rs-lacts"><button type="button" class="ss-btn" data-rslall>Add all to collection</button><button type="button" class="ss-btn" data-rslcsv>Export CSV</button><button type="button" class="ss-btn" data-rslclear>Clear list</button></div></div>';
   }
   /* Export CSV: the lot as a spreadsheet file. Same card + foil + edition + condition + value = one row with a quantity.
      Jonin estimate = the estimate shown on the list; Your value = what was typed over it; Value each = what the lot uses.
@@ -1066,12 +1133,13 @@
     track('raw-list-csv', { n: n, rows: rows.length, pct: m.pct });
   }
   function rawAdd(b) {
-    var r = S.raw; if (!S.c || r.added) return;
-    b.disabled = true; b.textContent = 'Adding…';
-    J().add([{ c: S.c, p: r.p, e: r.e, q: 1, cond: r.cond }]).then(function (x) {
-      if (!x || !x.ok) { b.disabled = false; b.textContent = 'Couldn’t add. Try again'; return; }
-      r.added = true; r.keep = false; track('raw-scan-add'); paintCard(); stat();
-    }, function () { b.disabled = false; b.textContent = 'Couldn’t add. Try again'; });
+    var r = S.raw, c = S.c; if (!c || r.adding) return;
+    r.adding = true; b.disabled = true; b.textContent = 'Adding…'; RW.touch = Date.now();
+    var bad = function () { r.adding = false; if (S.raw === r) { b.disabled = false; b.textContent = 'Couldn’t add. Try again'; } else stat(esc(c.name) + ' wasn’t added. Scan it again.', true); };
+    J().add([{ c: c, p: r.p, e: r.e, q: 1, cond: r.cond }]).then(function (x) {
+      if (!x || !x.ok) { bad(); return; }
+      r.adding = false; track('raw-scan-add'); if (S.raw === r) putAway('collection');
+    }, bad);
   }
   function listAll(b) {
     var a = listGet(), items = a.map(function (x) { var c = J().card(x.id); return c ? { c: c, p: x.p, e: x.e, q: qOf(x), cond: x.cond } : null; }).filter(Boolean);
@@ -1085,20 +1153,28 @@
   function rawClick(b) {
     var r = S.raw, c = S.c;
     if (b.matches('[data-rsfind]')) { findHtml(); return true; }
-    if (b.matches('[data-rsalt]')) { track('raw-snap-pick', { from: r && r.pick ? 'list' : r && r.find ? 'search' : 'wrong-card' }); var al = r && r.pick ? r.pick.candidates : r && r.alts ? r.alts.concat(c ? [J().cid(c)] : []) : []; showCard(b.dataset.rsalt, al, r && r.pick ? r.pick.read : null); RW.lock = { id: b.dataset.rsalt, manual: true }; RW.cleared = false; RW.emptyAt = 0; RW.copyN = 1; if (!RW.frozen) freeze(); if (S.raw) { S.raw.keep = true; stat(); } return true; }
+    if (b.matches('[data-rsalt]')) {
+      var from = r && r.pick ? 'list' : r && r.find ? 'search' : 'wrong-card', al = r && r.pick ? r.pick.candidates : r && r.alts ? r.alts.concat(c ? [J().cid(c)] : []) : [];
+      track('raw-snap-pick', { from: from });
+      if (from !== 'list') { try { if (grab()) hold(RW.shot, tiny()); } catch (_) {} }   // picked by hand: keep it until what's in view changes
+      RW.lock = { id: b.dataset.rsalt }; RW.done = null; RW.again = false; RW.seq++; resetTry(); RW.touch = Date.now(); RW.deaf = Date.now() + 300;
+      showCard(b.dataset.rsalt, al, r && r.pick ? r.pick.read : null); return true;
+    }
+    if (b.matches('[data-rsundo]')) { undoAdd(); return true; }
+    if (b.matches('[data-rsback]')) { cardBack(); return true; }
+    if (b.matches('[data-rscopy]')) { copyAdd(); return true; }
     if (b.matches('[data-rsallopts]')) { r.pick.all = true; pickHtml(r.pick); return true; }
-    if (b.matches('[data-rslopen]')) { RW.listOpen = !RW.listOpen; paintList(); return true; }
+    if (b.matches('[data-rslopen]')) { if (r && r.find) { S.raw = null; panel(''); paintActs(); } RW.listOpen = !RW.listOpen; RW.seq++; resetTry(); RW.lastAt = 0; paintList(); sheetTop(); return true; }
     if (b.matches('[data-rslrm]')) { var a = listGet(), x = a[+b.dataset.rslrm]; if (x) { if (qOf(x) > 1) x.q = qOf(x) - 1; else a.splice(+b.dataset.rslrm, 1); listSet(a); } paintList(); return true; }
     if (b.matches('[data-rslclear]')) { if (b.dataset.sure) { listSet([]); RW.listOpen = false; paintList(); } else { b.dataset.sure = 1; b.textContent = 'Tap again to clear'; } return true; }
     if (b.matches('[data-rslall]')) { listAll(b); return true; }
     if (b.matches('[data-rslcsv]')) { listCsv(); return true; }
     if (b.matches('[data-rsqadd]')) { quickAdd(b.dataset.rsqadd, b); return true; }
     if (!r || !c) return false;
-    if (b.matches('[data-rswrong]')) { r.wrong = !r.wrong; r.keep = true; paintCard(); stat(); return true; }
-    if (b.matches('[data-rsmore]')) { r.more = !r.more; track('raw-more', { open: r.more }); r.keep = true; paintCard(); stat(); return true; }
-    // A listed copy (+ List, or a copy added by itself) moves to the matching list row and scanning goes on;
-    // an unlisted card is kept on screen (Auto-next waits) until + List / + Collection / Scan next.
-    var picked = function () { r.added = false; if (r.listed) listMove(); else r.keep = true; paintCard(); stat(); return true; };
+    if (b.matches('[data-rswrong]')) { r.wrong = !r.wrong; paintMore(); if (r.wrong) { var g3 = ov.querySelector('#rs-more .rs-grid'); if (g3) g3.scrollIntoView({ block: 'nearest' }); } return true; }
+    if (b.matches('[data-rsmore]')) { r.more = !r.more; if (!r.more) r.wrong = false; track('raw-more', { open: r.more }); RW.touch = Date.now(); paintMore(); return true; }
+    if (b.matches('[data-rsmenu]')) { r.menu = r.menu === b.dataset.rsmenu ? '' : b.dataset.rsmenu; RW.touch = Date.now(); paintCard(); return true; }
+    var picked = function () { r.menu = ''; RW.touch = Date.now(); paintCard(); return true; };
     if (b.matches('[data-rsp]')) { r.p = (c.v && c.v.length ? c.v : ['Normal'])[+b.dataset.rsp]; return picked(); }
     if (b.matches('[data-rse]')) { r.e = (c.ed || []).filter(Boolean)[+b.dataset.rse]; return picked(); }
     if (b.matches('[data-rsc]')) { r.cond = CONDS[+b.dataset.rsc][0]; return picked(); }
