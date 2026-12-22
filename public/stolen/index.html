@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Report a stolen slab | Jonin</title>
+<meta name="description" content="Had a graded Naruto CCG slab stolen? Report the cert number to Jonin. Reports are private.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#15120F">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Jonin">
+<meta property="og:title" content="Report a stolen slab | Jonin"><meta property="og:description" content="Had a graded Naruto CCG slab stolen? Report the cert number to Jonin. Reports are private.">
+<meta property="og:image" content="https://jonin.cards/og.png"><meta property="og:url" content="https://jonin.cards/stolen/">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/pages.css?v=f2fa14aa"><link rel="stylesheet" href="/themes.css?v=3"><link rel="stylesheet" href="/prem.css?v=9cac65ac"><script src="/theme.js?v=11"></script>
+
+<style>
+.sellw{max-width:640px;margin:0 auto}
+.sellw h1{margin-bottom:6px}
+.pay{color:var(--mute);margin:0 0 18px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 22px;padding:0;list-style:none;counter-reset:s}
+.steps li{background:var(--panel);border:1px solid var(--line2);border-radius:12px;padding:12px;font-size:14px;counter-increment:s}
+.steps li:before{content:counter(s);display:block;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:22px;color:var(--acc,#E8743B)}
+.sf{display:grid;gap:14px}
+.sf label{display:block;font-weight:600;font-size:14px;margin-bottom:5px}
+.sf .opt{font-weight:400;color:var(--mute)}
+.sf input[type=text],.sf input[type=email],.sf input[type=tel],.sf textarea{width:100%;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);font:inherit}
+.sf textarea{min-height:90px;resize:vertical}
+.sf select{width:100%;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);font:inherit}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sf [hidden]{display:none!important}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{margin:0;font-weight:500;display:inline-flex}
+.chips input{position:absolute;opacity:0;width:1px;height:1px}
+.chips span{padding:8px 14px;border-radius:999px;border:1px solid var(--line2);cursor:pointer}
+.chips input:checked+span{border-color:var(--acc,#E8743B);background:rgba(232,116,59,.14)}
+.chips input:focus-visible+span{outline:2px solid var(--acc,#E8743B)}
+.drop{border:1.5px dashed var(--line2);border-radius:12px;padding:18px;text-align:center;cursor:pointer}
+.drop:hover{border-color:var(--acc,#E8743B)}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px;margin-top:10px}
+.thumbs div{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--line2)}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.thumbs button{position:absolute;top:3px;right:3px;border:0;border-radius:50%;width:22px;height:22px;line-height:20px;padding:0;background:rgba(0,0,0,.65);color:#fff;cursor:pointer}
+.sbtn{font:inherit;font-weight:700;font-size:16px;padding:13px 18px;border:0;border-radius:12px;background:var(--acc,#E8743B);color:var(--onacc,#1A0F02);cursor:pointer}
+.sbtn[disabled]{opacity:.6;cursor:wait}
+.fine{font-size:13px;color:var(--mute)}
+.err{color:#e5484d;font-weight:600}
+.done{text-align:center;padding:30px 10px}
+.done h2{font-family:'Baloo 2',sans-serif}
+@media (max-width:560px){.steps{grid-template-columns:1fr}}
+/* Audit cleanup (Dec 4): the form card now uses the site's own theme colors (it was a cream card that looked like a
+   different site). Inputs keep strong borders and 16px text so the form stays easy to read and fill in on phones. */
+.sellcard{background:var(--panel);color:var(--ink);border:1px solid var(--line2);border-radius:18px;padding:28px 28px 22px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.sellcard .sf label{font-size:15px}
+.sellcard .sf input[type=text],.sellcard .sf input[type=email],.sellcard .sf input[type=tel],.sellcard .sf textarea,.sellcard .sf select{border-color:var(--edge,var(--line2));font-size:16px}
+.sellcard .sf input:focus,.sellcard .sf textarea:focus,.sellcard .sf select:focus{outline:2px solid var(--acc,#E8743B);outline-offset:1px;border-color:transparent}
+.sellcard .chips input:checked+span{background:var(--acc,#E8743B);border-color:var(--acc,#E8743B);color:var(--onacc,#1A0F02);font-weight:600}
+.sellcard .steps li{background:var(--bg)}
+.sellcard .err:empty{display:none}
+@media (max-width:560px){.sellcard{padding:20px 16px 16px;border-radius:14px}}
+.cres{position:relative}
+.cres ul{position:absolute;z-index:20;left:0;right:0;top:100%;margin:4px 0 0;padding:4px;list-style:none;background:var(--panel);border:1px solid var(--line2);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.35);max-height:320px;overflow:auto}
+.cres li{padding:9px 10px;border-radius:8px;cursor:pointer;font-size:15px}
+.cres li:hover,.cres li[aria-selected=true]{background:var(--hover,rgba(232,116,59,.14))}
+.cres li small{display:block;color:var(--mute);font-size:13px}
+.picked{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 12px;border:1px solid var(--acc,#E8743B);border-radius:10px}
+.picked button{font:inherit;font-size:13px;background:none;border:1px solid var(--line2);color:var(--ink);border-radius:8px;padding:5px 10px;cursor:pointer}
+.sf input[type=number],.sf input[type=date]{width:100%;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:1px solid var(--edge,var(--line2));background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media (max-width:560px){.row3{grid-template-columns:1fr 1fr}}
+/* Photo scan (Dec 6) */
+.scanbox{border:1.5px dashed var(--line2);border-radius:12px;padding:14px;display:flex;gap:14px;align-items:center}
+.scanbox:hover{border-color:var(--acc,#E8743B)}
+.scanbox img{width:84px;height:120px;object-fit:cover;border-radius:8px;flex:none;background:var(--line2)}
+.scanbox .st{font-size:14px}
+.scanbox .st b{display:block;font-size:15px;margin-bottom:2px}
+.scanbox button,.scanbox label.pickf{font:inherit;font-size:14px;font-weight:600;background:var(--bg);border:1px solid var(--line2);color:var(--ink);border-radius:10px;padding:8px 12px;cursor:pointer;display:inline-block;margin:8px 8px 0 0}
+.scanbox input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
+.picks button{font:inherit;text-align:left;display:flex;gap:8px;align-items:center;padding:6px;border:1px solid var(--line2);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}
+.picks button:hover{border-color:var(--acc,#E8743B)}
+.picks img{width:40px;height:56px;object-fit:cover;border-radius:4px;background:var(--line2)}
+.picks small{display:block;color:var(--mute);font-size:12px}
+.filled{box-shadow:0 0 0 2px rgba(61,214,140,.55)!important}
+.vtag{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:rgba(48,164,108,.16);color:#3DD68C;margin:0 0 12px}
+.sellcard+.sellcard,#view .sellcard{margin-bottom:18px}
+#view h2{margin:0 0 6px}
+.hit{border:1px solid var(--line2);border-radius:12px;padding:12px;margin-top:10px}
+.hit.bad{border-color:#e5484d}.hit p{margin:4px 0 0}
+.listb{list-style:none;padding:0;margin:0}
+</style>
+</head>
+<body>
+<header><div class="hw"><a class="logo" href="/" aria-label="Jonin home"><span class="jc" aria-hidden="true"><i></i><i><b>J</b></i></span><span aria-hidden="true">JONIN</span></a>
+<nav><a href="/">Cards</a><a href="/sets/">Sets</a><a href="/characters/">Characters</a><div class="pxm"><a href="/price-guide/">Prices</a><div class="pxd"><div class="pxb"><a href="/price-guide/">Price guide</a><a href="/report-sale/">Report a sale</a></div></div></div><a class="fsn" href="/slabs/">For sale<b class="fsn-n" hidden></b></a><a href="/lists/">Rankings</a><a href="/sealed/">Sealed</a><a href="/news/">News</a><a href="/articles/">Guides</a><div class="pn"><a class="pnb" href="/club/">Jonin Club</a><div class="pdd"><div class="scr"><i class="rod"></i><div class="paper"><div class="in"><div class="pad"><p class="pdh">Free with a Jonin account</p><ul><li>Alerts for the cards you&#39;re hunting, on the site, by Discord DM or by email</li><li>Alt Art /20 sniper: a ping the moment a limited alt art is listed</li><li>Buy and sell posts from the Naruto CCG marketplaces</li><li>Average sold price and an estimate for every version</li><li>Every sale, by edition, foil and grade</li><li>Collection value and spreadsheet export</li></ul><a class="go" href="/club/">See what’s free →</a></div></div></div><i class="rod"></i></div></div></div></nav><a class="igf" href="https://www.instagram.com/jonin.cards/" target="_blank" rel="noopener" aria-label="Follow Jonin on Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.3" fill="currentColor"/></svg><span>Follow<span class="h"> @jonin.cards</span></span></a><a class="dcf" href="https://discord.gg/begadan33w" target="_blank" rel="noopener" aria-label="Join the Jonin Discord" data-jt="discord-click" data-jt-placement="header"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#5865F2"/><path fill="#fff" transform="translate(2.4 2.2) scale(.8)" d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4.5 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm4 5.2a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm6 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"/></svg></a><a class="fbf" href="https://www.facebook.com/profile.php?id=61597031673883" target="_blank" rel="noopener" aria-label="Follow Jonin on Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path fill="#fff" d="M13.4 23.9v-8.3h2.8l.4-3.3h-3.2v-2.1c0-.9.3-1.6 1.6-1.6h1.7V5.7c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.4H7.2v3.3H10v8.2a12 12 0 0 0 3.4.1z"/></svg></a><a class="sell" href="/sell/">Sell your cards</a><span class="acct" id="acct" data-auto></span><script src="/acct.js?v=14418a7b"></script></div></header>
+<main>
+<div class="sellw">
+<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › Stolen slabs</nav>
+<div id="view"></div>
+<div class="sellcard">
+<h1>Report a stolen slab</h1>
+<p class="pay">Naruto slabs from any grading company. Your report goes only to Jonin and isn't posted publicly.</p>
+<div id="box"><p class="fine">Checking your account…</p></div>
+</div>
+</div>
+</main>
+<script>
+(function(){
+var SUPA='https://cfzpayanhvvqtkuqfgof.supabase.co',KEY='sb_publishable_ZR1zggWL9FxxwfwoIASwSg_YDV3Nvfe',
+ LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js';
+var box=document.getElementById('box'),view=document.getElementById('view'),sb,card=null,sets={},photo=null,GR=['PSA','BGS','CGC','SGC','TAG','Other'];
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function today(){var d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)}
+function rest(q){return fetch(SUPA+'/rest/v1/'+q,{headers:{apikey:KEY}}).then(function(r){return r.ok?r.json():[]})}
+function signin(){box.innerHTML='<p>Sign in with a free Jonin account so we can follow up on your report.</p>'+
+ '<p style="display:flex;gap:10px;flex-wrap:wrap"><a class="sbtn" style="text-decoration:none" href="/#signin">Sign in</a><a class="sbtn" style="text-decoration:none" href="/#signup">Make a free account</a></p>'}
+// ---- people David gave access to: check a cert, read the list
+function row(x){return '<li class="hit'+(x.status==='listed'?' bad':'')+'"><b>'+esc(x.grader+(x.grade?' '+x.grade:'')+' · #'+x.cert)+'</b> '+(x.status==='recovered'?'· recovered':'· reported stolen')+
+ '<p>'+esc([x.card,x.number,x.set_name].filter(Boolean).join(' · ')||'Card not given')+'</p><p class="fine">'+esc([x.stolen_on?'Missing since '+x.stolen_on:'',x.place,x.police?'police report filed':''].filter(Boolean).join(' · '))+'</p>'+(x.details?'<p class="fine">'+esc(x.details)+'</p>':'')+'</li>'}
+function viewer(){view.innerHTML='<div class="sellcard"><h2>Check a cert</h2><p class="fine" style="margin-top:0">This list is private. Please don\'t share it.</p>'+
+ '<form class="sf" id="cf"><div><label for="c-cert">Cert number</label><input id="c-cert" type="text" autocomplete="off" maxlength="30"></div><div><button class="sbtn" type="submit">Check</button></div></form><div id="cres" role="status"></div>'+
+ '<p style="margin:16px 0 0"><button class="sbtn" type="button" id="all">Show the whole list</button></p><div id="lst"></div></div>';
+ $('cf').onsubmit=async function(e){e.preventDefault();var c=$('c-cert').value.trim(),o=$('cres');if(!c)return;o.innerHTML='<p class="fine">Checking…</p>';
+  var r=await sb.rpc('stolen_list',{p_cert:c});if(r.error){o.innerHTML='<p class="err">'+esc(r.error.message)+'</p>';return}
+  o.innerHTML=r.data.length?'<ul class="listb">'+r.data.map(row).join('')+'</ul>':'<div class="hit"><b>No reports for '+esc(c)+' on Jonin</b><p class="fine">That only means nobody has reported it here. It isn\'t proof the slab is clean.</p></div>'};
+ $('all').onclick=async function(){var o=$('lst'),r=await sb.rpc('stolen_list',{});o.innerHTML=r.error?'<p class="err">'+esc(r.error.message)+'</p>':r.data.length?'<ul class="listb">'+r.data.map(row).join('')+'</ul>':'<p class="fine">Nothing on the list yet.</p>'}}
+// ---- the report form
+function form(){photo=null;card=null;
+ box.innerHTML='<form class="sf" id="rf" novalidate>'+
+ '<div><label>Graded by</label><div class="chips">'+GR.map(function(v,i){return '<label><input type="radio" name="grader" value="'+v+'"'+(i?'':' checked')+'><span>'+v+'</span></label>'}).join('')+'</div>'+
+ '<div id="oth" hidden style="margin-top:8px"><label for="r-oth">Which company?</label><input id="r-oth" type="text" maxlength="30"></div></div>'+
+ '<div class="row2"><div><label for="r-cert">Cert number</label><input id="r-cert" type="text" maxlength="25" autocomplete="off"></div><div><label for="r-grade">Grade</label><input id="r-grade" type="text" maxlength="10" placeholder="10"></div></div>'+
+ '<div class="cres"><label for="r-card">Card</label><div id="cslot"></div></div>'+
+ '<div class="row2"><div><label for="r-date">Date it went missing</label><input id="r-date" type="date" max="'+today()+'"></div><div><label for="r-place">Where <span class="opt">(optional)</span></label><input id="r-place" type="text" maxlength="120" placeholder="City, show, or in the mail"></div></div>'+
+ '<div><label for="r-photo">Photo of the slab or proof of purchase</label><input id="r-photo" type="file" accept="image/*"><p class="fine" id="pst" style="margin:6px 0 0">Only Jonin sees this.</p></div>'+
+ '<div><label for="r-det">What happened? <span class="opt">(optional)</span></label><textarea id="r-det" maxlength="600"></textarea><p class="fine" style="margin:6px 0 0">Collectors and vendors helping look for it may see this. Please don\'t name anyone.</p></div>'+
+ '<div class="row2"><div><label for="r-con">How can we reach you?</label><input id="r-con" type="text" maxlength="160" placeholder="Email or Instagram"></div><div><label for="r-pol">Police report number <span class="opt">(optional)</span></label><input id="r-pol" type="text" maxlength="80"></div></div>'+
+ '<p class="err" id="ferr" role="alert"></p><div><button class="sbtn" id="sbtn" type="submit">Send report</button></div></form>';
+ var f=$('rf');f.addEventListener('change',function(e){if(e.target.name==='grader')$('oth').hidden=e.target.value!=='Other'});
+ $('r-photo').onchange=async function(){var x=this.files&&this.files[0];photo=null;if(!x)return;$('pst').textContent='Getting the photo ready…';try{photo=await shrink(x);$('pst').textContent='Photo added. Only Jonin sees this.'}catch(e){$('pst').textContent='Couldn\'t read that photo. Try a JPG or PNG.'}};
+ f.onsubmit=submit;drawCard()}
+async function shrink(file){var u=URL.createObjectURL(file);try{var im=await new Promise(function(ok,bad){var i=new Image();i.onload=function(){ok(i)};i.onerror=bad;i.src=u});
+ var t=[[1400,.8],[1100,.7],[800,.6]];for(var n=0;n<3;n++){var k=Math.min(1,t[n][0]/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));
+  var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);var b=c.toDataURL('image/jpeg',t[n][1]).split(',')[1];if(b.length<880000)return b}throw new Error('big')}finally{URL.revokeObjectURL(u)}}
+function drawCard(){var slot=$('cslot');
+ if(card){slot.innerHTML='<div class="picked"><span><b>'+esc(card.name)+'</b><br><small class="fine">'+esc(card.number+(sets[card.set_id]?' · '+sets[card.set_id]:''))+'</small></span><button type="button" id="cchg">Change</button></div>';
+  $('cchg').onclick=function(){card=null;drawCard();$('r-card').focus()};return}
+ slot.innerHTML='<input id="r-card" type="text" autocomplete="off" placeholder="Type a name or number, e.g. Itachi or N-019" role="combobox" aria-expanded="false" aria-controls="cl"><ul id="cl" role="listbox" hidden></ul>';
+ var inp=$('r-card'),ul=$('cl'),t,res=[],at=-1;
+ function show(){ul.hidden=!res.length;inp.setAttribute('aria-expanded',res.length?'true':'false');
+  ul.innerHTML=res.map(function(c,i){return '<li role="option" data-i="'+i+'"'+(i===at?' aria-selected="true"':'')+'>'+esc(c.name)+'<small>'+esc(c.number+(sets[c.set_id]?' · '+sets[c.set_id]:''))+'</small></li>'}).join('')}
+ function pick(i){card=res[i];drawCard()}
+ inp.oninput=function(){clearTimeout(t);var q=inp.value.trim().replace(/[,()*%]/g,' ').trim();if(q.length<2){res=[];show();return}
+  t=setTimeout(function(){var w=encodeURIComponent('*'+q.replace(/\s+/g,'*')+'*');
+   rest('cards?select=id,name,number,set_id&or=(name.ilike.'+w+',number.ilike.'+w+')&order=name&limit=12').then(function(r){res=r||[];at=-1;show()})},200)};
+ inp.onkeydown=function(e){if(ul.hidden){if(e.key==='Enter')e.preventDefault();return}if(e.key==='ArrowDown'){at=Math.min(res.length-1,at+1);show();e.preventDefault()}else if(e.key==='ArrowUp'){at=Math.max(0,at-1);show();e.preventDefault()}else if(e.key==='Enter'){e.preventDefault();if(at>-1)pick(at)}else if(e.key==='Escape'){res=[];show()}};
+ ul.onmousedown=function(e){var li=e.target.closest('li');if(li){e.preventDefault();pick(+li.dataset.i)}};
+ inp.onblur=function(){setTimeout(function(){res=[];show()},150)}}
+async function submit(e){e.preventDefault();var err=$('ferr'),btn=$('sbtn'),g=document.querySelector('#rf [name=grader]:checked').value;if(g==='Other')g=$('r-oth').value.trim();err.textContent='';
+ var p={grader:g,cert:$('r-cert').value.trim(),grade:$('r-grade').value.trim(),card_id:card&&card.id,stolen_on:$('r-date').value,place:$('r-place').value.trim(),details:$('r-det').value.trim(),contact:$('r-con').value.trim(),police_ref:$('r-pol').value.trim(),photo:photo};
+ var m=!g?'Add the grading company.':!p.cert?'Add the cert number.':!card?'Pick the card from the list.':!p.stolen_on?'Add the date it went missing.':!photo?'Add a photo of the slab or your proof of purchase.':!p.contact?'Add a way to reach you.':'';
+ if(m){err.textContent=m;return}
+ btn.disabled=true;btn.textContent='Sending…';var r=await sb.rpc('submit_stolen_report',{p:p});
+ if(r.error){err.textContent=r.error.message||'Something went wrong. Please try again.';btn.disabled=false;btn.textContent='Send report';return}
+ box.innerHTML='<div class="done"><h2>Report sent</h2><p>Sorry this happened. Jonin will look at it and get in touch if we need anything.</p><p><button class="sbtn" type="button" id="again">Report another slab</button></p></div>';$('again').onclick=form}
+function start(){sb=window.supabase.createClient(SUPA,KEY);
+ sb.auth.getSession().then(function(r){if(!(r.data&&r.data.session))return signin();
+  Promise.all([rest('sets?select=id,name'),sb.rpc('stolen_can_view')]).then(function(a){(a[0]||[]).forEach(function(x){sets[x.id]=x.name});if(a[1]&&a[1].data===true)viewer();form()})})}
+var s=document.createElement('script');s.src=LIB;s.onload=start;s.onerror=function(){box.innerHTML='<p class="err">Couldn\'t load. Check your connection and try again.</p>'};document.head.appendChild(s);
+})();
+</script>
+<footer><div class="igrow"><a class="igbtn" href="https://www.instagram.com/jonin.cards/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.3" fill="currentColor"/></svg><span>Follow <b class="h">@jonin.cards</b></span></a><a class="igbtn dcbtn" href="https://discord.gg/begadan33w" target="_blank" rel="noopener" data-jt="discord-click" data-jt-placement="footer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4.5 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm4 5.2a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm6 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"/></svg><span>Join the <b class="h">Discord</b></span></a><a class="igbtn fbbtn" href="https://www.facebook.com/profile.php?id=61597031673883" target="_blank" rel="noopener" data-jt="facebook-click" data-jt-placement="footer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.4 23.9v-8.3h2.8l.4-3.3h-3.2v-2.1c0-.9.3-1.6 1.6-1.6h1.7V5.7c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.4H7.2v3.3H10v8.2a12 12 0 0 0 3.4.1z"/></svg><span>Follow on <b class="h">Facebook</b></span></a><span>New finds and top sales on Instagram · free big-card alerts on Discord.</span></div>Jonin is a fan-made database for the original Bandai Naruto Collectible Card Game (2006–2013). Not affiliated with Bandai, Shueisha or Masashi Kishimoto. Some eBay links are affiliate links: Jonin may earn a small commission at no cost to you. <span class="flinks"><a href="/sets/">Sets</a> · <a href="/price-guide/">Prices</a> · <a href="/lists/">Rankings</a> · <a href="/articles/">Guides</a> · <a href="/about/">About</a> · <a href="/help/">How Jonin works</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></span></footer>
+<script src="/feedback.js?v=45736d11" defer></script>
+</body></html>
