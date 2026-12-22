@@ -1,0 +1,8 @@
+-- 156: price estimates = the middle of the last 3 sales (David, Dec 22 2026), for a version and grade with 3+ sales in the
+-- past year. Fewer sales: as before (average that leans on the newest). The cheapest-listing cap stays. Applied live as a
+-- text change to the two functions; the lines that changed:
+--   refresh_price_estimates():       e = case when max(recent) >= 3
+--                                        then percentile_cont(0.5) within group (order by price::float8) filter (where rn <= 3)
+--                                        else sum(price * w) / sum(w) end
+--   refresh_price_estimates_cond():  the same, per raw condition
+--   both: rn is ordered by sold_at desc, id desc

@@ -15,7 +15,7 @@ jobs:
         with: { python-version: "3.12" }
       - run: sudo apt-get install -y -qq tesseract-ocr > /dev/null && tesseract --version | head -1
       - run: pip install -c pipeline/requirements.txt requests pillow pytest numpy opencv-python-headless pytesseract
-      - run: cd pipeline && python -m pytest -q test_photo_match_cardladder.py test_import_cardladder.py test_match.py
+      - run: cd pipeline && python -m pytest -q test_photo_match_cardladder.py test_import_cardladder.py test_match.py test_slab_label_version.py
         env: { SUPABASE_URL: "test", SUPABASE_SERVICE_KEY: "test" }
       - name: Photo match
         env:
@@ -26,3 +26,10 @@ jobs:
           EBAY_REFRESH_TOKEN: ${{ secrets.EBAY_REFRESH_TOKEN }}
           EBAY_AUTH_TOKEN: ${{ secrets.EBAY_AUTH_TOKEN }}   # Dec 6: eBay confirms each Card Ladder sale sold
         run: cd pipeline && python photo_match_cardladder.py
+      # Dec 22 2026 (David): foil and edition of sold slabs from the label in the photo. Runs even if the step above failed.
+      - name: Slab labels (foil and edition)
+        if: ${{ !cancelled() }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: cd pipeline && python slab_label_version.py

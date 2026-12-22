@@ -114,7 +114,7 @@
     var first,raws,e;
     if(st.g==='all'){raws=S.filter(function(s){return isRaw(s.k)});e=raws.length>1&&uniq(raws)?est(raws[0].p,raws[0].e,'?'):null;
       first=e&&e.n>1?['Raw estimate',r0(e.v),'all conditions, '+pn(raws.length,'sale')]:['Sales',String(R.length),multi?'mixed versions, no single value':'pick a grade for its value']}
-    else{e=est1(R,st.g);first=e?['Jonin estimate',r0(e),'newest sales count most']:R.length===1?['Only sale',r0(last.price),'not enough for an estimate']:['Sales',String(R.length),uniq(R)?'no estimate yet':'mixed versions, no single value']}
+    else{e=est1(R,st.g);first=e?['Jonin estimate',r0(e),R.length>2?'middle of the last 3 sales':'from 2 sales']:R.length===1?['Only sale',r0(last.price),'not enough for an estimate']:['Sales',String(R.length),uniq(R)?'no estimate yet':'mixed versions, no single value']}
     h+='<div class="cp-box"><div class="cp-stats">'+[first,['Last sold',r0(last.price),tag(last)],['Highest',r0(hi.price),tag(hi)],['Lowest',r0(lo.price),tag(lo)]].map(function(x){return '<div><span>'+x[0]+'</span><b>'+x[1]+'</b><small>'+esc(x[2])+'</small></div>'}).join('')+'</div>';
     if(R.length>=CHART_MIN)h+='<div class="cp-chart" data-chart role="group" aria-label="Every sale by date and price"></div><p class="cp-key">'+(R.some(function(s){return !isRaw(s.k)})?'<span><i class="g"></i>Graded</span>':'')+(R.some(function(s){return isRaw(s.k)})?'<span><i class="r"></i>Raw</span>':'')+'<span>Tap a dot to jump to its sale</span></p>';
     h+=(st.all?R:R.slice(0,ROWS)).map(row).join('');
