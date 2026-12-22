@@ -101,6 +101,9 @@
         // links Discord and adds them to the Jonin Club server (/discord/). PLACEHOLDER wording for David.
         (dcLinked()&&dcJoined()?'<a class="jmi" role="menuitem" href="/alerts/#prefs">'+lb('chat','Discord connected<small>Alert DMs come from the Jonin bot</small>')+'</a>'
           :'<a class="jmi" role="menuitem" href="/discord/?go=1&amp;next='+encodeURIComponent(location.pathname)+'">'+lb('chat','Connect Discord &amp; join<small>Join the Jonin Club Discord in one click</small>')+'</a>')+
+        // Jonin Club / Founder moved here from the top bar for signed-in members (David, Dec 22 2026: the bar ran out of room and
+        // the pill slid under Sell cards). Signed-out visitors keep the Jonin Club pill. PLACEHOLDER wording.
+        '<a class="jmi" role="menuitem" href="/club/">'+lb('scrollOpen','Jonin Club<small>'+(s.badge==='founding'?'You\u2019re a founder. See what\u2019s included':'See what your account includes')+'</small>')+'</a>'+
         // Messages hidden from the menu for now (David, Dec 17 2026); the code below still works if it comes back.
         '<a class="jmi" role="menuitem" href="/missions/#m-inv">'+lb('join','Invite friends<small>Earn scrolls for each friend who joins</small>')+'</a>'+
         themeRow()+
