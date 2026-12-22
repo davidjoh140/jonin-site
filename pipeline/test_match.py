@@ -114,6 +114,18 @@ KIBA_TITLES = [
 ]
 
 
+def test_r_promos_go_to_the_r_card():
+    # real titles that were filed under PR005 / PR009 (Dec 22)
+    assert m("Shonen Jump's Naruto CCG Naruto Uzumaki PR 005R 1st Edition Promo English (2002)")[0] == "P:PR005R"
+    assert m("Naruto CCG Naruto Uzumaki PR005R Diamond Foil Promo Card")[::2] == ("P:PR005R", "Diamond foil")
+    assert m("Naruto CCG Kakashi Hatake Ninja Card PR 009R English 2002 Regular 6/3 1st Ed")[0] == "P:PR009R"
+    assert m("Naruto Uzumaki Naruto CCG Promo Card PR-005 1st Edition 2002 English")[0] == "P:PR005"
+    assert m("Kakashi Hatake PR009 Rare Promo Naruto CCG")[0] == "P:PR009"
+    # PR007R is only in the card list as Diamond foil
+    assert m("Naruto CCG - Sakura Haruno PR 007R - Non-Foil Promo Card")[0] == "P:PR007"
+    assert m("Naruto CCG Sakura Haruno PR 007R Diamond Foil Promo")[0] == "P:PR007R"
+
+
 def test_bare_us_number_finds_the_card():
     for t in KIBA_TITLES:
         r = M.match(t, LOT_WORDS, allow_bare=True)
