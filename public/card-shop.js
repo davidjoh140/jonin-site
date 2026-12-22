@@ -10,7 +10,7 @@
 (function(){
   var SUPA='https://cfzpayanhvvqtkuqfgof.supabase.co',KEY='sb_publishable_ZR1zggWL9FxxwfwoIASwSg_YDV3Nvfe',TK='sb-cfzpayanhvvqtkuqfgof-auth-token';
   var EPNB='mkevt=1&mkcid=1&mkrid=711-53200-19255-0&campid=5339262225&toolid=10001&customid=';   // same tags as build_pages.py epn()
-  var ROWS=8,TILES=8,CHART_MIN=3,NEW_DAYS=2,DEAL=0.95,GDEAL=0.75;
+  var ROWS=8,TILES=8,SLABS=4 /* PLACEHOLDER */,CHART_MIN=3,NEW_DAYS=2,DEAL=0.95,GDEAL=0.75;
   var sec=document.getElementById('sales'),shop=document.getElementById('buy');if(!sec||!shop||!document.querySelector('.cp5'))return;
   var body=sec.querySelector('[data-slb]'),hint=sec.querySelector('[data-slh]'),shead=shop.querySelector('[data-shh]'),sbody=shop.querySelector('[data-shb]'),slab=shop.querySelector('.fslabc');
   var id=sec.getAttribute('data-card'),cslug=sec.getAttribute('data-slug'),name=sec.getAttribute('data-name')||'';
@@ -181,14 +181,15 @@
     if(!L)return;
     var V=L.filter(function(x){return okv(x)}),A=V.filter(function(x){return is(st.g,x.k)}),n=A.length;
     var hid=multiE&&st.ed!=='all'?L.filter(function(x){return (st.v==='all'||x.p===st.v)&&!x.e}).length:0;
-    var G={Raw:A.filter(function(x){return !x.auc&&isRaw(x.k)}),Graded:A.filter(function(x){return !x.auc&&!isRaw(x.k)}),Auctions:A.filter(function(x){return x.auc}).sort(function(a,b){return new Date(a.ends||9e15)-new Date(b.ends||9e15)})};
-    var names=Object.keys(G).filter(function(k){return G[k].length}),cur=names.indexOf(st.tab)>-1?st.tab:names[0],list=group(G[cur]||[]);
+    var G={All:mix(A),Graded:A.filter(function(x){return !x.auc&&!isRaw(x.k)}),Raw:A.filter(function(x){return !x.auc&&isRaw(x.k)}),Auctions:A.filter(function(x){return x.auc}).sort(function(a,b){return new Date(a.ends||9e15)-new Date(b.ends||9e15)})};
+    var names=Object.keys(G).filter(function(k){return G[k].length}),cur=names.indexOf(st.tab)>-1?st.tab:names[0],list=cur==='All'?G.All:group(G[cur]||[]);
+    if(names.length<3)names=[];  // All plus one kind is the same list twice: no tabs
     var ks={};V.forEach(function(x){ks[x.k]=1});if(D&&!guest())pickRows().forEach(function(s){ks[s.k]=1});ks[st.g]=1;delete ks.all;
     if(guest()&&(V.some(function(x){return isRaw(x.k)})||ks.raw))ks.raw=1;
     ks=Object.keys(ks).sort(function(a,b){return a==='raw'?(isRaw(b)?-1:1):b==='raw'?(isRaw(a)?1:-1):order(a,b)});
     var label=st.g==='all'?'':nm(st.g)+' ';
     shead.innerHTML='<div><h2>For sale now</h2><p>'+(st.g==='all'?pn(n,'copy','copies')+' on eBay right now':n+' '+esc(label)+(n===1?'copy':'copies')+' on eBay')+(hid?' · '+hid+' more don’t say which edition':'')+'</p></div><div class="cp-shc2">'+
-      (names.length>1?'<div class="cp-seg" role="group" aria-label="Type of listing">'+names.map(function(k){return '<button type="button" data-tab="'+k+'" aria-pressed="'+(k===cur)+'">'+k+' '+G[k].length+'</button>'}).join('')+'</div>':'')+
+      (names.length>1?'<div class="cp-seg" role="group" aria-label="Type of listing">'+names.map(function(k){return '<button type="button" data-tab="'+k+'" aria-pressed="'+(k===cur)+'">'+k+' '+(k==='All'?n:G[k].length)+'</button>'}).join('')+'</div>':'')+
       (ks.length>1||st.g!=='all'?'<select data-gs aria-label="Grade or condition"><option value="all">All grades</option>'+ks.map(function(k){return '<option value="'+esc(k)+'"'+(k===st.g?' selected':'')+'>'+esc(k==='raw'?'Raw, any condition':nm(k))+'</option>'}).join('')+'</select>':'')+'</div>';
     var h='';
     if(!n)h='<div class="cp-snone"><b>No '+esc(label)+'copies for sale right now</b><p>Get an alert when one is listed.</p>'+alertA('cp-btn','Set an alert','listings-empty')+'</div>';
@@ -200,6 +201,12 @@
   document.addEventListener('jonin:fslab',member);
   // Same title, price, version and grade listed several times = one tile, "N available".
   function group(a){var by={},out=[];a.forEach(function(x){var k=[x.title.toLowerCase().replace(/\s+/g,' ').trim(),x.price,x.auc,x.p,x.e,x.k].join('|');if(by[k])by[k].n++;else{x.n=1;by[k]=x;out.push(x)}});return out}
+  // The All tab (David, Dec 22 2026): the first screen is up to SLABS slabs, then raw; whichever has fewer, the other
+  // fills its places. After that the rest of the slabs, then the rest of the raw. Each part keeps L's order (cheapest
+  // first, foreign copies last); auctions sit with their kind.
+  function mix(a){var t=group(a),s=t.filter(function(x){return !isRaw(x.k)}),r=t.filter(function(x){return isRaw(x.k)}),
+      ns=Math.min(s.length,Math.max(SLABS,TILES-r.length)),nr=Math.max(0,TILES-ns);
+    return s.slice(0,ns).concat(r.slice(0,nr),s.slice(ns),r.slice(nr))}
   // The button under the card image, and the phone bar once that button has scrolled away.
   var bar=null,jb=document.querySelector('[data-jump]');
   function jumpBtn(){if(!jb||!L)return;
