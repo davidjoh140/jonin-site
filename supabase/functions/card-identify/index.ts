@@ -218,6 +218,21 @@ Deno.serve(async (req) => {
   const [al, key] = await Promise.all([bench ? Promise.resolve({ limit: null, used: 0, period: "none", paid: true, shared: false }) : allowance(u.user.id), body.check ? Promise.resolve("") : geminiKey()]);
   const left = (x: number) => al.limit == null || al.period === "guard" ? null : Math.max(0, al.limit - al.used - x);
   if (body.check) return json({ status: "allowance", left: left(0), limit: al.period === "guard" ? null : al.limit, period: al.period, paid: al.paid, shared: al.shared });
+  /* Settled by art (David, Dec 22: "yes should count as scans"). When a quick try read the name and the phone's art match
+     then found the card, the phone says which card: that try ("retry", not counted) becomes a found card, so it counts
+     like any other scan. Only this member's own latest try, a few minutes old at most, and only a card with that name. */
+  if (body.settled) {
+    if (bench) return json({ status: "error", reason: "bench" });
+    const id = String(body.settled).slice(0, 40);
+    const { data: t } = await sb.from("card_snaps").select("id,read,candidates").eq("user_id", u.user.id).eq("status", "retry")
+      .gte("at", new Date(Date.now() - 3 * 60_000).toISOString()).order("at", { ascending: false }).limit(1).maybeSingle();
+    const cards = await allCards(), c = cards.find((x) => x.id === id), was = t && cards.find((x) => x.id === (t.candidates || [])[0]);
+    if (!t || !c || !was || c.nname !== was.nname) return json({ status: "error", reason: "settled" });
+    const { data: done, error } = await sb.from("card_snaps").update({ status: "ok", card_id: id, how: "name + art", read: { ...(t.read || {}), _fresh: body.fresh === true } })
+      .eq("id", t.id).eq("status", "retry").select("id");
+    if (error || !done?.length) return json({ status: "error", reason: "settled" });
+    return json({ status: "ok", card_id: id, left: left(1), limit: al.limit, period: al.period });
+  }
   if (al.limit != null && al.used >= al.limit) return json({ status: "limit", left: 0, limit: al.limit, period: al.period, paid: al.paid, shared: al.shared });
   const image = String(body.image || "");
   if (image.length < 1000 || image.length > 4_000_000) return json({ status: "error", reason: "image" });

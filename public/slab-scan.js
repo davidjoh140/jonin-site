@@ -634,6 +634,7 @@
     var run = RW.run, seq = RW.seq, view = RW.view, shot = RW.shot, t0 = Date.now(), quick = RW.tries < TRIES - 1;
     track('raw-snap', { auto: true });
     var fresh = (!RW.lock || RW.cleared) && !RW.tries;   // a new card or a card held up again: counts as a scan (db/147); its rereads don't
+    if (!RW.tries) RW.fresh = fresh;
     J().identify({ image: img, fresh: fresh, quick: quick }).then(function (r) {
       if (run !== RW.run) return;
       RW.busy = false; r = r || {};
@@ -661,7 +662,9 @@
             ar.scores.forEach(function (x) { if (J().card(x[0]) && (!only || only.indexOf(x[0]) > -1)) RW.art[x[0]] = (RW.art[x[0]] || 0) + x[1]; });
             var aw = artWinner(); track('raw-art', { ms: ar.ms, clear: !!aw });
             if (aw && RW.lock && RW.lock.id === aw && !RW.cleared) { RW.lastRead = g; resetTry(); stat(''); return; }   // the card just scanned is still there
-            if (aw) { RW.lastRead = g; var rr = {}; Object.keys(r).forEach(function (q) { rr[q] = r[q]; }); rr.candidates = artRank().slice(0, 12); lockCard(aw, rr, view); return; }
+            if (aw) { RW.lastRead = g; var rr = {}; Object.keys(r).forEach(function (q) { rr[q] = r[q]; }); rr.candidates = artRank().slice(0, 12); lockCard(aw, rr, view);
+              if (r.status === 'retry') J().identify({ settled: aw, fresh: !!RW.fresh }).then(function (x) { if (x && x.status === 'ok' && x.left != null) { RW.left = x.left; RW.period = x.period || RW.period; stat(); } }, function () {});   // counts as a scan (David, Dec 22)
+              return; }
           }
           RW.tries++;
           if (!id && (!RW.opts || (r.read && r.read.number) || !(RW.opts.read && RW.opts.read.number))) RW.opts = r;   // the best list so far: one ordered by a number that was read
