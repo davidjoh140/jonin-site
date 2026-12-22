@@ -559,7 +559,7 @@ def highlights_block(s, cards, votes, cards_by_key):
     out = ('<section class="setsec" id="highlights"><div class="sechd hlhd"><h2>Most valuable</h2>'
            '<span class="mt0">Based on verified sales</span></div>'
            f'<div class="hlrow">{"".join(_hl_tile(c, s, _top_body(c), i + 1) for i, c in enumerate(top))}</div>'
-           '<p class="hlmore"><a href="#cards" data-sortjump="px">See the whole set by value →</a> · <a href="/most-valuable/">Most valuable lists</a></p>')
+           '<p class="hlmore"><a href="#cards" data-sortjump="px">See the whole set by value →</a> · <a href="/top-100/">Most expensive Naruto cards: Top 100</a> · <a href="/most-valuable/">Most valuable by character</a></p>')
     if len(fav) >= SET_PAGE_FAV_MIN_CARDS:
         tiles = ''.join(_hl_tile(c, s, f'<span class="hlv">{STAR}{n}<small>votes</small></span><span class="hln">{e(c["name"])}</span>')
                         for c, n in fav)

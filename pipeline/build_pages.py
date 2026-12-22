@@ -930,6 +930,7 @@ def mv_index(mv_chars, ranked, sets_by_id, cards=()):
             + '<p class="lede">Looking for the most expensive Naruto cards overall? <a href="/top-100/">See the Top 100 →</a></p>'
             + '<p class="btns"><a class="primary" href="/top-100/">Most expensive Naruto cards ever sold: Top 100 →</a></p>'
             + guide_line('biggest-naruto-ccg-sales', 'The stories behind the record sales')
+            + guide_line('rarest-naruto-cards', 'The rarest Naruto cards')
             + '</section>\n'
             + (f'<section class="mvtop">{sec_head(f"The {n_all} most expensive Naruto CCG cards ever sold", "All characters · highest recorded sale")}'
                f'<ol class="mvtlist">{"".join(top_row(c, i) for i, c in enumerate(overall))}</ol>'
@@ -1323,7 +1324,7 @@ def chars_index(chars, counts, char_ids, cards_by_key):
     mv = any(c.get('mv') for c in chars)
     pop = any(c.get('pop') for c in chars)
     res = ''.join(f'<li><a href="{u}"><b>{t}</b><span>{d}</span></a></li>' for u, t, d, on in (
-        ('/most-valuable/', 'Most valuable cards', 'Each character’s top cards by highest recorded sale.', mv),
+        ('/most-valuable/', 'Most valuable cards by character', 'Each character’s top cards by highest recorded sale.', mv),
         ('/most-popular/', 'Most popular cards', 'The cards collectors voted the coolest.', pop),
         ('/sets/', 'Sets', 'Track your progress set by set, master sets included.', True),
         ('/missions/', 'Missions', 'Vote for every character’s coolest cards and earn scrolls.', True),
@@ -3111,13 +3112,25 @@ def write(path, text):
     return 0
 
 
-FP_VER = 'd'   # first letter of lastmod hashes; bump when content_fingerprint() changes so dates carry over
+FP_VER = 'e'   # first letter of lastmod hashes; bump when content_fingerprint() changes so dates carry over
 LASTMOD = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lastmod.json')
+# Dec 21 2026, one-time: real dates for pages that shared text had re-dated. {url: [date it had, real date]}. Only read
+# in the build that switches a page to FP_VER 'e', and only if its date hasn't moved since. Safe to delete after that.
+LASTMOD_FIX = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lastmod_fix.json')
 
 
 def page_path(u):
     rel = u[len(SITE) + 1:]
     return os.path.join(ROOT, rel, 'index.html') if rel else os.path.join(ROOT, 'index.html')
+
+
+FP_SKIP = (
+    r'<p class="mt sellnote">.*?</p>',                                    # "Have this card?" sell note
+    r'<aside class="newbie"[^>]*>.*?</aside>',                            # "New to Jonin?" sign-up note
+    r'<p class="(?:qlinks|mt guides|plinks)">.*?</p>',                    # Collector resources link rows
+    r'<li><span>(?:Most valuable|Most popular|Featured in)</span>.*?</li>',   # Records & rankings: ranks move with other cards
+    r'<li><a href="/character/[^"]*">[^<]*</a>: <b>[\d,]+</b> cards?[^<]*</li>',   # how many cards the character has
+)
 
 
 def content_fingerprint(html):
@@ -3133,6 +3146,10 @@ def content_fingerprint(html):
     # Dec 10 2026: other cards' tiles ("More from <set>", "More <character> cards", the near-top row) don't count.
     # Their prices moved whenever another card sold, so one sale marked thousands of card pages as changed.
     body = re.sub(r'<section class="(?:cgroup related|neartop)">.*?</section>', ' ', body, flags=re.S)
+    # Dec 21 2026: shared notes, vote ranks and "All 43 Gaara cards" counts don't count either. A one-word change to the
+    # sell note on Dec 18 marked all 4,330 card pages as changed.
+    for rx in FP_SKIP:
+        body = re.sub(rx, ' ', body, flags=re.S)
     body = re.sub(r'<img\b[^>]*?\balt="([^"]*)"[^>]*>', r' \1 ', body)
     body = re.sub(r'<[^>]+>', ' ', body)
     body = re.sub(r'\s+', ' ', body).strip()
@@ -3143,6 +3160,7 @@ def lastmods(urls):
     """Sitemap <lastmod> per page: the date a page's content last changed. pipeline/lastmod.json keeps a
     content hash and date per URL; the date only moves when the hash does, so unchanged builds stay identical."""
     old = json.load(open(LASTMOD)) if os.path.exists(LASTMOD) else {}
+    fix = json.load(open(LASTMOD_FIX)) if os.path.exists(LASTMOD_FIX) else {}
     today, new = datetime.date.today().isoformat(), {}
     for u in urls:
         p = page_path(u)
@@ -3152,7 +3170,8 @@ def lastmods(urls):
         if prev and prev[0] == h:
             new[u] = prev
         elif prev and h and prev[0][:1] != FP_VER:
-            new[u] = [h, prev[1]]   # fingerprint rule changed, not the page: keep its date (one-time switch)
+            was, real = fix.get(u) or ('', '')
+            new[u] = [h, real if was == prev[1] else prev[1]]   # fingerprint rule changed, not the page: keep its date (one-time switch)
         else:
             new[u] = [h, today]
     return new
@@ -3350,7 +3369,7 @@ def search_index(sets, chars, char_lists, mv_chars, list_urls, sealed, articles,
         'pages': ([['/price-guide/', 'Naruto CCG price guide', 'Rankings'],
                    ['/what-are-my-naruto-cards-worth/', 'What are my Naruto cards worth?', 'Rankings'],
                    ['/lists/', 'All card lists and rankings', 'Rankings']]
-                  + ([['/most-valuable/', 'Most valuable Naruto CCG cards', 'Rankings']] if mv else [])
+                  + ([['/most-valuable/', 'Most valuable cards by character', 'Rankings']] if mv else [])
                   + ([['/most-popular/', 'Most popular Naruto CCG cards', 'Rankings']] if any(u.rstrip('/').endswith('/most-popular') and '/character/' not in u for u in list_urls) else [])
                   + [['/sealed/', 'Sealed product: boxes, packs, decks and tins', 'Sealed'], ['/sets/', 'Every Naruto CCG set', 'Sets'],
                      ['/characters/', 'Every Naruto CCG character', 'Characters']]

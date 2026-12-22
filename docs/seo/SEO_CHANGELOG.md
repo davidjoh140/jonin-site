@@ -1,5 +1,14 @@
 # SEO changelog
 
+## List links + sitemap dates — 2026-12-21 (audit, David approved)
+- **Overlap:** "most expensive Naruto cards" was split between `/top-100/` and `/most-valuable/`. Links to `/most-valuable/` now say
+  "by character", and set pages also link the Top 100. No title changes (hold runs to Dec 28).
+- **Rarest:** Google showed `/top-100/` for "rarest" searches. Both list pages now link `/articles/rarest-naruto-cards/`.
+- **Dates:** a one-word change to the card-page sell note on Dec 18 re-dated all 4,330 card pages. `content_fingerprint()` now also
+  skips the sell note, sign-up note, Collector resources links, vote/value ranks and character card counts (`FP_VER` `e`).
+  `pipeline/lastmod_fix.json` puts back the real date on 3,738 card pages, worked out from git history to Dec 10. It is read once, by
+  the first build after the switch, and can be deleted after that.
+
 ## Card sitemap dates — 2026-12-10
 Card pages' sitemap `<lastmod>` moved whenever *another* card's price changed, because the "More from <set>",
 "More <character> cards" and near-top rows show other cards' prices (one build on Dec 8 marked 2,140 card pages changed).
