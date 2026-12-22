@@ -300,3 +300,12 @@ def test_foil_text_is_not_a_foil():
     assert prices.parse_printing("Kakashi Black & Gold text", {"printings": ["Super Rare", "Black & Gold foil"]}) \
         == ("Black & Gold foil", False)
     assert prices.strip_foil_text("Pressure 479 Rainbow Text Rare").split() == ["PRESSURE", "479", "RARE"]
+
+
+def test_card_name_is_not_a_foil():
+    """Dec 22 2026: "Water Shock Wave" was read as Wavy foil."""
+    import prices
+    c = {"id": "4:J-153", "name": "Water Style: Water Shock Wave", "rarity": "Rare", "printings": ["Normal", "Diamond foil", "Wavy foil"]}
+    assert prices.parse_printing("Naruto CCG Water Shock Wave #153 1st Ed", c)[0] != "Wavy foil"
+    assert prices.parse_printing("Naruto CCG Water Style: Water Shock Wave Wavy Foil #153", c) == ("Wavy foil", False)
+    assert prices.parse_printing("Water Shock Wave Diamond foil", c) == ("Diamond foil", False)

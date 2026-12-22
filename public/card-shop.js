@@ -114,7 +114,7 @@
     var first,raws,e;
     if(st.g==='all'){raws=S.filter(function(s){return isRaw(s.k)});e=raws.length>1&&uniq(raws)?est(raws[0].p,raws[0].e,'?'):null;
       first=e&&e.n>1?['Raw estimate',r0(e.v),'all conditions, '+pn(raws.length,'sale')]:['Sales',String(R.length),multi?'mixed versions, no single value':'pick a grade for its value']}
-    else{e=est1(R,st.g);first=e?['Jonin estimate',r0(e),'newest sales count most']:R.length===1?['Only sale',r0(last.price),'not enough for an estimate']:['Sales',String(R.length),uniq(R)?'no estimate yet':'mixed versions, no single value']}
+    else{e=est1(R,st.g);first=e?['Jonin estimate',r0(e),R.length>2?'middle of the last 3 sales':'from 2 sales']:R.length===1?['Only sale',r0(last.price),'not enough for an estimate']:['Sales',String(R.length),uniq(R)?'no estimate yet':'mixed versions, no single value']}
     h+='<div class="cp-box"><div class="cp-stats">'+[first,['Last sold',r0(last.price),tag(last)],['Highest',r0(hi.price),tag(hi)],['Lowest',r0(lo.price),tag(lo)]].map(function(x){return '<div><span>'+x[0]+'</span><b>'+x[1]+'</b><small>'+esc(x[2])+'</small></div>'}).join('')+'</div>';
     if(R.length>=CHART_MIN)h+='<div class="cp-chart" data-chart role="group" aria-label="Every sale by date and price"></div><p class="cp-key">'+(R.some(function(s){return !isRaw(s.k)})?'<span><i class="g"></i>Graded</span>':'')+(R.some(function(s){return isRaw(s.k)})?'<span><i class="r"></i>Raw</span>':'')+'<span>Tap a dot to jump to its sale</span></p>';
     h+=(st.all?R:R.slice(0,ROWS)).map(row).join('');
@@ -241,7 +241,10 @@
       var sw=D&&D.member!==d.member;D=d;if(sw)st.g='all';keep(function(){drawSales();drawShop()})
     }).catch(function(){busy=false;if(++fails>2||!k)was=k})}   // the page's built-in sales stay up
   loadSales();setInterval(loadSales,4000);window.addEventListener('storage',function(e){if(e.key===TK)loadSales()});
-  rpc('card_listings').catch(function(){return null}).then(function(rows){
+  // A slow moment in the database (seen Dec 22 2026: ~20 seconds) shouldn't leave the shop empty: try again twice.
+  function wait(ms){return new Promise(function(ok){setTimeout(ok,ms)})}
+  function listings(n){return rpc('card_listings').catch(function(e){if(n<1)throw e;return wait(n>1?2500:9000).then(function(){return listings(n-1)})})}
+  listings(2).catch(function(){return null}).then(function(rows){
     if(!rows){sbody.innerHTML='<div class="cp-snone"><b>Couldn’t load the listings</b><p>Refresh to try again, or search eBay.</p><a class="cp-btn" href="'+esc(searchUrl(''))+'" target="_blank" rel="sponsored noopener">Search eBay ↗</a></div>';return}
     L=rows.filter(function(x){return /^\d{9,13}$/.test(x.item_id||'')}).map(function(x){return {title:String(x.title||''),price:+x.price,auc:x.kind==='AUCTION',ends:x.ends_at,offer:x.best_offer,bids:+x.bids||0,p:np(x.printing),e:ne(x.edition),
       k:gk(x.grader,x.grade,x.condition),item:x.item_id,img:x.image_url,seen:x.first_seen_at,foreign:FOREIGN.test(x.title||'')}});

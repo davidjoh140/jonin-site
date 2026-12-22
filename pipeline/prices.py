@@ -74,11 +74,22 @@ def parse_grade(title):
     return grader, grade
 
 
+def strip_card_name(t, card):
+    """The card's own name taken out of an upper-case title, so a name like "Water Shock Wave" isn't read as Wavy foil
+    (Dec 22 2026). Also without its "Water Style:" style prefix, which sellers often drop."""
+    name = (card.get("name") or "").upper()
+    for n in (name, name.split(":")[-1].strip()):
+        if len(n) > 3:
+            t = re.sub(r"(?<!\w)" + re.escape(n).replace(r"\ ", r"\s+") + r"(?!\w)", " ", t)
+    return t
+
+
 def parse_printing(title, card, printing_from_matcher=""):
     """(printing, assumed). UNKNOWN when the title can't tell which version it is."""
     opts = card.get("printings") or []
     t = strip_foil_text(title)
     foil_text = t != title.upper()
+    t = strip_card_name(t, card)
     if len(opts) == 1:
         # checklist says this card only comes non-foil but the title says foil: let David check it
         if opts[0] == "Normal" and ANY_FOIL.search(t) and not NON_FOIL.search(t):

@@ -1979,8 +1979,8 @@ def value_title(c):
     ps = (c.get('ps') or '').strip()
     info = ('<details class="pvinfo"><summary aria-label="How these prices work">i</summary><div class="pvinfo-b">'
             '<p>Prices are real sales from eBay and reported private sales, never asking prices. Raw (ungraded) and graded '
-            'copies are priced separately.</p><p>A price with one sale shows that sale. With more, the price is a typical '
-            'sale and leans on the newest ones. Best offers show the accepted price.</p>'
+            'copies are priced separately.</p><p>A price with one sale shows that sale. With three or more, the '
+            'estimate is the middle of the last three. Best offers show the accepted price.</p>'
             f'<p>{HOW_SALES.strip()}</p></div></details>')
     return (f'<div class="pvhd2"><h2 class="pvt" id="slt">What it sells for</h2>{info}</div>'
             f'<p class="pvsum">{e(ps or sales_line(c) or "No sales recorded yet.")}</p>')
@@ -3162,8 +3162,8 @@ def write(path, text):
     return 0
 
 
-FP_VER = 'f'   # first letter of lastmod hashes; bump when content_fingerprint() changes so dates carry over
-               # 'f' Dec 22 2026: card page redesign moved the same facts around; not a content change, so dates stay
+FP_VER = 'g'   # first letter of lastmod hashes; bump when content_fingerprint() changes so dates carry over
+               # 'g' Dec 22 2026: the small print left the fingerprint. 'f' same day: card page redesign moved the same facts around; not a content change, so dates stay
 LASTMOD = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lastmod.json')
 # Dec 21 2026, one-time: real dates for pages that shared text had re-dated. {url: [date it had, real date]}. Only read
 # in the build that switches a page to FP_VER 'e', and only if its date hasn't moved since. Safe to delete after that.
@@ -3176,6 +3176,7 @@ def page_path(u):
 
 
 FP_SKIP = (
+    r'<details class="pvinfo">.*?</details>',                             # "How these prices work" small print on card pages
     r'<p class="mt sellnote">.*?</p>',                                    # "Have this card?" sell note
     r'<aside class="newbie"[^>]*>.*?</aside>',                            # "New to Jonin?" sign-up note
     r'<p class="(?:qlinks|mt guides|plinks)">.*?</p>',                    # Collector resources link rows

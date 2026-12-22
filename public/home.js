@@ -223,7 +223,7 @@ const tpx0=c=>{const k=SK();if(k==='top'||k==='topg'){const t=topCap(c);return t
   if(graded){const gb=gband(c);return gb?freeTile(gb,c.ghn,c.ghd):'<div class="tpx none"></div>'}
   const bd=band(c);if(bd)return freeTile(bd,c.prn,c.prd);
   const gb=gband(c);return gb?freeTile(gb,c.ghn,c.ghd):'<div class="tpx none"></div>'};
-// Jonin Club: price estimates per exact version (weighted toward the newest sales), loaded once for members.
+// Jonin Club: price estimates per exact version (middle of the last 3 sales, db/156), loaded once for members.
 // Tiles show the RAW estimate of the card's most-sold version (David's call); ties prefer Unlimited, then Normal.
 let EST=null;
 function tileEst(c){const rows=(EST&&EST.get(c.s+':'+c.n)||[]).filter(r=>(r.grader||'Raw')==='Raw');if(!rows.length)return null;
