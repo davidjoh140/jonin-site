@@ -100,10 +100,11 @@ def test_shared_notes_and_ranks_do_not_move_page_dates():
     """Dec 18 2026: a one-word change to the sell note re-dated all 4,330 card pages in the sitemap."""
     import build_pages as B
     page = ('<title>T</title><meta name="description" content="D"><main><h1>Gaara</h1><p class="price">$5</p>'
-            '<ul><li><a href="/character/gaara/">Gaara</a>: <b>43</b> cards, 2 in this set</li></ul>'
-            '<ul><li><span>Most popular</span><a href="/most-popular/">#4 overall</a></li></ul>'
-            '<p class="qlinks"><a href="/character/gaara/">All 43 Gaara cards</a></p>'
-            '<p class="mt sellnote"><a href="/sell/">Have this slab?</a></p></main>')
+            '<p class=ab-rk><a href="/most-popular/"><b>#4 </b> most popular card overall</a></p>'
+            '<div class="ab-sell"><div><p class="ab-sh">Have this slab?</p></div><a class="cp-btn" href="/sell/">Get an offer</a></div>'
+            '<div class="ab-foot"><div class="ab-links"><div><h4>More cards</h4><a href="/character/gaara/">All 43 Gaara cards</a></div>'
+            '<div><h4>Guides</h4><a href="/x/">Guide</a></div></div><p>Facts.</p></div></main>')
     same = page.replace('slab?', 'card?').replace('43', '44').replace('#4 ', '#5 ')
     assert B.content_fingerprint(page) == B.content_fingerprint(same)
     assert B.content_fingerprint(page) != B.content_fingerprint(page.replace('$5', '$6'))
+    assert 'Facts.' in B.content_fingerprint(page)      # the skip stops at the links, the card's facts still count
