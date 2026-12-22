@@ -276,6 +276,6 @@ real PSA slab photos from eBay: card number read on 53, grade on 52.
 ## Card page (redesign, Dec 22 2026)
 - Layout: `build_pages.py` `sales_section()` ("What it sells for") and `shop_section()` ("For sale now"), class `.cp5`, styles at the end of `pages.css` (new classes start with `cp-`).
 - `public/card-shop.js` fills both: `card_page_sales()` (`db/155`: signed out = newest 5 + total, members = every sale + estimates) and `card_listings()`. One pick (version, edition, grade) drives sales, chart and shop.
-- The shop opens on **All** (David, Dec 22 2026): first 8 places = up to 4 slabs (`SLABS`, PLACEHOLDER), then raw. Tabs: All, Graded, Raw, Auctions; no tabs when there is only one kind. `db/159` makes `card_listings()` return up to 50 slabs + 50 raw instead of the 50 cheapest.
+- The shop opens on **All** (David, Dec 22 2026): first 8 places = up to 4 slabs (`SLABS`, PLACEHOLDER), then raw. Buy It Now before auctions within each. Tabs: All, Graded, Raw, Auctions; no tabs when there is only one kind. `db/159` makes `card_listings()` return up to 50 slabs + 50 raw instead of the 50 cheapest.
 - `card-art.js` keeps the image switch, view counter, Want and Alert. The member slab row in the shop comes from `featured-slabs.js` `cardPage()`.
 - Tests: `pipeline/test_card_page.py`.
