@@ -408,8 +408,8 @@ def fill_versions(tok, cards, stats, t):
     Each listing is looked at once (specs_checked_at / psa_checked_at). db/061's trigger keeps the answer when
     the hourly sweep re-saves the listing from its title. Highest prices first."""
     stats["specs_checked"] = stats["specs_edition"] = stats["specs_printing"] = 0
-    todo = supa.select("listings", {"select": "external_id,card_id,edition,printing,grader", "state": "eq.active",
-                                    "specs_checked_at": "is.null", "or": "(edition.eq.?,printing.eq.?)",
+    todo = supa.select("listings", {"select": "external_id,card_id,edition,printing,grader,match_reason", "state": "eq.active",
+                                    "specs_checked_at": "is.null", "or": "(edition.eq.?,printing.eq.?,match_reason.ilike.*assumed Promo*)",
                                     "order": "price.desc", "limit": str(cfg.SPECS_PER_RUN)})
     for li in todo:
         card = cards.get(li["card_id"])
@@ -428,7 +428,8 @@ def fill_versions(tok, cards, stats, t):
             if ed and li.get("edition") == prices.UNKNOWN:
                 upd["spec_edition"] = upd["edition"] = ed
                 stats["specs_edition"] += 1
-            if pr and li.get("printing") == prices.UNKNOWN:
+            # a promo only assumed to be the plain one (Dec 22): the seller's item details decide if they name a foil
+            if pr and (li.get("printing") == prices.UNKNOWN or "assumed Promo" in (li.get("match_reason") or "")):
                 upd["spec_printing"] = upd["printing"] = pr
                 stats["specs_printing"] += 1
             cert = parse_cert({k.lower(): v for k, v in specs.items()})
