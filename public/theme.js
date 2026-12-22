@@ -184,9 +184,10 @@
   function hook(){var hw=document.querySelector('header .hw'),nav=hw&&hw.querySelector(':scope>nav'),logo=hw&&hw.querySelector(':scope>.logo'),
       acct=hw&&hw.querySelector(':scope>.acct');if(!nav||!logo||!hw.querySelector(':scope>.igf'))return;var h=hw.parentNode;
     var fits=function(){var a=acct&&acct.getBoundingClientRect(),l=logo.getBoundingClientRect(),r=hw.getBoundingClientRect();
-      var lc=nav.lastElementChild;if(window.innerWidth>=1200)return(!lc||lc.getBoundingClientRect().right<=nav.getBoundingClientRect().right+1)&&(!a||a.right<=r.right+1);
+      var lc=nav.lastElementChild;while(lc&&!lc.getClientRects().length)lc=lc.previousElementSibling;if(window.innerWidth>=1200)return(!lc||lc.getBoundingClientRect().right<=nav.getBoundingClientRect().right+1)&&(!a||a.right<=r.right+1);
       return !a||!a.width||(Math.abs((a.top+a.bottom)/2-(l.top+l.bottom)/2)<16&&a.right<=r.right+1)};
-    var busy=0,upd=function(){if(busy)return;busy=1;h.classList.remove('nosoc');if(!fits())h.classList.add('nosoc');busy=0};
-    window.addEventListener('resize',upd);if(window.ResizeObserver&&acct)new ResizeObserver(upd).observe(acct);upd()}
+    // Still too tight without the icons (long name, a new link): "tworow" drops the links to their own row (David, Dec 22 2026).
+    var busy=0,upd=function(){if(busy)return;busy=1;h.classList.remove('nosoc','tworow');if(!fits()){h.classList.add('nosoc');if(window.innerWidth>=1200&&!fits())h.classList.add('tworow')}busy=0};
+    window.addEventListener('resize',upd);if(window.ResizeObserver&&acct){var ro=new ResizeObserver(upd);ro.observe(acct);ro.observe(nav)}upd()}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hook);else hook();
 })();

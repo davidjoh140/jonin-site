@@ -339,3 +339,16 @@ html body header .hw .acct,html body header .hw #acct{display:inline-flex;align-
    (acct.js sets --jamt), scrolling inside itself; the floating Feedback button hides while it is open. */
 @media (max-width:600px){html body .jac .jam{position:fixed;left:10px;right:10px;width:auto;max-width:none;top:var(--jamt,64px);max-height:calc(100vh - var(--jamt,64px) - 10px);max-height:calc(100dvh - var(--jamt,64px) - 10px)}}
 body:has(.jac.open) .jfb-fab,body:has(.jac:focus-within) .jfb-fab{opacity:0;pointer-events:none}
+/* Room in the top bar (David, Dec 22 2026). Inner pages have a narrower bar (1180px) than the homepage (1320px), and the
+   Founder pill slid under Sell cards there. Signed-in members: the Club/Founder pill lives in the account menu and the
+   socials in the footer. News sits in the Guides dropdown where dropdowns work (wide screen with a mouse); everywhere
+   else it stays a plain link so it is always reachable. */
+html.jmem body header .hw>nav>.pn,html.jmem body header .hw>.igf,html.jmem body header .hw>.dcf,html.jmem body header .hw>.fbf{display:none!important}
+html.jmem body header .hw>.sell{margin-left:auto!important}
+@media (hover:hover) and (min-width:1200px){html body header .hw>nav>.nvn{display:none}}
+/* Safety net: theme.js adds .tworow when the links still don't fit beside the buttons, so they drop to their own row
+   instead of sliding underneath. */
+@media (min-width:1200px){
+  html body header.tworow .hw{flex-wrap:wrap!important}
+  html body header.tworow .hw>nav{order:9;flex:1 0 100%;margin:0!important}
+}
