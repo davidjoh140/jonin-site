@@ -43,9 +43,13 @@
   function is(k,x){return k==='all'||x===k||(k==='raw'&&isRaw(x))}
   function okv(x,v,e){v=v||st.v;e=e||st.ed;return (v==='all'||x.p===v)&&(e==='all'||x.e===e)}
   function thumb(u,s){return /^https:\/\/i\.ebayimg\.com\//.test(u||'')?u.replace(/s-l\d+\./,'s-l'+s+'.'):u}
-  function pic(u,s,alt){return u?'<img src="'+esc(thumb(u,s))+'" alt="'+esc(alt||'')+'" loading="lazy" decoding="async">':'<i>No photo</i>'}
-  // A photo that no longer loads (old eBay listings) turns into the "No photo" box.
-  document.addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='IMG'&&t.closest&&t.closest('.cp5 .cp-ph')){var i=document.createElement('i');i.textContent='No photo';t.replaceWith(i)}},true);
+  // No photo of the copy (David, Dec 22 2026): show Jonin's own scan of that version, else the card's main scan, tagged
+  // "Stock" so nobody takes it for the copy that sold. "No photo" only when the card has no scan at all.
+  var SCAN=(function(){var i=document.querySelector('.cp5 .art img');return i?i.src:''})();
+  function stock(p,s){var u=photos[p]||SCAN;return u?'<img src="'+esc(u)+'" alt="Stock image of the card" data-stk loading="lazy" decoding="async"><em>'+(s>225?'Stock image':'Stock')+'</em>':'<i>No photo</i>'}
+  function pic(u,s,alt,p){return u?'<img src="'+esc(thumb(u,s))+'" alt="'+esc(alt||'')+'" data-p="'+esc(p||'')+'" data-s="'+s+'" loading="lazy" decoding="async">':stock(p,s)}
+  // A photo that no longer loads (old eBay listings) turns into the stock image too.
+  document.addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='IMG'&&t.closest&&t.closest('.cp5 .cp-ph')){var b=t.parentNode;if(t.hasAttribute('data-stk'))b.innerHTML='<i>No photo</i>';else b.innerHTML=stock(t.getAttribute('data-p'),+t.getAttribute('data-s'))}},true);
 
   var HOW={auction:'Auction',best_offer:'Best offer accepted',buy_it_now:'Buy It Now','private':'Private sale, reported to Jonin'};
   function how(s){return (HOW[s.type]||'Sale')+(s.type==='auction'&&s.bids?' · '+pn(+s.bids,'bid'):'')}
@@ -71,17 +75,17 @@
       var a=D.sales.filter(function(s){return okv(s,q[0])}).length,b=(L||[]).filter(function(x){return okv(x,q[0])}).length,im='';
       if(q[0]!=='all'){im=photos[q[0]]||'';if(!im){var l=(L||[]).filter(function(x){return x.p===q[0]&&x.img})[0];im=l?l.img:''}}
       var n=guest()&&D.total>D.sales.length?'':a?pn(a,'sale'):'No sales yet';
-      return '<button type="button" class="cp-ver" data-v="'+esc(q[0])+'" aria-pressed="'+(st.v===q[0])+'">'+(im?'<span class="cp-ph">'+pic(im,225)+'</span>':'')+'<span class="cp-vt"><b>'+esc(q[1])+'</b>'+(n?'<small>'+n+'</small>':'')+(L?'<small>'+b+' for sale</small>':'')+'</span></button>'}).join('')+'</div>';
+      return '<button type="button" class="cp-ver" data-v="'+esc(q[0])+'" aria-pressed="'+(st.v===q[0])+'">'+(q[0]!=='all'&&(im||SCAN)?'<span class="cp-ph">'+pic(im,225,'',q[0])+'</span>':'')+'<span class="cp-vt"><b>'+esc(q[1])+'</b>'+(n?'<small>'+n+'</small>':'')+(L?'<small>'+b+' for sale</small>':'')+'</span></button>'}).join('')+'</div>';
     if(multiE)h+='<div class="cp-seg" role="group" aria-label="Edition">'+['all'].concat(EDS).map(function(x){return '<button type="button" data-e="'+esc(x)+'" aria-pressed="'+(st.ed===x)+'">'+(x==='all'?'Any edition':esc(x))+'</button>'}).join('')+'</div>';
     return '<div class="vwrap">'+h+'</div>'}
   function row(s){var u=slink(s),b=nm(s.k),v=ver(s);
     return '<'+(u?'a href="'+esc(u)+'" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="sold" data-jt-placement="sales" data-jt-card="'+esc(cslug)+'" data-jt-grade="'+esc(s.k)+'"':'div')+' class="cp-srow'+(st.sel===String(s.id)?' on':'')+'" data-sale="'+s.id+'">'+
-      '<span class="cp-ph">'+pic(s.img,225)+'</span><span class="cp-sb"><em class="cp-bdg '+look(s.k)+'">'+esc(b)+'</em></span>'+
+      '<span class="cp-ph">'+pic(s.img,225,'',s.p)+'</span><span class="cp-sb"><em class="cp-bdg '+look(s.k)+'">'+esc(b)+'</em></span>'+
       '<span class="cp-sm"><b>'+day(s.d,1)+'</b><small>'+(v?esc(v)+' · ':'')+esc(how(s))+'</small></span>'+
       '<span class="cp-sp"><b>'+usd(s.price)+'</b><small>'+(u?'See on eBay':'Private')+'</small></span></'+(u?'a':'div')+'>'}
   var REPORT='/report-sale/?card='+encodeURIComponent(id);
   function hero(s){var u=slink(s),v=ver(s);
-    return '<div class="cp-solo"><span class="cp-ph">'+pic(s.img,500,name+' '+nm(s.k)+', sold '+day(s.d,1))+'</span><div><p>Only recorded sale</p><b class="cp-sv">'+usd(s.price)+'</b><p class="cp-sk">'+esc(nm(s.k))+(v?' · '+esc(v):'')+'</p><p>'+day(s.d,1)+' · '+esc(how(s))+'</p><div class="cp-sa">'+
+    return '<div class="cp-solo"><span class="cp-ph">'+pic(s.img,500,name+' '+nm(s.k)+', sold '+day(s.d,1),s.p)+'</span><div><p>Only recorded sale</p><b class="cp-sv">'+usd(s.price)+'</b><p class="cp-sk">'+esc(nm(s.k))+(v?' · '+esc(v):'')+'</p><p>'+day(s.d,1)+' · '+esc(how(s))+'</p><div class="cp-sa">'+
       (u?'<a class="cp-btn" href="'+esc(u)+'" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="sold" data-jt-placement="only-sale" data-jt-card="'+esc(cslug)+'">See the sale ↗</a>':'')+
       '<a class="cp-btn2" href="'+REPORT+'">Report another sale</a></div></div></div><p class="fine">One sale isn’t enough to set a value. Compare it with the copies for sale below.</p>'}
   function empty(t){return '<div class="cp-none"><b>'+t+'</b><p>Copies for sale are listed below. Sold one? <a href="'+REPORT+'">Report the sale</a></p></div>'}
@@ -147,7 +151,7 @@
   function tip(p){var el=body.querySelector('[data-chart]');if(!el)return;var o=el.querySelector('.cp-tip');if(o)o.remove();if(!p)return;
     var W=el.clientWidth,t=document.createElement('div'),low=p.y<105,s=p.s,v=ver(s);t.className='cp-tip'+(low?' low':'');
     t.style.left=Math.max(-54,Math.min(W-204,p.x-109))+'px';t.style.top=(p.y+(low?16:-16))+'px';
-    t.innerHTML=(s.img?'<span class="cp-ph">'+pic(s.img,225)+'</span>':'')+'<span><small class="tb">'+esc(nm(s.k))+'</small><b>'+usd(s.price)+'</b><small>'+day(s.d,1)+'</small><small>'+esc(how(s))+'</small>'+(v?'<small>'+esc(v)+'</small>':'')+'</span>';
+    t.innerHTML='<span class="cp-ph">'+pic(s.img,225,'',s.p)+'</span>'+'<span><small class="tb">'+esc(nm(s.k))+'</small><b>'+usd(s.price)+'</b><small>'+day(s.d,1)+'</small><small>'+esc(how(s))+'</small>'+(v?'<small>'+esc(v)+'</small>':'')+'</span>';
     el.appendChild(t)}
   function dotOf(e){var b=e.target.closest&&e.target.closest('[data-dot]');return b?PTS[+b.getAttribute('data-dot')]:null}
   body.addEventListener('mouseover',function(e){var p=dotOf(e);if(p)tip(p);else if(!e.target.closest('[data-chart]'))tip(null)});
@@ -171,7 +175,7 @@
     return x.price<DEAL*r.v?['Below recent ~'+r0(r.v),'good']:['Recent sales ~'+r0(r.v),'']}
   function tile(x){var c=cmp(x),v=ver(x),fresh=x.seen&&Date.now()-new Date(x.seen)<NEW_DAYS*864e5;
     return '<a class="cp-tile" href="https://www.ebay.com/itm/'+x.item+'?'+EPNB+'jonin_card-forsale_'+cslug+'" target="_blank" rel="sponsored noopener" title="'+esc(x.title)+'" data-jt="ebay-click" data-jt-kind="for-sale" data-jt-placement="shop" data-jt-card="'+esc(cslug)+'" data-jt-price="'+x.price+'" data-jt-grade="'+esc(isRaw(x.k)?'Raw':x.k)+'" data-jt-type="'+(x.auc?'auction':'bin')+'" data-jt-edition="'+esc(x.e)+'" data-jt-deal="'+(c[1]?'yes':'no')+'">'+
-      '<span class="cp-ph">'+pic(x.img,500)+'</span><span class="cp-ti"><span class="cp-tg">'+esc(x.k==='?'?'Raw':nm(x.k))+(fresh?' <em>New</em>':'')+'</span>'+(v?'<span class="cp-tv">'+esc(v)+'</span>':'')+
+      '<span class="cp-ph">'+pic(x.img,500,'',x.p)+'</span><span class="cp-ti"><span class="cp-tg">'+esc(x.k==='?'?'Raw':nm(x.k))+(fresh?' <em>New</em>':'')+'</span>'+(v?'<span class="cp-tv">'+esc(v)+'</span>':'')+
       '<b>'+usd(x.price)+'</b><span class="cp-tm">'+(x.auc?'Current bid · '+pn(x.bids,'bid'):x.k==='?'?'Condition not listed':x.offer?'Buy now or offer':'Buy now')+(x.n>1?' · '+x.n+' available':'')+'</span>'+(c[0]?'<span class="cp-tc '+c[1]+'">'+esc(c[0])+'</span>':'')+
       '<span class="cp-cta">'+(x.auc?'Bid':'Buy')+' on eBay ↗</span></span></a>'}
   function searchUrl(k){var q=sec.getAttribute('data-q')||name;if(multiE&&st.ed!=='all')q+=st.ed==='1st Edition'?' 1st':' -1st';if(k&&k!=='all')q+=isRaw(k)?' -psa -bgs -cgc -sgc':' "'+k.toLowerCase()+'"';
