@@ -107,8 +107,9 @@ def parse_printing(title, card, printing_from_matcher=""):
     if "Black & Gold foil" in opts and "Super Rare" in opts and re.search(r"\bUNLIMITED\b|\bUNL\b", t):
         return "Super Rare", False
     if ANY_FOIL.search(t):
-        foils = [p for p in opts if p != "Normal" and "Starter" not in p]
-        if len(foils) == 1:
+        # A promo with one foil kind: "foil" means that one (David, Dec 22 2026), unless the title names another kind.
+        foils = [p for p in opts if p not in ("Normal", plain) and "Starter" not in p]
+        if len(foils) == 1 and not (plain == "Promo" and any(re.search(pat, t) for pat, _ in FOIL_WORDS)):
             return foils[0], False
         return UNKNOWN, False     # "foil" but the card has several foil kinds
     if foil_text and "Normal" in opts:

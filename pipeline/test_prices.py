@@ -55,7 +55,10 @@ def test_promo_plain_default():
     assert p("Naruto Ccg Kakashi Hatake PS004 Lp Promo Non Foil Bandai Vintage", PS) == ("Promo", False)
     assert p("Naruto CCG Naruto Uzumaki PS 001 Original Gencon Promo Diamond Foil Damaged", PS) == ("Diamond foil", False)
     assert p("Naruto Uzumaki PR 005R Wavy Holo Foil Naruto CCG", WAVY) == ("Wavy foil", False)
-    assert p("Naruto ccg Iruka Umino Pr 008 Promo foil MP", PS) == (U, False)              # which foil isn't said
+    # one foil kind: "foil" means that one (both photos show Diamond); more than one kind: still unknown
+    assert p("Naruto ccg Iruka Umino Pr 008 Promo foil MP", PS) == ("Diamond foil", False)
+    assert p("Naruto Collectible Card Game Iruka Umino Ninja Card PR008 Promo Foil 3/2", PS) == ("Diamond foil", False)
+    assert p("Naruto PR 005R Promo Foil", WAVY) == (U, False)
     assert p("Iruka Umino PR 008R Wavy Foil LP 1st edition", PS) == (U, False)             # not a foil this card is listed in
     assert p("Iruka Umino PR 008R Wavy LP 1st edition", PS) == (U, False)
     # set cards that also have a promo version are not touched
