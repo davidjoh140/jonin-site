@@ -2583,6 +2583,8 @@ def print_label(v):
         return 'Non-foil'
     if v == 'Starter (no foil)':
         return 'Starter'
+    if v in ('Flat foil', 'Full foil', 'Flat'):
+        return 'Flat foil'   # David Dec 22 2026: "Flat" alone was confusing; the other foils keep their short names
     return re.sub(r' foil$', '', v) if v in FOIL_KEY else v
 
 
@@ -3146,6 +3148,8 @@ def content_fingerprint(html):
     # Dec 10 2026: other cards' tiles ("More from <set>", "More <character> cards", the near-top row) don't count.
     # Their prices moved whenever another card sold, so one sale marked thousands of card pages as changed.
     body = re.sub(r'<section class="(?:cgroup related|neartop)">.*?</section>', ' ', body, flags=re.S)
+    # Dec 22 2026: the printing button went from "Flat" to "Flat foil"; a label tweak isn't a content change, so dates stay.
+    body = body.replace('</span>Flat foil</button>', '</span>Flat</button>')
     # Dec 21 2026: shared notes, vote ranks and "All 43 Gaara cards" counts don't count either. A one-word change to the
     # sell note on Dec 18 marked all 4,330 card pages as changed.
     for rx in FP_SKIP:

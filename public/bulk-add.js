@@ -30,7 +30,7 @@
   var E_ORDER = ['1st Edition', 'Unlimited', ''];
   var CONDS = [['NM', 'Near Mint'], ['LP', 'Lightly Played'], ['MP', 'Moderately Played'], ['HP', 'Heavily Played'], ['DMG', 'Damaged']];
   var pIdx = function (p) { var i = P_ORDER.indexOf(p); return i < 0 ? 99 : i; };
-  var short = function (p, e) { return p.replace(/ foil$/, '').replace('Starter (no foil)', 'Starter') + (e ? ' · ' + (e === '1st Edition' ? '1st' : 'Unl') : ''); };
+  var short = function (p, e) { return p.replace(/^(?!Flat)(.*) foil$/, '$1').replace('Starter (no foil)', 'Starter') + (e ? ' · ' + (e === '1st Edition' ? '1st' : 'Unl') : ''); };
   var printsOf = function (c) { return c.v && c.v.length ? c.v : ['Normal']; };
   var edsOf = function (c) { var e = (c.ed || []).filter(Boolean); return e.length ? e : ['']; };
 
