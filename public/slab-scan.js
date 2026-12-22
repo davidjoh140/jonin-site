@@ -100,7 +100,9 @@
     '.rs-f{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;min-height:0}.rs-f img{width:58px;border-radius:5px}.rs-f span{font-size:12px}' +
     '.rs-tag{display:inline-block;background:#6b5a2a;color:#fff;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:700;margin-bottom:4px}' +
     'a.ss-btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box}' +
-    '@media (max-height:720px){.rs-cam{height:20vh;min-height:120px}.rs-box{padding:8px}.rs-conds .ss-v{min-height:34px}}';
+    '@media (max-height:720px){.rs-cam{height:20vh;min-height:120px}.rs-box{padding:8px}.rs-conds .ss-v{min-height:34px}}' +
+    // Big while it's looking for a card, small once one is found (younguncsensei via David, Dec 22). PLACEHOLDER sizes.
+    '.rs-cam.big{height:min(56vh,calc(133vw - 32px));height:min(56dvh,calc(133vw - 32px));min-height:200px}.rs-cam.big .rs-stat{font-size:14px;padding:10px 8px}';
 
   var ov = null, scanner = null, S = { cert: '', d: null, c: null, p: '', e: '', pr: null, slab: null, busy: false, msg: '', raw: null };
   var MODE = 'raw';
@@ -473,6 +475,7 @@
     if (S.raw && (S.raw.pick || S.raw.find)) { S.raw = null; panel(''); paintActs(); }
     var el = ov.querySelector('#rs-still'); if (el) el.hidden = true;
     stat('');
+    var bd = ov.querySelector('.ss-body'); if (bd) bd.scrollTop = 0;
   }
   /* ---------- the scanned list (this device) ---------- */
   var LKEY = 'jss-list';
@@ -497,7 +500,7 @@
     var html = '<span class="rs-msg">' + (RW.msg || (S.c ? 'Looking for the next card…' : 'Looking for a card…')) + '</span>' + (left ? '<span class="rs-sub">' + esc(left) + '</span>' : '');
     if (el._h !== html) { el._h = html; el.innerHTML = html; }   // only when it changed, so it never flickers
     var cam = ov.querySelector('#rs-cam'), nx = ov.querySelector('#rs-nx'), stop = RW.frozen || RW.paused;
-    cam.classList.toggle('lk', RW.frozen && !!S.c); cam.classList.toggle('nx', stop); nx.hidden = !stop;
+    cam.classList.toggle('lk', RW.frozen && !!S.c); cam.classList.toggle('nx', stop); cam.classList.toggle('big', !RW.frozen); nx.hidden = !stop;
     nx.textContent = RW.paused ? 'Keep scanning' : S.raw && S.raw.pick ? 'Try again' : S.raw && S.raw.find ? 'Back to camera' : 'Scan next';
   }
   function startRaw() {
