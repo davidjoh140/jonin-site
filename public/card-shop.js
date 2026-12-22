@@ -202,9 +202,9 @@
   // Same title, price, version and grade listed several times = one tile, "N available".
   function group(a){var by={},out=[];a.forEach(function(x){var k=[x.title.toLowerCase().replace(/\s+/g,' ').trim(),x.price,x.auc,x.p,x.e,x.k].join('|');if(by[k])by[k].n++;else{x.n=1;by[k]=x;out.push(x)}});return out}
   // The All tab (David, Dec 22 2026): the first screen is up to SLABS slabs, then raw; whichever has fewer, the other
-  // fills its places. After that the rest of the slabs, then the rest of the raw. Each part keeps L's order (cheapest
-  // first, foreign copies last); auctions sit with their kind.
-  function mix(a){var t=group(a),s=t.filter(function(x){return !isRaw(x.k)}),r=t.filter(function(x){return isRaw(x.k)}),
+  // fills its places. After that the rest of the slabs, then the rest of the raw. Within each kind Buy It Now
+  // comes before auctions (a $0.01 bid isn't a price), then L's order (cheapest first, foreign copies last).
+  function mix(a){var t=group(a.filter(function(x){return !x.auc}).concat(a.filter(function(x){return x.auc}))),s=t.filter(function(x){return !isRaw(x.k)}),r=t.filter(function(x){return isRaw(x.k)}),
       ns=Math.min(s.length,Math.max(SLABS,TILES-r.length)),nr=Math.max(0,TILES-ns);
     return s.slice(0,ns).concat(r.slice(0,nr),s.slice(ns),r.slice(nr))}
   // The button under the card image, and the phone bar once that button has scrolled away.
