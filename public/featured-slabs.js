@@ -644,13 +644,25 @@
     if (window.jtrack) try { jtrack('shop-view', { shop: slug }); } catch (_) {}
   }
 
+  // Card page: a slim row per slab at the top of the shop (card page redesign, David Dec 22 2026). Styles are in
+  // pages.css (.mslab); card-shop.js shows a row only when All grades or its own grade is picked (data-sg).
   function cardPage(rows) {
     if (!rows.length) return;
-    css();
-    cardBox.classList.add('fsl'); cardBox.innerHTML = '<div class="fsl-h"><h2>Slab' + (rows.length > 1 ? 's' : '') + ' for sale</h2><a href="/slabs/">All slabs for sale →</a></div>' +
-      rows.map(function (s) { return slide(s, 'card', false); }).join('<hr style="border:0;border-top:1px solid var(--line,#2E2822);margin:12px 0">') +
-      '<p class="fsl-f">' + esc(NOTE) + '</p>';
-    cardBox.hidden = false; wire(cardBox, rows);
+    cardBox.innerHTML = rows.map(function (s) {
+      var h = handle(s.vendor_ig), cu = /^https:\/\//.test(s.contact_url || '') ? s.contact_url : (h ? 'https://ig.me/m/' + h : ''), g = ((s.grader || '') + ' ' + (s.grade || '')).trim(), pe = printEd(s);
+      var ver = [(s.printings || []).length > 1 ? pe.p : '', (s.editions || []).length > 1 ? pe.e : ''].filter(Boolean).join(' · ');
+      var ok = s.verified && s.seller_verified ? '✓ Verified cert and seller' : s.verified ? '✓ Verified PSA cert' : s.seller_verified ? '✓ Verified seller' : '';
+      return '<div class="mslab" data-sg="' + esc(g) + '">' +
+        (okImg(s.photo_url) ? '<button type="button" class="ms-ph" data-fsprev="' + esc(s.id) + '" aria-label="See this ' + esc(g) + ' slab bigger"><img src="' + esc(sz(s.photo_url, 'medium')) + '" alt="' + esc(g + ' ' + (s.name || '')) + '" loading="lazy" decoding="async"></button>' : '') +
+        '<div class="ms-t"><b>' + esc(g) + ' · ' + esc(money(s.price)) + '</b>' + (ver ? '<span>' + esc(ver) + '</span>' : '') + '<span>Listed by Jonin member ' + vendorLink(s) + '</span>' + (ok ? '<span class="ms-ok">' + ok + '</span>' : '') + '</div>' +
+        (cu ? '<a class="ms-go" href="' + esc(cu) + '" target="_blank" rel="noopener" data-fsid="' + esc(s.id) + '" data-fsw="card">Message seller</a>' : '') + '</div>';
+    }).join('') + '<p class="ms-n">' + esc(NOTE) + '</p>';
+    cardBox.hidden = false; css(); wire(cardBox, rows);
+    cardBox.addEventListener('click', function (e) {
+      var t = e.target.closest && e.target.closest('[data-fsprev]'); if (!t) return;
+      var s = rows.filter(function (x) { return String(x.id) === t.getAttribute('data-fsprev'); })[0]; if (s) preview(s, rows);
+    });
+    document.dispatchEvent(new CustomEvent('jonin:fslab'));
   }
 
   // Live slabs. A failed or empty-handed answer is retried once, then shown as an error with Try again, never as

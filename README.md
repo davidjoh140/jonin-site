@@ -272,3 +272,9 @@ real PSA slab photos from eBay: card number read on 53, grade on 52.
   My collection) or, with no picks, automatic (`showcase_rank()`). PLACEHOLDER order and size for David.
 - Share images: `pipeline/profile_cards.py`, every 15 min in `.github/workflows/profile-cards.yml`; redraws only members
   whose picture changed (`profile_card_jobs().state`). Local test: `python pipeline/profile_cards.py --local`.
+
+## Card page (redesign, Dec 22 2026)
+- Layout: `build_pages.py` `sales_section()` ("What it sells for") and `shop_section()` ("For sale now"), class `.cp5`, styles at the end of `pages.css` (new classes start with `cp-`).
+- `public/card-shop.js` fills both: `card_page_sales()` (`db/155`: signed out = newest 5 + total, members = every sale + estimates) and `card_listings()`. One pick (version, edition, grade) drives sales, chart and shop.
+- `card-art.js` keeps the image switch, view counter, Want and Alert. The member slab row in the shop comes from `featured-slabs.js` `cardPage()`.
+- Tests: `pipeline/test_card_page.py`.
