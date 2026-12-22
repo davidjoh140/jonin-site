@@ -1,13 +1,11 @@
 """Card page redesign (.cp5, Dec 22 2026): what the built page carries before card-shop.js runs."""
-import json, os, re
+import json, re
 from html import unescape
 
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public')
 import build_pages as B
 
 
 def page(monkeypatch, sales, **kw):
-    s = {'id': '1', 'name': 'The Path to Hokage', 'kind': 'Main', 'rel': 'Apr 28, 2006'}
     c = {'s': '1', 'n': 'N-999', 'name': 'Test Ninja', 'r': 'Common', 't': 'Ninja', 'v': ['Normal', 'Diamond foil'], 'ed': ['1st Edition', 'Unlimited'], **kw}
     monkeypatch.setattr(B, 'card_sales', lambda c: sales)
     monkeypatch.setattr(B, 'ed_grade_ranges', lambda c: {'Unlimited': {'Raw': [20, 40, 3]}} if sales else {})

@@ -96,7 +96,7 @@
     if(!g&&!S.length||D.total===1){body.innerHTML=h+empty(S.length?'No recorded '+esc(nm(st.g))+' sales yet':'No recorded sales for this version yet');return}
     if(g){
       var B=bandsFor(st.ed),ks=Object.keys(B).sort(function(a,b){return order(a==='Raw'?'raw':a,b==='Raw'?'raw':b)}),pv=st.v!=='all';
-      h+='<div class="cp-grs">'+gbtn('all','All sales',st.ed==='all'&&!pv?D.total.toLocaleString('en-US'):'All',D.since&&st.ed==='all'&&!pv?'since '+since(D.since):'every grade')+ks.map(function(k){var q=k==='Raw'?'raw':k;
+      h+='<div class="cp-grs cp-rng">'+gbtn('all','All sales',st.ed==='all'&&!pv?D.total.toLocaleString('en-US'):'All',D.since&&st.ed==='all'&&!pv?'since '+since(D.since):'every grade')+ks.map(function(k){var q=k==='Raw'?'raw':k;
         // The free ranges mix foils, so once a foil is picked the buttons only count its copies for sale.
         var n=(L||[]).filter(function(x){return okv(x)&&is(q,x.k)}).length;
         return pv?gbtn(q,nm(q),n+' for sale','',1):gbtn(q,nm(q),range(B[k]),B[k][2]===1?'only 1 sale':B[k][2]+' sales',1)}).join('')+'</div>';

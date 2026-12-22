@@ -1942,7 +1942,7 @@ def sales_static(c):
         rows += (f'<{tag}><span class="cp-ph"></span><span class="cp-sb"><em class="cp-bdg {look}">{e(gr or "Raw")}</em></span>'
                  f'<span class="cp-sm"><b>{e(sale_date(d))}</b><small>{e(" · ".join(words))}</small></span>'
                  f'<span class="cp-sp"><b>{money(p)}</b><small>{"See on eBay" if ebay else ""}</small></span></{tag.split()[0]}>')
-    return ((f'<div class="cp-grs">{grs}</div>' if grs else '')
+    return ((f'<div class="cp-grs cp-rng">{grs}</div>' if grs else '')
             + f'<div class="cp-box"><h3>{"Last sale" if len(rs) == 1 else f"Last {len(rs)} sales"}</h3>{rows}'
             '<div class="cp-join"><div><b>See every sale, free</b><p>Plus the full price graph and exact values for every grade and condition.</p></div>'
             '<a class="cp-btn" href="/#signup" data-jt="signup-click" data-jt-from="card-sales">Create free account</a></div></div>')
@@ -1966,7 +1966,6 @@ def sales_section(c):
 
 def shop_section(c):
     """"For sale now": the shop panel. card-shop.js fills it; the member slab box is filled by featured-slabs.js."""
-    ped = free_ed(c) or card_eds(c)[0]
     return ('<section class="shop" id="buy" aria-label="Copies for sale"><div class="shh" data-shh><div><h2>For sale now</h2><p>Copies on eBay right now</p></div></div>'
             f'<div class="shx"><div class="fslabc" data-fslab-card="{e(c["s"] + ":" + c["n"])}" hidden></div>'
             '<div class="cp-shb2" data-shb aria-live="polite"><div class="cp-tiles" aria-hidden="true">' + '<span class="cp-tile cp-sk"></span>' * 4 + '</div>'
@@ -2583,7 +2582,7 @@ def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None
     body = f'''<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/sets/">Sets</a> › <a href="/set/{set_slug(s)}/">{e(s["name"])}</a> › {e(c["n"])}</nav>
 {'<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700&amp;display=swap" rel="stylesheet">' if new else ''}
 <article class="cardpage cp3{' cp4 cp5' if new else ''}">
-<div class="side"><div class="art" data-card="{e(c["s"] + ":" + c["n"])}" data-alt="{e(card_alt(c, s))}">{art}</div>{printing_switch(c)}<script src="/card-art.js?v={file_version('card-art.js')}" defer></script>
+{'<div class="cp-top">' if new else ''}<div class="side"><div class="art" data-card="{e(c["s"] + ":" + c["n"])}" data-alt="{e(card_alt(c, s))}">{art}</div>{printing_switch(c)}<script src="/card-art.js?v={file_version('card-art.js')}" defer></script>
 {'<a class="jumpb" href="#buy" data-jump data-jt="jump-listings" hidden></a>' if new else ''}
 <div class="cacts"><button type="button" class="cact" data-collgo data-jt="track-click">{'Collection' if new else '＋ Add to collection'}</button><button type="button" class="cact" data-wantgo data-jt="want-click">{'' if new else '♡ '}Want</button><button type="button" class="cact" data-qalert="{e(c["s"] + ":" + c["n"])}" data-alertgo data-jt="alert-click">{'' if new else '🔔 '}Alert</button></div>
 <section class="coll" id="coll" data-card="{e(c["s"] + ":" + c["n"])}" data-name="{e(c["name"] + " · " + c["n"])}"></section><script src="/card-coll.js?v={file_version('card-coll.js')}" defer></script>{f'<script src="/card-shop.js?v={file_version("card-shop.js")}" defer></script>' if new else ''}<script src="/quick-alert.js?v={file_version('quick-alert.js')}" defer></script><script src="/featured-slabs.js?v={file_version('featured-slabs.js')}" defer></script>
@@ -2591,7 +2590,7 @@ def card_page(c, s, prev, nxt, chars_by_name=None, set_cards=(), char_lists=None
 <div class="info">
 <div class="cnav">{f'<a href="/card/{slug(prev)}/" aria-label="Previous card: {e(prev["name"])} {e(prev["n"])}" data-key="prev">‹</a>' if prev else ''}{f'<a href="/card/{slug(nxt)}/" aria-label="Next card: {e(nxt["name"])} {e(nxt["n"])}" data-key="next">›</a>' if nxt else ''}</div>
 {hero_block(c, s)}
-{f'<p class="disc">{DISCLOSURE}</p>{sales_section(c)}</div>{shop_section(c)}<div class="info more">' if new else ''}
+{f'<p class="disc">{DISCLOSURE}</p>{sales_section(c)}</div></div>{shop_section(c)}<div class="info more">' if new else ''}
 {mid}
 {'' if new else grade_table(c)}
 {records_block(c, ranks, pops)}
