@@ -3067,6 +3067,7 @@ FP_SKIP = (
     r'<aside class="newbie"[^>]*>.*?</aside>',                            # "New to Jonin?" sign-up note
     r'<div class="ab-sell">.*?</a></div>',                                # About this card: sell line
     r'<div class="ab-links">.*?</div></div>|<details class="ab-feat">.*?</details>',   # its link columns and "Featured in"
+    r'<span class="ab-pv"><img[^>]*><em>[^<]*</em></span>',                 # stand-in picture for a printing we have no photo of
     r'<p class="?ab-rk"?>.*?</p>',                                        # ranks move with other cards
 )
 

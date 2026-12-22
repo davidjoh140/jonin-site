@@ -49,3 +49,10 @@ def test_card_records_keeps_the_top_sale_per_printing():
     out = X.card_records([{**x, 'id': 1, 'price': 5, 'printing': 'Normal'}, {**x, 'id': 2, 'price': 9, 'printing': 'Normal'},
                           {**x, 'id': 3, 'price': 7, 'printing': '?'}, {**x, 'id': 4, 'price': 7, 'printing': 'Wavy foil', 'status': 'pending'}])
     assert out == {'1:N-999': {'n': 2, 'v': {'Normal': [9, 'Unlimited', 'Raw', '2026-12-02']}}}
+
+
+def test_a_printing_with_no_photo_shows_the_main_scan_and_says_so():
+    A._REC = {}
+    h = A.versions(CARD, S, 'Normal')
+    assert h.count('<em>Non-foil shown</em>') == 2 and h.count(CARD['img']) == 2 and 'class=np' not in h
+    assert 'class=np' in A.versions({**CARD, 'img': ''}, S, 'Normal')      # no scan at all: words only

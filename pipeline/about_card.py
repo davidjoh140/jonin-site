@@ -189,6 +189,8 @@ def versions(c, s, hero_pr):
     if not v and not note:
         return ''
     v.sort(key=lambda x: (x == 'Normal', -(rec[x][0] if x in rec else 0)))
+    base = base_printing(c)
+    main = photo(c, base) or (c.get('img') if re.match(r'^https://', c.get('img') or '') else '')
     out = ''
     for x in v:
         ph, r = photo(c, x), rec.get(x)
@@ -196,7 +198,11 @@ def versions(c, s, hero_pr):
         ed = r and r[1] and len(B.card_eds(c)) > 1
         sale = (f'<b class="ab-vp">{B.money(r[0])}</b><small>Top sale, {e(r[1] + ", " if ed else "")}{"raw" if r[2] == "Raw" else e(r[2])}</small>'
                 if r else '<small class="ab-ns">No sales yet</small>')
-        pic = f'<img loading="lazy" decoding="async" src="{e(ph)}" alt="{e(c["name"])} {e(c["n"])}, {e(printing_words(x))}" width="750" height="1050">' if ph else ''
+        tag = ''
+        if not ph and main:      # no photo of this printing yet: the card's main scan, saying which one it is (David, Dec 22)
+            ph, tag = main, f'<em>{e(cap(printing_words(base)))} shown</em>'
+        pic = (f'<span class="ab-pv"><img loading="lazy" decoding="async" src="{e(ph)}" alt="{e(c["name"])} {e(c["n"])}, {e(printing_words(base if tag else x))}" '
+               f'width="750" height="1050">{tag}</span>') if ph else ''
         out += f'<li{" class=np" if not ph else ""}>{pic}<div><h4>{e(cap(printing_words(x)))}</h4>{f"<p>{e(how)}</p>" if how else ""}{sale}</div></li>'
     return (f'<section class="ab-vers"><h3>{"Also comes in" if v else "Editions"}</h3>{f"<ul>{out}</ul>" if v else ""}'
             f'{f"<p class=ab-ed>{e(note)}</p>" if note else ""}</section>')
