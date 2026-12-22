@@ -208,8 +208,7 @@ class Matcher:
     def _r_card(self, num, t):
         """R promos (Dec 22): PR005R and PR009R print the R on the card, and titles write it ("PR 005R", "PR005R").
         They were filed under PR005 / PR009, the promo without the R. A title with the R goes to the R card.
-        Not when that card only exists as foil here and the title doesn't name that foil (PR007R: its plain copies
-        aren't in the card list, so those titles stay on PR007 as before)."""
+        Not when that card only exists as foil in the card list and the title doesn't name that foil."""
         m = re.fullmatch(r"PR(\d+)", num)
         if not m or not re.search(rf"(?<![A-Z0-9])PR\s?-?\s?0*{int(m.group(1))}\s?R(?![A-Z0-9])", t):
             return []
