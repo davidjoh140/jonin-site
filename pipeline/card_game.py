@@ -29,11 +29,6 @@ KIND_LABEL = {'demo': 'Demo cards', 'starter': 'Starter deck', 'booster': 'Boost
 LAUNCH_KINDS = ('starter', 'booster')                   # "Launch products" on /card-game/
 EARLY_KINDS = ('promo', 'collection', 'accessory')      # "Promos and pre-release products" (David, Dec 18 2026)
 NO_CARDS_KINDS = ('accessory',)                         # products with no card list
-# Footer on new-game pages: the site-wide one only names the original CCG. PLACEHOLDER wording for David.
-OLD_FOOT_LINE = 'Jonin is a fan-made database for the original Bandai Naruto Collectible Card Game (2006–2013).'
-NEW_FOOT_LINE = ('Jonin is a fan-made database for the original Bandai Naruto Collectible Card Game (2006–2013) '
-                 "and Bandai's new Naruto Card Game (2027).")
-
 B = None
 
 
@@ -165,7 +160,7 @@ CSS = ('<style>'
 
 
 def foot():
-    return B.FOOT.replace(OLD_FOOT_LINE, NEW_FOOT_LINE)
+    return B.FOOT
 
 
 def head(title, desc, url, img, ld, tw='summary_large_image'):

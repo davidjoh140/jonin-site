@@ -179,12 +179,12 @@
   function paintMode() {
     var lk = !canSlab();
     ov.querySelector('#ss-mode').innerHTML = '<button type="button" class="ss-m' + (MODE === 'raw' ? ' on' : '') + '" data-ssmode="raw" aria-pressed="' + (MODE === 'raw') + '">Raw card</button>' +
-      '<button type="button" class="ss-m' + (MODE === 'slab' ? ' on' : '') + (lk ? ' lk' : '') + '" data-ssmode="slab" aria-pressed="' + (MODE === 'slab') + '"' + (lk ? ' title="Graded scanning is open to approved vendors for now"' : '') + '>' + (lk ? '🔒 ' : '') + 'Graded</button>';
+      '<button type="button" class="ss-m' + (MODE === 'slab' ? ' on' : '') + (lk ? ' lk' : '') + '" data-ssmode="slab" aria-pressed="' + (MODE === 'slab') + '"' + (lk ? ' title="Graded scanning is open to approved members for now"' : '') + '>' + (lk ? '🔒 ' : '') + 'Graded</button>';
   }
   function show() { paintMode(); ov.querySelector('.ss').classList.toggle('raw', MODE !== 'slab'); if (MODE === 'slab') camView(''); else rawView(''); }
   function setMode(m) {
     if (m === 'slab' && !canSlab()) {
-      var msg = '<span class="ss-bad">Graded scanning is open to approved vendors for now, because PSA limits how many slabs Jonin can look up each day.</span>';
+      var msg = '<span class="ss-bad">Graded scanning is open to approved members for now, because PSA limits how many slabs Jonin can look up each day.</span>';
       if (ov.querySelector('#ss-camm')) camMsg(msg); else { var n = ov.querySelector('#ss-lk') || document.createElement('p'); n.id = 'ss-lk'; n.className = 'ss-help'; n.innerHTML = msg; ov.querySelector('#ss-in').prepend(n); }
       return;
     }
