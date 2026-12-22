@@ -37,13 +37,13 @@ def glare(i, rng):                                   # soft white patches over a
     for _ in range(3): cv2.ellipse(a, (int(rng.uniform(.2, .8) * w), int(rng.uniform(.2, .8) * h)), (int(.10 * w), int(.30 * h)), rng.uniform(0, 180), 0, 360, 1, -1)
     a = cv2.GaussianBlur(a, (0, 0), w * .03)[..., None] * .92
     return cv2.GaussianBlur((o * (1 - a) + 255 * a).astype(np.uint8), (0, 0), 1.2)
-P = json.load(open(ROOT / "pipeline/art_match_photos.json"))
+P = [list(x) for x in dict.fromkeys(map(tuple, json.load(open(ROOT / "pipeline/art_match_photos.json"))))]; print("photos", len(P))
 with ThreadPoolExecutor(12) as ex: ph = list(ex.map(lambda x: get(x[1]), P))
 # cards whose art is (nearly) the same as another same-name card: art can't settle those
 twins = {k: set() for k in R}
 for k in R:
     for q in R:
-        if k < q and C[k]["name"] == C[q]["name"] and inl(R[k], R[q]) >= 60: twins[k].add(q); twins[q].add(k)
+        if k < q and C[k]["name"] == C[q]["name"] and min(inl(R[k], R[q]), inl(R[q], R[k])) >= .5 * min(len(R[k][0]), len(R[q][0])): twins[k].add(q); twins[q].add(k)
 print("cards sharing art with another same-name card:", {n: f"{sum(bool(twins[k]) for k in R if C[k]['name']==n)}/{sum(C[k]['name']==n for k in R)}" for n in NAMES})
 out = []; rng = np.random.default_rng(1)
 for (cid, url), im in zip(P, ph):
@@ -54,13 +54,16 @@ for (cid, url), im in zip(P, ph):
         t = time.time(); f = feat(grey(x, 900)); s = sorted(((inl(R[k], f), k) for k in R if C[k]["name"] == C[cid]["name"]), reverse=True); ms = (time.time() - t) * 1000
         rank = next(i for i, y in enumerate(s) if y[1] == cid)
         rival = next((y[0] for y in s if y[1] != s[0][1] and y[1] not in twins[s[0][1]]), 0)
-        out.append(dict(name=C[cid]["name"], id=cid, url=url, stock=stock, mode=mode, top=s[0][1], n=s[0][0], rival=rival, rank=rank, twin=bool(twins[cid]), art_ok=s[0][1] == cid or s[0][1] in twins[cid], ms=ms))
+        out.append(dict(name=C[cid]["name"], id=cid, url=url, stock=stock, mode=mode, top=s[0][1], n=s[0][0], rival=rival, rank=rank, twin=bool(twins[cid]), art_ok=s[0][1] == cid or s[0][1] in twins[cid], ms=ms, second=s[1][0]))
+p = lambda a, b: f"{a}/{b} ({100*a/max(b,1):.0f}%)"
 def rep(t, L):
     if not L: return
-    lock = [o for o in L if o["n"] >= 25 and o["n"] >= 2 * max(o["rival"], 6)]
-    clean = [o for o in lock if not twins[o["top"]]]
-    p = lambda a, b: f"{a}/{b} ({100*a/max(b,1):.0f}%)"
-    print(f"{t:34s} exact first {p(sum(o['rank']==0 for o in L),len(L))} | in first 3 {p(sum(o['rank']<3 for o in L),len(L))} | right art {p(sum(o['art_ok'] for o in L),len(L))} | clear match {p(len(lock),len(L))}, wrong art {sum(not o['art_ok'] for o in lock)} | could lock (no shared art) {p(len(clean),len(L))}, wrong {sum(o['rank']!=0 for o in clean)}")
+    print(f"{t:26s} exact first {p(sum(o['rank']==0 for o in L),len(L))} | first 3 {p(sum(o['rank']<3 for o in L),len(L))} | first or same-art {p(sum(o['art_ok'] for o in L),len(L))}")
+    if t[0] != " ":
+        for n in (15, 25, 40):
+            for m in (1.3, 1.6, 2.0, 2.5):
+                K = [o for o in L if o["n"] >= n and o["n"] >= m * max(o["second"], 1)]
+                print(f"      lock if points>={n} and {m}x the runner-up: locks {p(len(K),len(L))}, wrong card {sum(o['rank']!=0 for o in K)} {[ (o['id'],o['top'],o['n'],o['second']) for o in K if o['rank']!=0][:6]}")
 for mode in ("asis", "glare"):
     for st in (False, True):
         L = [o for o in out if o["mode"] == mode and o["stock"] == st]; rep(f"{mode} {'stock-shaped' if st else 'real photos'}", L)
@@ -69,4 +72,6 @@ for mode in ("asis", "glare"):
 print("median ms per photo (all candidates):", round(float(np.median([o["ms"] for o in out]))))
 print("MISSES as-is:")
 for o in out:
-    if o["mode"] == "asis" and not o["art_ok"]: print(json.dumps({k: o[k] for k in ("id", "top", "n", "rival", "rank", "stock", "url")}))
+    if o["mode"] == "asis" and o["rank"]: print(json.dumps({k: o[k] for k in ("id", "top", "n", "rival", "rank", "stock", "url")}))
+
+print("same-art pairs:", [(k, sorted(v)) for k, v in twins.items() if v][:60])
