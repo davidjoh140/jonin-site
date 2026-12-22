@@ -241,7 +241,10 @@
       var sw=D&&D.member!==d.member;D=d;if(sw)st.g='all';keep(function(){drawSales();drawShop()})
     }).catch(function(){busy=false;if(++fails>2||!k)was=k})}   // the page's built-in sales stay up
   loadSales();setInterval(loadSales,4000);window.addEventListener('storage',function(e){if(e.key===TK)loadSales()});
-  rpc('card_listings').catch(function(){return null}).then(function(rows){
+  // A slow moment in the database (seen Dec 22 2026: ~20 seconds) shouldn't leave the shop empty: try again twice.
+  function wait(ms){return new Promise(function(ok){setTimeout(ok,ms)})}
+  function listings(n){return rpc('card_listings').catch(function(e){if(n<1)throw e;return wait(n>1?2500:9000).then(function(){return listings(n-1)})})}
+  listings(2).catch(function(){return null}).then(function(rows){
     if(!rows){sbody.innerHTML='<div class="cp-snone"><b>Couldn’t load the listings</b><p>Refresh to try again, or search eBay.</p><a class="cp-btn" href="'+esc(searchUrl(''))+'" target="_blank" rel="sponsored noopener">Search eBay ↗</a></div>';return}
     L=rows.filter(function(x){return /^\d{9,13}$/.test(x.item_id||'')}).map(function(x){return {title:String(x.title||''),price:+x.price,auc:x.kind==='AUCTION',ends:x.ends_at,offer:x.best_offer,bids:+x.bids||0,p:np(x.printing),e:ne(x.edition),
       k:gk(x.grader,x.grade,x.condition),item:x.item_id,img:x.image_url,seen:x.first_seen_at,foreign:FOREIGN.test(x.title||'')}});
