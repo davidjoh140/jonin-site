@@ -1508,7 +1508,7 @@ window.JoninBulk={data:()=>D,signed:()=>!!ME,combos,cid,
   // Quick add (David, Dec 17 2026): slabs from the same box, then "List any for sale?" for the new ones.
   // PSA cert on its own: psa-lookup without a card finds the card (needs PSA API access; until then it comes back queued).
   card:id=>D&&D.cards.find(x=>cid(x)===id)||null,
-  async psaLookup(cert){if(!ME||!sb)return {status:'signin'};try{const r=await sb.functions.invoke('psa-lookup',{body:{cert}});return r.error||!r.data?{status:'queued'}:r.data}catch(_){return {status:'queued'}}},
+  async psaLookup(cert){if(!ME||!sb)return {status:'signin'};sb.rpc('slab_seen',{p_cert:String(cert)}).then(()=>{},()=>{});try{const r=await sb.functions.invoke('psa-lookup',{body:{cert}});return r.error||!r.data?{status:'queued'}:r.data}catch(_){return {status:'queued'}}},
   async addSlabs(items){const rows=[];items.forEach(it=>{for(let i=0;i<Math.max(1,Math.min(20,+it.q||1));i++)rows.push({card_id:cid(it.c),printing:it.p,edition:it.e||'',grader:it.grader,grade:String(it.grade).slice(0,12),cert:i===0&&it.cert?String(it.cert).slice(0,30):null,counted:slabsHave()})});
     if(!rows.length)return {ok:true,slabs:[]};let made=[];
     if(ME){const r=await sb.from('collection_slabs').insert(rows).select('id,card_id,printing,edition,grader,grade,cert,counted,psa_status,psa_front');if(r.error)return {ok:false,slabs:[]};made=r.data||[]}

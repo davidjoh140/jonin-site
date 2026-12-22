@@ -464,6 +464,24 @@ def fill_versions(tok, cards, stats, t):
         stats["psa_checked"] += 1
 
 
+def check_stolen(tok, stats):
+    """Stolen certs (db/152, db/153): a live slab listing that is the same card, grader and grade as one on David's private
+    stolen list gets its cert read from the eBay item details. Same cert = confirmed (emailed to him), another cert = dropped,
+    no cert = stays a possible match in the Hub. Usually 0 calls; each listing is looked at once."""
+    supa.rpc("stolen_sweep")
+    n = 0
+    for h in supa.rpc("stolen_to_check") or []:
+        specs = item_specs(tok, h["external_id"], stats)
+        if specs is None:
+            continue                                  # lookup failed: try again next run
+        supa.rpc("stolen_hit_cert", {"p_hit": h["hit_id"], "p_cert": parse_cert({k.lower(): v for k, v in specs.items()})})
+        n += 1
+        time.sleep(0.2)
+    if n:
+        supa.rpc("stolen_sweep")                      # sends the email for anything just confirmed
+    stats["stolen_checked"] = n
+
+
 _DRAIN = None
 
 
@@ -721,6 +739,10 @@ def main():
             fill_versions(tok, {c["id"]: c for c in matcher_cards}, stats, t)
         except Exception as e:                                # never stops card prices
             stats["specs_error"] = f"{e}"[:200]
+        try:                                                  # 5. slabs on the private stolen list
+            check_stolen(tok, stats)
+        except Exception as e:                                # never stops card prices
+            stats["stolen_error"] = f"{e}"[:200]
         stats["thumbs"] = fill_thumbs()
         stats["ranges"] = supa.rpc("refresh_price_ranges")
         print(stats)
