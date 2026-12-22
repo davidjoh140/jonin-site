@@ -8,7 +8,9 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with: { python-version: "3.12" }
-      - run: pip install -q opencv-python-headless numpy requests
-      - run: python pipeline/art_match_test.py
+      - uses: actions/setup-node@v5
+        with: { node-version: "22" }
+      - run: npm i --no-save sharp
+      - run: node pipeline/art_spots_test.mjs pipeline/art_match_photos.json
+      - run: node pipeline/art_spots_test.mjs pipeline/art_match_photos2.json
+      - run: node pipeline/art_spots.mjs
