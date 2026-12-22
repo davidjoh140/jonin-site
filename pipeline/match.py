@@ -158,7 +158,7 @@ class Matcher:
         if len(nums) != 1:            # no number, or several cards in one listing
             return None
         num = nums.pop()
-        cands = self.by_num.get(_key(num), [])
+        cands = self._r_card(num, t) or self.by_num.get(_key(num), [])
         if not cands:
             return self._by_digits(t)
         tw = set(words(GAME_PHRASES.sub(" ", t)))  # "Naruto CCG" is the game, not the character
@@ -204,6 +204,18 @@ class Matcher:
         if edition and edition not in (card.get("editions") or []):
             edition = ""
         return card, round(min(conf, 0.99), 2), ", ".join(reason), printing, edition
+
+    def _r_card(self, num, t):
+        """R promos (Dec 22): PR005R and PR009R print the R on the card, and titles write it ("PR 005R", "PR005R").
+        They were filed under PR005 / PR009, the promo without the R. A title with the R goes to the R card.
+        Not when that card only exists as foil here and the title doesn't name that foil (PR007R: its plain copies
+        aren't in the card list, so those titles stay on PR007 as before)."""
+        m = re.fullmatch(r"PR(\d+)", num)
+        if not m or not re.search(rf"(?<![A-Z0-9])PR\s?-?\s?0*{int(m.group(1))}\s?R(?![A-Z0-9])", t):
+            return []
+        return [c for c in self.by_num.get(_key(num + "R"), [])
+                if any(not p.lower().endswith("foil") for p in c.get("printings") or [])
+                or any(w in t and p in (c.get("printings") or []) for w, p in FOIL_WORDS)]
 
     def _bare_us(self, t):
         """'US010' with no N/J/M in front: keep the one N-US/J-US/M-US card whose full name is in the title
