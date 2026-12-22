@@ -84,8 +84,10 @@ def parse_printing(title, card, printing_from_matcher=""):
         if opts[0] == "Normal" and ANY_FOIL.search(t) and not NON_FOIL.search(t):
             return UNKNOWN, False
         return opts[0], False
-    if NON_FOIL.search(t) and "Normal" in opts:
-        return "Normal", False
+    # A promo's plain version is called "Promo" (PS004, PR007R ...): "Non-Foil" in the title means that one.
+    plain = "Normal" if "Normal" in opts else "Promo" if "Promo" in opts else None
+    if NON_FOIL.search(t) and plain:
+        return plain, False
     for pat, p in FOIL_WORDS:
         if re.search(pat, t) and p in opts:
             return p, False
@@ -106,6 +108,10 @@ def parse_printing(title, card, printing_from_matcher=""):
         return "Normal", True     # David 2026-11-30: no foil word on a Common/Uncommon = normal copy
     if cfg.ASSUME_NORMAL_IF_NO_FOIL and "Normal" in opts:
         return "Normal", True
+    # David, 2026-12-22: a promo title that doesn't mention foil counts as the plain version. A foil word this card
+    # isn't listed in ("Wavy" on a card with only Diamond) still waits for review.
+    if plain == "Promo" and not any(re.search(pat, t) for pat, _ in FOIL_WORDS):
+        return "Promo", True
     return UNKNOWN, False
 
 
@@ -224,7 +230,7 @@ def to_listing(it, matcher, seen_iso, big=lambda u: u):
     if price.get("currency", "USD") != "USD":
         return None
     cond, csrc = it.get("_condition") or parse_condition(title)
-    notes = [reason] + (["assumed Normal"] if ap else []) + ([f"assumed {edition}"] if ae else [])
+    notes = [reason] + ([f"assumed {printing}"] if ap else []) + ([f"assumed {edition}"] if ae else [])
     return {"external_id": f"ebay:{it['itemId']}", "card_id": card["id"], "title": title,
             "price": float(price.get("value") or 0), "currency": "USD", "grader": grader, "grade": grade,
             "printing": printing, "edition": edition, "kind": "AUCTION" if auction else "FIXED_PRICE",

@@ -45,6 +45,25 @@ def test_printing():
     assert prices.parse_printing("PR-063 Full Art Foil", {"printings": ["Normal"]}) == (prices.UNKNOWN, False)
 
 
+def test_promo_plain_default():
+    """David, Dec 22: a promo title that doesn't mention foil is the plain one. Real titles."""
+    p, U = prices.parse_printing, prices.UNKNOWN
+    PS = {"printings": ["Promo", "Diamond foil"], "set_id": "P"}
+    WAVY = {"printings": ["Promo", "Diamond foil", "Wavy foil"], "set_id": "P"}
+    assert p("Bandai Naruto CCG Kakashi Hatake Promo PS 004 EN", PS) == ("Promo", True)
+    assert p("Naruto Bandai CCG Kakashi Hatake #PS-004 Non-Foil Ninja EN MINT", PS) == ("Promo", False)
+    assert p("Naruto Ccg Kakashi Hatake PS004 Lp Promo Non Foil Bandai Vintage", PS) == ("Promo", False)
+    assert p("Naruto CCG Naruto Uzumaki PS 001 Original Gencon Promo Diamond Foil Damaged", PS) == ("Diamond foil", False)
+    assert p("Naruto Uzumaki PR 005R Wavy Holo Foil Naruto CCG", WAVY) == ("Wavy foil", False)
+    assert p("Naruto ccg Iruka Umino Pr 008 Promo foil MP", PS) == (U, False)              # which foil isn't said
+    assert p("Iruka Umino PR 008R Wavy Foil LP 1st edition", PS) == (U, False)             # not a foil this card is listed in
+    assert p("Iruka Umino PR 008R Wavy LP 1st edition", PS) == (U, False)
+    # set cards that also have a promo version are not touched
+    assert p("Naruto Uzumaki N-256", {"printings": ["Normal", "Diamond foil", "Wavy foil", "Promo"]}) == (U, False)
+    assert prices.version_from_specs({"Finish": "Diamond Foil"}, PS)[1] == "Diamond foil"
+    assert prices.version_from_specs({"Features": "Promo"}, PS)[1] is None
+
+
 SR_BG = {"printings": ["Super Rare", "Black & Gold foil"], "editions": ["1st Edition", "Unlimited"]}
 
 
