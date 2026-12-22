@@ -1,0 +1,34 @@
+# Rebuilds public/art-spots/ (pipeline/art_spots.mjs): the art files the raw card scanner uses on the phone to tell
+# cards with the same name apart (public/art-match.js). Weekly for new or replaced scans, on demand, and when the code
+# changes. No AI. Only changed files are committed.
+name: Card art spots
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "52 7 * * 1"
+  push:
+    branches: ["main", "scanner-art"]
+    paths: ["pipeline/art_spots.mjs", "public/art-match.js", ".github/workflows/art-spots.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: art-spots-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v5
+        with: { node-version: "22" }
+      - run: npm i --no-save --no-package-lock sharp@0.34
+      - run: node pipeline/art_spots.mjs
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add public/art-spots
+          git diff --cached --quiet && exit 0
+          git commit -m "Refresh card art spots"
+          git pull --rebase -q && git push

@@ -446,6 +446,39 @@
      edition / condition moves it to the right row.
      PLACEHOLDERS (to tune with David after testing): TRIES, AGREE, CLEAR_MS. */
   var TRIES = 3, AGREE = 2, CLEAR_MS = 1000;
+  /* ART (David, Dec 22 2026: "it's mostly to determine between Kakashis or Sasukes"). When a read gets the name but not
+     which card, the same photo's art is compared with every card of that name, on the phone (art-match.js in a worker;
+     /art-spots/<name>.bin, built by pipeline/art_spots.mjs). No AI. Points add up over the tries for one card.
+     - A clear winner (ART_MIN points and ART_X times the runner-up) locks.
+     - Close: the likeliest ART_LIST cards are shown first, with "Show all".
+     - A sure name + number read never waits for it. Cards sharing the same art stay close, so they're never locked by it.
+     PLACEHOLDERS: ART_MIN, ART_X, ART_LIST, ART_WAIT. */
+  var ART_MIN = 14, ART_X = 1.6, ART_LIST = 6, ART_WAIT = 3500;
+  var ART = { w: null, off: false, n: 0, wait: {} };
+  function artWorker() {
+    if (ART.w || ART.off) return ART.w;
+    try {
+      ART.w = new Worker('/art-match.js?v=1');
+      ART.w.onmessage = function (e) { var f = ART.wait[e.data.id]; delete ART.wait[e.data.id]; if (f) f(e.data); };
+      ART.w.onerror = function () { ART.off = true; ART.w = null; Object.keys(ART.wait).forEach(function (k) { ART.wait[k](null); }); ART.wait = {}; };
+    } catch (_) { ART.off = true; }
+    return ART.w;
+  }
+  var artSlug = function (n) { return String(n || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); };   // same as art-match.js slug()
+  // Points per card for this photo, or null (no file for that name, too slow, not supported): the scanner goes on without it.
+  function artLook(shot, id) {
+    var c = J().card(id), w = c && shot && artWorker(); if (!w) return Promise.resolve(null);
+    var k = Math.min(1, 760 / Math.max(shot.width, shot.height)), cv = document.createElement('canvas'); cv.width = Math.round(shot.width * k); cv.height = Math.round(shot.height * k);
+    var cx = cv.getContext('2d', { willReadFrequently: true }); cx.imageSmoothingQuality = 'high'; cx.drawImage(shot, 0, 0, cv.width, cv.height);
+    var d = cx.getImageData(0, 0, cv.width, cv.height).data, n = ++ART.n;
+    return new Promise(function (ok) {
+      var t = setTimeout(function () { delete ART.wait[n]; ok(null); }, ART_WAIT);
+      ART.wait[n] = function (r) { clearTimeout(t); ok(r && r.scores ? r : null); };
+      w.postMessage({ id: n, slug: artSlug(c.name), rgba: d, w: cv.width, h: cv.height }, [d.buffer]);
+    });
+  }
+  function artRank() { return Object.keys(RW.art).sort(function (a, b) { return RW.art[b] - RW.art[a]; }); }
+  function artWinner() { var o = artRank(), a = RW.art[o[0]] || 0, b = RW.art[o[1]] || 0; return a >= ART_MIN && a >= ART_X * b ? o[0] : ''; }
   var CONDS = [['NM', 'Near Mint'], ['LP', 'Lightly Played'], ['MP', 'Moderately Played'], ['HP', 'Heavily Played'], ['DMG', 'Damaged']];
   var ek = function (x) { return x || 'Unlimited'; };
   var partP = null;
@@ -457,8 +490,8 @@
 
   var AKEY = 'jss-autonext';
   var RW = { stream: null, run: 0, seq: 0, busy: false, left: null, period: '', lastRead: null, lastAt: 0, miss: 0, paused: false, timer: 0, msg: '', listOpen: false,
-    lock: null, frozen: false, emptyAt: 0, cleared: false, tries: 0, votes: {}, opts: null, view: null, auto: false, copyN: 1 };
-  function resetTry() { RW.tries = 0; RW.votes = {}; RW.opts = null; }
+    lock: null, frozen: false, emptyAt: 0, cleared: false, tries: 0, votes: {}, art: {}, artName: '', opts: null, shot: null, view: null, auto: false, copyN: 1 };
+  function resetTry() { RW.tries = 0; RW.votes = {}; RW.art = {}; RW.artName = ''; RW.opts = null; }
   function unlock() { RW.seq++; RW.lock = null; RW.frozen = false; RW.emptyAt = 0; RW.cleared = false; RW.copyN = 1; resetTry(); }
   // Stop reading: the photo that was read stays on screen until the next card is asked for.
   function freeze(view) {
@@ -490,6 +523,7 @@
       '<button type="button" class="rs-torch" id="rs-torch" data-rstorch hidden aria-pressed="false" aria-label="Flashlight">🔦</button>' +
       '<button type="button" class="rs-srch" data-rsfind aria-label="Search by name">🔍</button><div class="rs-stat" id="rs-stat" aria-live="polite"></div><button type="button" class="rs-nx" id="rs-nx" data-rsnext hidden>Scan next</button></div>' +
       '<label class="rs-auto"><input type="checkbox" data-rsauto' + (RW.auto ? ' checked' : '') + '> Auto-next when you take the card away</label><div id="rs-panel"></div>';
+    artWorker();
     stat(); paintList(); listGet().forEach(function (x) { if (x.wait) priceItem(x.at); }); startRaw();
     if (RW.left == null) J().identify({ check: true }).then(function (r) { if (r && r.status === 'allowance') { RW.left = r.left; RW.period = r.period; RW.shared = !!r.shared; stat(); } }, function () {});
   }
@@ -584,7 +618,7 @@
     var k = Math.min(1, SNAP_PX / Math.max(w, h)), cv = document.createElement('canvas');
     cv.width = Math.round(w * k); cv.height = Math.round(h * k);
     cv.getContext('2d').drawImage(a.v, x, y, w, h, 0, 0, cv.width, cv.height);
-    RW.px = cv.width * cv.height; RW.view = viewShot();
+    RW.px = cv.width * cv.height; RW.view = viewShot(); RW.shot = cv;
     return cv.toDataURL('image/jpeg', 0.85).split(',')[1];
   }
   /* Empty-view skip (Dec 17, speed): in David's reads, views with no card made small, plain photos (80-110 KB) and each
@@ -597,7 +631,7 @@
     var img = grab(); if (!img) return;
     if (RW.px && img.length * 0.75 / RW.px < MIN_BPP) { RW.lastAt = Date.now() - READ_GAP / 2; return; }
     RW.busy = true; RW.lastAt = Date.now();
-    var run = RW.run, seq = RW.seq, view = RW.view, t0 = Date.now(), quick = RW.tries < TRIES - 1;
+    var run = RW.run, seq = RW.seq, view = RW.view, shot = RW.shot, t0 = Date.now(), quick = RW.tries < TRIES - 1;
     track('raw-snap', { auto: true });
     var fresh = (!RW.lock || RW.cleared) && !RW.tries;   // a new card or a card held up again: counts as a scan (db/147); its rereads don't
     J().identify({ image: img, fresh: fresh, quick: quick }).then(function (r) {
@@ -615,12 +649,28 @@
         if (id || near) { var k = id || near, vt = RW.votes[k] = RW.votes[k] || { n: 0, ok: 0 }; vt.n++; if (id) { vt.ok++; vt.r = r; } }
         var win = id && r.read && r.read.sure === true ? id : Object.keys(RW.votes).filter(function (x) { return RW.votes[x].n >= AGREE && RW.votes[x].ok; })[0];
         if (win) { RW.lastRead = g; lockCard(win, RW.votes[win].r || r, view); return; }
-        RW.tries++;
-        if (!id && (!RW.opts || (r.read && r.read.number) || !(RW.opts.read && RW.opts.read.number))) RW.opts = r;   // the best list so far: one ordered by a number that was read
-        if (RW.tries < TRIES) { RW.lastAt = Date.now() - READ_GAP * .75; return; }   // look again right away
-        var o = RW.opts || r, first = Object.keys(RW.votes).sort(function (a, b) { return RW.votes[b].n - RW.votes[a].n; });
-        var all = first.concat(o.candidates || []).filter(function (x, i, a) { return a.indexOf(x) === i; });
-        RW.lastRead = g; pickHtml({ candidates: all, read: o.read }); freeze(view); return;
+        // the name is read but not which card: look at the art of the same photo
+        RW.busy = true;
+        artLook(shot, id || cands[0]).then(function (ar) {
+          if (run !== RW.run) return;
+          RW.busy = false; RW.lastAt = Date.now();
+          if (seq !== RW.seq || RW.frozen) { stat(); return; }
+          if (ar) {
+            var nm = J().card(id || cands[0]).name; if (nm !== RW.artName) { RW.art = {}; RW.artName = nm; }   // another name: start over
+            var only = r.final && cands.length ? cands : null;   // name + number read, card in several sets: only between those
+            ar.scores.forEach(function (x) { if (J().card(x[0]) && (!only || only.indexOf(x[0]) > -1)) RW.art[x[0]] = (RW.art[x[0]] || 0) + x[1]; });
+            var aw = artWinner(); track('raw-art', { ms: ar.ms, clear: !!aw });
+            if (aw && RW.lock && RW.lock.id === aw && !RW.cleared) { RW.lastRead = g; resetTry(); stat(''); return; }   // the card just scanned is still there
+            if (aw) { RW.lastRead = g; var rr = {}; Object.keys(r).forEach(function (q) { rr[q] = r[q]; }); rr.candidates = artRank().slice(0, 12); lockCard(aw, rr, view); return; }
+          }
+          RW.tries++;
+          if (!id && (!RW.opts || (r.read && r.read.number) || !(RW.opts.read && RW.opts.read.number))) RW.opts = r;   // the best list so far: one ordered by a number that was read
+          if (RW.tries < TRIES) { RW.lastAt = Date.now() - READ_GAP * .75; return; }   // look again right away
+          var o = RW.opts || r, first = Object.keys(RW.votes).sort(function (a, b) { return RW.votes[b].n - RW.votes[a].n; }), likely = artRank().filter(function (x) { return RW.art[x] >= 8; });
+          var all = first.concat(likely, o.candidates || []).filter(function (x, i, a) { return a.indexOf(x) === i; });
+          RW.lastRead = g; pickHtml({ candidates: all, read: o.read, likely: likely.length ? Math.max(3, Math.min(ART_LIST, first.length + likely.length)) : 0 }); freeze(view);
+        });
+        return;
       }
       // nothing found in this photo: keep looking, nothing changes on screen
       if (r.status === 'no_match' || r.status === 'error' && r.reason === 'read') {
@@ -657,9 +707,9 @@
   function cardBtn(c) { return '<button type="button" class="rs-g" data-rsalt="' + esc(J().cid(c)) + '"><img src="' + esc(c.th || c.img || '') + '" alt="" loading="lazy"><span>' + esc(setName(c)) + '<small>' + esc(c.n) + '</small></span></button>'; }
   // Name read but more than one card fits: pick it (closest numbers first).
   function pickHtml(r) {
-    var list = r.candidates.map(function (id) { return J().card(id); }).filter(Boolean).slice(0, 24);
+    var every = r.candidates.map(function (id) { return J().card(id); }).filter(Boolean), list = every.slice(0, r.all ? 99 : r.likely || 24);
     S.c = null; S.raw = { pick: r };
-    panel('<div class="rs-box"><p class="rs-q1">Which ' + esc(list[0].name) + ' is it?</p><div class="rs-grid">' + list.map(cardBtn).join('') + '</div><button type="button" class="ss-btn rs-again" data-rsnext>↻ None of these, try again</button></div>'); paintActs();
+    panel('<div class="rs-box"><p class="rs-q1">Which ' + esc(list[0].name) + ' is it?</p><div class="rs-grid">' + list.map(cardBtn).join('') + '</div>' + (every.length > list.length ? '<button type="button" class="ss-btn rs-again" data-rsallopts>Show all ' + every.length + '</button>' : '') + '<button type="button" class="ss-btn rs-again" data-rsnext>↻ None of these, try again</button></div>'); paintActs();
   }
   // Search by name or number, inside the panel.
   function findHtml() {
@@ -1033,6 +1083,7 @@
     var r = S.raw, c = S.c;
     if (b.matches('[data-rsfind]')) { findHtml(); return true; }
     if (b.matches('[data-rsalt]')) { track('raw-snap-pick', { from: r && r.pick ? 'list' : r && r.find ? 'search' : 'wrong-card' }); var al = r && r.pick ? r.pick.candidates : r && r.alts ? r.alts.concat(c ? [J().cid(c)] : []) : []; showCard(b.dataset.rsalt, al, r && r.pick ? r.pick.read : null); RW.lock = { id: b.dataset.rsalt, manual: true }; RW.cleared = false; RW.emptyAt = 0; RW.copyN = 1; if (!RW.frozen) freeze(); if (S.raw) { S.raw.keep = true; stat(); } return true; }
+    if (b.matches('[data-rsallopts]')) { r.pick.all = true; pickHtml(r.pick); return true; }
     if (b.matches('[data-rslopen]')) { RW.listOpen = !RW.listOpen; paintList(); return true; }
     if (b.matches('[data-rslrm]')) { var a = listGet(), x = a[+b.dataset.rslrm]; if (x) { if (qOf(x) > 1) x.q = qOf(x) - 1; else a.splice(+b.dataset.rslrm, 1); listSet(a); } paintList(); return true; }
     if (b.matches('[data-rslclear]')) { if (b.dataset.sure) { listSet([]); RW.listOpen = false; paintList(); } else { b.dataset.sure = 1; b.textContent = 'Tap again to clear'; } return true; }
