@@ -94,3 +94,16 @@ def test_keyword_owner_clash_is_caught(tmp_path):
     assert code == 1, out
     assert 'compete with /rarest/' in out and '/alt/ (h1)' in out and '/ok/' not in out.split('compete')[1]
     assert 'only 0 pages link to /rarest/' in out
+
+
+def test_shared_notes_and_ranks_do_not_move_page_dates():
+    """Dec 18 2026: a one-word change to the sell note re-dated all 4,330 card pages in the sitemap."""
+    import build_pages as B
+    page = ('<title>T</title><meta name="description" content="D"><main><h1>Gaara</h1><p class="price">$5</p>'
+            '<ul><li><a href="/character/gaara/">Gaara</a>: <b>43</b> cards, 2 in this set</li></ul>'
+            '<ul><li><span>Most popular</span><a href="/most-popular/">#4 overall</a></li></ul>'
+            '<p class="qlinks"><a href="/character/gaara/">All 43 Gaara cards</a></p>'
+            '<p class="mt sellnote"><a href="/sell/">Have this slab?</a></p></main>')
+    same = page.replace('slab?', 'card?').replace('43', '44').replace('#4 ', '#5 ')
+    assert B.content_fingerprint(page) == B.content_fingerprint(same)
+    assert B.content_fingerprint(page) != B.content_fingerprint(page.replace('$5', '$6'))

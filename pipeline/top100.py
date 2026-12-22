@@ -161,7 +161,9 @@ def page(cards, sets_by_id):
             + '<p class="lede">These are the most valuable Naruto cards ever sold, across every character. '
             'The most expensive cards in the original Bandai Naruto CCG (2006–2013), ranked by the highest price each '
             'card has actually sold for. Two lists: graded slabs and raw cards.</p>\n'
-            '</section>\n'
+            # /articles/rarest-naruto-cards/ owns "rarest"; Google was showing this page for it (audit Dec 21 2026).
+            + B.guide_line('rarest-naruto-cards', 'Most expensive isn’t always rarest: see the rarest Naruto cards')
+            + '</section>\n'
             + B.AD_P + '\n'
             + f'<link rel="stylesheet" href="/top100.css?v={B.file_version("top100.css")}">\n'
             + jump + '\n'
