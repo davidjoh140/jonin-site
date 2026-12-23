@@ -142,6 +142,7 @@
   document.addEventListener('click',function(ev){var l=ev.target.closest&&ev.target.closest('a[href]');
     if(l&&!l.hasAttribute('data-jt')){var h=l.getAttribute('href')||'';
       if(/(^|\/\/)(www\.)?ebay\.com\//.test(h)){jtrack('ebay-click',ebayInfo(h));return}
+      var az=/\/\/www\.amazon\.com\/dp\/([A-Z0-9]{10})/.exec(h);if(az){jtrack('amazon-click',{item:az[1]});return}
       var n=/sell\.jonin\.cards/.test(h)?'sell-click':/^\/club\//.test(h)?'premium-click':/instagram\.com/.test(h)?'instagram-click':'';
       if(n)jtrack(n,{})}},true);
   document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest('[data-jt]');if(!a)return;

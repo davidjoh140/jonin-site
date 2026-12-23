@@ -220,6 +220,11 @@ def inline_md(t, cards_by_key):
             # eBay links typed into article text get the affiliate tag too (plan v2 step 2, 2026-12-01).
             url += ('&amp;' if '?' in url else '?') + B.e(B.epn('article-text').lstrip('&'))
             return f'<a href="{url}" target="_blank" rel="sponsored noopener">{m.group(1)}</a>'
+        if re.match(r'https://www\.amazon\.com/', url):
+            # Amazon links typed into article text get the Associates tag once build_pages.AMAZON_TAG is set.
+            if B.AMAZON_TAG and 'tag=' not in url:
+                url += ('&amp;' if '?' in url else '?') + 'tag=' + B.e(B.AMAZON_TAG)
+            return f'<a href="{url}" target="_blank" rel="sponsored noopener">{m.group(1)}</a>'
         return (f'<a href="{url}"' + (' target="_blank" rel="noopener"' if url.startswith('http') else '')
                 + f'>{m.group(1)}</a>')
     t = re.sub(r'\[([^\]]+)\]\(([^)\s]+)\)', mdlink, t)
@@ -680,12 +685,13 @@ def article_page(a, arts, cards_by_key, sets_by_id):
     draft = '<p class="draftnote">Draft: only people with this link can see it. Not listed or indexed yet.</p>' if a['draft'] else ''
     upd = f' · Updated <time datetime="{e(mod)}">{e(nice_date(mod))}</time>' if mod and mod != pub else ''
     by = '<a href="/about/">David</a>' if a['author'] == 'David' else e(a['author'])
+    amazon_ad = B.AD_P.replace(B.AD, '#ad · ' + B.AMAZON_AD) if B.AMAZON_TAG and 'www.amazon.com/' in body_html else ''
     body = (f'<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/articles/">Guides</a> › {e(a.get("short") or title)}</nav>\n'
             f'<div class="apage" data-article="{e(a["slug"])}">\n<header class="ahead">{draft}'
             f'<p class="akicker"><a href="/articles/#{cat_key}">{e(cat_name)}</a></p>\n<h1>{e(title)}</h1>\n'
             f'<p class="ameta">By {by} · <time datetime="{e(pub)}">{e(nice_date(pub))}</time>{upd} · {a["minutes"]} min read</p>'
             # eBay Partner disclosure above the fold on articles that link to eBay (EPN messaging application, Dec 5 2026)
-            f'{B.AD_P if "ebay.com" in body_html else ""}</header>\n'
+            f'{B.AD_P if "ebay.com" in body_html else ""}{amazon_ad}</header>\n'
             f'<div class="postwrap">{f"<aside class=\"aside\">{toc}</aside>" if toc else ""}<article class="post">\n{body_html}\n'
             f'{tools_block(a)}{sources_block(a)}{corrections_block(a)}\n{share_row(url, title)}\n{chips_html}\n</article></div>\n'
             f'{more_html if rel else ""}</div>\n'

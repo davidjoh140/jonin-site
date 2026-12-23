@@ -34,6 +34,13 @@ def epn(spot, key=''):
     return EPN_BASE + re.sub(r'[^a-z0-9_-]+', '-', tag.lower()).strip('-')[:100]
 
 
+# Amazon Associates (Dec 23 2026). '' until David's account exists: links then work untagged and no Amazon disclosure
+# shows. Put the tracking ID (like 'name-20') here and every article link, the footer and the guide disclosure switch on.
+AMAZON_TAG = ''
+AMAZON_AD = 'As an Amazon Associate I earn from qualifying purchases.'
+AMAZON_FOOT = ' ' + AMAZON_AD if AMAZON_TAG else ''
+
+
 EPN = epn('card-page')   # fallback tag for links with no better spot
 
 
@@ -284,11 +291,11 @@ HEAD = '''<!DOCTYPE html>
 <main>
 '''
 FOOT = '''</main>
-<footer>{igf}Jonin is a fan-made database for the original Bandai Naruto Collectible Card Game (2006–2013) and Bandai's new Naruto Card Game (2027). Not affiliated with Bandai, Shueisha or Masashi Kishimoto. As an eBay Partner, Jonin may be compensated if you make a purchase (#ad). <span class="flinks"><a href="/sets/">Sets</a> · <a href="/characters/">Characters</a> · <a href="/price-guide/">Prices</a> · <a href="/top-100/">Top 100</a> · <a href="/lists/">Rankings</a> · <a href="/sealed/">Sealed</a> · <a href="/news/">News</a> · <a href="/articles/">Guides</a> · <a href="/club/">Jonin Club</a> · <a href="/sell/">Sell your cards</a> · <a href="/about/">About</a> · <a href="/help/">How Jonin works</a> · <a href="/updates/">What’s new</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></span></footer>
+<footer>{igf}Jonin is a fan-made database for the original Bandai Naruto Collectible Card Game (2006–2013) and Bandai's new Naruto Card Game (2027). Not affiliated with Bandai, Shueisha or Masashi Kishimoto. As an eBay Partner, Jonin may be compensated if you make a purchase (#ad).{amz} <span class="flinks"><a href="/sets/">Sets</a> · <a href="/characters/">Characters</a> · <a href="/price-guide/">Prices</a> · <a href="/top-100/">Top 100</a> · <a href="/lists/">Rankings</a> · <a href="/sealed/">Sealed</a> · <a href="/news/">News</a> · <a href="/articles/">Guides</a> · <a href="/club/">Jonin Club</a> · <a href="/sell/">Sell your cards</a> · <a href="/about/">About</a> · <a href="/help/">How Jonin works</a> · <a href="/updates/">What’s new</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></span></footer>
 <script src="/feedback.js?v={fbv}" defer></script>
 <script src="/whatsnew.js?v={wnv}" defer></script>
 </body></html>
-'''.replace('{igf}', IG_FOOT)
+'''.replace('{igf}', IG_FOOT).replace('{amz}', AMAZON_FOOT)
 
 
 def newbie(where):
