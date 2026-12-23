@@ -34,6 +34,7 @@ Cards: {{card SET:NUM}} on its own line = a card block (scan, set, top sale, eBa
        {{cards SET:NUM, SET:NUM}} on its own line = a row of card tiles; [[SET:NUM]] inline = a link to the card page.
 Photos: {{figs SRC | ALT | CAPTION ;; SRC | ALT | CAPTION}} on its own line = a row of captioned photos
        (site paths like /img/guide/x.webp, or https URLs). Two or more side by side = a printing comparison.
+Items: {{item SRC | ALT | NAME | WHAT IT IS | USE IT FOR | HOW TO USE IT | [Buy](url) [Buy](url)}} = a product with its picture.
 Tables: rows of "| a | b |" lines; the first row is the header (a "|---|" separator row is optional).
 Live data (read from the database on every build, labelled as such on the page):
        {{editions}}   every main set's 1st Edition / Unlimited status and stamp position
@@ -354,6 +355,19 @@ def figs_block(spec, cards_by_key):
     return f'<div class="{cls}">{"".join(items)}</div>' if items else ''
 
 
+def item_block(spec, cards_by_key):
+    """{{item SRC | ALT | NAME | WHAT IT IS | USE IT FOR | HOW TO USE IT | [link](url) [link](url)}}: one product with its
+    picture beside a plain explanation (supplies guide). Links become buttons, the first one filled."""
+    src, alt, name, what, use, how, links = ([x.strip() for x in spec.split('|')] + [''] * 7)[:7]
+    wh = img_size(src)
+    dims = f' width="{wh[0]}" height="{wh[1]}"' if wh else ''
+    rows = ''.join(f'<p><b>{k}</b> {inline_md(v, cards_by_key)}</p>'
+                   for k, v in (('What it is', what), ('Use it for', use), ('How to use it', how)) if v)
+    btns = ''.join(re.findall(r'<a .*?</a>', inline_md(links, cards_by_key)))
+    return (f'<div class="gitem"><img loading="lazy" decoding="async" src="{B.e(src)}" alt="{B.e(alt)}"{dims}>'
+            f'<div><h3>{B.e(name)}</h3>{rows}{f"<div class=gbtns>{btns}</div>" if btns else ""}</div></div>')
+
+
 LIVE_NOTE = '<span class="livetag">Live from the Jonin card database</span>'
 
 
@@ -469,6 +483,10 @@ def article_body(a, cards_by_key, sets_by_id, faq=None):
         mf = re.fullmatch(r'\{\{figs\s+(.+)\}\}', b, re.S)
         if mf:
             out.append(figs_block(mf.group(1), cards_by_key))
+            continue
+        mi = re.fullmatch(r'\{\{item\s+(.+)\}\}', b, re.S)
+        if mi:
+            out.append(item_block(' '.join(mi.group(1).split()), cards_by_key))
             continue
         m = re.fullmatch(r'\{\{(cards?|sales?)\s+([^}]+)\}\}', b)
         if m and m.group(1).startswith('sale'):

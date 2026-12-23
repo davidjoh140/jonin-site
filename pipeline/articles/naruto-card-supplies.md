@@ -14,82 +14,42 @@ sources: PSA shipping guide | https://www.psacard.com/info/shipguide
 corrections: Use something better, or had a problem with one of these? Tell us and we'll look at it.
 draft: true
 ---
-You don't need much to look after Naruto cards. Four cheap supplies cover almost everything.
+Here's what each supply looks like, what it's for and how to use it. Original Bandai Naruto cards are standard trading card size, so standard-size supplies fit.
 
-**Quick answer:** Put every card in a penny sleeve. Use a side-loading binder for the cards you like to look at, a top loader for anything valuable, and a semi-rigid holder for cards going to PSA.
+**Quick answer:** Sleeve every card. Add a top loader for valuable cards, a binder for cards you like to look at, or a semi-rigid holder for cards going to PSA.
 
-| What you're doing | What to use | Our pick |
-|---|---|---|
-| Protecting any card | Penny sleeve | [Sleeves on Amazon](https://www.amazon.com/dp/B08BP3J3T2) |
-| Showing off a set or character | 9-pocket side-loading binder | [Vault X binder on Amazon](https://www.amazon.com/dp/B071V91LGC) |
-| Protecting a valuable raw card | Penny sleeve + top loader | [Top loaders on Amazon](https://www.amazon.com/dp/B0CPJR7YBH) |
-| Sending cards to PSA | Penny sleeve + semi-rigid holder | [Semi-rigid holders on Amazon](https://www.amazon.com/dp/B0D9GPL7JW) |
+## Everyday protection
 
-Original Bandai Naruto cards are standard trading card size, so supplies made for standard-size cards fit. Skip anything labeled "Japanese size", which is smaller.
+{{item /img/guide/supplies/penny-sleeve.webp | Naruto card sliding into a clear penny sleeve | Penny sleeves | A thin, clear, soft plastic sleeve. | Every card you own. It stops scratches, which matters most on foils. | Slide the card in gently from the top. Do this before using anything else on this page. | [Buy sleeves on Amazon](https://www.amazon.com/dp/B08BP3J3T2) [See sleeves on eBay](https://www.ebay.com/sch/i.html?_nkw=trading+card+penny+sleeves)}}
 
-## Storing a raw collection
+{{item /img/guide/supplies/top-loader.webp | Sleeved Naruto card inside a hard plastic top loader | Top loaders | A hard plastic case, 3 x 4 inches and 35pt thick, that keeps a card from bending. | Valuable raw cards, and any card you mail to a buyer. Not for PSA. | Sleeve the card first, then slide it in from the top. | [Buy top loaders on Amazon](https://www.amazon.com/dp/B0CPJR7YBH) [See top loaders on eBay](https://www.ebay.com/sch/i.html?_nkw=35pt+top+loaders+3x4)}}
 
-Start with penny sleeves: thin, clear and only a few cents each. Every card gets one, commons included. Foils need it most, because they scratch easily.
+## Storing a collection
 
-- **Binder:** good for sets and favorites. Side-loading pockets hold cards in better than top-loading ones. Avoid ring binders, which can dent the cards nearest the rings.
-- **Box:** better for bulk. Stand sleeved cards upright and fill the gaps so they don't lean and bend.
+{{item /img/guide/supplies/binder.webp | Open binder with Naruto cards in 9-pocket pages | Vault X 9-pocket binder | A binder with nine pockets on each page. The pockets open at the side, so cards are less likely to fall out. | Sets, favorite characters and anything you like to flip through. | Sleeve each card, then slide it in from the side. Store the binder away from sun and damp. | [Buy the binder on Amazon](https://www.amazon.com/dp/B071V91LGC)}}
 
-Keep both somewhere cool, dry and out of sunlight.
+{{item /img/guide/supplies/storage-box.webp | Sleeved Naruto cards standing in a cardboard storage box | Card storage box | A long cardboard box made for cards. | Commons, duplicates and big collections. | Stand sleeved cards upright and fill any gap so they don't lean and bend. | [See storage boxes on eBay](https://www.ebay.com/sch/i.html?_nkw=trading+card+storage+box)}}
 
-[Shop penny sleeves on Amazon](https://www.amazon.com/dp/B08BP3J3T2) · [Shop the binder on Amazon](https://www.amazon.com/dp/B071V91LGC) · [Card storage boxes on eBay](https://www.ebay.com/sch/i.html?_nkw=trading+card+storage+box)
+## Grading and slabs
 
-## Protecting valuable raw cards
+{{item /img/guide/supplies/semi-rigid-holder.webp | Sleeved Naruto card inside a tall semi-rigid grading holder | Semi-rigid holders | A tall, slightly flexible holder, often called a card saver. These are 3 5/16 x 4 7/8 inches, the size PSA lists for standard cards. | Sending cards to PSA, which says not to use top loaders. | Put the card in a clear penny sleeve, then slide it into the holder. Holders don't come back, so use a new one per card. | [Buy holders on Amazon](https://www.amazon.com/dp/B0D9GPL7JW) [See Card Saver 1 on eBay](https://www.ebay.com/sch/i.html?_nkw=card+saver+1+semi+rigid)}}
 
-Sleeve the card first, then slide it into a top loader. The sleeve stops the hard plastic from scratching the surface, and the top loader stops bends.
+{{tip Not sure a card is worth sending? Read the [PSA grading guide](/articles/naruto-ccg-psa-grading-guide/) first.}}
 
-For Naruto cards, look for the standard 3 x 4 inch size, usually sold as 35pt. Thicker ones are for jersey and patch cards and let a normal card slide around.
-
-{{tip Not sure which cards deserve a top loader? Look them up in the [price guide](/price-guide/) first.}}
-
-[Shop top loaders on Amazon](https://www.amazon.com/dp/B0CPJR7YBH) · [Top loaders on eBay](https://www.ebay.com/sch/i.html?_nkw=35pt+top+loaders+3x4)
-
-## Sending cards to PSA
-
-Don't send cards to PSA in top loaders. PSA asks for a clear penny sleeve inside a semi-rigid holder, which is flexible enough to get the card out safely. For standard cards it lists a holder size of 3 5/16 x 4 7/8 inches. Card Saver 1 is the best-known one.
-
-To pack a submission:
-
-- Sleeve each card, then slide it into a semi-rigid holder.
-- Stack the cards in the same order as your PSA confirmation page.
-- Put the stack between two slightly larger pieces of cardboard and hold it with rubber bands, snug but not tight.
-- Cushion it in a new box, with your printed order confirmation inside.
-
-Holders don't come back with your cards, so buy enough for each order. Our [PSA grading guide](/articles/naruto-ccg-psa-grading-guide/) covers which cards are worth sending.
-
-[Shop semi-rigid holders on Amazon](https://www.amazon.com/dp/B0D9GPL7JW) · [Card Saver 1 on eBay](https://www.ebay.com/sch/i.html?_nkw=card+saver+1+semi+rigid)
-
-## Storing slabs
-
-A slab protects the card, but the case itself scratches. Put each one in a fitted slab sleeve and stand them upright in a box made for graded cards. Different graders use different case sizes, so check that a sleeve fits PSA, BGS or CGC before you buy.
-
-[PSA slab sleeves on eBay](https://www.ebay.com/sch/i.html?_nkw=psa+graded+card+sleeves) · [Slab storage boxes on eBay](https://www.ebay.com/sch/i.html?_nkw=graded+card+storage+box)
+{{item /img/guide/supplies/slab-sleeve.webp | Graded card slab inside a clear slab sleeve | Slab sleeves | A clear sleeve that fits over a graded slab. | Keeping the slab's own case free of scratches. | Match the sleeve to the grader. PSA, BGS and CGC slabs are different sizes. | [See PSA slab sleeves on eBay](https://www.ebay.com/sch/i.html?_nkw=psa+graded+card+sleeves)}}
 
 ## Shipping a card you sold
 
-- Penny sleeve, then top loader.
-- Close the top with painter's tape, which peels off cleanly. Never let tape touch the card or sleeve.
-- Sandwich it between two pieces of cardboard.
-- Send it in a bubble mailer with tracking. Use a box for slabs and anything expensive.
+{{item /img/guide/supplies/bubble-mailer.webp | Card in a top loader going into a padded mailer | Bubble mailers | A padded envelope. | Mailing single raw cards. Use a box for slabs and expensive cards. | Sleeve the card, put it in a top loader, and close the top with painter's tape. Sandwich it between cardboard, then mail it with tracking. | [See bubble mailers on eBay](https://www.ebay.com/sch/i.html?_nkw=small+bubble+mailers)}}
 
-Our [selling guide](/articles/how-to-sell-naruto-cards/) covers where to sell and how to price.
-
-[Bubble mailers on eBay](https://www.ebay.com/sch/i.html?_nkw=small+bubble+mailers)
+Pictures are illustrations, so the exact product may look a little different.
 
 ## Supplies FAQ
 
 ### Do Pokémon sleeves fit Naruto cards?
 
-Yes. Both are standard trading card size, so standard-size sleeves, top loaders and binders fit both.
+Yes. Both are standard trading card size. Skip sleeves labeled "Japanese size", which are smaller.
 
-### Can I put a card in a top loader without a sleeve?
+### Top loader or semi-rigid holder?
 
-It's better not to. Hard plastic can scratch the surface as the card slides in and out, especially on foils.
-
-### Can I send cards to PSA in top loaders?
-
-No. PSA says not to use them. Use a penny sleeve and a semi-rigid holder.
+Use a top loader to store or mail a card. Use a semi-rigid holder to send one to PSA.
