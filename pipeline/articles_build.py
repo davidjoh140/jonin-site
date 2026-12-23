@@ -34,6 +34,7 @@ Cards: {{card SET:NUM}} on its own line = a card block (scan, set, top sale, eBa
        {{cards SET:NUM, SET:NUM}} on its own line = a row of card tiles; [[SET:NUM]] inline = a link to the card page.
 Photos: {{figs SRC | ALT | CAPTION ;; SRC | ALT | CAPTION}} on its own line = a row of captioned photos
        (site paths like /img/guide/x.webp, or https URLs). Two or more side by side = a printing comparison.
+Items: {{item SRC | ALT | NAME | WHAT IT IS | USE IT FOR | HOW TO USE IT | [Buy](url) [Buy](url)}} = a product with its picture.
 Tables: rows of "| a | b |" lines; the first row is the header (a "|---|" separator row is optional).
 Live data (read from the database on every build, labelled as such on the page):
        {{editions}}   every main set's 1st Edition / Unlimited status and stamp position
@@ -220,6 +221,11 @@ def inline_md(t, cards_by_key):
             # eBay links typed into article text get the affiliate tag too (plan v2 step 2, 2026-12-01).
             url += ('&amp;' if '?' in url else '?') + B.e(B.epn('article-text').lstrip('&'))
             return f'<a href="{url}" target="_blank" rel="sponsored noopener">{m.group(1)}</a>'
+        if re.match(r'https://www\.amazon\.com/', url):
+            # Amazon links typed into article text get the Associates tag once build_pages.AMAZON_TAG is set.
+            if B.AMAZON_TAG and 'tag=' not in url:
+                url += ('&amp;' if '?' in url else '?') + 'tag=' + B.e(B.AMAZON_TAG)
+            return f'<a href="{url}" target="_blank" rel="sponsored noopener">{m.group(1)}</a>'
         return (f'<a href="{url}"' + (' target="_blank" rel="noopener"' if url.startswith('http') else '')
                 + f'>{m.group(1)}</a>')
     t = re.sub(r'\[([^\]]+)\]\(([^)\s]+)\)', mdlink, t)
@@ -349,6 +355,19 @@ def figs_block(spec, cards_by_key):
     return f'<div class="{cls}">{"".join(items)}</div>' if items else ''
 
 
+def item_block(spec, cards_by_key):
+    """{{item SRC | ALT | NAME | WHAT IT IS | USE IT FOR | HOW TO USE IT | [link](url) [link](url)}}: one product with its
+    picture beside a plain explanation (supplies guide). Links become buttons, the first one filled."""
+    src, alt, name, what, use, how, links = ([x.strip() for x in spec.split('|')] + [''] * 7)[:7]
+    wh = img_size(src)
+    dims = f' width="{wh[0]}" height="{wh[1]}"' if wh else ''
+    rows = ''.join(f'<p><b>{k}</b> {inline_md(v, cards_by_key)}</p>'
+                   for k, v in (('What it is', what), ('Use it for', use), ('How to use it', how)) if v)
+    btns = ''.join(re.findall(r'<a .*?</a>', inline_md(links, cards_by_key)))
+    return (f'<div class="gitem"><img loading="lazy" decoding="async" src="{B.e(src)}" alt="{B.e(alt)}"{dims}>'
+            f'<div><h3>{B.e(name)}</h3>{rows}{f"<div class=gbtns>{btns}</div>" if btns else ""}</div></div>')
+
+
 LIVE_NOTE = '<span class="livetag">Live from the Jonin card database</span>'
 
 
@@ -464,6 +483,10 @@ def article_body(a, cards_by_key, sets_by_id, faq=None):
         mf = re.fullmatch(r'\{\{figs\s+(.+)\}\}', b, re.S)
         if mf:
             out.append(figs_block(mf.group(1), cards_by_key))
+            continue
+        mi = re.fullmatch(r'\{\{item\s+(.+)\}\}', b, re.S)
+        if mi:
+            out.append(item_block(' '.join(mi.group(1).split()), cards_by_key))
             continue
         m = re.fullmatch(r'\{\{(cards?|sales?)\s+([^}]+)\}\}', b)
         if m and m.group(1).startswith('sale'):
@@ -680,12 +703,13 @@ def article_page(a, arts, cards_by_key, sets_by_id):
     draft = '<p class="draftnote">Draft: only people with this link can see it. Not listed or indexed yet.</p>' if a['draft'] else ''
     upd = f' · Updated <time datetime="{e(mod)}">{e(nice_date(mod))}</time>' if mod and mod != pub else ''
     by = '<a href="/about/">David</a>' if a['author'] == 'David' else e(a['author'])
+    amazon_ad = B.AD_P.replace(B.AD, '#ad · ' + B.AMAZON_AD) if B.AMAZON_TAG and 'www.amazon.com/' in body_html else ''
     body = (f'<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/articles/">Guides</a> › {e(a.get("short") or title)}</nav>\n'
             f'<div class="apage" data-article="{e(a["slug"])}">\n<header class="ahead">{draft}'
             f'<p class="akicker"><a href="/articles/#{cat_key}">{e(cat_name)}</a></p>\n<h1>{e(title)}</h1>\n'
             f'<p class="ameta">By {by} · <time datetime="{e(pub)}">{e(nice_date(pub))}</time>{upd} · {a["minutes"]} min read</p>'
             # eBay Partner disclosure above the fold on articles that link to eBay (EPN messaging application, Dec 5 2026)
-            f'{B.AD_P if "ebay.com" in body_html else ""}</header>\n'
+            f'{B.AD_P if "ebay.com" in body_html else ""}{amazon_ad}</header>\n'
             f'<div class="postwrap">{f"<aside class=\"aside\">{toc}</aside>" if toc else ""}<article class="post">\n{body_html}\n'
             f'{tools_block(a)}{sources_block(a)}{corrections_block(a)}\n{share_row(url, title)}\n{chips_html}\n</article></div>\n'
             f'{more_html if rel else ""}</div>\n'

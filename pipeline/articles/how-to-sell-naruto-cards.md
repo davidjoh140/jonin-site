@@ -86,7 +86,7 @@ Jonin or a trusted buyer can make offers on singles, slabs and sealed, from a ha
 ## Selling tips
 
 - **Know your top five cards' recent sales** before you take any offer.
-- **Protect the good cards** in a penny sleeve and top loader; don't rubber-band stacks.
+- **Protect the good cards** in a penny sleeve and top loader; don't rubber-band stacks. Our [supplies guide](/articles/naruto-card-supplies/) shows what to buy.
 - **Ship safely:** tracked packages for anything worth more than a few dollars, insured for valuable cards.
 - **Don't split sets in a hurry.** A complete or near-complete set can be worth more together to the right buyer.
 

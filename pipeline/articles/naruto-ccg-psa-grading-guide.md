@@ -61,6 +61,8 @@ Check every card under bright light, front and back:
 
 {{note We're adding photos of real Naruto CCG cards showing centering, corner, edge and surface flaws. If you have clear examples, send them using the box at the end of this guide.}}
 
+PSA wants each card in a penny sleeve and a semi-rigid holder, not a top loader. Our [supplies guide](/articles/naruto-card-supplies/) shows which ones to get.
+
 ## What each grade sells for
 
 As of December 2, 2026, Jonin had 936 PSA-graded sales recorded, back to December 2025. We compared the same card across grades using each card's median price per grade:

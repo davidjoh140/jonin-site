@@ -61,7 +61,7 @@ Most cards change hands on eBay, at card shows and in online collector groups. T
 
 ## Protect your cards
 
-- Penny sleeve every card, plus a top loader or card saver for anything valuable.
+- Penny sleeve every card, plus a top loader or card saver for anything valuable. See our [supplies guide](/articles/naruto-card-supplies/).
 - Store cards upright in a box, away from sunlight, heat and damp.
 - Handle by the edges and keep foils away from anything that could scratch them.
 
