@@ -34,9 +34,9 @@ def epn(spot, key=''):
     return EPN_BASE + re.sub(r'[^a-z0-9_-]+', '-', tag.lower()).strip('-')[:100]
 
 
-# Amazon Associates (Dec 23 2026). '' until David's account exists: links then work untagged and no Amazon disclosure
-# shows. Put the tracking ID (like 'name-20') here and every article link, the footer and the guide disclosure switch on.
-AMAZON_TAG = ''
+# Amazon Associates (David's tracking ID, Dec 23 2026). Set to '' and links work untagged with no Amazon disclosure
+# (it switches every article link, the footer line and the guide disclosure).
+AMAZON_TAG = 'jonin06-20'
 AMAZON_AD = 'As an Amazon Associate I earn from qualifying purchases.'
 AMAZON_FOOT = ' ' + AMAZON_AD if AMAZON_TAG else ''
 

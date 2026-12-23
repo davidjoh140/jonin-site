@@ -12,7 +12,7 @@ related: how-to-start-collecting-naruto-ccg, naruto-ccg-psa-grading-guide, how-t
 tools: worth, price-guide, sets
 sources: PSA shipping guide | https://www.psacard.com/info/shipguide
 corrections: Use something better, or had a problem with one of these? Tell us and we'll look at it.
-draft: true
+draft: false
 ---
 Here's what each supply looks like, what it's for and how to use it. Original Bandai Naruto cards are standard trading card size, so standard-size supplies fit.
 
