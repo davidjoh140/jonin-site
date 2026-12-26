@@ -19,6 +19,8 @@ jobs:
           EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
           EBAY_REFRESH_TOKEN: ${{ secrets.EBAY_REFRESH_TOKEN }}
           EBAY_AUTH_TOKEN: ${{ secrets.EBAY_AUTH_TOKEN }}
-          MODE: probe
+          MODE: full
+          OFFSET: "0"
+          LIMIT: "1800"
           PROBE_IDS: "820039559786 147665428609 267180441939 407440533321 820263051271 820191821033 820263091837 820264535309 820339149154 820387250098"
         run: cd pipeline && python recheck_sold.py
