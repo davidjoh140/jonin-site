@@ -1,0 +1,24 @@
+# One-off, read-only (David, Dec 26): ask eBay again about sales already counted. Changes no sales.
+name: Recheck sold (read-only)
+on:
+  push:
+    branches: [sold-recheck]
+    paths: ["pipeline/recheck_sold.py", ".github/workflows/recheck-sold.yml"]
+jobs:
+  recheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.12" }
+      - run: pip install -c pipeline/requirements.txt requests pillow
+      - env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
+          EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
+          EBAY_REFRESH_TOKEN: ${{ secrets.EBAY_REFRESH_TOKEN }}
+          EBAY_AUTH_TOKEN: ${{ secrets.EBAY_AUTH_TOKEN }}
+          MODE: probe
+          PROBE_IDS: "820039559786 147665428609 267180441939 407440533321 820263051271 820191821033 820263091837 820264535309 820339149154 820387250098"
+        run: cd pipeline && python recheck_sold.py
