@@ -5,12 +5,13 @@
      shop    card_listings(): active eBay listings, free for everyone, refreshed by collect-sales.
    One pick drives everything: version (foil), edition, then grade or condition. Sales, chart and shop follow it.
    window.joninEd() still answers "which edition is picked" for the Want button.
-   PLACEHOLDERS for David: ROWS and TILES shown first, CHART_MIN, NEW_DAYS, DEAL (how far under the estimate counts as
+   Sales rows also carry the matching copy for sale now (buyNow, David Dec 26 2026).
+   PLACEHOLDERS for David: ROWS and TILES shown first, BUY_MAX, CHART_MIN, NEW_DAYS, DEAL (how far under the estimate counts as
    "below recent"), wording. */
 (function(){
   var SUPA='https://cfzpayanhvvqtkuqfgof.supabase.co',KEY='sb_publishable_ZR1zggWL9FxxwfwoIASwSg_YDV3Nvfe',TK='sb-cfzpayanhvvqtkuqfgof-auth-token';
   var EPNB='mkevt=1&mkcid=1&mkrid=711-53200-19255-0&campid=5339262225&toolid=10001&customid=';   // same tags as build_pages.py epn()
-  var ROWS=8,TILES=8,SLABS=4 /* PLACEHOLDER */,CHART_MIN=3,NEW_DAYS=2,DEAL=0.95,GDEAL=0.75;
+  var ROWS=8,TILES=8,SLABS=4 /* PLACEHOLDER */,CHART_MIN=3,NEW_DAYS=2,DEAL=0.95,GDEAL=0.75,BUY_MAX=3;
   var sec=document.getElementById('sales'),shop=document.getElementById('buy');if(!sec||!shop||!document.querySelector('.cp5'))return;
   var body=sec.querySelector('[data-slb]'),hint=sec.querySelector('[data-slh]'),shead=shop.querySelector('[data-shh]'),sbody=shop.querySelector('[data-shb]'),slab=shop.querySelector('.fslabc');
   var id=sec.getAttribute('data-card'),cslug=sec.getAttribute('data-slug'),name=sec.getAttribute('data-name')||'';
@@ -78,15 +79,26 @@
       return '<button type="button" class="cp-ver" data-v="'+esc(q[0])+'" aria-pressed="'+(st.v===q[0])+'">'+(q[0]!=='all'&&(im||SCAN)?'<span class="cp-ph">'+pic(im,225,'',q[0])+'</span>':'')+'<span class="cp-vt"><b>'+esc(q[1])+'</b>'+(n?'<small>'+n+'</small>':'')+(L?'<small>'+b+' for sale</small>':'')+'</span></button>'}).join('')+'</div>';
     if(multiE)h+='<div class="cp-seg" role="group" aria-label="Edition">'+['all'].concat(EDS).map(function(x){return '<button type="button" data-e="'+esc(x)+'" aria-pressed="'+(st.ed===x)+'">'+(x==='all'?'Any edition':esc(x))+'</button>'}).join('')+'</div>';
     return '<div class="vwrap">'+h+'</div>'}
+  // The copy for sale now that matches a sale (David, Dec 26 2026): same version, edition and grade, cheapest Buy It Now,
+  // else the auction ending first. A raw sale falls back to the cheapest raw copy, labeled with its own condition. Left
+  // out: foreign copies and anything over BUY_MAX times that sale. No match = no link. Tag jonin_card-soldbuy_<card>.
+  function match(s){if(!L)return null;
+    var A=L.filter(function(x){return !x.foreign&&x.p===s.p&&x.e===s.e&&x.price<=BUY_MAX*s.price}),
+      best=function(a){var b=a.filter(function(x){return !x.auc});return b[0]||a.slice().sort(function(m,n){return new Date(m.ends||9e15)-new Date(n.ends||9e15)})[0]||null};
+    return best(A.filter(function(x){return x.k===s.k}))||(isRaw(s.k)?best(A.filter(function(x){return isRaw(x.k)})):null)}
+  function buyNow(x,cls,pl){return '<a class="'+cls+'" href="https://www.ebay.com/itm/'+x.item+'?'+EPNB+'jonin_card-soldbuy_'+cslug+'" target="_blank" rel="sponsored noopener" title="'+esc(x.title)+'" data-jt="ebay-click" data-jt-kind="for-sale" data-jt-placement="'+pl+'" data-jt-card="'+esc(cslug)+'" data-jt-price="'+x.price+'" data-jt-grade="'+esc(isRaw(x.k)?'Raw':x.k)+'" data-jt-type="'+(x.auc?'auction':'bin')+'">'+
+      '<span>'+esc(x.k==='?'?'Raw copy':nm(x.k))+(x.auc?' at auction':' for sale now')+'</span> <b>'+(x.auc?'Bid ':'')+usd(x.price)+' ↗</b></a>'}
+  // One link per copy: the newest sale of each grade carries it, older rows don't repeat it.
+  function rows(a){var seen={};return a.map(function(s){var x=match(s);if(x&&seen[x.item])x=null;if(x)seen[x.item]=1;return row(s)+(x?buyNow(x,'cp-now','sales'):'')}).join('')}
   function row(s){var u=slink(s),b=nm(s.k),v=ver(s);
     return '<'+(u?'a href="'+esc(u)+'" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="sold" data-jt-placement="sales" data-jt-card="'+esc(cslug)+'" data-jt-grade="'+esc(s.k)+'"':'div')+' class="cp-srow'+(st.sel===String(s.id)?' on':'')+'" data-sale="'+s.id+'">'+
       '<span class="cp-ph">'+pic(s.img,225,'',s.p)+'</span><span class="cp-sb"><em class="cp-bdg '+look(s.k)+'">'+esc(b)+'</em></span>'+
       '<span class="cp-sm"><b>'+day(s.d,1)+'</b><small>'+(v?esc(v)+' · ':'')+esc(how(s))+'</small></span>'+
       '<span class="cp-sp"><b>'+usd(s.price)+'</b><small>'+(u?'See on eBay':'Private')+'</small></span></'+(u?'a':'div')+'>'}
   var REPORT='/report-sale/?card='+encodeURIComponent(id);
-  function hero(s){var u=slink(s),v=ver(s);
+  function hero(s){var u=slink(s),v=ver(s),x=match(s);
     return '<div class="cp-solo"><span class="cp-ph">'+pic(s.img,500,name+' '+nm(s.k)+', sold '+day(s.d,1),s.p)+'</span><div><p>Only recorded sale</p><b class="cp-sv">'+usd(s.price)+'</b><p class="cp-sk">'+esc(nm(s.k))+(v?' · '+esc(v):'')+'</p><p>'+day(s.d,1)+' · '+esc(how(s))+'</p><div class="cp-sa">'+
-      (u?'<a class="cp-btn" href="'+esc(u)+'" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="sold" data-jt-placement="only-sale" data-jt-card="'+esc(cslug)+'">See the sale ↗</a>':'')+
+      (u?'<a class="cp-btn" href="'+esc(u)+'" target="_blank" rel="sponsored noopener" data-jt="ebay-click" data-jt-kind="sold" data-jt-placement="only-sale" data-jt-card="'+esc(cslug)+'">See the sale ↗</a>':'')+(x?buyNow(x,'cp-btn2 cp-nowb','only-sale'):'')+
       '<a class="cp-btn2" href="'+REPORT+'">Report another sale</a></div></div></div><p class="fine">One sale isn’t enough to set a value. Compare it with the copies for sale below.</p>'}
   function empty(t){return '<div class="cp-none"><b>'+t+'</b><p>Copies for sale are listed below. Sold one? <a href="'+REPORT+'">Report the sale</a></p></div>'}
   var SHOWN=[];   // the sales behind the dots, newest first
@@ -104,7 +116,7 @@
         // The free ranges mix foils, so once a foil is picked the buttons only count its copies for sale.
         var n=(L||[]).filter(function(x){return okv(x)&&is(q,x.k)}).length;
         return pv?gbtn(q,nm(q),n+' for sale','',1):gbtn(q,nm(q),range(B[k]),B[k][2]===1?'only 1 sale':B[k][2]+' sales',1)}).join('')+'</div>';
-      h+='<div class="cp-box"><h3>Last '+(D.sales.length===1?'sale':D.sales.length+' sales')+'</h3>'+(S.length?S.map(row).join(''):'<p class="cp-nf">None of the newest '+D.sales.length+' sales are this version.</p>')+
+      h+='<div class="cp-box"><h3>Last '+(D.sales.length===1?'sale':D.sales.length+' sales')+'</h3>'+(S.length?rows(S):'<p class="cp-nf">None of the newest '+D.sales.length+' sales are this version.</p>')+
         '<div class="cp-join"><div><b>'+(D.total>D.sales.length?'See all '+D.total+' sales, free':'See exact values, free')+'</b><p>Plus the full price graph and exact values for every grade and condition.</p></div><a class="cp-btn" href="/#signup" data-jt="signup-click" data-jt-from="card-sales">Create free account</a></div></div>';
       body.innerHTML=h;return}
     var keys={};S.forEach(function(s){keys[s.k]=1});keys=Object.keys(keys).sort(order);
@@ -121,7 +133,7 @@
     else{e=est1(R,st.g);first=e?['Jonin estimate',r0(e),R.length>2?'middle of the last 3 sales':'from 2 sales']:R.length===1?['Only sale',r0(last.price),'not enough for an estimate']:['Sales',String(R.length),uniq(R)?'no estimate yet':'mixed versions, no single value']}
     h+='<div class="cp-box"><div class="cp-stats">'+[first,['Last sold',r0(last.price),tag(last)],['Highest',r0(hi.price),tag(hi)],['Lowest',r0(lo.price),tag(lo)]].map(function(x){return '<div><span>'+x[0]+'</span><b>'+x[1]+'</b><small>'+esc(x[2])+'</small></div>'}).join('')+'</div>';
     if(R.length>=CHART_MIN)h+='<div class="cp-chart" data-chart role="group" aria-label="Every sale by date and price"></div><p class="cp-key">'+(R.some(function(s){return !isRaw(s.k)})?'<span><i class="g"></i>Graded</span>':'')+(R.some(function(s){return isRaw(s.k)})?'<span><i class="r"></i>Raw</span>':'')+'<span>Tap a dot to jump to its sale</span></p>';
-    h+=(st.all?R:R.slice(0,ROWS)).map(row).join('');
+    h+=rows(st.all?R:R.slice(0,ROWS));
     if(R.length>ROWS)h+='<button type="button" class="cp-allb" data-all>'+(st.all?'Show fewer':'Show all '+R.length+' sales')+'</button>';
     body.innerHTML=h+'</div>';chart()}
   function since(d){return day(d,d.slice(0,4)!==String(new Date().getFullYear()))}
