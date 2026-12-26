@@ -23,7 +23,7 @@ KEEP = ["ListingDetails/EndingReason", "ListingDetails/StartTime", "ListingDetai
         "ListingDuration", "Quantity", "SellingStatus/ListingStatus", "SellingStatus/QuantitySold",
         "SellingStatus/BidCount", "SellingStatus/CurrentPrice", "SellingStatus/HighBidder/UserID",
         "SellingStatus/ReserveMet", "SellingStatus/AdminEnded", "SellingStatus/SoldAsBin", "RelistedItemID",
-        "ListingDetails/RelistedItemID", "ReasonHideFromSearch", "HideFromSearch"]
+        "ListingDetails/RelistedItemID", "Seller/UserID", "Seller/FeedbackScore", "ReasonHideFromSearch", "HideFromSearch"]
 
 
 def call(utok, name, inner):
@@ -55,7 +55,12 @@ def look(utok, item_id):
         for p in KEEP:
             v = item.findtext("/".join("e:" + s for s in p.split("/")), None, NS)
             if v not in (None, ""):
-                out[p.split("/")[-1] if p != "SellingStatus/HighBidder/UserID" else "has_buyer"] = v if "UserID" not in p else True
+                if p == "SellingStatus/HighBidder/UserID":
+                    out["has_buyer"] = True
+                elif p == "Seller/UserID":
+                    out["seller"] = v
+                else:
+                    out[p.split("/")[-1]] = v
     return out
 
 
@@ -147,6 +152,17 @@ def main():
             for i in os.environ["PROBE_IDS"].split():
                 run.stats["items"][i] = look(utok, i)
                 time.sleep(0.2)
+        elif run.stats["mode"] == "relist":
+            pairs, seen = [q.split(":") for q in os.environ["PAIRS"].split()], {}
+            for i in {x for q in pairs for x in q}:
+                seen[i] = look(utok, i)
+                time.sleep(0.2)
+            keep = ("StartTime", "EndTime", "Quantity", "QuantitySold", "CurrentPrice", "ListingStatus", "ListingType",
+                    "BidCount", "EndingReason", "errors")
+            run.stats["pairs"] = [{"sale": a, "relist": b,
+                                   "same_seller": seen[a].get("seller") == seen[b].get("seller") if seen[a].get("seller") else None,
+                                   "a": {k: seen[a][k] for k in keep if k in seen[a]},
+                                   "b": {k: seen[b][k] for k in keep if k in seen[b]}} for a, b in pairs]
         else:
             full(utok, run.stats)
             run.stats["allowance_after"] = allowance()
