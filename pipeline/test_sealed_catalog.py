@@ -64,9 +64,9 @@ def setup_pages(tmp_path, monkeypatch, d):
     monkeypatch.setattr(SP, "DATA", str(f))
     monkeypatch.setattr(SP, "_FAMS", None)
     monkeypatch.setattr(SP, "_BY_SET", None)
-    for k in ("igh", "cssv", "premv", "fbv", "acctv"):     # filled in by build_pages.main()
+    for k in ("hsearch", "igh", "cssv", "premv", "fbv", "acctv"):     # filled in by build_pages.main()
         monkeypatch.setattr(B, "HEAD", B.HEAD.replace("{" + k + "}", "x"))
-    monkeypatch.setattr(B, "FOOT", B.FOOT.replace("{fbv}", "x"))
+    monkeypatch.setattr(B, "FOOT", B.FOOT.replace("{hsv}", "x").replace("{fbv}", "x"))
     return {s["id"]: s for s in SETS}
 
 

@@ -90,6 +90,14 @@ The homepage stays the card database: title, search, set/sort, filters, then res
   `home-sort`, `home-explore`, `home-continue`. Search terms still go to `site_events` as before. No collection data is sent.
 - Tests: `pipeline/test_homepage.py`.
 
+## Top bar search (2026-12-26)
+
+Every page except the homepage has a search box in the top bar (`HEADER_SEARCH` in `build_pages.py`, `public/search.js`,
+styles at the end of `prem.css`). Cards come from `public/search-cards.json` (written by `search_cards()`, about 105 KB
+gzipped), everything else from `search-index.json`; both load the first time someone taps the box. It ranks cards in the
+same order as the homepage. Enter opens the full search at `/#q=...`. Searches go to `site_events` with `page` set
+(homepage searches have no page), so the two can be compared. Tests: `pipeline/test_topbar_search.py`.
+
 ## Characters hub
 
 `/characters/` (featured characters, personal character progress, Browse by Affiliation, searchable directory) is built
