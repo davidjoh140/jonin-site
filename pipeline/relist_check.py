@@ -101,5 +101,5 @@ def sweep(utok, t, new_days=NEW_DAYS, per_run=PER_RUN, write=True):
                 flag(s, item_no(li["external_id"]))
             done.add(s["id"])
             n["flagged"] += 1
-            n["ids"].append(s["id"])
+            n["ids"].append([s["id"], item_no(li["external_id"])])
     return n
