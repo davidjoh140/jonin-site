@@ -16,6 +16,7 @@ import requests
 
 import supa
 from collect_sales import NS, TRADING, user_token
+from ebay_psa import ebay_token
 
 KEEP = ["ListingDetails/EndingReason", "ListingDetails/StartTime", "ListingDetails/EndTime", "ListingType",
         "ListingDuration", "Quantity", "SellingStatus/ListingStatus", "SellingStatus/QuantitySold",
@@ -57,11 +58,20 @@ def look(utok, item_id):
     return out
 
 
-def allowance(utok):
-    x = call(utok, "GetApiAccessRules", "")
-    for r in x.findall("e:ApiAccessRule", NS):
-        if r.findtext("e:CallName", "", NS) in ("GetItem", "ApplicationAggregate"):
-            yield {c.tag.split("}")[1]: c.text for c in r}
+def allowance():
+    """Today's GetItem calls used / left, from eBay's rate-limit endpoint. Never stops the run."""
+    try:
+        r = requests.get("https://api.ebay.com/developer/analytics/v1_beta/rate_limit/",
+                         headers={"Authorization": f"Bearer {ebay_token()}"}, timeout=30)
+        out = {}
+        for api in r.json().get("rateLimits", []):
+            for res in api.get("resources", []):
+                for rate in res.get("rates", []):
+                    if rate.get("count") or res.get("name") in ("GetItem",):
+                        out[f"{api.get('apiName')}/{res.get('name')}"] = rate
+        return out or {"http": r.status_code}
+    except Exception as e:
+        return {"error": str(e)[:200]}
 
 
 def main():
@@ -70,7 +80,7 @@ def main():
         raise SystemExit("no eBay token")
     with supa.Run("recheck_sold") as run:
         run.stats["mode"] = os.environ.get("MODE", "probe")
-        run.stats["allowance"] = list(allowance(utok))
+        run.stats["allowance"] = allowance()
         if run.stats["mode"] == "probe":
             run.stats["items"] = {}
             for i in os.environ["PROBE_IDS"].split():
