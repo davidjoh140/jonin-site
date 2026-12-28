@@ -47,12 +47,20 @@
   "note": "edge40 ratio 0.59 area 0.98 skew 1.2",
   "status": "ok"
  },
+ "hidan-n-1509-psa-9-6674.jpg": {
+  "note": "whole photo ratio 0.59",
+  "status": "ok"
+ },
  "hinata-hyuga-n-1170-psa-9-4244.jpg": {
   "note": "no clean slab crop (no label found on top)",
   "status": "noslab"
  },
  "ino-yamanaka-n-1554-psa-9-4764.jpg": {
   "note": "edge20 ratio 0.59 area 0.98 skew 0.8",
+  "status": "ok"
+ },
+ "itachi-uchiha-kisame-hoshigaki-n-367-psa-9-6720.jpg": {
+  "note": "edge20 ratio 0.59 area 0.97 skew 1.2",
   "status": "ok"
  },
  "itachi-uchiha-n-203-psa-9-171.jpg": {
@@ -130,6 +138,10 @@
  "kisame-hoshigaki-n-1603-bgs-9-5-508.jpg": {
   "note": "no clean slab crop (no label found on top)",
   "status": "noslab"
+ },
+ "kurenai-yuhi-n-1546-psa-9-6661.jpg": {
+  "note": "whole photo ratio 0.59",
+  "status": "ok"
  },
  "kurenai-yuhi-n-195-psa-8-305.jpg": {
   "note": "edge20 ratio 0.59 area 0.98 skew 0.7",
