@@ -175,6 +175,10 @@
   "note": "edge20 ratio 0.59 area 0.97 skew 1.7",
   "status": "ok"
  },
+ "naruto-uzumaki-gaara-of-the-desert-n-494-psa-9-6707.jpg": {
+  "note": "edge20 ratio 0.60 area 0.98 skew 1.0",
+  "status": "ok"
+ },
  "naruto-uzumaki-gamabunta-n-455-psa-10-3492.jpg": {
   "note": "edge20 ratio 0.58 area 0.95 skew 1.3",
   "status": "ok"
@@ -358,6 +362,10 @@
  "sasuke-uchiha-pr068b-psa-10-7152.jpg": {
   "note": "whole photo ratio 0.59",
   "status": "ok"
+ },
+ "sasuke-uchiha-pr084-psa-10-7200.jpg": {
+  "note": "skewed photo (12 degrees off straight-on)",
+  "status": "noslab"
  },
  "sasuke-uchiha-pr088-psa-10-182.jpg": {
   "note": "edge20 ratio 0.59 area 0.97 skew 1.1",
