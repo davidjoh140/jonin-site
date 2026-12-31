@@ -43,6 +43,9 @@ GAME_PHRASES = re.compile(r"\bNARUTO(?=\s+(CCG|TCG|CARD|CARDS|SHIPPUDEN|COLLECTI
 # ("NR-UR-046", "#002LS") and set numbers glued to letters ("S21") never count.
 DIGIT_TOKEN = re.compile(r"(?<![\w-])(?:#\s?|NO\.\s?)?(?:JUTSU-|[NJMC]-?(?:US-?|C-?)?|US-?|PR-?(?:US-?)?|PS-?)?(\d{2,4})(?![\w%/.]|-\d)")
 OTHER_GAME = re.compile(r"\b(KAYOU|MYTHOS|BORUTO|NR-?[A-Z]{1,3}-?\d)")
+# Dec 31 (David): NREA-PR-001 / NRSA-PR-005 are another game's promo numbers. The "PR-001" inside them was read as
+# Bandai's PR001, so those cards landed in PR001/PR005 listings and prices. A title with either code is never a match.
+OTHER_GAME_CODE = re.compile(r"\bNR(EA|SA)(?![A-Z])")
 # PLACEHOLDER (Dec 13): one-letter typos in card-name words this long or longer still count, on bare US numbers only.
 NAME_TYPO_MIN_LEN = 6
 STOP = {"THE", "OF", "A", "AN", "AND", "TO", "NO", "JUTSU", "STYLE"}
@@ -146,7 +149,7 @@ class Matcher:
         t = " " + re.sub(r"\s+", " ", title.upper()) + " "
         if any(f" {w.upper()} " in t or w.upper() in t and " " in w for w in lot_words):
             return None
-        if NOT_A_CARD.search(t) or OTHER_LANG.search(t):
+        if NOT_A_CARD.search(t) or OTHER_LANG.search(t) or OTHER_GAME_CODE.search(t):
             return None
         nums = {_fmt(m) for m in NUM_RE.finditer(t)}
         if not nums:

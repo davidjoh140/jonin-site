@@ -225,3 +225,18 @@ def test_promo_twin_cases():
         if got != want:
             bad.append((t, want, got))
     assert not bad, bad
+
+
+# Dec 31: another game's promo codes end in a number that looks like a Bandai promo (NREA-PR-001 -> PR001).
+def test_other_game_promo_codes_are_not_bandai_promos():
+    for t in ["Naruto Boruto Boruto Uzumaki Hologram Promo Trading Card PR NREA-PR-001",
+              "Naruto Konan PR Non-Sport Trading Card Card Stock NRSA-PR-001",
+              "Bolt Naruto Pr Nrea-Pr-001 English Version Earth Scroll",
+              "Naruto Boruto Uzumaki Nrea-Earth Scroll Pr 001 Overseas Excl. Bx. Topper PSA 10",
+              "CGC 10 PRISTINE 2026 Naruto ENG Boruto&Naruto Uzumaki NREA-PR-001 PR(1)",
+              "NRSA-PR-005 - Naruto Uzumaki PR Promo Card"]:
+        assert M.match(t, LOT_WORDS, allow_bare=True) is None, t
+    for t in ["Naruto CCG Naruto Uzumaki PR-001 NM", "Bandai Naruto CCG Naruto Uzumaki PR-001 Promo Foil 2002 English LP",
+              "NR Naruto CCG Naruto Uzumaki PR001 Promo"]:
+        r = M.match(t, LOT_WORDS, allow_bare=True)
+        assert r and r[0]["id"] == "P:PR001", t
