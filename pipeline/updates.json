@@ -1,6 +1,9 @@
 {
   "_about": "What's new on Jonin (/updates/ and the popup in public/whatsnew.js). Newest first. Claude adds one entry per change users should know or see, in the same PR as the change, so it goes live with it. n must be unique and go up by one for each new entry: the popup shows returning visitors every entry with an n higher than the last one they saw. Plain text only; put links in links as [text, url].",
   "updates": [
+    {"n": 28, "date": "2026-12-31", "title": "Sell us your bulk",
+     "body": "We now buy bulk Naruto ninja cards by mail. Enter how many you have, see what we pay, and send them in. We cover shipping on 1,000 or more ninjas.",
+     "links": [["See the rates", "/sell/bulk/"]]},
     {"n": 27, "date": "2026-12-22", "title": "About this card, redone",
      "body": "Every card page now opens its About section with what matters most: the card's record sale or a plain line on what it is. Below that, see each version side by side with how to tell it apart and its top sale, where to find the 1st Edition stamp, then the card text and details.",
      "links": [["See Naruto's first card", "/card/1-n-001/"], ["Browse cards", "/"]]},
