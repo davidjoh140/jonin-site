@@ -61,8 +61,12 @@
   function est(p,e,k){if(guest())return null;var hit=null;(isRaw(k)&&k!=='?'&&k!=='raw'?D.cond:D.est).forEach(function(r){
       if(r.p!==p||r.e!==e||r.k!==k)return;if(!hit||r.n>hit.n)hit=r});return hit}
   function uniq(rs){return rs.every(function(r){return r.p===rs[0].p&&r.e===rs[0].e})}
-  // Slabs with 3+ sales in 90 days use the market-adjusted average (db/160); everything else the middle of the last 3.
+  // Slabs with 3+ sales in 90 days use the market-adjusted average (db/160); slabs with fewer, and raw versions with no NM sale, the middle of the last 3.
   function slab90(rs){return !isRaw(rs[0].k)&&rs.filter(function(s){return Date.now()-ms(s.d)<90*864e5}).length>2}
+  // Raw prices come off the Near Mint price (db/161): does this exact version have an NM sale?
+  function hasNM(r){return D.sales.some(function(s){return s.k==='NM'&&s.p===r.p&&s.e===r.e})}
+  function basis(rs){var r=rs[0];if(isRaw(r.k)&&r.k!=='?'&&hasNM(r))return r.k==='NM'?'from recent sales':'based on the Near Mint price';
+    return rs.length>2?(slab90(rs)?'recent sales, newest counts most':'middle of the last 3 sales'):'from 2 sales'}
   function est1(rs,k){if(rs.length<2||!uniq(rs))return 0;var r=est(rs[0].p,rs[0].e,k||rs[0].k);return r&&r.n>1?+r.v:0}
   function bandsFor(e){var ks=Object.keys(BANDS),out={};if(ks.length&&Array.isArray(BANDS[ks[0]]))return BANDS;
     ks.forEach(function(x){if(multiE&&e!=='all'&&x!==e)return;Object.keys(BANDS[x]).forEach(function(g){var b=BANDS[x][g],o=out[g];
@@ -131,8 +135,8 @@
     function tag(s){return (st.g==='all'?nm(s.k)+', ':'')+day(s.d,s.d.slice(0,4)!==String(new Date().getFullYear()))}
     var first,raws,e;
     if(st.g==='all'){raws=S.filter(function(s){return isRaw(s.k)});e=raws.length>1&&uniq(raws)?est(raws[0].p,raws[0].e,'?'):null;
-      first=e&&e.n>1?['Raw estimate',r0(e.v),'all conditions, '+pn(raws.length,'sale')]:['Sales',String(R.length),multi?'mixed versions, no single value':'pick a grade for its value']}
-    else{e=est1(R,st.g);first=e?['Jonin estimate',r0(e),R.length>2?(slab90(R)?'recent sales, newest counts most':'middle of the last 3 sales'):'from 2 sales']:R.length===1?['Only sale',r0(last.price),'not enough for an estimate']:['Sales',String(R.length),uniq(R)?'no estimate yet':'mixed versions, no single value']}
+      first=e&&e.n>1?['Raw estimate',r0(e.v),hasNM(raws[0])?'Near Mint price':'all conditions, '+pn(raws.length,'sale')]:['Sales',String(R.length),multi?'mixed versions, no single value':'pick a grade for its value']}
+    else{e=est1(R,st.g);first=e?['Jonin estimate',r0(e),basis(R)]:R.length===1?['Only sale',r0(last.price),'not enough for an estimate']:['Sales',String(R.length),uniq(R)?'no estimate yet':'mixed versions, no single value']}
     h+='<div class="cp-box"><div class="cp-stats">'+[first,['Last sold',r0(last.price),tag(last)],['Highest',r0(hi.price),tag(hi)],['Lowest',r0(lo.price),tag(lo)]].map(function(x){return '<div><span>'+x[0]+'</span><b>'+x[1]+'</b><small>'+esc(x[2])+'</small></div>'}).join('')+'</div>';
     if(R.length>=CHART_MIN)h+='<div class="cp-chart" data-chart role="group" aria-label="Every sale by date and price"></div><p class="cp-key">'+(R.some(function(s){return !isRaw(s.k)})?'<span><i class="g"></i>Graded</span>':'')+(R.some(function(s){return isRaw(s.k)})?'<span><i class="r"></i>Raw</span>':'')+'<span>Tap a dot to jump to its sale</span></p>';
     h+=rows(st.all?R:R.slice(0,ROWS));
