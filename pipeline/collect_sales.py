@@ -315,22 +315,27 @@ def seen_at(li):
 def stale_listings(active, ended, seen_ids, t, missing=frozenset()):
     """Buy It Now listings search hasn't seen for SALES_STALE_RECHECK_HOURS, oldest first, capped per run.
     `missing` (Dec 13): listings the card-by-card search should have seen but didn't go first, whatever their age.
-    Dec 21: then slabs and expensive raw cards unseen for SALES_STALE_PRIORITY_HOURS, then everything else."""
+    Dec 21: then expensive raw cards unseen for SALES_STALE_PRIORITY_HOURS, then everything else.
+    Dec 31 (David): slabs unseen for SALES_STALE_SLAB_HOURS go before all of them."""
     taken = {li["external_id"] for li in ended}
     cut = t - timedelta(hours=cfg.SALES_STALE_RECHECK_HOURS)
     due = [li for li in active if li["kind"] != "AUCTION" and li["external_id"] not in taken
            and li["external_id"] not in seen_ids and li.get("seen_at")
            and (li["external_id"] in missing or seen_at(li) < cut)]
     high_cut = t - timedelta(hours=cfg.SALES_STALE_PRIORITY_HOURS)
+    slab_cut = t - timedelta(hours=cfg.SALES_STALE_SLAB_HOURS)
 
     def rank(li):
-        if li["external_id"] in missing:
+        slab = (li.get("grader") or "Raw") != "Raw"
+        if slab and (li["external_id"] in missing or seen_at(li) < slab_cut):
             return 0
-        high = (li.get("grader") or "Raw") != "Raw" or float(li.get("price") or 0) >= cfg.SALES_STALE_PRIORITY_PRICE
-        return 1 if high and seen_at(li) < high_cut else 2
+        if li["external_id"] in missing:
+            return 1
+        dear = not slab and float(li.get("price") or 0) >= cfg.SALES_STALE_PRIORITY_PRICE
+        return 2 if dear and seen_at(li) < high_cut else 3
     due.sort(key=lambda li: (rank(li), seen_at(li)))
     pick = [dict(li, _stale=True) for li in due[:cfg.SALES_STALE_RECHECK_PER_RUN]]
-    return {"due": len(due), "high": sum(rank(li) == 1 for li in due), "pick": pick}
+    return {"due": len(due), "high": sum(rank(li) in (0, 2) for li in due), "pick": pick}
 
 
 def last_full_sweep():

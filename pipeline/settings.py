@@ -46,8 +46,10 @@ SALES_STALE_RECHECK_HOURS = 6      # PLACEHOLDER: not seen by search for this lo
 # ~30,000 waiting listings (Itachi N-203 PSA 9 sold Dec 20 and never reached sales). 120 hourly = ~2,900/day again.
 # Dec 31 (David): was 120; ~33,600 listings waiting meant sales up to ~12 days late. 180 hourly = ~4,300/day.
 SALES_STALE_RECHECK_PER_RUN = 180  # PLACEHOLDER: GetItem lookups per run (eBay allows 5,000/day)
-# Slabs and expensive raw cards skip the line, about once a day each (~800 listings).
-SALES_STALE_PRIORITY_PRICE = 500   # PLACEHOLDER: a raw card at this price or more counts as high value; every slab does
+# Dec 31 (David): graded comps matter most to the community, so slabs go first in every run, about twice a day each.
+SALES_STALE_SLAB_HOURS = 12        # PLACEHOLDER: slab unseen this long goes to the very front (~420 slabs, ~850 lookups/day)
+# Expensive raw cards come next, about once a day each.
+SALES_STALE_PRIORITY_PRICE = 500   # PLACEHOLDER: a raw card at this price or more counts as high value
 SALES_STALE_PRIORITY_HOURS = 24    # PLACEHOLDER: high-value listing unseen this long goes ahead of the ordinary ones
 # Graded listings whose title has no card number (slab_numbers.py, Dec 21): the number comes from the seller's
 # item details, else the PSA label. PSA calls share the 50/day plan; PSA_MEMBER_RESERVE stays free for members.
