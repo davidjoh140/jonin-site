@@ -1,5 +1,10 @@
 # SEO changelog
 
+## Top 100 title — 2026-12-31 (David)
+- `/top-100/` title: "Most Expensive & Valuable Naruto Cards: Top 100 Sales | Jonin" → `Most Expensive Naruto Cards Ever Sold: #1 Went for $95,000`.
+  The price is the top recorded sale and updates with the build. H1 keeps "valuable". Nothing else changed, so the effect can be read.
+- Before (Dec 23–29): 21 clicks, 1,359 impressions, position 9.0; "most expensive naruto card" 53 impressions, 0 clicks, position 11.3. Recheck about Jan 14.
+
 ## List links + sitemap dates — 2026-12-21 (audit, David approved)
 - **Overlap:** "most expensive Naruto cards" was split between `/top-100/` and `/most-valuable/`. Links to `/most-valuable/` now say
   "by character", and set pages also link the Top 100. No title changes (hold runs to Dec 28).
