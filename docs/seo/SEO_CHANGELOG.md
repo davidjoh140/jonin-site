@@ -1,5 +1,10 @@
 # SEO changelog
 
+## Price guide answer — 2026-12-31 (David)
+- `/price-guide/`: a plain answer to "what are Naruto cards worth" is back under the H1, with counts from the Raw view. The bar stays out.
+- Why: searches containing "value" went from 79 impressions at position 11.4 (Dec 16–22) to 13 at 20.5 (Dec 23–29), after the Dec 17
+  redesign removed the old summary sentence. The timing fits; the cause isn't proven. Recheck about Jan 14.
+
 ## Top 100 title — 2026-12-31 (David)
 - `/top-100/` title: "Most Expensive & Valuable Naruto Cards: Top 100 Sales | Jonin" → `Most Expensive Naruto Cards Ever Sold: #1 Went for $95,000`.
   The price is the top recorded sale and updates with the build. H1 keeps "valuable". Nothing else changed, so the effect can be read.

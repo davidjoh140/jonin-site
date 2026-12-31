@@ -1124,6 +1124,16 @@ def price_guide(cards, sets, sets_by_id, mv_chars):
     )
     nr = [sum(1 for c in raw_cs if guide_raw_band(c) == b) for b in range(len(BANDS))]
     ng = [sum(1 for c in grd_cs if c['tg'][1] == b) for b in range(len(BANDS))]
+    # Dec 31 2026 (David): one plain answer to "what are Naruto cards worth" under the H1. The page lost its "value"
+    # searches after the Dec 17 redesign took the summary sentence out. Same counts as the Raw view; no bar.
+    say = lambda b: BANDS[b][:1].lower() + BANDS[b][1:] if not BANDS[b].endswith('+') else BANDS[b][:-1] + ' or more'
+    answer = ''
+    if raw_cs:
+        lead_ = f'<b>Most original Naruto cards sell for {e(say(0))} raw.</b> ' if nr[0] * 2 > len(raw_cs) else ''
+        mids = ', '.join(f'{nr[b]:,} for {e(say(b))}' for b in range(1, hi))
+        what_ = 'recorded sales' if len(raw_cs) == n else 'a raw price'
+        answer = (f'<p class="pgsub">{lead_}Of the {len(raw_cs):,} cards with {what_}, {nr[0]:,} usually sell for {e(say(0))}, '
+                  f'{mids} and {nr[hi]:,} for {e(say(hi))}. Graded copies can sell for much more.</p>\n')
 
     def view_html(key, cs, band_of, sort_key, idp):
         """One view: its top band open with picture tiles, the lower bands folded, each band's first
@@ -1212,7 +1222,7 @@ def price_guide(cards, sets, sets_by_id, mv_chars):
 <section class="pghero"><div class="pghero-t">
 <p class="pgey">Price guide{upd_txt}</p>
 <h1>Naruto card values &amp; price guide</h1>
-<p class="pgsub">What original Bandai Naruto CCG cards actually sell for: real completed sales for all {n:,} cards that have ever sold. No asking prices.</p>
+{answer}<p class="pgsub">What original Bandai Naruto CCG cards actually sell for: real completed sales for all {n:,} cards that have ever sold. No asking prices.</p>
 {not_kayou()}
 <p class="pgsub"><a href="/top-100/">See the 100 most expensive Naruto cards →</a></p>
 </div>{rec_html}</section>
