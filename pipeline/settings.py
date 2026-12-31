@@ -34,7 +34,7 @@ SALES_ENDING_WINDOW_MINUTES = 30   # PLACEHOLDER: each run re-checks auctions en
 SALES_MAX_CALLS_PER_RUN = 120      # PLACEHOLDER: eBay Browse calls per run (runs every 15 min)
 SPECS_PER_RUN = 15                 # PLACEHOLDER (A05, 2026-12-01): live listings per run whose eBay item details are read for a missing edition/foil (1 Browse call each, ~1,400/day at 15-min runs)
 PSA_EDITION_PER_RUN = 2            # PLACEHOLDER (A05, 2026-12-01): PSA slab certs looked up per run for a missing edition; shares the 50/day PSA plan with members (PSA_MEMBER_RESERVE kept free)
-SALES_MAX_SETTLE_PER_RUN = 150     # PLACEHOLDER: ended listings looked up per run
+SALES_MAX_SETTLE_PER_RUN = 210     # PLACEHOLDER: ended listings looked up per run
 # More listings (plan v2 card page shopping, David 2026-11-30): the 3 broad searches stop at 2,000 results each,
 # which hid ~210 slabs (172 of them $1,000+). These run on the hourly full sweep, after the broad searches.
 SLAB_QUERIES = ["naruto psa", "naruto bgs", "naruto cgc"]   # PLACEHOLDER
@@ -44,7 +44,8 @@ SLAB_PAGES_PER_QUERY = 5           # PLACEHOLDER: 200 listings per page (~15 Bro
 SALES_STALE_RECHECK_HOURS = 6      # PLACEHOLDER: not seen by search for this long
 # Dec 21 (David): was 30. Runs went from every 15 min to hourly on Dec 18, which cut lookups to 720/day against
 # ~30,000 waiting listings (Itachi N-203 PSA 9 sold Dec 20 and never reached sales). 120 hourly = ~2,900/day again.
-SALES_STALE_RECHECK_PER_RUN = 120  # PLACEHOLDER: GetItem lookups per run (eBay allows 5,000/day)
+# Dec 31 (David): was 120; ~33,600 listings waiting meant sales up to ~12 days late. 180 hourly = ~4,300/day.
+SALES_STALE_RECHECK_PER_RUN = 180  # PLACEHOLDER: GetItem lookups per run (eBay allows 5,000/day)
 # Slabs and expensive raw cards skip the line, about once a day each (~800 listings).
 SALES_STALE_PRIORITY_PRICE = 500   # PLACEHOLDER: a raw card at this price or more counts as high value; every slab does
 SALES_STALE_PRIORITY_HOURS = 24    # PLACEHOLDER: high-value listing unseen this long goes ahead of the ordinary ones
