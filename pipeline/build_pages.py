@@ -1972,8 +1972,10 @@ def value_title(c):
     ps = (c.get('ps') or '').strip()
     info = ('<details class="pvinfo"><summary aria-label="How these prices work">i</summary><div class="pvinfo-b">'
             '<p>Prices are real sales from eBay and reported private sales, never asking prices. Raw (ungraded) and graded '
-            'copies are priced separately.</p><p>A price with one sale shows that sale. With three or more, the '
-            'estimate is the middle of the last three, and never above the cheapest copy listed right now. Best offers show the accepted price.</p>'
+            'copies are priced separately.</p><p>A price with one sale shows that sale. With three or more, raw '
+            'cards use the middle of the last three. Slabs use the last 90 days of sales: the newest counts most, and older '
+            'ones are adjusted for how slab prices have moved since. Slabs with fewer than three sales in that time use the '
+            'middle of the last three. No estimate goes above the cheapest copy listed right now. Best offers show the accepted price.</p>'
             f'<p>{HOW_SALES.strip()}</p></div></details>')
     return (f'<div class="pvhd2"><h2 class="pvt" id="slt">What it sells for</h2>{info}</div>'
             f'<p class="pvsum">{e(ps or sales_line(c) or "No sales recorded yet.")}</p>')
