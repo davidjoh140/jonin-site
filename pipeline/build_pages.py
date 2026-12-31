@@ -1102,7 +1102,6 @@ def price_guide(cards, sets, sets_by_id, mv_chars):
     url = f'{SITE}/price-guide/'
     priced = [c for c in cards if c.get('pb') is not None and 0 <= c['pb'] < len(BANDS)]
     order = lambda c: (c['top'][0] if c.get('top') else 10 ** 6, RANK.get(c['r'], 9))
-    n = len(priced)
     upd = latest_sale(priced)
     # Dec 31 2026 (David): "pb" is raw-only since Dec 6, so the record and the "have ever sold" count use every card with a
     # sale. Before, a card sold only as a slab (the $95,000 N-1096-ALT) was skipped and the record box disappeared.
