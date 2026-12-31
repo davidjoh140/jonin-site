@@ -31,6 +31,10 @@
   "note": "no clean slab crop (no label found on top)",
   "status": "noslab"
  },
+ "deidara-tobi-n-736-psa-9-7573.jpg": {
+  "note": "edge20 ratio 0.60 area 0.96 skew 0.4",
+  "status": "ok"
+ },
  "gaara-of-the-desert-n-525-psa-9-4594.jpg": {
   "note": "edge20 ratio 0.58 area 0.98 skew 0.7",
   "status": "ok"
@@ -473,6 +477,10 @@
  },
  "the-second-hokage-pr019-psa-9-6194.jpg": {
   "note": "edge20 ratio 0.60 area 0.79 skew 1.0",
+  "status": "ok"
+ },
+ "the-third-hokage-n-838-psa-9-7555.jpg": {
+  "note": "edge20 ratio 0.60 area 0.98 skew 1.0",
   "status": "ok"
  },
  "the-third-hokage-n-968-psa-10-2917.jpg": {
