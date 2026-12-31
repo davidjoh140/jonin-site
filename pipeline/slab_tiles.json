@@ -83,12 +83,12 @@
   "note": "whole photo ratio 0.57",
   "status": "ok"
  },
- "itachi-uchiha-pr-073-psa-10-173.jpg": {
-  "note": "skewed photo (11 degrees off straight-on)",
-  "status": "noslab"
+ "itachi-uchiha-pr-073-psa-10-3458.jpg": {
+  "note": "edge20 ratio 0.59 area 0.97 skew 0.9",
+  "status": "ok"
  },
- "itachi-uchiha-pr058-psa-10-138.jpg": {
-  "note": "mask8 ratio 0.63 area 0.53 skew 2.2",
+ "itachi-uchiha-pr058-psa-10-145.jpg": {
+  "note": "edge20 ratio 0.60 area 0.98 skew 0.9",
   "status": "ok"
  },
  "jiraiya-n-101-psa-8-289.jpg": {
@@ -371,8 +371,8 @@
   "note": "skewed photo (16 degrees off straight-on)",
   "status": "noslab"
  },
- "sasuke-uchiha-pr088-psa-10-182.jpg": {
-  "note": "edge20 ratio 0.59 area 0.97 skew 1.1",
+ "sasuke-uchiha-pr088-psa-10-139.jpg": {
+  "note": "edge80 ratio 0.59 area 0.97 skew 1.5",
   "status": "ok"
  },
  "sasuke-uchiha-state-2-n-1194-bgs-9-5-191.jpg": {
