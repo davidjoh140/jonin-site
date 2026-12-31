@@ -121,10 +121,13 @@ def page(cards, sets_by_id):
     # David, Dec 4 2026: /top-100/ owns "most expensive Naruto cards" (searchers type "Naruto cards", not "CCG").
     # /most-valuable/ is now the by-character page and the biggest-sales guide tells the stories, so they don't compete.
     # David, Dec 6 2026: it also owns the overall "most valuable Naruto cards" search (keyword owner map, seo_targets.json).
-    title = f'Most Expensive & Valuable Naruto Cards: Top {TOP100_N} Sales | Jonin'
     g, r = lists['g'], lists['r']
     lead_g, lead_r = (g[0] if g else None), (r[0] if r else None)
     lead = max([x for x in (lead_g and (lead_g, 'g'), lead_r and (lead_r, 'r')) if x], key=lambda x: x[0]['t100'][x[1]][1], default=None)
+    # David, Dec 31 2026: the record price is in the title (kept up to date by the build). No "| Jonin", so Google doesn't cut
+    # the price off; "valuable" stays in the H1.
+    title = (f"Most Expensive Naruto Cards Ever Sold: #1 Went for {B.money(lead[0]['t100'][lead[1]][1])}" if lead else
+             f'Most Expensive Naruto Cards Ever Sold: Top {TOP100_N} | Jonin')
     answer = ''
     if lead:
         c0, k0 = lead
