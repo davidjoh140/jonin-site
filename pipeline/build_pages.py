@@ -1131,8 +1131,7 @@ def price_guide(cards, sets, sets_by_id, mv_chars):
     if raw_cs:
         lead_ = f'<b>Most original Naruto cards sell for {e(say(0))} raw.</b> ' if nr[0] * 2 > len(raw_cs) else ''
         mids = ', '.join(f'{nr[b]:,} for {e(say(b))}' for b in range(1, hi))
-        what_ = 'recorded sales' if len(raw_cs) == n else 'a raw price'
-        answer = (f'<p class="pgsub">{lead_}Of the {len(raw_cs):,} cards with {what_}, {nr[0]:,} usually sell for {e(say(0))}, '
+        answer = (f'<p class="pgsub">{lead_}Of the {len(raw_cs):,} cards with a recorded raw sale, {nr[0]:,} usually sell for {e(say(0))}, '
                   f'{mids} and {nr[hi]:,} for {e(say(hi))}. Graded copies can sell for much more.</p>\n')
 
     def view_html(key, cs, band_of, sort_key, idp):
