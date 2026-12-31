@@ -44,3 +44,11 @@ def test_slabs_and_expensive_cards_skip_the_line_once_a_day_dec21():
     ids = [x["external_id"] for x in got["pick"]]
     assert set(ids[:2]) == {"slab", "dear"} and got["high"] == 2
     assert "slab_today" not in ids and ids[2].startswith("cheap")
+
+
+def test_slabs_go_before_everything_dec31():
+    half_day = "2026-11-30T08:00:00+00:00"
+    active = [dict(li("raw_missing"), grader="Raw", price=5), dict(li("dear", seen="2026-11-29T10:00:00+00:00"), grader="Raw", price=900),
+              dict(li("cheap", seen="2026-11-20T10:00:00+00:00"), grader="Raw", price=5), dict(li("slab", seen=half_day), grader="PSA", price=40)]
+    got = cs.stale_listings(active, [], set(), T, missing={"raw_missing"})
+    assert [x["external_id"] for x in got["pick"]] == ["slab", "raw_missing", "dear", "cheap"]
