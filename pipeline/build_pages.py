@@ -1104,11 +1104,14 @@ def price_guide(cards, sets, sets_by_id, mv_chars):
     order = lambda c: (c['top'][0] if c.get('top') else 10 ** 6, RANK.get(c['r'], 9))
     n = len(priced)
     upd = latest_sale(priced)
-    rec = record_card(priced)
+    # Dec 31 2026 (David): "pb" is raw-only since Dec 6, so the record and the "have ever sold" count use every card with a
+    # sale. Before, a card sold only as a slab (the $95,000 N-1096-ALT) was skipped and the record box disappeared.
+    n_sold = sum(1 for c in cards if c.get('top'))
+    rec = record_card(cards)
     # Dec 7 2026 (David, Search Console review): this page owns the "Naruto card value / prices" searches, so the title
     # leads with "Values". The year comes from the build date so it never goes stale.
     title = f'Naruto Card Values & Price Guide ({datetime.date.today().year}) – Bandai Naruto CCG | Jonin'
-    desc = (f'What are Naruto cards worth? Real sold prices for all {n:,} original Bandai Naruto CCG cards, grouped by value'
+    desc = (f'What are Naruto cards worth? Real sold prices for all {n_sold:,} original Bandai Naruto CCG cards, grouped by value'
             + (f', from the {money(rec["top"][4])} record to cards under $10.' if rec and len(rec['top']) > 4 and rec['top'][4] else '.'))
     hi = len(BANDS) - 1
     # Dec 17 2026 (David): the page switches between two views, each ranked and grouped by the one number it shows.
@@ -1177,7 +1180,7 @@ def price_guide(cards, sets, sets_by_id, mv_chars):
     setchips = ''.join(f'<a class="chip" href="/set/{set_slug(x)}/">{sym_img(x)}{e(x["name"])}</a>' for x in sets)
     qas = [
         ('How much are Naruto cards worth?',
-         f'Most sell for a few dollars, but it depends on the exact card. Of the {n:,} cards with a recorded sale on Jonin, '
+         f'Most sell for a few dollars, but it depends on the exact card. Of the {n_sold:,} cards with a recorded sale on Jonin, '
          f'{nr[hi]:,} usually sell for {e(BANDS[hi])} as a raw copy, and {ng[hi]:,} have had a graded copy sell for {e(BANDS[hi])}. To price your own cards, '
          f'see <a href="{WORTH_GUIDE}">what are my Naruto cards worth</a>.'),
         ('What is the most expensive Naruto card?',
@@ -1221,7 +1224,7 @@ def price_guide(cards, sets, sets_by_id, mv_chars):
 <section class="pghero"><div class="pghero-t">
 <p class="pgey">Price guide{upd_txt}</p>
 <h1>Naruto card values &amp; price guide</h1>
-{answer}<p class="pgsub">What original Bandai Naruto CCG cards actually sell for: real completed sales for all {n:,} cards that have ever sold. No asking prices.</p>
+{answer}<p class="pgsub">What original Bandai Naruto CCG cards actually sell for: real completed sales for all {n_sold:,} cards with a recorded sale. No asking prices.</p>
 {not_kayou()}
 <p class="pgsub"><a href="/top-100/">See the 100 most expensive Naruto cards →</a></p>
 </div>{rec_html}</section>

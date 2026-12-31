@@ -1,5 +1,10 @@
 # SEO changelog
 
+## Price guide record sale — 2026-12-31 (David)
+- `/price-guide/`: the record sale ($95,000 N-1096-ALT) is back in the box beside the heading, the meta description and the "most
+  expensive" FAQ. It was looked up among cards with a raw sale only, and that card has only sold graded.
+- "All N cards" now counts every card with a recorded sale (1,700), not just the 1,584 with a raw sale.
+
 ## Price guide answer — 2026-12-31 (David)
 - `/price-guide/`: a plain answer to "what are Naruto cards worth" is back under the H1, with counts from the Raw view. The bar stays out.
 - Why: searches containing "value" went from 79 impressions at position 11.4 (Dec 16–22) to 13 at 20.5 (Dec 23–29), after the Dec 17
