@@ -20,6 +20,10 @@
 # The sync job rebuilds it at most every 15 minutes, so visitors are never more than a few minutes behind.
 /cards.json
   Cache-Control: public, max-age=300, stale-while-revalidate=86400
+/search-cards.json
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400
+/search-index.json
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400
 /chars.json
   Cache-Control: public, max-age=300, stale-while-revalidate=86400
 /printing-art.json

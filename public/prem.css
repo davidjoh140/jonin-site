@@ -352,3 +352,62 @@ html.jmem body header .hw>.sell{margin-left:auto!important}
   html body header.tworow .hw{flex-wrap:wrap!important}
   html body header.tworow .hw>nav{order:9;flex:1 0 100%;margin:0!important}
 }
+
+/* ===== Search box in the top bar (David, Dec 26 2026, design A). Every page but the homepage, which has its own box.
+   Markup: HEADER_SEARCH in build_pages.py; behaviour: search.js. header.hsh marks a bar that has it.
+   Wide: logo, search, buttons on row 1, links on row 2. Tablet: same. Phone: logo row, search row, links row.
+   Socials leave the bar here (they're in the footer). ===== */
+html body header.hsh .hw{flex-wrap:wrap!important}
+html body header.hsh .hw>.igf,html body header.hsh .hw>.dcf,html body header.hsh .hw>.fbf{display:none!important}
+html body header.hsh .hw>nav{order:9;flex:1 0 100%;margin:0!important}
+@media (min-width:1200px){html body header.hsh .hw>nav{gap:20px}}
+.hs{order:1;flex:1 1 200px;min-width:0;height:44px;position:relative}
+.hsf{position:relative;margin:0;display:flex;align-items:center;gap:4px}
+.hsi{position:relative;flex:1 1 auto;min-width:0}
+.hsi>svg{position:absolute;left:14px;top:12px;width:20px;height:20px;fill:none;stroke:#D4CBBC;stroke-width:2.2;stroke-linecap:round;pointer-events:none}
+.hsi input{box-sizing:border-box;width:100%;height:44px;margin:0;padding:0 44px;border:1px solid #5A5046;border-radius:12px;background:#1E1A16;color:#F7F1E3;font:400 16px Inter,system-ui,sans-serif;outline:none;-webkit-appearance:none;appearance:none}
+.hsi input::placeholder{color:#A89F90;opacity:1}.hsi input::-webkit-search-cancel-button{display:none}
+.hsi input:focus{border-color:#C9474B;box-shadow:0 0 0 3px rgba(201,71,75,.22)}
+.hsx{all:unset;position:absolute;right:0;top:0;width:44px;height:44px;text-align:center;font-size:22px;line-height:44px;color:#D4CBBC;cursor:pointer}.hsx[hidden]{display:none}
+.hsx:focus-visible,.hsc:focus-visible{outline:2px solid #E0603F;outline-offset:-4px;border-radius:10px}
+.hsc{all:unset;display:none;padding:0 8px;height:44px;line-height:44px;font:600 15px/44px Inter,system-ui,sans-serif;color:#F7F1E3;cursor:pointer}
+.hsug{position:absolute;z-index:45;top:50px;left:0;right:0;max-height:min(80vh,660px);overflow:auto;overscroll-behavior:contain;padding:6px;background:#1E1A16;border:1px solid #3A332B;border-radius:14px;box-shadow:0 18px 44px rgba(0,0,0,.6);color:#F7F1E3}
+.hsug[hidden]{display:none}
+.hsug .sg{padding:9px 10px 4px;font:700 12px Inter,system-ui,sans-serif;color:#D4CBBC}
+.hsug .so{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:44px;box-sizing:border-box;padding:5px 10px;border-radius:9px;color:#F7F1E3;text-decoration:none}
+.hsug .so:hover,.hsug .so[aria-selected=true]{background:#29231E}.hsug .so[aria-selected=true]{box-shadow:inset 0 0 0 2px #E0603F}
+.hsug .hsth{display:block;width:34px;height:48px;object-fit:cover;border-radius:4px;background:#1B1713}
+.hsug .hsface{display:block;width:36px;height:36px;object-fit:cover;border-radius:50%;background:#1B1713}
+.hsug .hsgl{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:#29231E;color:#EC7A5C;font:700 14px Inter,system-ui,sans-serif}
+.hsug .t1,.hsug .t2{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hsug .t1{font:600 15px/1.35 Inter,system-ui,sans-serif}.hsug .t1 mark{background:none;color:#EC7A5C}
+.hsug .t2{font:400 13px/1.35 Inter,system-ui,sans-serif;color:#D4CBBC}
+.hsug .t3{font:400 13px Inter,system-ui,sans-serif;color:#D4CBBC;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hsug .sall{display:block;margin-top:4px;padding:12px 10px;border-top:1px solid #2E2822;border-radius:0 0 9px 9px;color:#EC7A5C;font:600 14px Inter,system-ui,sans-serif;overflow-wrap:anywhere}
+.hsug .hsm{margin:0;padding:14px 10px;color:#D4CBBC;font:400 14px Inter,system-ui,sans-serif}
+body>header.hsh.hson{z-index:60}
+/* Tablet: the short "Sell cards" label leaves the search box more room */
+@media (min-width:601px) and (max-width:1199px){
+  html body header.hsh .hw>.sell{font-size:0!important;padding:0 15px!important}
+  html body header.hsh .hw>.sell::before{font-size:14px}
+  html body header.hsh .hw>.sell::after{content:"Sell cards";font:700 14px Inter,sans-serif}
+}
+/* Small tablets and phones: search gets its own row. Scrolled down, the logo row slides away and the search box + links
+   stay, so the bar is no taller than before. */
+@media (max-width:820px){
+  html body header.hsh .hw>.hs{order:6;flex:1 0 100%}
+  html body header.hsh .hw>.sell{margin-left:auto!important}
+  body>header.hsh{top:-50px}
+}
+@media (max-width:600px){
+  .hs.on .hsf{position:fixed;z-index:61;top:0;left:0;right:0;padding:10px 6px 10px 10px;background:#15120F}
+  .hs.on .hsc{display:block}
+  .hs.on .hsug{position:fixed;z-index:60;inset:64px 0 0;max-height:none;padding:0 4px 45vh;border:0;border-radius:0;box-shadow:none;background:#15120F}
+  html.hslock,html.hslock body{overflow:hidden}
+  html.hslock .jfb-fab{display:none!important}
+}
+/* The wide bar is one row taller now: things that stick under it move down by the same amount. */
+@media (min-width:1200px){
+  body:has(>header.hsh) .snav,body:has(>header.hsh) .t1tabs,body:has(>header.hsh) .lsticky{top:105px}
+  body:has(>header.hsh) :is(.cp2,.cp3) .side,body:has(>header.hsh) .market>.soldslab{top:128px}
+}

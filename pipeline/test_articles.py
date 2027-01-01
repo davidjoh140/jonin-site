@@ -115,9 +115,9 @@ def test_search_index_has_only_published_articles():
 
 
 def test_draft_is_hidden_everywhere(tmp_path, wired, monkeypatch):
-    for k in ('{igh}', '{cssv}', '{premv}', '{fbv}', '{acctv}'):   # as build_pages.main() fills the templates
+    for k in ('{hsearch}', '{igh}', '{cssv}', '{premv}', '{fbv}', '{acctv}'):   # as build_pages.main() fills the templates
         monkeypatch.setattr(BP, 'HEAD', BP.HEAD.replace(k, 'x'))
-    monkeypatch.setattr(BP, 'FOOT', BP.FOOT.replace('{fbv}', 'x'))
+    monkeypatch.setattr(BP, 'FOOT', BP.FOOT.replace('{hsv}', 'x').replace('{fbv}', 'x'))
     pub = art(tmp_path, 'pub', 'title: Pub\ncategory: identification\ntags: Foil\ndate: 2026-12-01')
     dr = art(tmp_path, 'secret-draft', 'title: Secret\ncategory: identification\ntags: Foil\ndate: 2026-12-01\ndraft: true')
     AB.set_featured([pub, dr], wired)
