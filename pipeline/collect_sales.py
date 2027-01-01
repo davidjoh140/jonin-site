@@ -30,6 +30,7 @@ import sealed
 import settings as cfg
 import slab_numbers
 import supa
+import unmatched
 from ebay_psa import EBAY, Budget, OutOfCalls, big, ebay_token, fetch_image
 from match import Matcher
 
@@ -539,6 +540,7 @@ def main():
         budget = Budget(cfg.SALES_MAX_CALLS_PER_RUN)
         rows, seen_ids = {}, set()
         unnumbered = {}                                       # slabs with no card number in the title (slab_numbers.py)
+        nomatch = {}                                          # listings no card fits, kept for review (unmatched.py)
         srows = {}                                            # sealed listings (sealed.py)
         try:
             products = supa.select("products")
@@ -563,6 +565,10 @@ def main():
                 rows[row["external_id"]] = row
             elif slab_numbers.is_candidate(it, matcher):
                 unnumbered[f"ebay:{it['itemId']}"] = it
+            else:                                             # no card for it: kept for review (db/164, Jan 1)
+                um = unmatched.row(it, iso(t))
+                if um:
+                    nomatch[um["external_id"]] = um
         last = last_full_sweep()
         full = last is None or t - last >= timedelta(minutes=cfg.SALES_FULL_SWEEP_MINUTES - 5)
         window = f"buyingOptions:{{AUCTION}},itemEndDate:[{iso(t)}..{iso(t + timedelta(minutes=cfg.SALES_ENDING_WINDOW_MINUTES))}]"
@@ -621,6 +627,13 @@ def main():
         batch = list(rows.values())
         for i in range(0, len(batch), 500):
             supa.upsert_skipping_conflicts("listings", batch[i:i + 500], "external_id")
+        try:                                                  # never stops the price run
+            um = [v for k, v in nomatch.items() if k not in rows][:unmatched.MAX_PER_RUN]
+            if um:
+                supa.upsert("unmatched_listings", um, "external_id")
+            stats["unmatched"] = len(um)
+        except Exception as e:
+            stats["unmatched_error"] = str(e)[:200]
         try:
             sb = list(srows.values())
             for i in range(0, len(sb), 500):

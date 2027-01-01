@@ -1,6 +1,9 @@
 {
   "_about": "What's new on Jonin (/updates/ and the popup in public/whatsnew.js). Newest first. Claude adds one entry per change users should know or see, in the same PR as the change, so it goes live with it. n must be unique and go up by one for each new entry: the popup shows returning visitors every entry with an n higher than the last one they saw. Plain text only; put links in links as [text, url].",
   "updates": [
+    {"n": 28, "date": "2027-01-01", "title": "Search finds every card with that number",
+     "body": "Search 019 and you now get every card with 019 printed on it, including the Tournament Pack chibi Naruto. We also added versions we were missing: full art promo foils like Tenten, Ink Fish and Shiho, four Gen Con exclusives, and the alternate art cards from the collector tins. Photos of these are being added.",
+     "links": [["Chibi Naruto", "/card/tp1-n-019b/"], ["Tenten", "/card/tp4-n-1335/"]]},
     {"n": 27, "date": "2026-12-22", "title": "About this card, redone",
      "body": "Every card page now opens its About section with what matters most: the card's record sale or a plain line on what it is. Below that, see each version side by side with how to tell it apart and its top sale, where to find the 1st Edition stamp, then the card text and details.",
      "links": [["See Naruto's first card", "/card/1-n-001/"], ["Browse cards", "/"]]},

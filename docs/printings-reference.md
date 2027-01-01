@@ -195,6 +195,8 @@ Sets 21, 24 and 25 had no tin found, so their Unlimited copies come only from th
 - **TP1–TP3:** 1st + Unlimited, Normal + Flat foil, gold-foil SRs, stamp top left. Placed at sets 17.5, 19.5 and 21.5.
 - **TP4 (23.5):** 1st Edition only. 59 cards: 20 C / 15 U / 18 R / 6 SR.
 - Your price sheet's rarities and names are used. (A BGS label on TP1 Rock Lee N-571 says Unlimited.)
+- **TP1 reprints of older cards** keep the old printed number. We file them with a "b" (TP1:N-019b = the chibi Naruto that reads 019). A listing goes there only when its title says TP1 / Tournament Pack 1 / chibi. [Evidence: photos, Jan 1 2027]
+- **TP4 full art foils:** Tenten N-1335 and Utakata N-1353, TP4 stamp, no 1st Edition mark. Printing name "Full Art". [Evidence: photos, Jan 1 2027]
 - The Sakura promo **PRUS010b [Errata]** came with TP4 and is filed as its own promo next to PRUS010.
 
 ---
@@ -229,6 +231,7 @@ No tin has been found with S21, S24 or S25 packs. [Open] Whether the Unstoppable
   - PS001 and PS003 also have Diamond foil.
   - Logged sales: PS002 BGS 8 $25,000; PS001 BGS 8 $14,000; PS001 BGS 9.5 $12,533 and $12,001.
 - **N-548-GENCON chibi Sasuke** (2007SP) is a Gen Con promo, not the set 13 N-548.
+- **2009 Gen Con chibis:** Sakura N-419, Fifth Kazekage N-465, Naruto N-524 (and Sasuke N-548 above). **2011:** Naruto & Yamato N-616, different art. All filed as P:N-xxx-GENCON. [PSA labels + photos, Jan 1 2027]
 - **PR061 Naruto:** Gen Con Indy exclusive, no in-set version.
 - **PR087 Naruto Sage Mode:** "2012 Gen Con Indy Exclusive" per the PSA label (a PSA 10 sold for $20k on Fanatics).
 
@@ -237,6 +240,16 @@ No tin has been found with S21, S24 or S25 packs. [Open] Whether the Unstoppable
 - **PR088 Sasuke:** Shonen Jump Championship promo (a PSA 10 BIN was listed at $12.5k).
 - The **$401,013 Sasuke Shonen Jump promo PSA 10** "sale" (Nov 2) is treated as fake and kept out of Jonin content.
 - **P:N-1511 Itachi:** Organized Play 1st-place winner promo (seal on 26:N-1511).
+
+**Full art promo foils** [Evidence: photos, Jan 1 2027]
+- Set stamp on the art, no 1st Edition mark. Kept as a "Promo" printing of the set card: Shiho N-1272 (S23), Ink Fish N-1386 (S24), Zetsu N-1430, Sasuke N-1439, Tonton N-1475 (S25), Anko N-1521, Sakura N-1539, Hotaru N-1540 (S26). Older entries with their own promo card: Sakura N-1413, Might Guy N-1456, Shikamaru N-1494.
+- In sets 23-25 and TP4 a foil sold with no "1st Edition" was the full art 24 times out of 24. Set 26 has no stamps, so the title has to say it.
+
+**Collector tin alternate arts** [Evidence: photos, Jan 1 2027]
+- Same number, different picture, "Promo" printing: Neji N-140, Naruto N-187, Temari N-270, Sakura US-006, Kiba US-010, Hinata US-012, Ino US-013, Shikamaru US-014, Jiraiya US-027, Haku US-035. N-170 and N-295 are on old want lists but no photo has been found. Which tin each came from is still open.
+
+**Set 27 reprints** [Evidence: S27 symbol in photos, Jan 1 2027]
+- Gamatatsu N-213, Summoning Jutsu J-437, Gama N-912, The City of Pain M-722, Giant Chimera N-1002, Pain N-1003, Gamaken N-1065, Pain N-1101, Kushina N-1116, Sasori N-1148, Kisame N-1150, Iruka N-1235, Shima N-1301, Fukasaku N-1302. Own cards in set 27, Unlimited only.
 
 **Separate cards, not printings**
 - **PR007R Sakura and PR009R Kakashi** are diamond-foil promo cards of their own.
