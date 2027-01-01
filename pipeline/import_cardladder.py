@@ -18,6 +18,7 @@ import supa
 from match import Matcher
 
 MAX_AGE_DAYS = 365      # PLACEHOLDER (David, Dec 1): last 1 year of Card Ladder history
+EBAY_PER_RUN = 50       # PLACEHOLDER (Jan 1 2027): eBay lookups per run. The sales collector needs most of the 5,000 a day.
 SOLD_HOUR_UTC = 12      # PLACEHOLDER: Card Ladder gives the sale date only
 TYPES = {"Auction": ("auction", "final"), "Fixed Price": ("buy_it_now", "final"),
          "Best Offer": ("best_offer", "offer_accepted")}  # CL shows the accepted Best Offer price
@@ -55,6 +56,57 @@ PLATFORMS = {"EBAY": "eBay", "FANATICS": "Fanatics", "GOLDIN": "Goldin", "PWCC":
 def platform(source):
     first = (source or "").upper().replace("-", " ").split()
     return PLATFORMS.get(first[0], first[0].title()) if first else "Card Ladder"
+
+
+SLAB = re.compile(r"\b(?:PSA|BGS|CGC|TAG)\b", re.I)
+
+
+def queue_order(rows):
+    """Slabs first (David, Dec 31), then newest sale first, so a backlog never holds up what matters most."""
+    return sorted(sorted(rows, key=lambda r: r["sold_on"], reverse=True), key=lambda r: not SLAB.search(r["title"]))
+
+
+CROSS_DAYS = 3          # PLACEHOLDER (Jan 1 2027): the same sale can be dated a little apart on two sites
+CROSS_MARK = "Same card, grade and price also sold on eBay"
+
+
+def cross_site(sales):
+    """[(other-site sale, eBay sale)] that may be one sale listed on both sites (David, Jan 1 2027: don't double up).
+    The item numbers can't show it, so: same card, grader, grade and price, within CROSS_DAYS. Not proof: on Dec 31 2026
+    two PSA 10 N-1096 with different certs both sold for $15,000, so David decides. Each sale is asked about once."""
+    def key(s):
+        return s["card_id"], s.get("grader") or "Raw", s.get("grade") or "", round(float(s["price"]), 2)
+
+    def day(s):
+        return datetime.fromisoformat(s["sold_at"].replace("Z", "+00:00"))
+    ebay = {}
+    for s in sales:
+        if s["source"] == "eBay" and s["status"] in ("approved", "pending"):
+            ebay.setdefault(key(s), []).append(s)
+    out = []
+    for s in sales:
+        if s["source"] in ("eBay", "Private") or s["status"] != "approved" or CROSS_MARK in (s.get("match_reason") or ""):
+            continue
+        twin = next((e for e in ebay.get(key(s), []) if abs(day(e) - day(s)) <= timedelta(days=CROSS_DAYS)), None)
+        if twin:
+            out.append((s, twin))
+    return out
+
+
+def hold_cross_site():
+    """Those go back to Price checks. The open sale_notes row keeps auto_approve_sales from putting them straight back."""
+    since = (datetime.now(timezone.utc) - timedelta(days=60)).isoformat()
+    sales = supa.select("sales", {"select": "id,source,status,card_id,grader,grade,price,sold_at,url,match_reason,review_note",
+                                  "status": "in.(approved,pending)", "sold_at": f"gte.{since}", "order": "id.asc"})
+    found = cross_site(sales)
+    for s, twin in found:
+        why = f"{CROSS_MARK}, may be one sale on two sites. Compare the cert numbers: {twin.get('url') or 'sale ' + str(twin['id'])}"
+        supa.insert("sale_notes", [{"sale_id": s["id"], "body": f"Hold for David, do not auto-approve: {why}"}], returning=False)
+        supa.update("sales", {"id": s["id"]}, {
+            "status": "pending", "reviewed_at": None,
+            "match_reason": " · ".join(x for x in (s.get("match_reason"), why) if x),
+            "review_note": " · ".join(x for x in (s.get("review_note"), "was approved, back to Price checks") if x)})
+    return len(found)
 
 
 def external_id(raw):
@@ -96,10 +148,13 @@ def to_sale(raw, matcher, cards_by_id):
 def main():
     with supa.Run("import_cardladder") as run:
         stats = run.stats = {"todo": 0, "added": 0, "duplicate": 0, "skipped": 0, "too_old": 0,
-                             "ebay_not_sold": 0, "ebay_retry": 0}
+                             "ebay_not_sold": 0, "ebay_retry": 0, "ebay_asked": 0, "waiting": 0}
         todo = supa.select("cardladder_raw", {"select": "*", "processed_at": "is.null", "order": "created_at"})
         stats["todo"] = len(todo)
         if not todo:
+            stats["cross_site"] = hold_cross_site()       # the eBay side can arrive later than the other one
+            if stats["cross_site"]:
+                supa.rpc("refresh_price_ranges")
             return
         cards = supa.select("cards")
         matcher = Matcher(cards, supa.select("sets"))
@@ -110,7 +165,7 @@ def main():
         cutoff = (datetime.now(timezone.utc) - timedelta(days=MAX_AGE_DAYS)).date().isoformat()
         now = datetime.now(timezone.utc).isoformat()
         utok = ebay_check.user_token_or_none()
-        for raw in todo:
+        for raw in queue_order(todo):
             if raw["sold_on"] < cutoff:
                 result = "skipped: older than cutoff"
                 stats["too_old"] += 1
@@ -122,6 +177,10 @@ def main():
                 if sale and same_day_key(sale) in same_day:  # David (Dec 1): remove pairs
                     sale, why = None, "duplicate (same card, version, price and day as a sale already in Jonin)"
                 if sale and sale["source"] == "eBay":       # Dec 6: eBay must say it sold
+                    if stats["ebay_asked"] >= EBAY_PER_RUN:
+                        stats["waiting"] += 1
+                        continue                             # enough eBay lookups for now: next run
+                    stats["ebay_asked"] += 1
                     gate = ebay_check.card_ladder_gate(utok, sale["external_id"], raw["sold_on"], sale=sale)
                     if gate == "retry":
                         stats["ebay_retry"] += 1
@@ -146,7 +205,8 @@ def main():
                     result = why
                     stats["skipped"] += 1
             supa.update("cardladder_raw", {"item_id": raw["item_id"]}, {"processed_at": now, "result": result})
-        if stats["added"]:
+        stats["cross_site"] = hold_cross_site()
+        if stats["added"] or stats["cross_site"]:
             supa.rpc("refresh_price_ranges")
 
 

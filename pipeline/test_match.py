@@ -240,3 +240,45 @@ def test_other_game_promo_codes_are_not_bandai_promos():
               "NR Naruto CCG Naruto Uzumaki PR001 Promo"]:
         r = M.match(t, LOT_WORDS, allow_bare=True)
         assert r and r[0]["id"] == "P:PR001", t
+
+
+def bare(title):
+    r = M.match(title, LOT_WORDS, allow_bare=True)
+    return r and r[0]["id"]
+
+
+def test_tournament_pack_reprints():
+    """TP1 reprints carry the original card's number; the title's TP1 / chibi decides (David, Jan 1 2027)."""
+    assert bare("SUPER RARE Vintage Bandai Naruto CCG Naruto Chibi Foil TP1 N019 1st Edition NM! Uzumaki") == "TP1:N-019b"
+    assert bare("Naruto Ccg Naruto Uzumaki 019 Lp-Mp 1st Edition Chibi Non Foil Rainbow Text") == "TP1:N-019b"
+    assert bare("Danzo - N-600 - Rare - 1st Edition Tournament pack 1 NM/LP - Naruto") == "TP1:N-600b"
+    assert bare("Kakashi Hatake - 333 - 1st Edition - Tournament Pack1 - Naruto") == "TP1:N-333b"
+    assert bare("Naruto CCG Shikamaru Nara Flexibility Super Rare 1st Edition Card US015 Tp1") == "TP1:N-US-015b"
+    # no TP1 and no chibi: still the original
+    assert bare("Naruto CCG N-019 Naruto Uzumaki Super Rare Unlimited Foil") == "1:N-019"
+    assert bare("Naruto CCG, Naruto Uzumaki, 019, 1st Edition, MP, Foil") == "1:N-019"
+    assert bare("Naruto CCG Shikamaru Nara US015 1st Edition") == "6:N-US-015"
+    # TP1 and TP2 share cards; the pack named decides
+    assert bare("2007 Tournament Pack 1 Naruto CCG Hinata Hyuga 879 NM") == "TP1:N-879"
+    assert bare("Naruto CCG Hinata Hyuga N-879 TP2 1st Edition") == "TP2:N-879"
+    assert bare("Naruto CCG GenCon \"Sakura Haruno (N-419)\" SJC Chibi Promo Ninja Card Bandai") == "P:N-419-GENCON"
+    assert bare("Bandai Naruto CCG TP2 Zabuza Momochi N875 1st Ed PSA Graded Foil POP 1") == "TP2:N-875"
+    # no letter, no set and no TP1: can't tell, so it isn't guessed (a Japanese Kizuna promo is also "#019 Naruto")
+    assert bare("2008 NARUTO CCG KIZUNA GET CAMPAIGN #019 NARUTO UZUMAKI/SASUKE UCHIHA PSA 10") is None
+    assert bare("2012 NARUTO SHIPPUDEN CCG TOURNAMENT PACK SERIES 4 #N711 OBITO UCHIHA BGS 8.5") == "TP4:N-711"
+
+
+def test_gen_con_and_set_27_reprints():
+    extra = [{"id": f"P:{n}", "set_id": "P", "number": n, "name": nm, "printings": ["Promo"], "editions": []}
+             for n, nm in (("N-419-GENCON", "Sakura Haruno"), ("N-548-GENCON", "Sasuke Uchiha"))] + \
+            [{"id": "27:N-912", "set_id": "27", "number": "N-912", "name": "Gama", "printings": ["Normal"], "editions": ["Unlimited"]}]
+    have = {c["id"] for c in extra}
+    sets = [dict(s, kind="Promo") if s["id"] == "P" else s for s in SETS]
+    mm = Matcher([c for c in CARDS if c["id"] not in have] + extra, sets)
+    b = lambda t: mm.match(t, LOT_WORDS, allow_bare=True)[0]["id"]
+    assert b("2009 Naruto CCG Sakura Haruno #N419 Promo Gen Con Indy Exclusive PSA 10 POP 1") == "P:N-419-GENCON"
+    assert b("Naruto CCG Sakura Haruno N-419 Super Rare 1st Edition") == "11:N-419"
+    assert b("Naruto Ccg Sasuke Uchiha N-548 Hp Chibi Super Rare Bandai Vintage") == "P:N-548-GENCON"
+    assert b("Gama N-912 S27 - Naruto Card CCG TCG - NM") == "27:N-912"
+    assert b("Gama N-912 1st Edition Naruto CCG") == "18:N-912"
+    assert b("Gama 912 Naruto CCG") == "18:N-912"

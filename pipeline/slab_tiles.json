@@ -23,6 +23,10 @@
   "note": "edge40 ratio 0.60 area 0.97 skew 2.5",
   "status": "ok"
  },
+ "choji-akimichi-n-us-120-psa-9-7739.jpg": {
+  "note": "whole photo ratio 0.59",
+  "status": "ok"
+ },
  "deidara-n-1337-cgc-10-606.jpg": {
   "note": "edge20 ratio 0.61 area 0.94 skew 2.0",
   "status": "ok"
@@ -267,10 +271,6 @@
   "note": "whole photo ratio 0.59",
   "status": "ok"
  },
- "pain-deva-path-itachi-uchiha-n-1096-psa-10-275.jpg": {
-  "note": "edge80 ratio 0.59 area 0.96 skew 2.2",
-  "status": "ok"
- },
  "pain-deva-path-itachi-uchiha-n-1096-psa-10-276.jpg": {
   "note": "skewed photo (5 degrees off straight-on)",
   "status": "noslab"
@@ -331,15 +331,15 @@
   "note": "edge20 ratio 0.59 area 0.97 skew 1.6",
   "status": "ok"
  },
- "sasuke-uchiha-n-236-psa-10-263.jpg": {
-  "note": "edge20 ratio 0.59 area 0.67 skew 0.6",
-  "status": "ok"
- },
  "sasuke-uchiha-n-496-psa-10-28.jpg": {
   "note": "edge20 ratio 0.59 area 0.98 skew 0.6",
   "status": "ok"
  },
  "sasuke-uchiha-n-547-psa-10-2285.jpg": {
+  "note": "edge40 ratio 0.63 area 0.59 skew 3.5",
+  "status": "ok"
+ },
+ "sasuke-uchiha-n-547b-psa-10-2285.jpg": {
   "note": "edge40 ratio 0.63 area 0.59 skew 3.5",
   "status": "ok"
  },

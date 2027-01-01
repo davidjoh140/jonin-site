@@ -89,3 +89,22 @@ def test_pop_cert_and_seller_codes_are_not_lots():
               "BANDAI Naruto CCG - Naruto PR 061 & Sasuke PR 062 - SEQUENTIAL PSA 10 1-of-1 SET",
               "PSA 10 2008 NARUTO CCG UNSTOPPABLE FORCE TINS #NUS122 & #NUS123 *SEQUENTIAL PSA*"]:
         assert len(card_numbers(t)) > 1, (t, card_numbers(t))
+
+
+def test_slabs_then_newest_go_first():
+    from import_cardladder import queue_order
+    rows = [{"title": "Naruto CCG Kakuzu 1001", "sold_on": "2026-12-31"}, {"title": "Naruto CCG N482 PSA 9", "sold_on": "2026-12-01"},
+            {"title": "Naruto CCG N482 BGS 9", "sold_on": "2026-12-20"}, {"title": "Naruto CCG Karin 925", "sold_on": "2026-12-05"}]
+    assert [r["sold_on"] for r in queue_order(rows)] == ["2026-12-20", "2026-12-01", "2026-12-31", "2026-12-05"]
+
+
+def test_one_sale_on_two_sites_is_held():
+    from import_cardladder import CROSS_MARK, cross_site
+    e = {"id": 1, "source": "eBay", "status": "approved", "card_id": "20:N-1096", "grader": "PSA", "grade": "10",
+         "price": "15000.0", "sold_at": "2026-12-31T18:03:20+00:00", "match_reason": ""}
+    f = dict(e, id=2, source="Fanatics", price=15000, sold_at="2026-12-30T12:00:00+00:00")
+    assert cross_site([e, f]) == [(f, e)]
+    for other in (dict(f, grade="9"), dict(f, price=14000), dict(f, sold_at="2026-12-20T12:00:00+00:00"),
+                  dict(f, match_reason=CROSS_MARK), dict(f, source="Private"), dict(f, source="eBay")):
+        assert cross_site([e, other]) == []
+    assert cross_site([dict(e, status="rejected"), f]) == []

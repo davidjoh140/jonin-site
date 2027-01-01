@@ -36,6 +36,9 @@ PROMO_TWINS = {
     "N-046": (_GOLD_NAME, None), "N-095": (_GOLD_NAME, None), "N-102": (_GOLD_NAME, None),
     "N-120": (_GOLD_NAME, None), "J-103": (_GOLD_NAME, None), "M-072": (_GOLD_NAME, None),
     "M-102": (_PROMO, None), "M-138": (_PROMO, None),                         # set launch promos
+    # Gen Con Indy cards (David, Jan 1 2027): the 2009 chibis and the 2011 Naruto & Yamato have their own art.
+    **{n: (re.compile(r"\b(GEN\s*CON|INDY|SJC|CHIBI|PROMO(TIONAL)?)\b"), None) for n in ("N-419", "N-465", "N-524", "N-548")},
+    "N-616": (re.compile(r"\b(GEN\s*CON|INDY|PROMO(TIONAL)?)\b"), None),
 }
 GAME_PHRASES = re.compile(r"\bNARUTO(?=\s+(CCG|TCG|CARD|CARDS|SHIPPUDEN|COLLECTIBLE|TRADING|BANDAI)\b)")
 # Dec 13 name-confirmed fallback: a number in the title ("#375", "N-761" for M-761, "C004" for N-C-004, "us008"
@@ -48,6 +51,15 @@ OTHER_GAME = re.compile(r"\b(KAYOU|MYTHOS|BORUTO|NR-?[A-Z]{1,3}-?\d)")
 OTHER_GAME_CODE = re.compile(r"\bNR(EA|SA)(?![A-Z])")
 # PLACEHOLDER (Dec 13): one-letter typos in card-name words this long or longer still count, on bare US numbers only.
 NAME_TYPO_MIN_LEN = 6
+# Tournament Pack reprints (David, Jan 1 2027): TP1 reprints older cards under the same printed number. We file them
+# with a "b" ("N-019b"), but sellers write "N-019 TP1", so those listings used to land on the original set card.
+# Every way of writing the pack is turned into "TOURNAMENT PACK 1 TP1" so the set's name and code both match.
+# The chibi cards among them are also sold as just "Chibi". PLACEHOLDER word list.
+TP_WORDS = re.compile(r"\b(?:(?:TOURNAMENT|TOURNEY|TOURN\.?)\s*PACKS?\s*(?:SERIES|SET|NO\.?)?\s*[-#]?\s*|TP\s*[-#]?\s*)([1-4])(?!\d)")
+REPRINT_WORDS = re.compile(r"\bTP1\b|\bCHIBIS?\b")
+REPRINT_NUM = re.compile(r"(?<=\d)B$")
+# Hero's Ascension reprinted older cards under their old number with an S27 symbol (Gama N-912, Gamaken N-1065).
+S27_WORDS = re.compile(r"\b(S\s?27|SET\s?27|SERIES\s?27|HERO[\u2019']?S\s+ASCENSION)\b")
 STOP = {"THE", "OF", "A", "AN", "AND", "TO", "NO", "JUTSU", "STYLE"}
 
 
@@ -76,7 +88,7 @@ def is_promo(c, sets):
 
 
 def promo_twin_words(c):
-    return PROMO_TWINS.get((c.get("number") or "").upper())
+    return PROMO_TWINS.get(printed_num(c))
 
 
 def says_promo(rule, t):
@@ -94,6 +106,46 @@ def promo_twin_pick(cards, t, sets):
     want = says_promo(rx.pop(), t)
     keep = [c for c in cards if is_promo(c, sets) == want]
     return keep or cards
+
+
+def norm_packs(t):
+    """Every spelling of a Tournament Pack -> "TOURNAMENT PACK 1 TP1"."""
+    return TP_WORDS.sub(r" TOURNAMENT PACK \1 TP\1 ", t)
+
+
+def is_reprint(c):
+    """A Tournament Pack reprint we number with a "b"."""
+    return str(c.get("set_id", "")).startswith("TP") and bool(REPRINT_NUM.search((c.get("number") or "").upper()))
+
+
+def printed_num(c):
+    """The number printed on the card: our own label is dropped ("N-548-GENCON" reads 548, "N-019b" reads 019)."""
+    n = (c.get("number") or "").upper()
+    return REPRINT_NUM.sub("", n) if is_reprint(c) else re.sub(r"-GENCON$", "", n)
+
+
+def reprint_pick(cards, t):
+    """A card and its TP1 reprint share the printed number: the title has to say TP1 (or chibi) for the reprint.
+    Any other title goes to the original card, as before."""
+    s27 = [c for c in cards if c.get("set_id") == "27"]
+    if s27 and len(s27) < len(cards):
+        cards = s27 if S27_WORDS.search(t) else [c for c in cards if c.get("set_id") != "27"]
+    re_, orig = [c for c in cards if is_reprint(c)], [c for c in cards if not is_reprint(c)]
+    if not re_ or not orig:
+        return cards
+    if re.search(r"\bTP1\b", t) or (REPRINT_WORDS.search(t) and not re.search(r"\bTP[2-4]\b", t)):
+        return re_
+    return orig
+
+
+def set_named(s, t, tw):
+    """The title names this set (by name or code). Tournament Packs go by code only: norm_packs always writes it, and
+    the loose "1" of "POP 1" used to turn "TP2 ... POP 1" into Tournament Pack 1 as well."""
+    code = bool(s.get("code")) and f" {s['code'].upper()} " in t
+    if str(s.get("id", "")).startswith("TP"):
+        return code
+    sw = set(words(s.get("name", "")))
+    return bool(sw and sw <= tw) or code
 
 
 def words(s):
@@ -123,6 +175,8 @@ class Matcher:
         self.by_num = defaultdict(list)
         for c in cards:
             self.by_num[_key(c["number"])].append(c)
+            if printed_num(c) != (c["number"] or "").upper():   # also under the number printed on the card
+                self.by_num[_key(printed_num(c))].append(c)
         # Promos printed with the same number as a different card (PR025 "To the Same Place" vs PR025B
         # "Sasuke Uchiha & Kakashi Hatake"): the B/R is Jonin's own label, eBay titles say "PR025".
         # File the labelled card under the printed number too, so the name decides which one it is.
@@ -146,7 +200,7 @@ class Matcher:
         """Returns (card, confidence, reason, printing, edition) or None.
         allow_bare: also try a bare number ("Third Hokage 968") when the title has no N-/J-/M- number;
         then the card's name must be in the title."""
-        t = " " + re.sub(r"\s+", " ", title.upper()) + " "
+        t = " " + re.sub(r"\s+", " ", norm_packs(title.upper())).strip() + " "
         if any(f" {w.upper()} " in t or w.upper() in t and " " in w for w in lot_words):
             return None
         if NOT_A_CARD.search(t) or OTHER_LANG.search(t) or OTHER_GAME_CODE.search(t):
@@ -161,7 +215,7 @@ class Matcher:
         if len(nums) != 1:            # no number, or several cards in one listing
             return None
         num = nums.pop()
-        cands = self._r_card(num, t) or self.by_num.get(_key(num), [])
+        cands = self._r_card(num, t) or reprint_pick(self.by_num.get(_key(num), []), t)
         if not cands:
             return self._by_digits(t)
         tw = set(words(GAME_PHRASES.sub(" ", t)))  # "Naruto CCG" is the game, not the character
@@ -170,8 +224,7 @@ class Matcher:
             nw = words(c["name"])
             name = sum(w in tw for w in nw) / len(nw) if nw else 0
             s = self.sets.get(c["set_id"], {})
-            set_hit = bool(set(words(s.get("name", ""))) and set(words(s.get("name", ""))) <= tw) or \
-                bool(s.get("code") and f" {s['code'].upper()} " in t) or \
+            set_hit = set_named(s, t, tw) or \
                 bool(ALT_ART.search(t) and (s.get("kind") == "Tin" or "(TIN)" in s.get("name", "").upper())
                      and "BLACK & GOLD" not in " ".join(c.get("printings") or []).upper())
             rx = promo_twin_words(c)
@@ -230,6 +283,7 @@ class Matcher:
                 for c in self.by_num.get(_key(f"{pre}-US-{n:03d}"), []):
                     if name_in(words(c["name"]), tw):
                         hits.append(c)
+        hits = reprint_pick(hits, t)
         if len({c["id"] for c in hits}) != 1:
             return None
         card = hits[0]
@@ -259,11 +313,11 @@ class Matcher:
                 if name_in(words(c["name"]), tw):
                     hits[c["id"]] = c
         cards = list(hits.values())
+        if REPRINT_WORDS.search(t) or any(c.get("set_id") == "27" for c in cards):   # only when the title says so; "#019 ... Naruto Uzumaki" alone stays unclear, as before
+            cards = reprint_pick(cards, t)
         if len(cards) > 1:            # same card in several sets: the set named in the title, else the foil named
             def set_hit(c):
-                s = self.sets.get(c["set_id"], {})
-                sw = set(words(s.get("name", "")))
-                return bool(sw and sw <= tw) or bool(s.get("code") and f" {s['code'].upper()} " in t)
+                return set_named(self.sets.get(c["set_id"], {}), t, tw)
             cards = [c for c in cards if set_hit(c)] or cards
         cards = promo_twin_pick(cards, t, self.sets)
         if len(cards) > 1:
@@ -296,7 +350,7 @@ class Matcher:
                     nw = words(c["name"])
                     if nw and all(w in tw for w in nw):
                         hits.append(c)
-        hits = promo_twin_pick(list({c["id"]: c for c in hits}.values()), t, self.sets)
+        hits = promo_twin_pick(reprint_pick(list({c["id"]: c for c in hits}.values()), t), t, self.sets)
         ids = {c["id"] for c in hits}
         if len(ids) != 1:             # nothing, or ambiguous (reprint in several sets / several cards)
             return None

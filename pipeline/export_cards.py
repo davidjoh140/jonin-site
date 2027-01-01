@@ -438,9 +438,10 @@ def top100_lists(sales, n=None):
 def is_promo_printing(p):
     """A promo printing of a card: its name starts with "Promo" (Kiba N-US-010 "Promo") or it is a prize card
     ("1st Place prize"). David, Dec 13 2026: these count as promos when browsing, even on regular set cards.
-    "Platinum" (silver-lettering reprints) counts as a promo too (David, Dec 15 2026)."""
+    "Platinum" (silver-lettering reprints) counts as a promo too (David, Dec 15 2026), and so do the full art foils of
+    Tournament Pack 4 ("Full Art": Tenten, Utakata; Jan 1 2027)."""
     p = (p or "").strip().lower()
-    return p.startswith("promo") or p.startswith("platinum") or "prize" in p
+    return p.startswith("promo") or p.startswith("platinum") or p.startswith("full art") or "prize" in p
 
 
 def printing_scans(scans, url_for=lambda p: p):

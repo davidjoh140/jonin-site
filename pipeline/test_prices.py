@@ -312,3 +312,23 @@ def test_card_name_is_not_a_foil():
     assert prices.parse_printing("Naruto CCG Water Shock Wave #153 1st Ed", c)[0] != "Wavy foil"
     assert prices.parse_printing("Naruto CCG Water Style: Water Shock Wave Wavy Foil #153", c) == ("Wavy foil", False)
     assert prices.parse_printing("Water Shock Wave Diamond foil", c) == ("Diamond foil", False)
+
+
+def test_special_printings_of_set_cards():
+    """Full art promos, alternate arts and prize cards (David, Jan 1 2027), checked against listing photos."""
+    fa = {"id": "25:N-1439", "set_id": "25", "name": "Sasuke Uchiha", "rarity": "Common", "printings": ["Normal", "Flat foil", "Promo"], "editions": ["1st Edition"]}
+    p = lambda t, c: prices.parse_printing(t, c)[0]
+    assert p("2012 NARUTO CCG SERIES 25: KAGE SUMMIT ORGANIZED PLAY #N1439 SASUKE UCHIHA PSA 9", fa) == "Promo"
+    assert p("Naruto CCG, Sasuke Uchiha, 1439, MP/LP, Foil", fa) == "Promo"           # no stamp named: the full art
+    assert p("Naruto CCG Sasuke Uchiha 1439 1st Edition Foil", fa) == "Flat foil"
+    assert p("Naruto CCG Sasuke Uchiha 1439", fa) == "Normal"
+    tt = dict(fa, id="TP4:N-1335", set_id="TP4", name="Tenten", printings=["Normal", "Flat foil", "Full Art"])
+    assert p("Naruto Bandai CCG TCG - Tenten Foil Full Art 1335 TP4 LP Endless Arsenal", tt) == "Full Art"
+    s26 = dict(fa, id="26:N-1521", set_id="26", name="Anko Mitarashi", editions=["Unlimited"])
+    assert p("Naruto CCG Anko Mitarashi 1521 Foil", s26) != "Promo"                    # set 26 has no stamp to go by
+    alt = dict(fa, id="5:N-187", set_id="5", name="Naruto Uzumaki", printings=["Normal", "Diamond foil", "Wavy foil", "Promo"])
+    assert p("Naruto CCG Promo - Naruto Uzumaki 187 -Alternate Art", alt) == "Promo"
+    assert p("Naruto CCG Naruto Uzumaki N-187 Diamond Foil", alt) == "Diamond foil"
+    assert p("Naruto Uzumaki N-187 Promo Naruto Card Game", alt) == "?"
+    lee = dict(fa, id="13:N-571", set_id="13", name="Rock Lee", printings=["Normal", "Flat foil", "1st Place prize"])
+    assert p("Naruto CCG Rock Lee 1st Place Winner Foil Promo Card N-571", lee) == "1st Place prize"

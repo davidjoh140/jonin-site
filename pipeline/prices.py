@@ -84,12 +84,55 @@ def strip_card_name(t, card):
     return t
 
 
+# Special versions of a set card kept as printings of that card (David, Dec 13 2026 and Jan 1 2027): event prizes, full
+# art promos and alternate art promos. Rules checked against listing photos on Jan 1 2027. PLACEHOLDER word lists.
+_PRIZE = re.compile(r"\b(1ST|FIRST)\s*PLACE\b|\bWINNERS?\b|\bPRIZE\b")
+_SJC = re.compile(r"\bSJC\b|\bSHONEN\s*JUMP\s*CHAMPIONSHIP\b")
+_SPECIAL = re.compile(r"\bFULL\s*ART\b|\bALT(ERNATE|ERNATIVE)?\.?\s*(ART|IMAGE)\b|\bORGANI[SZ]ED\s*PLAY\b|\bSTAMPED\b"
+                      r"|\bPARTICIPATION\b|\bPROMO(TIONAL)?S?\b|\bTINS?\b")
+_FIRST_ED = re.compile(r"\b(1ST|FIRST)\b(?!\s*PLACE)")
+# In these sets every regular foil carries a 1st Edition stamp and the full art promo has none, so a foil sold with no
+# "1st" in the title is the full art (24 of 24 by photo). Set 26 has no stamp at all: there the words have to say it.
+_UNSTAMPED_FOIL_IS_PROMO = {"23", "24", "25", "TP4"}
+
+
+# Cards whose "Promo" is the collector tin version with different art. Sellers also write "promo" on the silver (platinum)
+# reprint of the regular art (Shikamaru N-US-014), so here "promo" alone is unclear and waits for review.
+ALT_ART_PROMOS = {"4:N-140", "5:N-187", "8:N-270", "6:N-US-006", "6:N-US-010", "6:N-US-012", "6:N-US-013", "6:N-US-014",
+                  "6:N-US-027", "6:N-US-035"}
+_ALT_WORDS = re.compile(r"\bALT(ERNATE|ERNATIVE)?\.?\s*(ART|IMAGE)\b|\bTINS?\b")
+
+
+def special_printing(t, card):
+    """"1st Place prize" / "Promo" / "Full Art" ... when the title points at that version of a set card, else None."""
+    opts = card.get("printings") or []
+    if "Normal" not in opts:
+        return None
+    for p in opts:
+        if p == "1st Place prize" and _PRIZE.search(t) or p.startswith("Shonen Jump") and _SJC.search(t):
+            return p
+    p = next((x for x in opts if x in ("Promo", "Full Art")), None)
+    if not p or re.search(r"\bPLATINUM\b|\bSILVER\b|\bDIAMOND\b|\bWAVY\b|\bPRISM\b|\bSPIRAL\b", t) or NON_FOIL.search(t) and "Flat foil" in opts:
+        return None
+    if card.get("id") in ALT_ART_PROMOS:
+        return p if _ALT_WORDS.search(t) else UNKNOWN if re.search(r"\bPROMO", t) else None
+    first = _FIRST_ED.search(t)
+    if "FULL ART" in t or _SPECIAL.search(t) and not (first and "Flat foil" in opts):
+        return p
+    if set_of(card) in _UNSTAMPED_FOIL_IS_PROMO and ANY_FOIL.search(t) and not first:
+        return p
+    return None
+
+
 def parse_printing(title, card, printing_from_matcher=""):
     """(printing, assumed). UNKNOWN when the title can't tell which version it is."""
     opts = card.get("printings") or []
     t = strip_foil_text(title)
     foil_text = t != title.upper()
     t = strip_card_name(t, card)
+    special = special_printing(t, card)
+    if special:
+        return special, False
     if len(opts) == 1:
         # checklist says this card only comes non-foil but the title says foil: let David check it
         if opts[0] == "Normal" and ANY_FOIL.search(t) and not NON_FOIL.search(t):
@@ -108,7 +151,10 @@ def parse_printing(title, card, printing_from_matcher=""):
         return "Super Rare", False
     if ANY_FOIL.search(t):
         # A promo with one foil kind: "foil" means that one (David, Dec 22 2026), unless the title names another kind.
-        foils = [p for p in opts if p not in ("Normal", plain) and "Starter" not in p]
+        foils = [p for p in opts if p not in ("Normal", plain) and "Starter" not in p
+                 and not (plain == "Normal" and (p in ("Promo", "Full Art") or "prize" in p))]
+        if plain == "Normal" and "Promo" in opts and set_of(card) == "26":
+            return UNKNOWN, False     # full art promo or regular foil: nothing printed tells them apart, photo needed
         if len(foils) == 1 and not (plain == "Promo" and any(re.search(pat, t) for pat, _ in FOIL_WORDS)):
             return foils[0], False
         return UNKNOWN, False     # "foil" but the card has several foil kinds

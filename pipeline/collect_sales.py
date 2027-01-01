@@ -30,6 +30,7 @@ import sealed
 import settings as cfg
 import slab_numbers
 import supa
+import unmatched
 from ebay_psa import EBAY, Budget, OutOfCalls, big, ebay_token, fetch_image
 from match import Matcher
 
@@ -184,7 +185,7 @@ def ebay_item(utok, external_id, missing_ok=False):
         code = err.findtext("e:ErrorCode", default="", namespaces=NS)
         if code in ("931", "932", "16110", "21916984", "21917053"):   # token invalid / expired / revoked
             raise TokenError(err.findtext("e:LongMessage", default=code, namespaces=NS))
-        if missing_ok and code == "17":                               # not in eBay's records (ended > ~90 days, or deleted)
+        if missing_ok and code in ("17", "1505"):                               # not in eBay's records (ended > ~90 days, or deleted)
             return {"missing": True}
         return None
     item = x.find("e:Item", NS)
@@ -228,6 +229,8 @@ def ebay_item(utok, external_id, missing_ok=False):
     if sold_out and cur == "USD":
         record = {"sold": True, "price": price, "qty_sold": qty, "best_offer_accepted": bo}
     return {"record": record, "summary": summary, "live": live and not sold_out, "qty_sold": qty, "qty_listed": listed,
+            "seller": f("e:Seller/e:UserID") or None, "started_at": f("e:ListingDetails/e:StartTime") or None,
+            "ended_at": f("e:ListingDetails/e:EndTime") or None,   # relist check (Dec 26)
             "_raw_currency": raw.get("currencyID", "USD") if raw is not None else None}
 
 
@@ -537,6 +540,7 @@ def main():
         budget = Budget(cfg.SALES_MAX_CALLS_PER_RUN)
         rows, seen_ids = {}, set()
         unnumbered = {}                                       # slabs with no card number in the title (slab_numbers.py)
+        nomatch = {}                                          # listings no card fits, kept for review (unmatched.py)
         srows = {}                                            # sealed listings (sealed.py)
         try:
             products = supa.select("products")
@@ -561,6 +565,10 @@ def main():
                 rows[row["external_id"]] = row
             elif slab_numbers.is_candidate(it, matcher):
                 unnumbered[f"ebay:{it['itemId']}"] = it
+            else:                                             # no card for it: kept for review (db/164, Jan 1)
+                um = unmatched.row(it, iso(t))
+                if um:
+                    nomatch[um["external_id"]] = um
         last = last_full_sweep()
         full = last is None or t - last >= timedelta(minutes=cfg.SALES_FULL_SWEEP_MINUTES - 5)
         window = f"buyingOptions:{{AUCTION}},itemEndDate:[{iso(t)}..{iso(t + timedelta(minutes=cfg.SALES_ENDING_WINDOW_MINUTES))}]"
@@ -619,6 +627,13 @@ def main():
         batch = list(rows.values())
         for i in range(0, len(batch), 500):
             supa.upsert_skipping_conflicts("listings", batch[i:i + 500], "external_id")
+        try:                                                  # never stops the price run
+            um = [v for k, v in nomatch.items() if k not in rows][:unmatched.MAX_PER_RUN]
+            if um:
+                supa.upsert("unmatched_listings", um, "external_id")
+            stats["unmatched"] = len(um)
+        except Exception as e:
+            stats["unmatched_error"] = str(e)[:200]
         try:
             sb = list(srows.values())
             for i in range(0, len(sb), 500):
@@ -741,6 +756,12 @@ def main():
                 stats["sold_check"] = "skipped: no eBay token"
         except Exception as e:                                # never stops card prices
             stats["sold_check"] = f"error: {e}"[:200]
+        try:                                                  # 3c. sold, then put up again by the seller (Dec 26)
+            if utok:
+                import relist_check
+                stats["relist_check"] = relist_check.sweep(utok, t)
+        except Exception as e:                                # never stops card prices
+            stats["relist_check"] = f"error: {e}"[:200]
         try:                                                  # 4. A05: unknown edition / foil from item details
             fill_versions(tok, {c["id"]: c for c in matcher_cards}, stats, t)
         except Exception as e:                                # never stops card prices

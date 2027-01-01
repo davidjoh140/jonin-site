@@ -266,6 +266,16 @@ IG_FOOT = '<div class="igrow"><a class="igbtn" href="https://www.instagram.com/j
 IG_END = ('<div class="igend"><p>Get Naruto CCG news and top sales in your feed.</p>'
           f'<a class="igbtn" href="{IG_URL}" target="_blank" rel="noopener">{IG_SVG}<span>Follow <b class="h">@jonin.cards</b></span></a></div>\n')
 
+# Search box in the top bar (David, Dec 26 2026, design A). Works without JavaScript as a link to the homepage;
+# public/search.js adds the dropdown. Colours and layout: "Search box in the top bar" in prem.css.
+HEADER_SEARCH = ('<div class="hs" id="hs"><form class="hsf" action="/" role="search"><div class="hsi">'
+                 '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>'
+                 '<input type="search" placeholder="Card, character or number" aria-label="Search cards, characters, sets and card numbers" '
+                 'autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" role="combobox" '
+                 'aria-autocomplete="list" aria-expanded="false" aria-controls="hsug">'
+                 '<button type="button" class="hsx" aria-label="Clear search" hidden>×</button></div>'
+                 '<button type="button" class="hsc">Cancel</button></form>'
+                 '<div class="hsug" id="hsug" role="listbox" aria-label="Search suggestions" hidden></div></div>')
 HEAD = '''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -286,12 +296,14 @@ HEAD = '''<!DOCTYPE html>
 {ld}
 </head>
 <body>
-<header><div class="hw"><a class="logo" href="/" aria-label="Jonin home"><span class="jc" aria-hidden="true"><i></i><i><b>J</b></i></span><span aria-hidden="true">JONIN</span></a>
+<header class="hsh"><div class="hw"><a class="logo" href="/" aria-label="Jonin home"><span class="jc" aria-hidden="true"><i></i><i><b>J</b></i></span><span aria-hidden="true">JONIN</span></a>
+{hsearch}
 <nav><a href="/">Cards</a><a href="/sets/">Sets</a><a href="/characters/">Characters</a><div class="pxm"><a href="/price-guide/">Prices</a><div class="pxd"><div class="pxb"><a href="/price-guide/">Price guide</a><a href="/report-sale/">Report a sale</a></div></div></div><a class="fsn" href="/slabs/">For sale<b class="fsn-n" hidden></b></a><a href="/lists/">Rankings</a><a href="/sealed/">Sealed</a><a class="nvn" href="/news/">News</a><div class="pxm"><a href="/articles/">Guides</a><div class="pxd"><div class="pxb"><a href="/articles/">All guides</a><a href="/news/">News</a></div></div></div><div class="pn"><a class="pnb" href="/club/">Jonin Club</a><div class="pdd"><div class="scr"><i class="rod"></i><div class="paper"><div class="in"><div class="pad"><p class="pdh">Free with a Jonin account</p><ul><li>Alerts for the cards you&#39;re hunting, on the site, by Discord DM or by email</li><li>Alt Art /20 sniper: a ping the moment a limited alt art is listed</li><li>Buy and sell posts from the Naruto CCG marketplaces</li><li>Average sold price and an estimate for every version</li><li>Every sale, by edition, foil and grade</li><li>Collection value and spreadsheet export</li></ul><a class="go" href="/club/">See what’s free →</a></div></div></div><i class="rod"></i></div></div></div></nav>{igh}</div></header>
 <main>
 '''
 FOOT = '''</main>
 <footer>{igf}Jonin is a fan-made database for the original Bandai Naruto Collectible Card Game (2006–2013) and Bandai's new Naruto Card Game (2027). Not affiliated with Bandai, Shueisha or Masashi Kishimoto. As an eBay Partner, Jonin may be compensated if you make a purchase (#ad).{amz} <span class="flinks"><a href="/sets/">Sets</a> · <a href="/characters/">Characters</a> · <a href="/price-guide/">Prices</a> · <a href="/top-100/">Top 100</a> · <a href="/lists/">Rankings</a> · <a href="/sealed/">Sealed</a> · <a href="/news/">News</a> · <a href="/articles/">Guides</a> · <a href="/club/">Jonin Club</a> · <a href="/sell/">Sell your cards</a> · <a href="/about/">About</a> · <a href="/help/">How Jonin works</a> · <a href="/updates/">What’s new</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></span></footer>
+<script src="/search.js?v={hsv}" defer></script>
 <script src="/feedback.js?v={fbv}" defer></script>
 <script src="/whatsnew.js?v={wnv}" defer></script>
 </body></html>
@@ -3340,10 +3352,31 @@ def search_index(sets, chars, char_lists, mv_chars, list_urls, sealed, articles,
     }
 
 
+def search_cards(d):
+    """public/search-cards.json: just enough of cards.json for the top bar search (public/search.js), loaded the first time
+    someone taps the box. Cards are [set, number, name, rarity code, thumb, price text, sort value]. The price text follows
+    the same rules as band()/gband() in home.js: raw range first, else the graded headline with its grade."""
+    th = 'https://img.jonin.cards/site/t/'
+
+    def rng(p, one):
+        lo, hi = ('$' + (f'{round(v):,}' if v >= 100 else f'{v:g}') for v in p)
+        return f'Last sold ~{lo}' if one else f'about {lo}' if lo == hi else f'{lo}–{hi}'
+
+    def price(c):
+        if len(c.get('pr') or []) == 2:
+            return rng(c['pr'], c.get('prn') == 1), c['pr'][1]
+        if len(c.get('gh') or []) == 2:
+            return f"{c.get('ghg') or 'Graded'} · {rng(c['gh'], c.get('ghn') == 1)}", 0
+        return '', 0
+    return {'th': th, 'sets': [[s['id'], s['name']] for s in d['sets']],
+            'cards': [[c['s'], c['n'], c['name'], c.get('src') or '', (c.get('th') or c.get('img') or '').replace(th, ''), *price(c)]
+                      for c in d['cards']]}
+
+
 def main():
     global HEAD, FOOT
-    FOOT = FOOT.replace('{fbv}', file_version('feedback.js')).replace('{wnv}', file_version('whatsnew.js'))
-    HEAD = HEAD.replace('{igh}', IG_HEADER).replace('{cssv}', css_version()).replace('{premv}', file_version('prem.css')).replace('{fbv}', file_version('feedback.js')).replace('{acctv}', file_version('acct.js'))
+    FOOT = FOOT.replace('{hsv}', file_version('search.js')).replace('{fbv}', file_version('feedback.js')).replace('{wnv}', file_version('whatsnew.js'))
+    HEAD = HEAD.replace('{hsearch}', HEADER_SEARCH).replace('{igh}', IG_HEADER).replace('{cssv}', css_version()).replace('{premv}', file_version('prem.css')).replace('{fbv}', file_version('feedback.js')).replace('{acctv}', file_version('acct.js'))
     d = json.load(open(os.path.join(ROOT, 'cards.json'), encoding='utf-8'))
     # Small card list for /alerts/ (David, Dec 1 alerts cleanup): set names + [set, number, name, versions, editions, thumb, rarity],
     # thumbs shortened to their file name under TH_BASE. ~100 KB gzipped instead of the 250 KB cards.json.
@@ -3352,6 +3385,7 @@ def main():
             'cards': [[c['s'], c['n'], c['name'], c.get('v', []), c.get('ed', []),
                        (c.get('th') or c.get('img') or '').replace(TH_BASE, ''), c.get('r', '')] for c in d['cards']]}
     write(os.path.join(ROOT, 'alerts-cards.json'), json.dumps(lite, separators=(',', ':'), ensure_ascii=False) + '\n')
+    write(os.path.join(ROOT, 'search-cards.json'), json.dumps(search_cards(d), separators=(',', ':'), ensure_ascii=False) + '\n')
     global BANDS
     BANDS = d.get('bands') or BANDS
     sets = d['sets']
