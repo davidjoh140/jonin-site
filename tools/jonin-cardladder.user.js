@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Jonin: Card Ladder sales
 // @namespace    https://jonin.cards
-// @version      1.1
+// @version      1.2
 // @description  Once a day, reads new Naruto sales from Card Ladder in David's own browser and sends them to Jonin.
 // @match        https://app.cardladder.com/*
 // @match        https://www.cardladder.com/*
@@ -143,9 +143,10 @@
   }
 
   // Card Ladder loads more when it hears a scroll, and Chrome sends none to a hidden tab, so the script sends it itself.
-  // (v1.0 pulled the tab to the front instead, which kept interrupting David.)
+  // 'instant' matters: Card Ladder's page scrolls with an animation, and a hidden tab never plays it, so the page stayed
+  // at the top and the list "stopped loading" (v1.1).
   function loadMore() {
-    document.querySelector('div.results').lastElementChild.scrollIntoView();
+    document.querySelector('div.results').lastElementChild.scrollIntoView({ behavior: 'instant', block: 'end' });
     window.dispatchEvent(new Event('scroll'));
   }
 
@@ -167,7 +168,7 @@
       const n = items().length;
       if (bad > n / 4) throw new Error('Card Ladder changed its page, so the script can\'t read it. Tell Claude.');
       if (batch.length) { job.read += batch.length; job.fresh += await stage(batch); setJob(job); }
-      msg(`Search ${job.i + 1} of ${SEARCHES.length}: back to ${oldest}. New: ${job.fresh}`);
+      msg(`Working, search ${job.i + 1} of ${SEARCHES.length}: back to ${oldest}. New: ${job.fresh}`);
       if (oldest < since) return;
       let more = false;
       for (let tries = 0; tries < 3 && !more; tries++) { loadMore(); more = await waitFor(() => items().length > n, 8000); }
@@ -181,6 +182,9 @@
   }
 
   async function run(job) {
+    const go = document.querySelector('#jcl-go');
+    go.style.display = 'none';                   // a second click would start over
+    msg(`Working, search ${job.i + 1} of ${SEARCHES.length}. You can use other tabs.`);
     try {
       await collect(job);
       job.i++;
@@ -194,6 +198,7 @@
       msg('Stopped: ' + e.message);
       document.title = '⚠ Jonin: Card Ladder';
     }
+    go.style.display = '';
   }
 
   // ---- logged out: Card Ladder sends the tab to its public site ----
