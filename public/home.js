@@ -98,7 +98,10 @@ const tog=(a,v)=>a.includes(v)?a.filter(x=>x!==v):[...a,v];
 // Dashes, spaces, # and leading zeros are ignored; a bare number matches that number in any prefix (N-012, J-012…).
 const numKey=x=>x.toUpperCase().replace(/[#\s-]/g,'').replace(/(^|[A-Z])0+(?=\d)/g,'$1');
 function numHit(w,n){if(!/\d/.test(w))return false;const k=numKey(w),cn=numKey(n);
-  if(/^\d+[A-Z]?$/.test(k))return cn.replace(/^[A-Z]+/,'')===k;return cn===k}
+  // Our own label after the printed number (019b = the Tournament Pack 019, 1053-ALT, PR005R) isn't typed by visitors,
+  // so "019" finds every card with 019 printed on it (David, Jan 1 2027). Typing the letter still narrows to that card.
+  const bare=/[A-Z]$/.test(k)?cn:cn.replace(/(\d)[A-Z]+$/,'$1');
+  if(/^\d+[A-Z]*$/.test(k))return bare.replace(/^[A-Z]+/,'')===k;if(/^US\d/.test(k))return bare.replace(/^[A-Z]*(?=US\d)/,'')===k;return bare===k}
 // Search aliases: squashed or alternate spellings for terms in card notes (add more as they come up).
 const ALIAS={gencon:'gen con',e3expo:'e3',sdcc:'comic con',comiccon:'comic con'};
 // Alt arts: "alt arts", "altart", "alt-art", "alternate/alternative art" all search as "alt art" (the rarity is "Alt Art /20").
