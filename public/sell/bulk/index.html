@@ -91,7 +91,7 @@
 <tr><td><label for="n-nr" style="margin:0;font-weight:500">Gold or rainbow name</label></td><td data-r="nr">10¢</td><td><input id="n-nr" data-n="nr" type="text" inputmode="numeric" maxlength="7" placeholder="0" autocomplete="off"></td></tr>
 <tr><td><label for="n-nf" style="margin:0;font-weight:500">Foils, any kind</label></td><td data-r="nf">40¢</td><td><input id="n-nf" data-n="nf" type="text" inputmode="numeric" maxlength="7" placeholder="0" autocomplete="off"></td></tr>
 </tbody></table>
-<p class="pay" style="margin-bottom:0"><b>We cover shipping on <span data-c="free">1,000</span>+ ninjas.</b> <span data-c="min">500</span> ninja minimum.</p>
+<p class="pay" style="margin-bottom:0"><b>We cover shipping on <span data-c="free">1,000</span>+ ninjas.</b> <span data-c="min">250</span> ninja minimum.</p>
 <h2 class="bh">Got jutsus, missions or clients?</h2>
 <p class="pay" style="margin-bottom:12px">Collectors want ninjas, and there's very little demand for the rest. We'll take them along with your ninjas, but we can't pay much. They can't outnumber your ninjas.</p>
 <table class="bk"><thead><tr><th scope="col">Jutsus, missions, clients</th><th scope="col">Each</th><th scope="col">How many?</th></tr></thead><tbody>
@@ -101,7 +101,7 @@
 <p class="pay" style="margin-bottom:0">Please keep ninjas in their own stack.</p>
 <div class="tot" aria-live="polite"><b id="tv">$0.00</b><span id="tn">Add your counts to see your total</span></div>
 <h2 class="bh">Find a big card? You get paid for it.</h2>
-<p class="pay">We pull any card worth $<span data-c="pm">20</span>+, ninja or not, and pay <span data-c="pp">50</span>% of its Jonin price, adjusted for condition.</p>
+<p class="pay">We pull cards worth $<span data-c="pm">10</span>+, ninja or not, and pay <span data-c="pp">50</span>% of their value, based on recent sales and condition. If a card has only one recorded sale, we check it by hand.</p>
 <h2 class="bh">Where should we send your money?</h2>
 <div style="display:grid;gap:14px;margin-top:10px">
 <div><label for="f-name">Your name</label><input id="f-name" name="name" type="text" autocomplete="name" maxlength="120"></div>
@@ -127,7 +127,7 @@
 (function(){
 // Bulk buying (David, Dec 31 2026). Rates come live from bulk_rates() (edited in Jonin Hub); the numbers in the page are the fallback.
 var SUPA='https://cfzpayanhvvqtkuqfgof.supabase.co',KEY='sb_publishable_ZR1zggWL9FxxwfwoIASwSg_YDV3Nvfe';
-var C={rates:{nc:.04,nr:.10,nf:.40,oc:.01,of:.10},min_ninjas:500,free_label_ninjas:1000,pull_min:20,pull_pct:50,pay_days:3,open:true};
+var C={rates:{nc:.04,nr:.10,nf:.40,oc:.01,of:.10},min_ninjas:250,free_label_ninjas:1000,pull_min:10,pull_pct:50,pay_days:3,open:true};
 var f=document.getElementById('sf'),err=document.getElementById('ferr'),btn=document.getElementById('sbtn'),tv=document.getElementById('tv'),tn=document.getElementById('tn');
 var $a=function(q){return [].slice.call(f.querySelectorAll(q))},num=function(n){return Number(n).toLocaleString('en-US')};
 var usd=function(v){return '$'+Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})};

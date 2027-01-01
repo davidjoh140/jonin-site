@@ -42,7 +42,7 @@ export function build(kind: string, o: Row, cfg: Row) {
     rows["Total"] = usd(o.final_total);
     return rows;
   };
-  const pull = p(`If we find a card worth $${T.pull_min} or more, we'll pull it and pay you ${T.pull_pct}% of its Jonin price, adjusted for condition.`);
+  const pull = p(`If we find a card worth $${T.pull_min} or more, we'll pull it and pay you ${T.pull_pct}% of its value, based on recent sales and condition. If a card has only one recorded sale, we check it by hand.`);
   if (kind === "received") {
     return mk("We got your bulk order", "Hold on to your cards until you hear from us.", [
       h(`Hi ${first}, we got your bulk order.`),

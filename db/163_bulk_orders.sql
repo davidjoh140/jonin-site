@@ -8,10 +8,11 @@ create table if not exists public.bulk_config (
   -- $ per card. nc = ninja common/uncommon, nr = ninja gold/rainbow name, nf = ninja foil,
   -- oc = jutsu/mission/client regular, of = jutsu/mission/client foil.
   rates jsonb not null default '{"nc":0.04,"nr":0.10,"nf":0.40,"oc":0.01,"of":0.10}',
-  min_ninjas int not null default 500,
+  min_ninjas int not null default 250,
   free_label_ninjas int not null default 1000,
-  pull_min numeric not null default 20,      -- cards worth this much are pulled and paid separately
-  pull_pct numeric not null default 50,      -- % of the Jonin price paid for pulled cards
+  pull_min numeric not null default 10,      -- cards worth this much (NM) are pulled and paid separately
+  -- Value for a pull (David, Jan 1 2027): 2+ sales = the lowest of the last two sales and the Jonin price; 1 sale = David sets it by hand.
+  pull_pct numeric not null default 50,      -- % of that value paid, adjusted for condition (LP 60, MP 38, HP 24)
   tolerance_pct numeric not null default 5,  -- PLACEHOLDER: shortfall that needs the seller's OK
   pay_days int not null default 3,           -- PLACEHOLDER: business days to pay after arrival
   ship_to text not null default '',          -- where boxes go; private, only emailed to approved sellers
