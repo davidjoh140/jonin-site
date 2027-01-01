@@ -18,7 +18,6 @@ import supa
 from match import Matcher
 
 MAX_AGE_DAYS = 365      # PLACEHOLDER (David, Dec 1): last 1 year of Card Ladder history
-EBAY_PER_RUN = 50       # PLACEHOLDER (Jan 1 2027): eBay lookups per run. The sales collector needs most of the 5,000 a day.
 SOLD_HOUR_UTC = 12      # PLACEHOLDER: Card Ladder gives the sale date only
 TYPES = {"Auction": ("auction", "final"), "Fixed Price": ("buy_it_now", "final"),
          "Best Offer": ("best_offer", "offer_accepted")}  # CL shows the accepted Best Offer price
@@ -64,6 +63,31 @@ SLAB = re.compile(r"\b(?:PSA|BGS|CGC|TAG)\b", re.I)
 def queue_order(rows):
     """Slabs first (David, Dec 31), then newest sale first, so a backlog never holds up what matters most."""
     return sorted(sorted(rows, key=lambda r: r["sold_on"], reverse=True), key=lambda r: not SLAB.search(r["title"]))
+
+
+SLAB_WORDS = re.compile(r"\b(?:PSA|BGS|CGC|TAG|BECKETT|GEM\s?MT|GEM MINT)\s?(?:\d|GEM|MINT|[A-Z]+ )|\bGEM MT\b|\bPSA\b", re.I)
+SEVERAL = re.compile(r"\((?:x\s?)?[2-9]\)|\bx\s?[2-9]\b|\b[2-9]\s?x\b|\blot\b|\bplayset\b|\bset of\b|\bbundle\b", re.I)
+FIRST_ED_SETS = {str(n) for n in range(13, 26)}      # auto_approve_sales has the same rule: no Unlimited in sets 13-25
+
+
+def unsure(sale, set_id, rng=None):
+    """Why this sale needs David's eyes, or None when the card is certain (David, Jan 1 2027: Card Ladder sales go
+    straight in, "as long as you are sure of the card"). Same guards as auto_approve_sales, except that a matching number
+    plus the card's full name is enough. rng: (low, high) of the same card version in price_ranges."""
+    why, title = sale.get("match_reason") or "", sale.get("title") or ""
+    if (sale.get("confidence") or 0) < 0.9 and "full name" not in why:
+        return "card number and name don't both match"
+    if sale.get("printing") == "?":
+        return "foil not known"
+    if sale.get("edition") == "?" or (str(set_id) in FIRST_ED_SETS and sale.get("edition") == "Unlimited"):
+        return "edition not clear"
+    if (sale.get("grader") or "Raw") == "Raw" and SLAB_WORDS.search(title):
+        return "looks graded, but no grade was read"
+    if SEVERAL.search(title):
+        return "may be more than one card"
+    if rng and rng[0] and rng[1] and not rng[0] / 3 <= sale["price"] <= rng[1] * 3:
+        return "price far from this card's other sales"
+    return None
 
 
 CROSS_DAYS = 3          # PLACEHOLDER (Jan 1 2027): the same sale can be dated a little apart on two sites
@@ -148,7 +172,7 @@ def to_sale(raw, matcher, cards_by_id):
 def main():
     with supa.Run("import_cardladder") as run:
         stats = run.stats = {"todo": 0, "added": 0, "duplicate": 0, "skipped": 0, "too_old": 0,
-                             "ebay_not_sold": 0, "ebay_retry": 0, "ebay_asked": 0, "waiting": 0}
+                             "too_old_for_ebay": 0, "to_check": 0}
         todo = supa.select("cardladder_raw", {"select": "*", "processed_at": "is.null", "order": "created_at"})
         stats["todo"] = len(todo)
         if not todo:
@@ -164,7 +188,9 @@ def main():
         same_day = {same_day_key(r) for r in existing if r.get("status") != "rejected"}
         cutoff = (datetime.now(timezone.utc) - timedelta(days=MAX_AGE_DAYS)).date().isoformat()
         now = datetime.now(timezone.utc).isoformat()
-        utok = ebay_check.user_token_or_none()
+        ranges = {(x["card_id"], x["printing"], x["edition"], x["grader"], x["grade"]): (x["low"], x["high"])
+                  for x in supa.select("price_ranges", {"select": "card_id,printing,edition,grader,grade,low,high",
+                                                        "order": "card_id,printing,edition,grader,grade"})}
         for raw in queue_order(todo):
             if raw["sold_on"] < cutoff:
                 result = "skipped: older than cutoff"
@@ -176,20 +202,19 @@ def main():
                 sale, why = to_sale(raw, matcher, by_id)
                 if sale and same_day_key(sale) in same_day:  # David (Dec 1): remove pairs
                     sale, why = None, "duplicate (same card, version, price and day as a sale already in Jonin)"
-                if sale and sale["source"] == "eBay":       # Dec 6: eBay must say it sold
-                    if stats["ebay_asked"] >= EBAY_PER_RUN:
-                        stats["waiting"] += 1
-                        continue                             # enough eBay lookups for now: next run
-                    stats["ebay_asked"] += 1
-                    gate = ebay_check.card_ladder_gate(utok, sale["external_id"], raw["sold_on"], sale=sale)
-                    if gate == "retry":
-                        stats["ebay_retry"] += 1
-                        continue                             # eBay didn't answer: leave it for the next run
-                    if gate:
-                        sale, why = None, gate
-                        stats["ebay_not_sold"] += 1
-                    else:
-                        sale["ebay_check"], sale["ebay_checked_at"] = "sold", now
+                # Jan 1 2027 (David): on Card Ladder = sold, so no waiting for eBay. ebay_check stays empty: the hourly
+                # collector still looks afterwards, fills in the condition, and sends back a sale eBay shows nothing sold for.
+                if sale and sale["source"] == "eBay" and ebay_check.too_old(sale["sold_at"]):
+                    sale, why = None, "skipped: older than 90 days (eBay can't confirm)"
+                    stats["too_old_for_ebay"] += 1
+                if sale:
+                    rng = ranges.get((sale["card_id"], sale["printing"] or "", sale["edition"] or "",
+                                      sale["grader"] or "Raw", sale["grade"] or ""))
+                    doubt = unsure(sale, by_id[sale["card_id"]].get("set_id"), rng)
+                    if doubt:
+                        sale.update(status="pending", reviewed_at=None, review_note=None,
+                                    match_reason=f"{sale['match_reason']} · check: {doubt}")
+                        stats["to_check"] += 1
                 if sale:
                     try:
                         got = supa.insert("sales", [sale], ignore_duplicates=True)

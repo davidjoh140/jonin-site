@@ -108,3 +108,18 @@ def test_one_sale_on_two_sites_is_held():
                   dict(f, match_reason=CROSS_MARK), dict(f, source="Private"), dict(f, source="eBay")):
         assert cross_site([e, other]) == []
     assert cross_site([dict(e, status="rejected"), f]) == []
+
+
+def test_only_certain_cards_go_straight_in():
+    from import_cardladder import unsure
+    s = {"title": "Naruto CCG Jiraiya #127 1st Edition Foil", "match_reason": "number N-127 (written another way), full name",
+         "confidence": 0.75, "printing": "Super Rare", "edition": "1st Edition", "grader": "Raw", "grade": "", "price": 100.0}
+    assert unsure(s, "5") is None and unsure(s, "5", (40, 90)) is None
+    assert unsure(dict(s, match_reason="number N-127, name 100%", confidence=0.9), "5") is None
+    assert unsure(dict(s, title="Naruto CCG N482 PSA 9", grader="PSA", grade="9"), "12") is None
+    for bad, setid in ((dict(s, match_reason="bare number N-127, name 50%"), "5"), (dict(s, printing="?"), "5"),
+                       (dict(s, edition="Unlimited"), "20"),
+                       (dict(s, title="PSA Naruto CCG Toad Sages PR-080 GEM MT 10 Holo"), "P"),
+                       (dict(s, title="Naruto CCG, Sasuke Uchiha, US123, MP/LP, Foil, (3)"), "U")):
+        assert unsure(bad, setid), bad
+    assert unsure(s, "5", (5, 20)) and unsure(s, "5", (400, 900))
