@@ -261,7 +261,7 @@ def test_tournament_pack_reprints():
     # TP1 and TP2 share cards; the pack named decides
     assert bare("2007 Tournament Pack 1 Naruto CCG Hinata Hyuga 879 NM") == "TP1:N-879"
     assert bare("Naruto CCG Hinata Hyuga N-879 TP2 1st Edition") == "TP2:N-879"
-    assert bare("Naruto CCG GenCon \"Sakura Haruno (N-419)\" SJC Chibi Promo Ninja Card Bandai") == "11:N-419"
+    assert bare("Naruto CCG GenCon \"Sakura Haruno (N-419)\" SJC Chibi Promo Ninja Card Bandai") == "P:N-419-GENCON"
     assert bare("Bandai Naruto CCG TP2 Zabuza Momochi N875 1st Ed PSA Graded Foil POP 1") == "TP2:N-875"
     # no letter, no set and no TP1: can't tell, so it isn't guessed (a Japanese Kizuna promo is also "#019 Naruto")
     assert bare("2008 NARUTO CCG KIZUNA GET CAMPAIGN #019 NARUTO UZUMAKI/SASUKE UCHIHA PSA 10") is None
