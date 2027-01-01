@@ -89,3 +89,10 @@ def test_pop_cert_and_seller_codes_are_not_lots():
               "BANDAI Naruto CCG - Naruto PR 061 & Sasuke PR 062 - SEQUENTIAL PSA 10 1-of-1 SET",
               "PSA 10 2008 NARUTO CCG UNSTOPPABLE FORCE TINS #NUS122 & #NUS123 *SEQUENTIAL PSA*"]:
         assert len(card_numbers(t)) > 1, (t, card_numbers(t))
+
+
+def test_slabs_then_newest_go_first():
+    from import_cardladder import queue_order
+    rows = [{"title": "Naruto CCG Kakuzu 1001", "sold_on": "2026-12-31"}, {"title": "Naruto CCG N482 PSA 9", "sold_on": "2026-12-01"},
+            {"title": "Naruto CCG N482 BGS 9", "sold_on": "2026-12-20"}, {"title": "Naruto CCG Karin 925", "sold_on": "2026-12-05"}]
+    assert [r["sold_on"] for r in queue_order(rows)] == ["2026-12-20", "2026-12-01", "2026-12-31", "2026-12-05"]

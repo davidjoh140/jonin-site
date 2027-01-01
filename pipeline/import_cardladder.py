@@ -18,6 +18,7 @@ import supa
 from match import Matcher
 
 MAX_AGE_DAYS = 365      # PLACEHOLDER (David, Dec 1): last 1 year of Card Ladder history
+EBAY_PER_RUN = 50       # PLACEHOLDER (Jan 1 2027): eBay lookups per run. The sales collector needs most of the 5,000 a day.
 SOLD_HOUR_UTC = 12      # PLACEHOLDER: Card Ladder gives the sale date only
 TYPES = {"Auction": ("auction", "final"), "Fixed Price": ("buy_it_now", "final"),
          "Best Offer": ("best_offer", "offer_accepted")}  # CL shows the accepted Best Offer price
@@ -55,6 +56,14 @@ PLATFORMS = {"EBAY": "eBay", "FANATICS": "Fanatics", "GOLDIN": "Goldin", "PWCC":
 def platform(source):
     first = (source or "").upper().replace("-", " ").split()
     return PLATFORMS.get(first[0], first[0].title()) if first else "Card Ladder"
+
+
+SLAB = re.compile(r"\b(?:PSA|BGS|CGC|TAG)\b", re.I)
+
+
+def queue_order(rows):
+    """Slabs first (David, Dec 31), then newest sale first, so a backlog never holds up what matters most."""
+    return sorted(sorted(rows, key=lambda r: r["sold_on"], reverse=True), key=lambda r: not SLAB.search(r["title"]))
 
 
 def external_id(raw):
@@ -96,7 +105,7 @@ def to_sale(raw, matcher, cards_by_id):
 def main():
     with supa.Run("import_cardladder") as run:
         stats = run.stats = {"todo": 0, "added": 0, "duplicate": 0, "skipped": 0, "too_old": 0,
-                             "ebay_not_sold": 0, "ebay_retry": 0}
+                             "ebay_not_sold": 0, "ebay_retry": 0, "ebay_asked": 0, "waiting": 0}
         todo = supa.select("cardladder_raw", {"select": "*", "processed_at": "is.null", "order": "created_at"})
         stats["todo"] = len(todo)
         if not todo:
@@ -110,7 +119,7 @@ def main():
         cutoff = (datetime.now(timezone.utc) - timedelta(days=MAX_AGE_DAYS)).date().isoformat()
         now = datetime.now(timezone.utc).isoformat()
         utok = ebay_check.user_token_or_none()
-        for raw in todo:
+        for raw in queue_order(todo):
             if raw["sold_on"] < cutoff:
                 result = "skipped: older than cutoff"
                 stats["too_old"] += 1
@@ -122,6 +131,10 @@ def main():
                 if sale and same_day_key(sale) in same_day:  # David (Dec 1): remove pairs
                     sale, why = None, "duplicate (same card, version, price and day as a sale already in Jonin)"
                 if sale and sale["source"] == "eBay":       # Dec 6: eBay must say it sold
+                    if stats["ebay_asked"] >= EBAY_PER_RUN:
+                        stats["waiting"] += 1
+                        continue                             # enough eBay lookups for now: next run
+                    stats["ebay_asked"] += 1
                     gate = ebay_check.card_ladder_gate(utok, sale["external_id"], raw["sold_on"], sale=sale)
                     if gate == "retry":
                         stats["ebay_retry"] += 1

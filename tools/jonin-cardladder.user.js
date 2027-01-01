@@ -36,10 +36,11 @@
   const SUPA = 'https://cfzpayanhvvqtkuqfgof.supabase.co';
   const ANON = 'sb_publishable_ZR1zggWL9FxxwfwoIASwSg_YDV3Nvfe';   // the public site key (safe to share)
   const SEARCHES = ['naruto ccg psa', 'naruto bandai psa', 'naruto ccg'];   // slabs first; the 2nd finds titles without "CCG"
-  const FIRST_DAY = '2026-11-24';   // first run: a week before the last hand pull (Dec 1 2026)
+  const LAST_HAND_PULL = Date.UTC(2027, 0, 1, 12);   // the first run carries on from here
   const EVERY_H = 20;               // PLACEHOLDER: one pull a day
   const RETRY_H = 6;                // PLACEHOLDER: after a failed pull, wait this long before opening a tab again
-  const OVERLAP_DAYS = 7;           // PLACEHOLDER: re-read this far back, for sales Card Ladder adds late
+  const OVERLAP_DAYS = [7, 7, 3];   // PLACEHOLDER, per search: re-read this far back, for sales Card Ladder adds late
+  const LIST_MAX = 1000;            // Card Ladder stops loading a list somewhere past this (1,120 on Jan 1 2027)
   const PAGE = 20;                  // Card Ladder loads 20 sales at a time
   // Japanese/Chinese cards and other Naruto card lines that aren't the English CCG
   const SKIP = /\b(kayou|japan|japanese|jpn?|carddass|chinese|korean|narutimate|ultimate cross|chakra card|boruto|hologram)\b/i;
@@ -93,10 +94,10 @@
   const setJob = (j) => (j ? sessionStorage.setItem('jonin_job', JSON.stringify(j)) : sessionStorage.removeItem('jonin_job'));
 
   function start(auto) {
-    const ok = GM_getValue('last_ok', 0);
+    const from = GM_getValue('last_ok', 0) || LAST_HAND_PULL;
     GM_setValue('last_try', Date.now());
     setJob({ i: 0, auto: !!auto, read: 0, fresh: 0, started: Date.now(),
-             since: ok ? new Date(ok - OVERLAP_DAYS * 24 * H).toISOString().slice(0, 10) : FIRST_DAY });
+             since: OVERLAP_DAYS.map((d) => new Date(from - d * 24 * H).toISOString().slice(0, 10)) });
     if (auto) return;
     location.assign(url(SEARCHES[0]) + '&t=' + Date.now());
   }
@@ -150,7 +151,7 @@
   }
 
   async function collect(job) {
-    const q = SEARCHES[job.i], done = new WeakSet();
+    const q = SEARCHES[job.i], since = job.since[job.i], done = new WeakSet();
     if (!await waitOrFocus(() => items().length, 25000)) throw new Error('no sales showed up. Are you logged in to Card Ladder Pro?');
     let oldest = '9999', bad = 0;
     for (;;) {
@@ -162,15 +163,16 @@
         if (!r) { bad++; continue; }
         if (r.sold_on > oldest) throw new Error('the list isn\'t newest first. Set the sort to Date Sold, newest first.');
         oldest = r.sold_on;
-        if (r.sold_on >= job.since && !SKIP.test(r.title)) batch.push(r);
+        if (r.sold_on >= since && !SKIP.test(r.title)) batch.push(r);
       }
       const n = items().length;
       if (bad > n / 4) throw new Error('Card Ladder changed its page, so the script can\'t read it. Tell Claude.');
       if (batch.length) { job.read += batch.length; job.fresh += await stage(batch); setJob(job); }
       msg(`Search ${job.i + 1} of ${SEARCHES.length}: back to ${oldest}. New: ${job.fresh}`);
-      if (oldest < job.since) return;
+      if (oldest < since) return;
       document.querySelector('div.results').lastElementChild.scrollIntoView();
       if (!await waitOrFocus(() => items().length > n, 12000)) {
+        if (n >= LIST_MAX) { job.note = `Card Ladder's list ended at ${oldest}, older raw sales were not read.`; return; }
         if (n % PAGE === 0) throw new Error(`the list stopped loading at ${oldest}. Click Pull now to try again.`);
         return;                                  // a part-filled last page = the real end of the list
       }
@@ -185,7 +187,7 @@
       if (job.i < SEARCHES.length) { setJob(job); location.assign(url(SEARCHES[job.i])); return; }
       setJob(null);
       GM_setValue('last_ok', job.started);
-      msg(`Done. ${job.read} sales read, ${job.fresh} new to Jonin.`);
+      msg(`Done. ${job.read} sales read, ${job.fresh} new to Jonin. ${job.note || ''}`);
       if (job.auto) { await sleep(3000); window.close(); }
     } catch (e) {
       setJob(null);
