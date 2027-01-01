@@ -66,6 +66,49 @@ def queue_order(rows):
     return sorted(sorted(rows, key=lambda r: r["sold_on"], reverse=True), key=lambda r: not SLAB.search(r["title"]))
 
 
+CROSS_DAYS = 3          # PLACEHOLDER (Jan 1 2027): the same sale can be dated a little apart on two sites
+CROSS_MARK = "Same card, grade and price also sold on eBay"
+
+
+def cross_site(sales):
+    """[(other-site sale, eBay sale)] that may be one sale listed on both sites (David, Jan 1 2027: don't double up).
+    The item numbers can't show it, so: same card, grader, grade and price, within CROSS_DAYS. Not proof: on Dec 31 2026
+    two PSA 10 N-1096 with different certs both sold for $15,000, so David decides. Each sale is asked about once."""
+    def key(s):
+        return s["card_id"], s.get("grader") or "Raw", s.get("grade") or "", round(float(s["price"]), 2)
+
+    def day(s):
+        return datetime.fromisoformat(s["sold_at"].replace("Z", "+00:00"))
+    ebay = {}
+    for s in sales:
+        if s["source"] == "eBay" and s["status"] in ("approved", "pending"):
+            ebay.setdefault(key(s), []).append(s)
+    out = []
+    for s in sales:
+        if s["source"] in ("eBay", "Private") or s["status"] != "approved" or CROSS_MARK in (s.get("match_reason") or ""):
+            continue
+        twin = next((e for e in ebay.get(key(s), []) if abs(day(e) - day(s)) <= timedelta(days=CROSS_DAYS)), None)
+        if twin:
+            out.append((s, twin))
+    return out
+
+
+def hold_cross_site():
+    """Those go back to Price checks. The open sale_notes row keeps auto_approve_sales from putting them straight back."""
+    since = (datetime.now(timezone.utc) - timedelta(days=60)).isoformat()
+    sales = supa.select("sales", {"select": "id,source,status,card_id,grader,grade,price,sold_at,url,match_reason,review_note",
+                                  "status": "in.(approved,pending)", "sold_at": f"gte.{since}", "order": "id.asc"})
+    found = cross_site(sales)
+    for s, twin in found:
+        why = f"{CROSS_MARK}, may be one sale on two sites. Compare the cert numbers: {twin.get('url') or 'sale ' + str(twin['id'])}"
+        supa.insert("sale_notes", [{"sale_id": s["id"], "body": f"Hold for David, do not auto-approve: {why}"}], returning=False)
+        supa.update("sales", {"id": s["id"]}, {
+            "status": "pending", "reviewed_at": None,
+            "match_reason": " · ".join(x for x in (s.get("match_reason"), why) if x),
+            "review_note": " · ".join(x for x in (s.get("review_note"), "was approved, back to Price checks") if x)})
+    return len(found)
+
+
 def external_id(raw):
     """eBay sales keep the eBay id the collector uses; other sites (David, Dec 1: add them) get a Card Ladder id."""
     item = raw["item_id"]
@@ -109,6 +152,9 @@ def main():
         todo = supa.select("cardladder_raw", {"select": "*", "processed_at": "is.null", "order": "created_at"})
         stats["todo"] = len(todo)
         if not todo:
+            stats["cross_site"] = hold_cross_site()       # the eBay side can arrive later than the other one
+            if stats["cross_site"]:
+                supa.rpc("refresh_price_ranges")
             return
         cards = supa.select("cards")
         matcher = Matcher(cards, supa.select("sets"))
@@ -159,7 +205,8 @@ def main():
                     result = why
                     stats["skipped"] += 1
             supa.update("cardladder_raw", {"item_id": raw["item_id"]}, {"processed_at": now, "result": result})
-        if stats["added"]:
+        stats["cross_site"] = hold_cross_site()
+        if stats["added"] or stats["cross_site"]:
             supa.rpc("refresh_price_ranges")
 
 
