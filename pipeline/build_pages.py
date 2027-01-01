@@ -3618,7 +3618,7 @@ def main():
     # reports indexing per kind. Only built, indexable pages go in (seo_check.py enforces it).
     groups = {
         'pages': [SITE + '/', SITE + '/sets/', SITE + '/characters/', SITE + '/lists/', SITE + '/price-guide/', f'{SITE}/{VP.GUIDE_SLUG}/',
-                  SITE + '/club/', SITE + '/sell/', SITE + '/missions/']
+                  SITE + '/club/', SITE + '/sell/', SITE + '/sell/bulk/', SITE + '/missions/']
                  + [f'{SITE}/year/{y}/' for y in years] + [f"{SITE}/{pg['slug']}/" for pg in load_pages()],
         'guides': ([SITE + '/news/'] + [f"{SITE}/news/{a['slug']}/" for a in arts] if arts else []) + [SITE + '/articles/']
                   + [f'{SITE}/articles/{a["slug"]}/' for a in articles if not a['draft']] + report_urls,
