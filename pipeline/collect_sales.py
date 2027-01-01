@@ -184,7 +184,7 @@ def ebay_item(utok, external_id, missing_ok=False):
         code = err.findtext("e:ErrorCode", default="", namespaces=NS)
         if code in ("931", "932", "16110", "21916984", "21917053"):   # token invalid / expired / revoked
             raise TokenError(err.findtext("e:LongMessage", default=code, namespaces=NS))
-        if missing_ok and code == "17":                               # not in eBay's records (ended > ~90 days, or deleted)
+        if missing_ok and code in ("17", "1505"):                               # not in eBay's records (ended > ~90 days, or deleted)
             return {"missing": True}
         return None
     item = x.find("e:Item", NS)
@@ -228,6 +228,8 @@ def ebay_item(utok, external_id, missing_ok=False):
     if sold_out and cur == "USD":
         record = {"sold": True, "price": price, "qty_sold": qty, "best_offer_accepted": bo}
     return {"record": record, "summary": summary, "live": live and not sold_out, "qty_sold": qty, "qty_listed": listed,
+            "seller": f("e:Seller/e:UserID") or None, "started_at": f("e:ListingDetails/e:StartTime") or None,
+            "ended_at": f("e:ListingDetails/e:EndTime") or None,   # relist check (Dec 26)
             "_raw_currency": raw.get("currencyID", "USD") if raw is not None else None}
 
 
@@ -741,6 +743,12 @@ def main():
                 stats["sold_check"] = "skipped: no eBay token"
         except Exception as e:                                # never stops card prices
             stats["sold_check"] = f"error: {e}"[:200]
+        try:                                                  # 3c. sold, then put up again by the seller (Dec 26)
+            if utok:
+                import relist_check
+                stats["relist_check"] = relist_check.sweep(utok, t)
+        except Exception as e:                                # never stops card prices
+            stats["relist_check"] = f"error: {e}"[:200]
         try:                                                  # 4. A05: unknown edition / foil from item details
             fill_versions(tok, {c["id"]: c for c in matcher_cards}, stats, t)
         except Exception as e:                                # never stops card prices
