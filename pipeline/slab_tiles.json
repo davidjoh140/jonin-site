@@ -271,10 +271,6 @@
   "note": "whole photo ratio 0.59",
   "status": "ok"
  },
- "pain-deva-path-itachi-uchiha-n-1096-psa-10-275.jpg": {
-  "note": "edge80 ratio 0.59 area 0.96 skew 2.2",
-  "status": "ok"
- },
  "pain-deva-path-itachi-uchiha-n-1096-psa-10-276.jpg": {
   "note": "skewed photo (5 degrees off straight-on)",
   "status": "noslab"
@@ -333,10 +329,6 @@
  },
  "sasuke-uchiha-n-1250-psa-10-184.jpg": {
   "note": "edge20 ratio 0.59 area 0.97 skew 1.6",
-  "status": "ok"
- },
- "sasuke-uchiha-n-236-psa-10-263.jpg": {
-  "note": "edge20 ratio 0.59 area 0.67 skew 0.6",
   "status": "ok"
  },
  "sasuke-uchiha-n-496-psa-10-28.jpg": {
