@@ -5,14 +5,16 @@
 
 create table if not exists public.bulk_config (
   id int primary key default 1 check (id = 1),
-  -- $ per card. nc = ninja common/uncommon, nr = ninja gold/rainbow name, nf = ninja foil,
+  -- $ per card. nc = ninja common/uncommon, nr = ninja gold/rainbow name, kd/kf = Naruto, Sasuke, Itachi, Kakashi diamond / other foil
+  -- (minimums, NM or LP), nf = every other ninja foil (NM or LP), wf = worn ninja foil (MP or HP),
   -- oc = jutsu/mission/client regular, of = jutsu/mission/client foil.
-  rates jsonb not null default '{"nc":0.04,"nr":0.10,"nf":0.40,"oc":0.01,"of":0.10}',
+  rates jsonb not null default '{"nc":0.04,"nr":0.10,"kd":3,"kf":2,"nf":0.40,"wf":0.10,"oc":0.01,"of":0.10}',
   min_ninjas int not null default 250,
   free_label_ninjas int not null default 1000,
   pull_min numeric not null default 10,      -- cards worth this much (NM) are pulled and paid separately
   -- Value for a pull (David, Jan 1 2027): 2+ sales = the lowest of the last two sales and the Jonin price; 1 sale = David sets it by hand.
   pull_pct numeric not null default 50,      -- % of that value paid, adjusted for condition (LP 60, MP 38, HP 24)
+  pull_pct_other numeric not null default 30, -- same, for cards that are not Naruto, Sasuke, Itachi or Kakashi (pull_pct is for those four)
   tolerance_pct numeric not null default 5,  -- PLACEHOLDER: shortfall that needs the seller's OK
   pay_days int not null default 3,           -- PLACEHOLDER: business days to pay after arrival
   ship_to text not null default '',          -- where boxes go; private, only emailed to approved sellers
@@ -33,7 +35,7 @@ create table if not exists public.bulk_orders (
   note text,
   counts jsonb not null,                     -- what the seller said
   rates jsonb not null,                      -- rates promised when they ordered; later rate changes don't touch it
-  terms jsonb not null,                      -- pull_min, pull_pct, tolerance_pct, pay_days at order time
+  terms jsonb not null,                      -- pull_min, pull_pct, pull_pct_other, tolerance_pct, pay_days at order time
   est_total numeric not null,
   free_label boolean not null,
   status text not null default 'new' check (status in ('new','approved','waiting_ok','to_pay','paid','returned','declined')),
@@ -75,14 +77,14 @@ create trigger bulk_mail_send after insert on public.bulk_mail for each statemen
 create or replace function public.bulk_total(c jsonb, r jsonb)
 returns numeric language sql immutable set search_path = public as $$
   select round(coalesce(sum(coalesce((c->>k)::numeric,0) * coalesce((r->>k)::numeric,0)),0),2)
-  from unnest(array['nc','nr','nf','oc','of']) k $$;
+  from unnest(array['nc','nr','kd','kf','nf','wf','oc','of']) k $$;
 revoke all on function public.bulk_total(jsonb,jsonb) from public, anon, authenticated;
 
 -- Public: what the page shows. Never includes the ship-to address.
 create or replace function public.bulk_rates()
 returns jsonb language sql stable security definer set search_path = public as $$
   select jsonb_build_object('rates',rates,'min_ninjas',min_ninjas,'free_label_ninjas',free_label_ninjas,
-    'pull_min',pull_min,'pull_pct',pull_pct,'pay_days',pay_days,'open',open) from bulk_config where id = 1 $$;
+    'pull_min',pull_min,'pull_pct',pull_pct,'pull_pct_other',pull_pct_other,'pay_days',pay_days,'open',open) from bulk_config where id = 1 $$;
 revoke all on function public.bulk_rates() from public;
 grant execute on function public.bulk_rates() to anon, authenticated, service_role;
 
@@ -100,12 +102,12 @@ begin
   if v_email !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then raise exception 'Please add a valid email.'; end if;
   if p->>'state' !~ '^[A-Z]{2}$' or p->>'postal' !~ '^\d{5}(-\d{4})?$' then raise exception 'Please add your state and a 5-digit ZIP code.'; end if;
   if coalesce(p->>'pay_method','') not in ('PayPal','Venmo','Zelle') then raise exception 'Please pick how you want to be paid.'; end if;
-  foreach k in array array['nc','nr','nf','oc','of'] loop
+  foreach k in array array['nc','nr','kd','kf','nf','wf','oc','of'] loop
     v := coalesce(p->'counts'->>k,'0');
     if v !~ '^\d{1,6}$' or v::int > 100000 then raise exception 'Please check your card counts.'; end if;
     c := c || jsonb_build_object(k, v::int);
   end loop;
-  n := (c->>'nc')::int + (c->>'nr')::int + (c->>'nf')::int;
+  n := (c->>'nc')::int + (c->>'nr')::int + (c->>'kd')::int + (c->>'kf')::int + (c->>'nf')::int + (c->>'wf')::int;
   o := (c->>'oc')::int + (c->>'of')::int;
   if n < cfg.min_ninjas then raise exception 'We need at least % ninjas.', cfg.min_ninjas; end if;
   if o > n then raise exception 'Jutsus, missions and clients can''t outnumber your ninjas.'; end if;
@@ -121,14 +123,14 @@ begin
   values (left(trim(p->>'name'),120), left(v_email,200), left(trim(p->>'street'),160), nullif(left(trim(coalesce(p->>'street2','')),80),''),
     left(trim(p->>'city'),80), p->>'state', p->>'postal', p->>'pay_method', left(trim(p->>'pay_to'),160),
     nullif(left(trim(coalesce(p->>'note','')),2000),''), c, cfg.rates,
-    jsonb_build_object('pull_min',cfg.pull_min,'pull_pct',cfg.pull_pct,'tolerance_pct',cfg.tolerance_pct,'pay_days',cfg.pay_days),
+    jsonb_build_object('pull_min',cfg.pull_min,'pull_pct',cfg.pull_pct,'pull_pct_other',cfg.pull_pct_other,'tolerance_pct',cfg.tolerance_pct,'pay_days',cfg.pay_days),
     tot, n >= cfg.free_label_ninjas)
   returning id into v_id;
   insert into bulk_mail(order_id,kind) values (v_id,'received');
   insert into email_outbox(subject,body_text) values (
     format('New bulk order B%s: %s ninjas, $%s', v_id, n, to_char(tot,'FM999999990.00')),
-    format(E'Bulk order B%s\n%s, %s %s\n%s ninjas (%s regular, %s gold/rainbow, %s foil)\n%s jutsus/missions/clients (%s foil)\nEstimate: $%s\nShipping: %s\n\nApprove it in Jonin Hub: https://claude.ai/artifact/Ay7MPQfKNGMbU7xRVB6ucg#bulk',
-      v_id, left(trim(p->>'name'),120), left(trim(p->>'city'),80), p->>'state', n, c->>'nc', c->>'nr', c->>'nf', o, c->>'of',
+    format(E'Bulk order B%s\n%s, %s %s\n%s ninjas (%s regular, %s gold/rainbow, %s key diamond, %s key foil, %s other foil, %s worn foil)\n%s jutsus/missions/clients (%s foil)\nEstimate: $%s\nShipping: %s\n\nApprove it in Jonin Hub: https://claude.ai/artifact/Ay7MPQfKNGMbU7xRVB6ucg#bulk',
+      v_id, left(trim(p->>'name'),120), left(trim(p->>'city'),80), p->>'state', n, c->>'nc', c->>'nr', c->>'kd', c->>'kf', c->>'nf', c->>'wf', o, c->>'of',
       to_char(tot,'FM999999990.00'), case when n >= cfg.free_label_ninjas then 'we send a label' else 'seller pays' end));
   return jsonb_build_object('order','B'||v_id,'total',tot,'free_label',n >= cfg.free_label_ninjas);
 end $$;

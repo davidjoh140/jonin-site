@@ -7,7 +7,8 @@ import { button, details, esc, h, joninEmail, list, p } from "../_shared/jonin-e
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json" } });
 const usd = (v: unknown) => "$" + Number(v ?? 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const TYPES: [string, string][] = [["nc", "Ninjas, regular"], ["nr", "Ninjas, gold or rainbow name"], ["nf", "Ninjas, foil"],
+const TYPES: [string, string][] = [["nc", "Ninjas, regular"], ["nr", "Ninjas, gold or rainbow name"], ["kd", "Naruto, Sasuke, Itachi, Kakashi, diamond foil"],
+  ["kf", "Naruto, Sasuke, Itachi, Kakashi, other foil"], ["nf", "Other ninjas, foil"], ["wf", "Ninjas, worn foil"],
   ["oc", "Jutsus, missions, clients"], ["of", "Jutsus, missions, clients, foil"]];
 const FOOTER = "You're getting this because you sent Jonin a bulk order at jonin.cards/sell/bulk. Reply any time with questions.";
 
@@ -25,7 +26,7 @@ function countRows(counts: Row, rates: Row): Record<string, string> {
 
 function packing(id: number): Row {
   return list([
-    ["Keep ninjas in their own stack.", "Split regular, gold or rainbow name, and foil with a slip of paper."],
+    ["Keep ninjas in their own stack.", "Split them the way you counted them, with a slip of paper between each group."],
     ["Pack it snug.", "Cards shouldn't slide around. Fill gaps with paper."],
     [`Write B${id} on a slip inside the box.`, "That's how we match it to your order."],
   ]);
@@ -38,11 +39,11 @@ export function build(kind: string, o: Row, cfg: Row) {
   const final = () => {
     const rows = countRows(o.counted, o.rates);
     if (Number(o.damaged)) rows["Damaged, not paid"] = String(o.damaged);
-    for (const c of o.pulled ?? []) rows[`Pulled: ${c.name}`] = `${usd(c.pay)} (${T.pull_pct}% of ${usd(c.price)})`;
+    for (const c of o.pulled ?? []) rows[`Big card: ${c.name}`] = `${usd(c.pay)} (${c.pct ?? T.pull_pct}% of ${usd(c.price)})`;
     rows["Total"] = usd(o.final_total);
     return rows;
   };
-  const pull = p(`If we find a card worth $${T.pull_min} or more, we'll pull it and pay you ${T.pull_pct}% of its value, based on recent sales and condition. If a card has only one recorded sale, we check it by hand.`);
+  const pull = p(`Cards worth $${T.pull_min} or more pay a share of their value instead of the bulk rate: ${T.pull_pct}% for Naruto, Sasuke, Itachi and Kakashi, ${T.pull_pct_other}% for everyone else. Value comes from recent sales and condition. If a card has only one recorded sale, we set its value by hand.`);
   if (kind === "received") {
     return mk("We got your bulk order", "Hold on to your cards until you hear from us.", [
       h(`Hi ${first}, we got your bulk order.`),

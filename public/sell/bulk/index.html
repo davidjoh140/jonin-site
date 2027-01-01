@@ -89,8 +89,14 @@
 <table class="bk"><thead><tr><th scope="col">Ninjas</th><th scope="col">Each</th><th scope="col">How many?</th></tr></thead><tbody>
 <tr><td><label for="n-nc" style="margin:0;font-weight:500">Commons and uncommons</label></td><td data-r="nc">4¢</td><td><input id="n-nc" data-n="nc" type="text" inputmode="numeric" maxlength="7" placeholder="0" autocomplete="off"></td></tr>
 <tr><td><label for="n-nr" style="margin:0;font-weight:500">Gold or rainbow name</label></td><td data-r="nr">10¢</td><td><input id="n-nr" data-n="nr" type="text" inputmode="numeric" maxlength="7" placeholder="0" autocomplete="off"></td></tr>
-<tr><td><label for="n-nf" style="margin:0;font-weight:500">Foils, any kind</label></td><td data-r="nf">40¢</td><td><input id="n-nf" data-n="nf" type="text" inputmode="numeric" maxlength="7" placeholder="0" autocomplete="off"></td></tr>
 </tbody></table>
+<table class="bk" style="margin-top:18px"><thead><tr><th scope="col">Foil ninjas</th><th scope="col">Each</th><th scope="col">How many?</th></tr></thead><tbody>
+<tr><td><label for="n-kd" style="margin:0;font-weight:500">Naruto, Sasuke, Itachi, Kakashi: diamond foil</label></td><td data-r="kd">$3+</td><td><input id="n-kd" data-n="kd" type="text" inputmode="numeric" maxlength="7" placeholder="0" autocomplete="off"></td></tr>
+<tr><td><label for="n-kf" style="margin:0;font-weight:500">Naruto, Sasuke, Itachi, Kakashi: other foils</label></td><td data-r="kf">$2+</td><td><input id="n-kf" data-n="kf" type="text" inputmode="numeric" maxlength="7" placeholder="0" autocomplete="off"></td></tr>
+<tr><td><label for="n-nf" style="margin:0;font-weight:500">Everyone else, any foil</label></td><td data-r="nf">40¢</td><td><input id="n-nf" data-n="nf" type="text" inputmode="numeric" maxlength="7" placeholder="0" autocomplete="off"></td></tr>
+<tr><td><label for="n-wf" style="margin:0;font-weight:500">Worn foils, any ninja</label></td><td data-r="wf">10¢</td><td><input id="n-wf" data-n="wf" type="text" inputmode="numeric" maxlength="7" placeholder="0" autocomplete="off"></td></tr>
+</tbody></table>
+<p class="pay">Foils need to be near mint or lightly played. Anything more worn goes in the last row.</p>
 <p class="pay" style="margin-bottom:0"><b>We cover shipping on <span data-c="free">1,000</span>+ ninjas.</b> <span data-c="min">250</span> ninja minimum.</p>
 <h2 class="bh">Got jutsus, missions or clients?</h2>
 <p class="pay" style="margin-bottom:12px">Collectors want ninjas, and there's very little demand for the rest. We'll take them along with your ninjas, but we can't pay much. They can't outnumber your ninjas.</p>
@@ -100,8 +106,8 @@
 </tbody></table>
 <p class="pay" style="margin-bottom:0">Please keep ninjas in their own stack.</p>
 <div class="tot" aria-live="polite"><b id="tv">$0.00</b><span id="tn">Add your counts to see your total</span></div>
-<h2 class="bh">Find a big card? You get paid for it.</h2>
-<p class="pay">We pull cards worth $<span data-c="pm">10</span>+, ninja or not, and pay <span data-c="pp">50</span>% of their value, based on recent sales and condition. If a card has only one recorded sale, we check it by hand.</p>
+<h2 class="bh">Got big cards? We buy those too.</h2>
+<p class="pay">Cards worth $<span data-c="pm">10</span>+ pay a share of their value instead of the rates above: <b><span data-c="pp">50</span>%</b> for Naruto, Sasuke, Itachi and Kakashi, <b><span data-c="po">30</span>%</b> for everyone else. Value comes from recent sales and condition. If a card has only one recorded sale, we set its value by hand.</p>
 <h2 class="bh">Where should we send your money?</h2>
 <div style="display:grid;gap:14px;margin-top:10px">
 <div><label for="f-name">Your name</label><input id="f-name" name="name" type="text" autocomplete="name" maxlength="120"></div>
@@ -116,7 +122,7 @@
 <p class="err" id="ferr" role="alert"></p>
 <div><button class="sbtn" id="sbtn" type="submit">Send my bulk order</button></div>
 <p class="fine">Don't ship yet. We'll look it over and email you what to do next. Your final total comes from our count, and we pay within <span data-c="pd">3</span> business days of your box arriving. If our count is well under yours, we'll check with you first.</p>
-<p class="fine">Not accepted: damaged, Japanese, Kayou or fake cards. Selling Super Rares or promos? <a href="/sell/">Get an offer →</a></p>
+<p class="fine">Played cards are fine. Not accepted: Japanese, Kayou, fake or damaged cards (creases, tears, water damage, writing or peeling). Selling Super Rares or promos? <a href="/sell/">Get an offer →</a></p>
 </div>
 </form>
 </div>
@@ -127,16 +133,16 @@
 (function(){
 // Bulk buying (David, Dec 31 2026). Rates come live from bulk_rates() (edited in Jonin Hub); the numbers in the page are the fallback.
 var SUPA='https://cfzpayanhvvqtkuqfgof.supabase.co',KEY='sb_publishable_ZR1zggWL9FxxwfwoIASwSg_YDV3Nvfe';
-var C={rates:{nc:.04,nr:.10,nf:.40,oc:.01,of:.10},min_ninjas:250,free_label_ninjas:1000,pull_min:10,pull_pct:50,pay_days:3,open:true};
+var C={rates:{nc:.04,nr:.10,kd:3,kf:2,nf:.40,wf:.10,oc:.01,of:.10},min_ninjas:250,free_label_ninjas:1000,pull_min:10,pull_pct:50,pull_pct_other:30,pay_days:3,open:true};
 var f=document.getElementById('sf'),err=document.getElementById('ferr'),btn=document.getElementById('sbtn'),tv=document.getElementById('tv'),tn=document.getElementById('tn');
 var $a=function(q){return [].slice.call(f.querySelectorAll(q))},num=function(n){return Number(n).toLocaleString('en-US')};
 var usd=function(v){return '$'+Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})};
 function cents(r){var c=Math.round(r*1000)/10;return c<100?c+'\u00a2':usd(r)}
 function counts(){var o={};$a('[data-n]').forEach(function(i){o[i.dataset.n]=parseInt(i.value.replace(/\D/g,''),10)||0});return o}
-function calc(){var c=counts(),t=0;Object.keys(c).forEach(function(k){t+=Math.round(c[k]*C.rates[k]*1e4)});return {c:c,t:t/1e4,n:c.nc+c.nr+c.nf,o:c.oc+c.of}}
+function calc(){var c=counts(),t=0;Object.keys(c).forEach(function(k){t+=Math.round(c[k]*C.rates[k]*1e4)});return {c:c,t:t/1e4,n:c.nc+c.nr+c.kd+c.kf+c.nf+c.wf,o:c.oc+c.of}}
 function paint(){
- $a('[data-r]').forEach(function(x){x.textContent=cents(C.rates[x.dataset.r])});
- var m={free:num(C.free_label_ninjas),min:num(C.min_ninjas),pm:C.pull_min,pp:C.pull_pct,pd:C.pay_days};$a('[data-c]').forEach(function(x){x.textContent=m[x.dataset.c]});
+ $a('[data-r]').forEach(function(x){var k=x.dataset.r,r=C.rates[k];x.textContent=k==='kd'||k==='kf'?(r%1?usd(r):'$'+r)+'+':cents(r)});
+ var m={free:num(C.free_label_ninjas),min:num(C.min_ninjas),pm:C.pull_min,pp:C.pull_pct,po:C.pull_pct_other,pd:C.pay_days};$a('[data-c]').forEach(function(x){x.textContent=m[x.dataset.c]});
  var k=calc(),s;tv.textContent=usd(k.t);
  if(!k.n&&!k.o)s='Add your counts to see your total';
  else if(k.o>k.n)s='Too many jutsus, missions and clients for '+num(k.n)+' ninjas';
