@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Jonin: Card Ladder sales
 // @namespace    https://jonin.cards
-// @version      1.0
+// @version      1.1
 // @description  Once a day, reads new Naruto sales from Card Ladder in David's own browser and sends them to Jonin.
 // @match        https://app.cardladder.com/*
 // @match        https://www.cardladder.com/*
@@ -15,7 +15,6 @@
 // @grant        GM_setValue
 // @grant        GM_openInTab
 // @grant        window.close
-// @grant        window.focus
 // @connect      cfzpayanhvvqtkuqfgof.supabase.co
 // @updateURL    https://raw.githubusercontent.com/davidjoh140/jonin-site/main/tools/jonin-cardladder.user.js
 // @downloadURL  https://raw.githubusercontent.com/davidjoh140/jonin-site/main/tools/jonin-cardladder.user.js
@@ -27,7 +26,8 @@
 // - In that tab it runs the SEARCHES below (newest sales first), scrolls until it reaches sales it already covered, and
 //   sends each row to cardladder_raw (db/071, db/072). Then the tab closes itself.
 // - import_cardladder.py (hourly) does the rest: duplicates, lots, and asking eBay whether eBay sales really sold.
-// - Logged out, page changed, or list cut short: the tab stays open and says so, and the day is not marked done, so the
+// - It never jumps to the front. Logged out, page changed, or list cut short: the tab stays open with a warning sign in
+//   its name, and the day is not marked done, so the
 //   next pull starts from the last GOOD one. No gaps.
 // - The key is asked for once and kept in Tampermonkey's storage (not in this public file).
 
@@ -142,17 +142,16 @@
     return false;
   }
 
-  // Chrome can hold back a tab nobody is looking at: bring it forward once, then it closes itself as usual.
-  async function waitOrFocus(test, ms) {
-    if (await waitFor(test, ms)) return true;
-    if (!document.hidden) return false;
-    window.focus();
-    return waitFor(test, ms);
+  // Card Ladder loads more when it hears a scroll, and Chrome sends none to a hidden tab, so the script sends it itself.
+  // (v1.0 pulled the tab to the front instead, which kept interrupting David.)
+  function loadMore() {
+    document.querySelector('div.results').lastElementChild.scrollIntoView();
+    window.dispatchEvent(new Event('scroll'));
   }
 
   async function collect(job) {
     const q = SEARCHES[job.i], since = job.since[job.i], done = new WeakSet();
-    if (!await waitOrFocus(() => items().length, 25000)) throw new Error('no sales showed up. Are you logged in to Card Ladder Pro?');
+    if (!await waitFor(() => items().length, 40000)) throw new Error('no sales showed up. Are you logged in to Card Ladder Pro?');
     let oldest = '9999', bad = 0;
     for (;;) {
       const batch = [];
@@ -170,8 +169,9 @@
       if (batch.length) { job.read += batch.length; job.fresh += await stage(batch); setJob(job); }
       msg(`Search ${job.i + 1} of ${SEARCHES.length}: back to ${oldest}. New: ${job.fresh}`);
       if (oldest < since) return;
-      document.querySelector('div.results').lastElementChild.scrollIntoView();
-      if (!await waitOrFocus(() => items().length > n, 12000)) {
+      let more = false;
+      for (let tries = 0; tries < 3 && !more; tries++) { loadMore(); more = await waitFor(() => items().length > n, 8000); }
+      if (!more) {
         if (n >= LIST_MAX) { job.note = `Card Ladder's list ended at ${oldest}, older raw sales were not read.`; return; }
         if (n % PAGE === 0) throw new Error(`the list stopped loading at ${oldest}. Click Pull now to try again.`);
         return;                                  // a part-filled last page = the real end of the list
@@ -193,7 +193,6 @@
       setJob(null);
       msg('Stopped: ' + e.message);
       document.title = '⚠ Jonin: Card Ladder';
-      if (job.auto) window.focus();
     }
   }
 
@@ -205,7 +204,6 @@
         msg('Card Ladder is logged out. Click Login (top right). The pull starts once you are in.');
         document.title = '⚠ Jonin: log in';
         GM_setValue('needs_login', true);
-        window.focus();
       });
     }
     return;
